@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111f25" />
+    <title>The Four Cities — Warri: The Last Delivery</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <section id="startup" class="startup" aria-label="Game startup" aria-busy="true">
+      <div class="startup-grid" aria-hidden="true"></div>
+      <div class="startup-copy">
+        <div class="eyebrow">AN ORIGINAL CITY STORY · CHAPTER 01</div>
+        <div class="startup-mark">4</div>
+        <h1>THE FOUR<br /><em>CITIES</em></h1>
+        <h2>WARRI · THE LAST DELIVERY</h2>
+        <p>Everybody knows somebody.<br />Nobody knows everything.</p>
+        <label for="startup-progress"
+          >Preparing Tideward <span id="startup-percent">0%</span></label
+        >
+        <progress id="startup-progress" max="100" value="0">0%</progress>
+        <p id="startup-status" role="status">Loading the neighborhood, characters and vehicles…</p>
+        <button id="startup-retry" type="button" hidden>Try loading again</button>
+        <small>Single player · Your story saves on this device</small>
+      </div>
+      <div class="startup-district" aria-hidden="true">
+        <span>WARRI / NIGERIA</span><strong>TIDEWARD<br />QUAYSIDE</strong>
+        <p>01 — THE ROOTS</p>
+      </div>
+    </section>
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="The Four Cities home"
+        ><span class="brand-mark">4</span> THE FOUR CITIES<span class="edition"
+          >WARRI / THE ROOTS</span
+        ></a
+      >
+      <div class="header-right">
+        <span class="local"><i></i> LOCAL STORY</span
+        ><button id="journal-button" type="button" disabled>Journal</button
+        ><button id="life-button" type="button" disabled>Activities</button
+        ><button id="city-routes" type="button" disabled>City routes</button
+        ><button id="pause-button" type="button" disabled>Pause <kbd>Esc</kbd></button>
+      </div>
+    </header>
+    <main>
+      <aside class="sidebar">
+        <div class="eyebrow">WARRI / CHAPTER 1</div>
+        <h1>Tideward<span>Everybody knows somebody.</span></h1>
+        <div class="district-art" aria-hidden="true">
+          <span class="island island-a"></span><span class="island island-b"></span
+          ><span class="island island-c"></span><span class="island island-d"></span
+          ><span class="map-pin"></span><span class="map-label">TIDEWARD QUAY</span>
+        </div>
+        <div class="section-label">FIRST STEPS <span>01</span></div>
+        <article class="objective">
+          <div class="objective-icon">↗</div>
+          <div>
+            <h2 id="objective-title">Get your bearings</h2>
+            <p id="objective-text">Find the amber noticeboard near the park. Press E to read it.</p>
+          </div>
+        </article>
+        <div class="hint"><span class="small-dot"></span> A little city. A fresh start.</div>
+        <div class="sidebar-bottom">
+          <div class="section-label">TEGA · LOGISTICS FIXER</div>
+          <p class="build-note">Age 29 · Efe’s younger brother<br />Nobody knows everything.</p>
+          <p class="build-note">
+            Chapter 1 · Single player<br />Original world, under construction.
+          </p>
+        </div>
+      </aside>
+      <section class="viewport" aria-label="Playable neighborhood">
+        <div
+          id="game"
+          tabindex="0"
+          aria-label="Game. Move with WASD or arrows, run with Shift, interact with E, punch with F, guard with B, dodge with Space, lock opponent with Q, change combat angle with C, skip replay with Enter, pause with Escape. Touch controls are available on phones."
+        ></div>
+        <div class="world-label">
+          <span class="live-dot"></span> TIDEWARD <span>/</span> QUAYSIDE
+          <time
+            id="world-clock"
+            title="Real Nigeria time · West Africa Time (UTC+1); activity schedules use saved game time"
+            >Nigeria time</time
+          >
+        </div>
+        <div class="world-chip">WARRI <span>•</span> THE LAST DELIVERY</div>
+        <div id="chapter-tracker" class="chapter-tracker" aria-label="Mission tracker">
+          <strong id="chapter-title">The Last Delivery</strong>
+          <p id="chapter-objective">Ask Malik about Efe at the workshop</p>
+          <small id="chapter-direction">Workshop · Northeast</small>
+          <span id="chapter-notice" class="mission-notice" role="status" aria-live="polite"></span>
+          <small id="save-status">Local story</small>
+        </div>
+        <div id="interaction-prompt" class="interaction-prompt" hidden>
+          <span class="keyboard-hint"><kbd>E</kbd> Read neighborhood notice</span>
+          <span class="touch-hint">Tap Interact to read the notice</span>
+        </div>
+        <div id="building-impact" class="building-impact" role="status" aria-live="polite" hidden>
+          Solid wall · use the marked entrance
+        </div>
+        <div id="transport-status" class="transport-status" role="status" hidden></div>
+        <div id="combat-status" class="combat-status" role="status" aria-live="polite" hidden></div>
+        <div id="life-queue" class="life-queue" hidden>
+          <span id="life-queue-text"></span
+          ><button id="cancel-activity" type="button">Cancel activities</button>
+        </div>
+        <span id="life-notice" class="sr-only" role="status" aria-live="polite"></span>
+        <div id="life-hint" class="life-hint" hidden role="status"></div>
+        <section id="fight-style-menu" class="overlay" hidden aria-label="Choose trainer two style">
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fight-style-title">
+            <div class="eyebrow">ROUND 1 COMPLETE</div>
+            <h2 id="fight-style-title">How will you face Trainer 2?</h2>
+            <p>
+              Boxing: faster punches and stronger defence. MMA striking: punches, kicks and stamina
+              management. Grappling and ground fighting are coming in a later stage.
+            </p>
+            <button id="choose-boxing" type="button">Boxing · Trainer 2</button>
+            <button id="choose-mma" type="button">MMA · Trainer 2</button>
+            <button id="cancel-style" type="button">Finish training</button>
+          </div>
+        </section>
+        <button id="mma-kick" class="mma-kick" type="button" hidden>Kick · K</button>
+        <details
+          id="city-camera-controls"
+          class="city-camera-controls"
+          aria-label="City camera"
+          hidden
+        >
+          <summary>Camera</summary>
+          <div class="city-camera-menu">
+            <button id="city-left" type="button" aria-label="Rotate city left">↶</button>
+            <span id="city-angle">0°</span>
+            <button id="city-right" type="button" aria-label="Rotate city right">↷</button>
+            <button id="city-reset" type="button">Reset view</button>
+            <button id="city-overview" type="button" aria-pressed="false">City view</button>
+          </div>
+        </details>
+        <div id="combat-camera-controls" class="combat-camera-controls" hidden>
+          <button id="combat-angle" type="button">Angle 0° · C</button>
+          <button id="combat-replay" type="button" hidden>Watch victory replay</button>
+          <button id="combat-skip" type="button" hidden>Skip replay · Enter</button>
+        </div>
+        <div class="location-tag">
+          <span>↗</span>
+          <div>Tideward waterfront<small>Explore at your own pace</small></div>
+        </div>
+        <div id="touch-controls" class="touch-controls" hidden>
+          <div class="stick-wrap">
+            <div
+              id="thumbstick"
+              class="thumbstick"
+              role="group"
+              aria-label="Drag thumbstick to move"
+            >
+              <span id="stick-knob" class="stick-knob"></span>
+            </div>
+            <span class="stick-label">MOVE</span>
+          </div>
+          <div class="touch-actions">
+            <button id="touch-attack" type="button" hidden>Punch</button>
+            <button id="touch-guard" type="button" aria-pressed="false" hidden>Guard</button>
+            <button id="touch-dodge" type="button" hidden>Dodge</button>
+            <button id="touch-lock" type="button" hidden>Next target</button>
+            <button id="touch-run" type="button" aria-pressed="false">Run</button
+            ><button id="touch-interact" type="button" disabled>Interact</button>
+          </div>
+        </div>
+        <div id="overlay" class="overlay">
+          <section
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+            tabindex="-1"
+          >
+            <div class="eyebrow" id="modal-kicker">THE FOUR CITIES</div>
+            <h2 id="modal-title">Every story starts<br />on a street.</h2>
+            <p id="modal-text">
+              Take your first steps through Tideward. Explore the park, walk the waterfront, and
+              check the neighborhood noticeboard.
+            </p>
+            <div class="modal-controls keyboard-hint">
+              <span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span
+              ><span><kbd>E</kbd> Interact</span>
+            </div>
+            <div class="modal-controls touch-hint">
+              <span><kbd>Thumbstick</kbd> Move</span><span><kbd>Run</kbd> Toggle speed</span
+              ><span><kbd>Interact</kbd> Read notice</span>
+            </div>
+            <div id="story-content"></div>
+            <button id="continue-button" type="button" disabled>
+              Enter the neighborhood <span>↗</span>
+            </button>
+            <small id="modal-footnote">A playable foundation · Keyboard required</small>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span><i></i> EXPLORE FREELY</span>
+      <div>
+        <span><kbd>WASD</kbd> / <kbd>↑ ↓ ← →</kbd> Move</span><span><kbd>Shift</kbd> Run</span
+        ><span><kbd>E</kbd> Interact</span><span><kbd>F</kbd> Punch · <kbd>B</kbd> Guard</span
+        ><span><kbd>Esc</kbd> Pause</span>
+      </div>
+      <span class="footer-version">WARRI / CHAPTER 1</span>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

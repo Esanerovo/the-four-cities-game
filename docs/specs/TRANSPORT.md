@@ -1,0 +1,5 @@
+# Tideward vehicles and public transport
+
+Acceptance: five moving vehicles (minibus, shared taxi, keke, car and delivery van), four named public stops and a visible route guide. Public vehicles dwell at stops; E/touch Interact boards only a stopped vehicle from its curb. While riding, the camera follows the vehicle, walking is disabled and the character is seated. Interact requests the next stop; disembark only onto a validated clear curb. Pausing freezes transport and passengers; new game resets the ride and traffic. Ordinary commuters visibly board/alight. Preserve every existing mission, interaction, collision and local save. Night vehicle lights follow Nigeria lighting. No fares, theft, collision damage, driving, accounts or backend in this public-riding milestone.
+
+Original reference board plus editable code-drawn isometric vehicles; retain provenance. Test deterministic movement, boarding restrictions, safe stops/routes, large frame handling, pedestrian yielding, pause/resume, actual keyboard and mobile rides, story and mobile regressions. No production teleport or clock hooks.

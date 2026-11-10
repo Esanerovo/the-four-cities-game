@@ -1,0 +1,21 @@
+# Boxing gym decisions
+
+- 2026-10-23: Use the clear waterfront strip south of Tideward Park for the fictional gym so the old boxing activity, resident routes and every story building remain reachable.
+- 2026-10-23: Keep the existing Tiled core unchanged and author the gym footprint alongside it; the first east-park candidate obstructed a resident route and a park trainer.
+- 2026-10-23: Keep gym progress in a separate versioned save key because altering the validated Chapter 1 story schema would risk old saves.
+- 2026-10-23: Reuse directional character frames and Phaser Arcade ground bodies; render gym fixtures with native angled geometry because no licensed finished gym equipment atlas exists.
+- 2026-10-23: Keep the park sparring system unchanged while gym rounds use a dedicated session controller, avoiding a regression in the optional existing encounter.
+- 2026-10-24: Reuse the two existing sparring character atlases for coaches Bayo and Zuri so story character identities stay distinct.
+- 2026-10-24: Keep the training ring and MMA mat in one interior scene, but give each session separate bounded fight positions and move choices.
+- 2026-10-24: Use configurable first-completion badges without changing money or inventory because no gym economy/reward amount was specified.
+- 2026-10-24: Keep gym progress separate from live fight state; exiting mid-session does not grant completion or a badge.
+- 2026-10-24: Virtual phone controls use dedicated attack/grapple/guard/evade buttons while reusing the existing multi-touch movement stick.
+- 2026-10-24: Native angled equipment and existing directional sprites are the available in-game art. Bespoke gym character outfits and complete clinch/ground animations remain a later art pass; do not present this version as the full reference animation set.
+- 2026-10-29: Put move timings, AI tuning, round lengths, rewards and default keys in `src/shared/gymCombat.ts` so balancing stays centralized.
+- 2026-10-29: Offer a persisted in-gym key-remapping panel, with duplicate-key rejection, because keyboard layouts vary and the prompt specifically requires remapping.
+- 2026-10-29: Use small Web Audio bell/hit/block cues with a safe silent fallback; the active game has no shared audio manager to extend.
+- 2026-10-29: Keep training badges as completion-only gym progress, rather than altering the established money or inventory systems.
+- 2026-11-02: Treat the new eight-member requirement as superseding the earlier twelve-member gym population; keep Bayo and Zuri as separate trainers.
+- 2026-11-02: Register only story locations that currently have a playable Warri anchor. Future-city entries will be added with their actual scenes so the map never advertises empty cities as open.
+- 2026-11-02: Store one advancing game clock outside the old story and gym save schemas, seed it from older gym time where available, and use it for gym attendance and city venue crowds. Keep existing WAT lighting until a whole-world day/night migration is tested.
+- 2026-11-02: Use generated 24-frame grid atlases for Tega's boxing and MMA walking/combat outfits. Equip after session acceptance and restore by returning to the untouched exploration atlas on quit; retain the original player entity and customization state.

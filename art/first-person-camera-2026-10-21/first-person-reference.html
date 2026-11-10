@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Four Cities · first-person camera concept</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0c2329;
+        color: #f9f0d8;
+        font:
+          600 22px/1.2 system-ui,
+          sans-serif;
+      }
+      .frame {
+        position: relative;
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+        background: #a9c9c2;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 50% 45%, transparent 42%, #0d232866 100%);
+        pointer-events: none;
+      }
+      .topbar {
+        position: absolute;
+        left: 38px;
+        right: 38px;
+        top: 28px;
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+      }
+      .place {
+        border: 2px solid #f2dfad;
+        background: #102d36d9;
+        border-radius: 12px;
+        padding: 14px 20px 13px;
+        box-shadow: 0 12px 30px #0a242a55;
+      }
+      .place b {
+        display: block;
+        letter-spacing: 0.2em;
+        color: #e6c273;
+        font-size: 15px;
+      }
+      .place span {
+        display: block;
+        margin-top: 5px;
+        font-size: 22px;
+      }
+      .map {
+        width: 168px;
+        height: 168px;
+        background: #142e35de;
+        border: 2px solid #e8d3a4;
+        border-radius: 22px;
+        padding: 12px;
+      }
+      .map svg {
+        border-radius: 12px;
+        background: #748b79;
+      }
+      .heading {
+        position: absolute;
+        top: 30px;
+        left: 50%;
+        translate: -50% 0;
+        background: #102d36c9;
+        border: 1px solid #e6c273;
+        border-radius: 30px;
+        padding: 10px 22px;
+        letter-spacing: 0.12em;
+        font-size: 17px;
+      }
+      .reticle {
+        position: absolute;
+        left: 50%;
+        top: 48%;
+        translate: -50% -50%;
+        width: 31px;
+        height: 31px;
+        border: 2px solid #fff5d5;
+        border-radius: 100%;
+        box-shadow: 0 1px 8px #14343c;
+      }
+      .reticle::before,
+      .reticle::after {
+        content: '';
+        position: absolute;
+        background: #fff5d5;
+      }
+      .reticle::before {
+        width: 2px;
+        height: 11px;
+        left: 13px;
+        top: 9px;
+      }
+      .reticle::after {
+        width: 11px;
+        height: 2px;
+        left: 9px;
+        top: 13px;
+      }
+      .prompt {
+        position: absolute;
+        left: 50%;
+        bottom: 146px;
+        translate: -50% 0;
+        border: 1px solid #f0d689;
+        border-radius: 12px;
+        background: #102d36e6;
+        padding: 13px 24px;
+        font-size: 19px;
+        white-space: nowrap;
+        box-shadow: 0 8px 28px #08242f88;
+      }
+      .prompt strong {
+        color: #eac26e;
+      }
+      .stick {
+        position: absolute;
+        left: 62px;
+        bottom: 54px;
+        width: 126px;
+        height: 126px;
+        border: 3px solid #e7d6ab9c;
+        border-radius: 100%;
+        background: #16343d91;
+        box-shadow: inset 0 0 0 11px #8ca39c35;
+      }
+      .stick::after {
+        content: '';
+        position: absolute;
+        left: 42px;
+        top: 28px;
+        width: 44px;
+        height: 44px;
+        border-radius: 100%;
+        background: #edd292;
+        border: 5px solid #fff4d6;
+        box-shadow: 0 4px 16px #14292a88;
+      }
+      .control {
+        position: absolute;
+        bottom: 56px;
+        height: 68px;
+        min-width: 136px;
+        border: 2px solid #e7d6ab;
+        background: #12323ee8;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        box-shadow: 0 7px 24px #07242a88;
+      }
+      .run {
+        right: 222px;
+      }
+      .interact {
+        right: 58px;
+        color: #ffdb8a;
+      }
+      .look {
+        right: 68px;
+        bottom: 146px;
+        font-size: 15px;
+        padding: 7px 13px;
+        background: #12323ec9;
+        border-radius: 30px;
+        position: absolute;
+        letter-spacing: 0.06em;
+      }
+      .concept {
+        position: absolute;
+        top: 224px;
+        right: 35px;
+        color: #f6e8c5;
+        background: #0d303bcf;
+        border-left: 4px solid #e5ba6a;
+        padding: 10px 14px;
+        font-size: 14px;
+        letter-spacing: 0.15em;
+      }
+      .talk-panel {
+        display: none;
+        position: absolute;
+        right: 76px;
+        top: 211px;
+        width: 520px;
+        background: #102d38ef;
+        border: 2px solid #e8c87f;
+        border-radius: 20px;
+        padding: 24px 27px 26px;
+        box-shadow: 0 25px 70px #08242abb;
+      }
+      body.talk .talk-panel {
+        display: block;
+      }
+      body.talk .prompt {
+        display: none;
+      }
+      body.talk .concept {
+        display: none;
+      }
+      .talk-panel small {
+        color: #9dc0b7;
+        letter-spacing: 0.16em;
+      }
+      .talk-panel h1 {
+        margin: 11px 0 7px;
+        color: #fff1d0;
+        font-size: 34px;
+      }
+      .talk-panel p {
+        margin: 0 0 18px;
+        font-weight: 400;
+        line-height: 1.35;
+        color: #f4e8cc;
+      }
+      .talk-panel button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin-top: 9px;
+        background: #1d4650;
+        border: 1px solid #65847e;
+        border-radius: 11px;
+        color: #fff4d7;
+        padding: 13px 16px;
+        font: inherit;
+        font-size: 19px;
+      }
+      .talk-panel button:first-of-type {
+        border-color: #e5c276;
+        background: #38514b;
+      }
+      body.talk .reticle {
+        top: 39%;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="frame" aria-label="First-person city concept">
+      <svg
+        viewBox="0 0 1600 900"
+        role="img"
+        aria-label="Eye-height Tideward street with pedestrians and a blue-white minibus"
+      >
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#77abb6" />
+            <stop offset="1" stop-color="#d9d1ad" />
+          </linearGradient>
+          <linearGradient id="street" x2="0" y2="1">
+            <stop stop-color="#758580" />
+            <stop offset="1" stop-color="#2c474d" />
+          </linearGradient>
+          <linearGradient id="glass" x2="1" y2="1">
+            <stop stop-color="#b5ded8" />
+            <stop offset=".5" stop-color="#467181" />
+            <stop offset="1" stop-color="#233f58" />
+          </linearGradient>
+          <linearGradient id="sand" x2="0" y2="1">
+            <stop stop-color="#f2dfb9" />
+            <stop offset="1" stop-color="#bd9b78" />
+          </linearGradient>
+          <pattern id="windows" width="68" height="77" patternUnits="userSpaceOnUse">
+            <rect x="13" y="15" width="38" height="42" fill="url(#glass)" />
+            <path d="M32 15v42M13 36h38" stroke="#d8d5bc" stroke-width="3" />
+          </pattern>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h1600v510H0z" />
+        <circle cx="1290" cy="128" r="63" fill="#ffe5a2" opacity=".68" />
+        <path d="M0 335Q320 315 600 350T1100 345Q1390 304 1600 340v150H0z" fill="#72917e" />
+        <path d="M0 355 748 420 872 420 1600 355 1600 900H0z" fill="url(#street)" />
+        <path d="M0 384 733 425 712 900H0z" fill="#c7b996" />
+        <path d="M1600 384 887 425 898 900h702z" fill="#d1bf9d" />
+        <path d="M725 425 750 425 410 900H0v-37zM875 425h-25l340 475h410v-37z" fill="#8da193" />
+        <path d="M0 860 735 425M1600 860 865 425" fill="none" stroke="#f3e1b4" stroke-width="9" />
+        <path
+          d="M780 454h40m-48 77h56m-78 119h100m-145 174h190"
+          fill="none"
+          stroke="#dfc988"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+        <!-- Left street-facing buildings -->
+        <path d="M0 80 294 112 401 347 0 378z" fill="#a67860" />
+        <path d="M0 77 295 109 287 129 0 99z" fill="#ede0bd" />
+        <path d="M0 127 319 152 395 347 0 378z" fill="url(#windows)" opacity=".92" />
+        <path d="M0 352 401 347 431 427 0 470z" fill="#274a54" />
+        <path d="M0 370 401 358 416 386 0 422z" fill="#df8c63" />
+        <path d="M155 372 155 458m145-94 8 78" stroke="#f7deb2" stroke-width="11" />
+        <path d="M409 194 582 256 639 380 432 362z" fill="#d7be95" />
+        <path d="M432 246 591 279 632 380 445 365z" fill="url(#windows)" />
+        <path d="M431 361 637 379 648 430 438 421z" fill="#224955" />
+        <path d="M432 367 639 383 644 398 435 386z" fill="#5c9b96" />
+        <path d="M540 385v41" stroke="#e3c891" stroke-width="8" />
+        <!-- Right commercial and civic façades -->
+        <path d="M1600 65 1319 134 1194 352 1600 388z" fill="#d6bea3" />
+        <path d="M1319 134 1600 65v26l-264 65z" fill="#f0e0bd" />
+        <path d="M1325 156 1594 95v281l-394-25z" fill="url(#windows)" opacity=".9" />
+        <path d="M1184 350 1600 384v82l-438-40z" fill="#255366" />
+        <path d="M1181 356 1600 383v22l-424-34z" fill="#e8cf99" />
+        <path d="M1225 373v60m186-49v64" stroke="#d6e4d7" stroke-width="12" />
+        <path d="M959 248 1156 215 1198 352 931 380z" fill="#ebd8b2" />
+        <path d="M965 270 1157 237 1182 343 944 366z" fill="url(#windows)" />
+        <path d="M932 368 1196 348 1212 421 914 426z" fill="#4b756e" />
+        <path d="M931 371 1198 352 1202 371 925 395z" fill="#c26f5e" />
+        <!-- Street trees and lamps -->
+        <path
+          d="M494 342v118m-8-103-53-33m57 38 47-38m-45 26-32-64m33 65 38-70"
+          stroke="#375e4b"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
+        <circle cx="468" cy="307" r="33" fill="#4b805e" />
+        <circle cx="519" cy="310" r="30" fill="#3e7758" />
+        <circle cx="495" cy="278" r="35" fill="#60916a" />
+        <path
+          d="M1118 331v130m-6-101-42-40m45 41 53-38"
+          stroke="#436852"
+          stroke-width="10"
+          stroke-linecap="round"
+        />
+        <circle cx="1083" cy="311" r="31" fill="#559273" />
+        <circle cx="1143" cy="305" r="30" fill="#407c63" />
+        <circle cx="1114" cy="280" r="37" fill="#5c9670" />
+        <path d="M180 368v310m0-301h92m-90 3v14" stroke="#294c53" stroke-width="13" fill="none" />
+        <circle cx="269" cy="383" r="16" fill="#ffe0a1" />
+        <path d="M1460 375v323m0-314h-85m83 7v14" stroke="#2d5154" stroke-width="13" fill="none" />
+        <circle cx="1375" cy="393" r="17" fill="#ffe0a1" />
+        <!-- Blue and white public minibus -->
+        <path
+          d="M971 450 1103 437 1213 472 1204 568 969 574 936 541z"
+          fill="#e8e4d4"
+          stroke="#365265"
+          stroke-width="8"
+        />
+        <path d="M956 498 1190 488 1206 523 951 536z" fill="#2571a3" />
+        <path d="M991 451 1099 444 1149 470 980 480z" fill="#244657" />
+        <path d="M990 454 1028 452v24l-43 3zm46-2 42-3 29 24-71 2z" fill="#8fc4ca" />
+        <circle cx="994" cy="567" r="26" fill="#1d3036" stroke="#aeb7a9" stroke-width="6" />
+        <circle cx="1158" cy="559" r="26" fill="#1d3036" stroke="#aeb7a9" stroke-width="6" />
+        <path d="M1072 515h80" stroke="#f4e8d0" stroke-width="6" />
+        <!-- Pedestrians at eye height -->
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="622" cy="395" r="18" fill="#774d37" stroke="#452f2d" stroke-width="3" />
+          <path d="M610 413 601 475h45l-14-64z" fill="#c7975c" stroke="#413c37" stroke-width="4" />
+          <path
+            d="M606 476 596 541m36-64 11 64m-34-108-31 42m59-43 28 31"
+            stroke="#283d46"
+            stroke-width="13"
+          />
+          <circle cx="1394" cy="418" r="26" fill="#7a523a" stroke="#4a362e" stroke-width="3" />
+          <path
+            d="M1377 443 1358 551l65 4-17-112z"
+            fill="#9e5b62"
+            stroke="#47363a"
+            stroke-width="4"
+          />
+          <path
+            d="M1374 552 1355 684m50-129 31 126m-63-216-60 93m97-90 43 86"
+            stroke="#343e4d"
+            stroke-width="18"
+          />
+          <circle cx="746" cy="407" r="12" fill="#906146" />
+          <path d="M739 418 734 457h31l-10-40z" fill="#688985" />
+          <path d="M742 456 736 492m17-35 7 35" stroke="#353b43" stroke-width="8" />
+          <circle cx="883" cy="397" r="11" fill="#a47152" />
+          <path d="M874 408 871 447h28l-8-39z" fill="#e2c892" />
+          <path d="M879 446 875 485m17-38 9 34" stroke="#393c44" stroke-width="8" />
+        </g>
+        <path d="M0 769 140 692l177 208H0z" fill="#214853" opacity=".75" />
+      </svg>
+      <div class="vignette"></div>
+      <div class="topbar">
+        <div class="place"><b>THE FOUR CITIES · WARRI</b><span>Tideward / Market Road</span></div>
+        <div class="map">
+          <svg viewBox="0 0 140 140">
+            <path d="M0 20h140M0 80h140M26 0v140M96 0v140" stroke="#d8d0ac" stroke-width="13" />
+            <path d="M0 20h140M0 80h140M26 0v140M96 0v140" stroke="#345459" stroke-width="8" />
+            <path d="m61 65 12-23 12 23-12-6z" fill="#f3d17b" stroke="#fff3cf" stroke-width="3" />
+          </svg>
+        </div>
+      </div>
+      <div class="heading">NW &nbsp; · &nbsp; MARKET EXTENSION &nbsp; · &nbsp; N</div>
+      <div class="concept">CAMERA REFERENCE · NOT LIVE GAMEPLAY</div>
+      <div class="reticle"></div>
+      <div class="prompt"><strong>Interact</strong> · Speak with nearby resident</div>
+      <div class="stick" aria-hidden="true"></div>
+      <div class="control run">Run</div>
+      <div class="control interact">Interact</div>
+      <div class="look">DRAG TO LOOK AROUND</div>
+      <section class="talk-panel">
+        <small>NEARBY RESIDENT · MARKET ROAD</small>
+        <h1>Ada Bello</h1>
+        <p>“Morning. This route stays busy when the bus is running. What do you need?”</p>
+        <button>Ask about this area</button><button>Ask for directions</button
+        ><button>Talk for a while</button>
+      </section>
+    </main>
+    <script>
+      if (new URLSearchParams(location.search).get('mode') === 'talk')
+        document.body.classList.add('talk');
+    </script>
+  </body>
+</html>

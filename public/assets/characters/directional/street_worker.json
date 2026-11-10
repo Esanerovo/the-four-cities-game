@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "street_worker-0-0": {
+      "frame": {
+        "x": 122,
+        "y": 10,
+        "w": 119,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 2,
+        "w": 119,
+        "h": 251
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-1-0": {
+      "frame": {
+        "x": 353,
+        "y": 10,
+        "w": 114,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 1,
+        "w": 114,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-2-0": {
+      "frame": {
+        "x": 595,
+        "y": 10,
+        "w": 94,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 2,
+        "w": 94,
+        "h": 251
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-3-0": {
+      "frame": {
+        "x": 831,
+        "y": 10,
+        "w": 104,
+        "h": 250
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 3,
+        "w": 104,
+        "h": 250
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-4-0": {
+      "frame": {
+        "x": 1063,
+        "y": 10,
+        "w": 115,
+        "h": 250
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 3,
+        "w": 115,
+        "h": 250
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-5-0": {
+      "frame": {
+        "x": 1298,
+        "y": 10,
+        "w": 115,
+        "h": 250
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 3,
+        "w": 115,
+        "h": 250
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-6-0": {
+      "frame": {
+        "x": 1556,
+        "y": 10,
+        "w": 97,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 1,
+        "w": 97,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-7-0": {
+      "frame": {
+        "x": 1783,
+        "y": 10,
+        "w": 112,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 0,
+        "w": 112,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-0-1": {
+      "frame": {
+        "x": 114,
+        "y": 272,
+        "w": 128,
+        "h": 247
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 128,
+        "h": 247
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-1-1": {
+      "frame": {
+        "x": 344,
+        "y": 273,
+        "w": 129,
+        "h": 246
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 7,
+        "w": 129,
+        "h": 246
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-2-1": {
+      "frame": {
+        "x": 579,
+        "y": 275,
+        "w": 132,
+        "h": 242
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 11,
+        "w": 132,
+        "h": 242
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-3-1": {
+      "frame": {
+        "x": 819,
+        "y": 275,
+        "w": 124,
+        "h": 242
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 11,
+        "w": 124,
+        "h": 242
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-4-1": {
+      "frame": {
+        "x": 1061,
+        "y": 273,
+        "w": 117,
+        "h": 246
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 7,
+        "w": 117,
+        "h": 246
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-5-1": {
+      "frame": {
+        "x": 1293,
+        "y": 273,
+        "w": 122,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 9,
+        "w": 122,
+        "h": 244
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-6-1": {
+      "frame": {
+        "x": 1530,
+        "y": 275,
+        "w": 127,
+        "h": 243
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 127,
+        "h": 243
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-7-1": {
+      "frame": {
+        "x": 1770,
+        "y": 274,
+        "w": 129,
+        "h": 247
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 6,
+        "w": 129,
+        "h": 247
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-0-2": {
+      "frame": {
+        "x": 113,
+        "y": 530,
+        "w": 129,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 2,
+        "w": 129,
+        "h": 251
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-1-2": {
+      "frame": {
+        "x": 344,
+        "y": 531,
+        "w": 132,
+        "h": 249
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 132,
+        "h": 249
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-2-2": {
+      "frame": {
+        "x": 586,
+        "y": 531,
+        "w": 133,
+        "h": 250
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 3,
+        "w": 133,
+        "h": 250
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-3-2": {
+      "frame": {
+        "x": 821,
+        "y": 531,
+        "w": 124,
+        "h": 250
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 3,
+        "w": 124,
+        "h": 250
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-4-2": {
+      "frame": {
+        "x": 1062,
+        "y": 531,
+        "w": 116,
+        "h": 250
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 3,
+        "w": 116,
+        "h": 250
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-5-2": {
+      "frame": {
+        "x": 1290,
+        "y": 530,
+        "w": 129,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 2,
+        "w": 129,
+        "h": 251
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-6-2": {
+      "frame": {
+        "x": 1530,
+        "y": 531,
+        "w": 138,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 8,
+        "w": 138,
+        "h": 245
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    },
+    "street_worker-7-2": {
+      "frame": {
+        "x": 1772,
+        "y": 531,
+        "w": 128,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 128,
+        "h": 251
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 253
+      }
+    }
+  },
+  "meta": {
+    "image": "street_worker.png",
+    "size": {
+      "w": 1983,
+      "h": 793
+    },
+    "scale": "1"
+  }
+}

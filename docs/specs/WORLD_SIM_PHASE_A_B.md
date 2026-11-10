@@ -1,0 +1,19 @@
+# World simulation upgrade — audited foundation and pedestrian phase
+
+## Phase A: active game audit (2026-10-22)
+
+The playable outdoor world is the original fictional Tideward map plus six fictional connected districts: Motor Park, Freight District, Market Extension, Civic Quarter, Northbank Homes and Creekside Docks. These are game locations and coordinates, not verified Warri streets or addresses. An attributed OpenStreetMap-derived Warri/Effurun extract remains offline in `maps/effurun/effurun-archived.json`; it is not loaded by the current scene. Any future geographic migration must keep its source attribution and distinguish fictional story venues from mapped roads.
+
+The current map uses authored ground collision footprints and the city scene checks static and timed pedestrian routes before play. Story contacts stand at scripted coordinates; ten core residents use short authored routes; 118 approachable outer-city locals use deterministic role-based walk/dwell schedules; additional ambient crowds use clear sidewalk loops. Their art has limited directional stride poses. Before this phase, core residents stopped briefly after repeated wall contact but resumed the same blocked leg. Outer residents yielded to occupied vehicle footprints but did not route around a permanently blocked destination.
+
+Five vehicle art/footprint kinds exist: car, taxi, van, minibus and keke. The original street services and three expanded services run authored connected routes. Expanded fares are currently fixed fictional gameplay values per service (free blue-white minibus, ₦15 keke, ₦60 shared taxi), not distance-based or a claim about current Nigerian prices. There are no larger bus or motorcycle assets/routes in the active game. Buildings already use ground-footprint collision, seven authored design kits with differing visual heights, room entry at selected frontages and depth ordering by ground contact. The 72-pixel standing-character convention and per-vehicle display scale are documented in `ARCHITECTURE.md`.
+
+Existing Chapter 1 markers and the separate Meridian Trail save keep story choices and district travel intact. A location directory and broader mission distribution are Phase D, not part of this pedestrian change. Road lane priority, left-hand traffic, signals and new fare rules belong to Phases E–F; no claim is made that current vehicle loops implement them.
+
+The pre-edit checkpoint is `../harborline-phase-a-checkpoint-2026-10-22.tar.gz` (204,058,616 bytes), excluding installed dependencies, generated build/artifacts and Git metadata. Its archive listing was checked. The working project remains uncommitted/untracked in Git, so this archive is the recoverable checkpoint.
+
+## Phase B: bounded pedestrian navigation
+
+`src/shared/pedestrianNavigation.ts` plans a short route around nearby static and vehicle obstacles using a bounded visibility graph. It returns no path when either endpoint is occupied or no route fits the world bounds or the narrow corridor around the authored sidewalk leg. Core resident walkers invoke this only after sustained blocking, then follow clear waypoints. They wait and retry an unreachable destination rather than skipping through a wall or wandering into another street. Vehicle occupancy is checked ahead of the walker before applying velocity. Story-critical contacts have no walking route and remain anchored. This does not spawn extra NPCs, change saves or update a path every frame.
+
+Outer residents retain deterministic role-based routines and yield to traffic. They do not yet navigate a connected multi-district pedestrian graph or enter buildings as persistent agents. The next pedestrian increment should add authored destination-to-door tasks and a sidewalk graph before any resident is assigned a cross-district commute.

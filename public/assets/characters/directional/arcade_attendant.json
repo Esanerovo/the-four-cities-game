@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "arcade_attendant-0-0": {
+      "frame": {
+        "x": 86,
+        "y": 7,
+        "w": 104,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 0,
+        "w": 104,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-1-0": {
+      "frame": {
+        "x": 332,
+        "y": 7,
+        "w": 104,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 0,
+        "w": 104,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-2-0": {
+      "frame": {
+        "x": 588,
+        "y": 7,
+        "w": 102,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 0,
+        "w": 102,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-3-0": {
+      "frame": {
+        "x": 823,
+        "y": 7,
+        "w": 102,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 1,
+        "w": 102,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-4-0": {
+      "frame": {
+        "x": 1060,
+        "y": 6,
+        "w": 102,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 0,
+        "w": 102,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-5-0": {
+      "frame": {
+        "x": 1297,
+        "y": 7,
+        "w": 105,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 1,
+        "w": 105,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-6-0": {
+      "frame": {
+        "x": 1541,
+        "y": 7,
+        "w": 102,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 0,
+        "w": 102,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-7-0": {
+      "frame": {
+        "x": 1793,
+        "y": 7,
+        "w": 102,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 0,
+        "w": 102,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-0-1": {
+      "frame": {
+        "x": 86,
+        "y": 269,
+        "w": 97,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 1,
+        "w": 97,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-1-1": {
+      "frame": {
+        "x": 328,
+        "y": 269,
+        "w": 118,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 2,
+        "w": 118,
+        "h": 251
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-2-1": {
+      "frame": {
+        "x": 568,
+        "y": 271,
+        "w": 136,
+        "h": 249
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 4,
+        "w": 136,
+        "h": 249
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-3-1": {
+      "frame": {
+        "x": 808,
+        "y": 272,
+        "w": 125,
+        "h": 248
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 125,
+        "h": 248
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-4-1": {
+      "frame": {
+        "x": 1060,
+        "y": 268,
+        "w": 105,
+        "h": 253
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 0,
+        "w": 105,
+        "h": 253
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-5-1": {
+      "frame": {
+        "x": 1293,
+        "y": 270,
+        "w": 128,
+        "h": 250
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 3,
+        "w": 128,
+        "h": 250
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-6-1": {
+      "frame": {
+        "x": 1528,
+        "y": 271,
+        "w": 136,
+        "h": 249
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 4,
+        "w": 136,
+        "h": 249
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-7-1": {
+      "frame": {
+        "x": 1800,
+        "y": 269,
+        "w": 96,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 1,
+        "w": 96,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-0-2": {
+      "frame": {
+        "x": 85,
+        "y": 530,
+        "w": 101,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 1,
+        "w": 101,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-1-2": {
+      "frame": {
+        "x": 332,
+        "y": 531,
+        "w": 100,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 2,
+        "w": 100,
+        "h": 251
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-2-2": {
+      "frame": {
+        "x": 569,
+        "y": 531,
+        "w": 136,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 9,
+        "w": 136,
+        "h": 244
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-3-2": {
+      "frame": {
+        "x": 813,
+        "y": 531,
+        "w": 126,
+        "h": 249
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 126,
+        "h": 249
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-4-2": {
+      "frame": {
+        "x": 1060,
+        "y": 529,
+        "w": 102,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 1,
+        "w": 102,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-5-2": {
+      "frame": {
+        "x": 1287,
+        "y": 531,
+        "w": 129,
+        "h": 249
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 129,
+        "h": 249
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-6-2": {
+      "frame": {
+        "x": 1527,
+        "y": 532,
+        "w": 132,
+        "h": 248
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 5,
+        "w": 132,
+        "h": 248
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    },
+    "arcade_attendant-7-2": {
+      "frame": {
+        "x": 1796,
+        "y": 531,
+        "w": 96,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 1,
+        "w": 96,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 253
+      }
+    }
+  },
+  "meta": {
+    "image": "arcade_attendant.png",
+    "size": {
+      "w": 1983,
+      "h": 793
+    },
+    "scale": "1"
+  }
+}

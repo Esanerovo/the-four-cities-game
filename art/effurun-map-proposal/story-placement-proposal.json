@@ -1,0 +1,147 @@
+{
+  "title": "Effurun–Warri story placement proposal",
+  "status": "REFERENCE PROPOSAL — not integrated gameplay",
+  "bbox": {
+    "west": 5.72,
+    "east": 5.835,
+    "south": 5.505,
+    "north": 5.59
+  },
+  "downloaded": "2026-10-17",
+  "source": "https://overpass-api.de/api/interpreter",
+  "sourceSha256": "807d1b7a462124052325ccfb3b327d79fa7a6b5c62ab5f57a97149f2bdfe9dd7",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+  "landmarks": [
+    {
+      "name": "Effurun Roundabout",
+      "lat": 5.572683679487178,
+      "lon": 5.783562917948718,
+      "source": "OpenStreetMap way 170788134"
+    },
+    {
+      "name": "PTI (mapped campus point)",
+      "lat": 5.5746716,
+      "lon": 5.7975963,
+      "source": "OpenStreetMap node 7956225499"
+    },
+    {
+      "name": "Effurun Market area*",
+      "lat": 5.5552777777777775,
+      "lon": 5.786388888888888,
+      "source": "2019 GPS sampling study, approximate main-road point; not a verified gate"
+    }
+  ],
+  "venues": [
+    {
+      "id": "home",
+      "number": 1,
+      "name": "Tega’s home",
+      "area": "Jakpa Road neighbourhood",
+      "lat": 5.562714730771338,
+      "lon": 5.766861438352819,
+      "story": "Read Efe’s message; rest and prepare.",
+      "target": "spawn",
+      "osmWay": 517717377,
+      "roadName": "Jakpa Road",
+      "placement": "Fictional candidate street access point; not a real business address"
+    },
+    {
+      "id": "workshop",
+      "number": 2,
+      "name": "Malik’s workshop",
+      "area": "PTI neighbourhood",
+      "lat": 5.570180909953293,
+      "lon": 5.794609514653698,
+      "story": "Ask Malik about the substituted van.",
+      "target": "malik",
+      "osmWay": 538652364,
+      "roadName": "Mapped local street",
+      "placement": "Fictional candidate street access point; not a real business address"
+    },
+    {
+      "id": "recovery",
+      "number": 3,
+      "name": "Recovery-van stop",
+      "area": "Effurun Roundabout approaches",
+      "lat": 5.57116818661268,
+      "lon": 5.784013074122361,
+      "story": "Inspect the recovery slip after Malik’s clue.",
+      "target": "vehicle_note",
+      "osmWay": 1222538000,
+      "roadName": "Effurun Sapele Road",
+      "placement": "Fictional candidate street access point; not a real business address"
+    },
+    {
+      "id": "warehouse",
+      "number": 4,
+      "name": "W-17 freight depot",
+      "area": "DSC Expressway corridor",
+      "lat": 5.553627089395314,
+      "lon": 5.824254719117129,
+      "story": "Compare the cargo page with the van slip.",
+      "target": "delivery_record",
+      "osmWay": 321053186,
+      "roadName": "DSC Expressway",
+      "placement": "Fictional candidate street access point; not a real business address"
+    },
+    {
+      "id": "market",
+      "number": 5,
+      "name": "Ifeoma’s meeting corner",
+      "area": "Effurun Market area",
+      "lat": 5.555400426268115,
+      "lon": 5.786500063217034,
+      "story": "Speak to the witness; protect her identity.",
+      "target": "ifeoma",
+      "osmWay": 220761375,
+      "roadName": "Mapped local street",
+      "placement": "Fictional candidate street access point; not a real business address"
+    },
+    {
+      "id": "studio",
+      "number": 6,
+      "name": "Studio 04 / Amara",
+      "area": "Airport Road commercial corridor",
+      "lat": 5.544532725975906,
+      "lon": 5.771086365378196,
+      "story": "Support stop: copies and the optional journalist branch.",
+      "target": "amara",
+      "osmWay": 430876059,
+      "roadName": "Airport Road",
+      "placement": "Fictional candidate street access point; not a real business address"
+    },
+    {
+      "id": "records",
+      "number": 7,
+      "name": "Public records office / Kemi",
+      "area": "Warri–Sapele Road corridor",
+      "lat": 5.536759097249048,
+      "lon": 5.777978465154442,
+      "story": "Compare PM-04; choose Amara, Kemi or Boma.",
+      "target": "meridian_record",
+      "osmWay": 232950284,
+      "roadName": "Effurun Sapele Road",
+      "placement": "Fictional candidate street access point; not a real business address"
+    },
+    {
+      "id": "boma",
+      "number": 8,
+      "name": "Boma’s meeting point",
+      "area": "Ogunu-side neighbourhood",
+      "lat": 5.557367,
+      "lon": 5.73187,
+      "story": "Optional broker branch; leads to a later waterfront investigation.",
+      "target": "boma",
+      "osmWay": 232950272,
+      "roadName": "Effurun, Shell Ogunu RD",
+      "placement": "Fictional candidate street access point; not a real business address"
+    }
+  ],
+  "notes": [
+    "Road geometry is from OSM, not traced or exported from Google Maps.",
+    "All eight story venues are fictional candidate neighbourhood placements, not verified real addresses or chosen building entrances.",
+    "Gold numbered pins are proposed story venues; white diamonds are geographic reference anchors.",
+    "Main story order is 1 → 2 → 3 → 4 → 5 → 7, then a chosen contact. Studio 04 is a support stop; dashed links are not road-navigation routes.",
+    "Real map extent and landmark names remain distinguishable from original story fiction."
+  ]
+}

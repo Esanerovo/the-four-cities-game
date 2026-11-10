@@ -1,0 +1,3 @@
+# Tega 360 running reference
+
+Requested 2026-10-15: create an animated reference of Tega running in eight directions, preserving identity/costume, with forward lean, bent elbows, knee drive, folded rear heel and flight phases. Six phases per direction, full figures, actual transparent source sheets, browser pause/step/slow controls and compact phone layout, plus offline GIF. Reference-only work; leave gameplay's current gait unchanged. Validate alpha/gutters/metadata, inspect rendered contact and flight, test browser playback/pause/all phases/320px layout, build/lint/format and record source prompts.

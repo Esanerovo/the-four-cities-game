@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "ifeoma-0-0": {
+      "frame": {
+        "x": 42,
+        "y": 38,
+        "w": 154,
+        "h": 283
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 154,
+        "h": 283
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-1-0": {
+      "frame": {
+        "x": 262,
+        "y": 40,
+        "w": 151,
+        "h": 281
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 151,
+        "h": 281
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-2-0": {
+      "frame": {
+        "x": 496,
+        "y": 40,
+        "w": 113,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 3,
+        "w": 113,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-3-0": {
+      "frame": {
+        "x": 684,
+        "y": 41,
+        "w": 140,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 5,
+        "w": 140,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-4-0": {
+      "frame": {
+        "x": 888,
+        "y": 40,
+        "w": 148,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 148,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-5-0": {
+      "frame": {
+        "x": 1092,
+        "y": 40,
+        "w": 128,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 3,
+        "w": 128,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-6-0": {
+      "frame": {
+        "x": 1303,
+        "y": 41,
+        "w": 115,
+        "h": 281
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 2,
+        "w": 115,
+        "h": 281
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-7-0": {
+      "frame": {
+        "x": 1481,
+        "y": 40,
+        "w": 149,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 1,
+        "w": 149,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-0-1": {
+      "frame": {
+        "x": 34,
+        "y": 344,
+        "w": 153,
+        "h": 273
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 10,
+        "w": 153,
+        "h": 273
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-1-1": {
+      "frame": {
+        "x": 259,
+        "y": 344,
+        "w": 159,
+        "h": 272
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 11,
+        "w": 159,
+        "h": 272
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-2-1": {
+      "frame": {
+        "x": 485,
+        "y": 344,
+        "w": 135,
+        "h": 269
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 14,
+        "w": 135,
+        "h": 269
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-3-1": {
+      "frame": {
+        "x": 687,
+        "y": 346,
+        "w": 142,
+        "h": 266
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 17,
+        "w": 142,
+        "h": 266
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-4-1": {
+      "frame": {
+        "x": 893,
+        "y": 347,
+        "w": 142,
+        "h": 268
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 142,
+        "h": 268
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-5-1": {
+      "frame": {
+        "x": 1086,
+        "y": 346,
+        "w": 135,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 18,
+        "w": 135,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-6-1": {
+      "frame": {
+        "x": 1291,
+        "y": 346,
+        "w": 124,
+        "h": 268
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 15,
+        "w": 124,
+        "h": 268
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-7-1": {
+      "frame": {
+        "x": 1484,
+        "y": 345,
+        "w": 153,
+        "h": 271
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 12,
+        "w": 153,
+        "h": 271
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-0-2": {
+      "frame": {
+        "x": 40,
+        "y": 635,
+        "w": 155,
+        "h": 277
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 6,
+        "w": 155,
+        "h": 277
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-1-2": {
+      "frame": {
+        "x": 261,
+        "y": 632,
+        "w": 162,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 5,
+        "w": 162,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-2-2": {
+      "frame": {
+        "x": 489,
+        "y": 630,
+        "w": 144,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 8,
+        "w": 144,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-3-2": {
+      "frame": {
+        "x": 684,
+        "y": 633,
+        "w": 142,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 142,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-4-2": {
+      "frame": {
+        "x": 888,
+        "y": 631,
+        "w": 148,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 148,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-5-2": {
+      "frame": {
+        "x": 1089,
+        "y": 632,
+        "w": 138,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 9,
+        "w": 138,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-6-2": {
+      "frame": {
+        "x": 1280,
+        "y": 632,
+        "w": 142,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 142,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    },
+    "ifeoma-7-2": {
+      "frame": {
+        "x": 1477,
+        "y": 634,
+        "w": 160,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 5,
+        "w": 160,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 283
+      }
+    }
+  },
+  "meta": {
+    "image": "ifeoma.png",
+    "size": {
+      "w": 1672,
+      "h": 941
+    },
+    "scale": "1"
+  }
+}

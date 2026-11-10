@@ -1,0 +1,5 @@
+# City reference art pass — 2026-10-19
+
+The approved `art/city-simulation-2026-10-19/city-activity-reference.png` is the visual direction for the six playable public venues. Translate its architectural cues into the game's orbitable isometric rendering rather than placing the composite illustration over the map.
+
+Acceptance: retain all six venue footprints, doors, interactions, interiors, transport and saves. The church has a cream gabled facade, steps, cross and colored arched window; the mosque has cream colonnades, a green dome, crescent and minaret; the hospital has a multistorey white facade, blue glazing, red emergency cross/canopy and ambulance; the club has a purple two-storey frontage, balcony, neon music mark and evening glow; the police station has blue-white wings, public entrance/badge and marked patrol vehicle; the airport has a long glazed terminal, curved roof, control tower, apron and aircraft. Add scaled landscaping and street furnishings around the venues. Verify eight camera angles, day/night, desktop/phone, build and existing gameplay entry. The reference is concept art, not a pixel-for-pixel game screenshot.

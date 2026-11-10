@@ -1,0 +1,593 @@
+import { StaticSceneryCache } from './StaticSceneryCache';
+import Phaser from 'phaser';
+import { cityAngle, cityProject, orbitFacing } from '../../shared/cityOrbit';
+import { isDirectionalId, walkingPose, type DirectionalId } from '../../shared/characterFacing';
+import { MAP, WORLD, NOTICE } from '../world/mapData';
+import { namedObject, numericProperty } from '../../shared/map';
+import { TRANSPORT_STOPS } from '../../shared/transport';
+import { CHARACTERS, type CharacterId } from '../../shared/story/characters';
+import { RESIDENTS } from '../../shared/neighborhoodLife';
+import type { Player } from '../entities/Player';
+import type { Npc } from '../entities/Npc';
+import type { StoryWorld } from '../story/StoryWorld';
+import type { TransportWorld } from '../systems/TransportWorld';
+import type { CombatWorld } from '../systems/CombatWorld';
+import { setDirectionalArt } from './directionalArt';
+import { OrbitGeometry } from './OrbitGeometry';
+import { drawDiverseBuilding } from './diverseBuildingArt';
+import { orbitVehicle } from './OrbitVehicle';
+import { bindButtonPress } from '../systems/buttonPress';
+import { lightCharacter, contactShadow, drawPremiumTree } from './premiumArt';
+import { buildingDesign } from '../../shared/buildingDesign';
+import { streetActorDepth } from '../../shared/streetOcclusion';
+import { VEHICLE_ART_SCALE, vehicleGroundOffset } from '../../shared/vehicleScale';
+import { EXPANSION_SOLIDS } from '../../shared/tidewardExpansion';
+import { GYM } from '../../shared/gymLayout';
+
+export class CityOrbitView {
+  angle = 0;
+  private readonly solidBuildingFootprints = [...MAP.layers.buildings, ...EXPANSION_SOLIDS];
+  private step = 0;
+  private overview = false;
+  private overviewBounds = { x: 0, y: 0, width: WORLD.width, height: WORLD.height };
+  private paused = true;
+  private dirty = true;
+  private lastNight = -1;
+  private restoreScenery = () => {
+    this.dirty = true;
+  };
+  private camera: Phaser.Cameras.Scene2D.Camera;
+  private ground: Phaser.GameObjects.Graphics;
+  private groundShade: Phaser.GameObjects.Graphics;
+  private sceneryCache: StaticSceneryCache;
+  private buildings: Phaser.GameObjects.Graphics[] = [];
+  private gymArt: Phaser.GameObjects.Graphics;
+  private paintedBuildings: Phaser.GameObjects.Image[] = [];
+  private props: Phaser.GameObjects.Graphics;
+  private wallContact: Phaser.GameObjects.Graphics;
+  private wallContactUntil = 0;
+  private lights: Phaser.GameObjects.Graphics;
+  private vehicleArt: Phaser.GameObjects.Graphics[] = [];
+  private paintedVehicles: Phaser.GameObjects.Image[] = [];
+  private treeArt: Phaser.GameObjects.Graphics[] = [];
+  private labels: { at: { x: number; y: number }; z: number; text: Phaser.GameObjects.Text }[] = [];
+  private actors: {
+    model: Player | Npc;
+    id: DirectionalId;
+    sprite: Phaser.GameObjects.Image;
+    label?: Phaser.GameObjects.Text;
+  }[] = [];
+  private partners: Phaser.GameObjects.Image[] = [];
+  private owned: Phaser.GameObjects.GameObject[] = [];
+  private focus: Phaser.GameObjects.Zone;
+  private controller = new AbortController();
+  private controls = document.getElementById('city-camera-controls')!;
+  private readout = document.getElementById('city-angle')!;
+  private overviewButton = document.getElementById('city-overview') as HTMLButtonElement;
+
+  constructor(
+    private scene: Phaser.Scene,
+    private player: Player,
+    world: StoryWorld,
+    private transport: TransportWorld,
+    private combat: CombatWorld,
+    reducedMotion: boolean,
+    private clearInput: () => void,
+  ) {
+    document.body.dataset.cityView = 'true';
+    this.camera = scene.cameras
+      .add(0, 0, scene.scale.width, scene.scale.height)
+      .setBackgroundColor(0xa0b1a4);
+    this.camera.ignore(scene.children.list);
+    this.ground = this.keep(scene.add.graphics().setDepth(-10000));
+    this.groundShade = this.keep(scene.add.graphics().setDepth(-9999));
+    this.sceneryCache = new StaticSceneryCache(scene, (image) => this.keep(image));
+    scene.game.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
+    this.props = this.keep(scene.add.graphics().setDepth(-500));
+    this.wallContact = this.keep(scene.add.graphics().setDepth(9000));
+    this.lights = this.keep(scene.add.graphics().setDepth(8500));
+    this.focus = this.keep(scene.add.zone(2600, 1800, 1, 1));
+    for (const tree of MAP.layers.trees) {
+      void tree;
+      this.treeArt.push(this.keep(scene.add.graphics()));
+    }
+    this.camera.startFollow(this.focus, true, reducedMotion ? 1 : 0.15, reducedMotion ? 1 : 0.15);
+    for (const b of MAP.layers.buildings) {
+      this.buildings.push(this.keep(scene.add.graphics()));
+      this.paintedBuildings.push(
+        this.keep(scene.add.image(0, 0, 'explorer-0').setOrigin(0.5, 1).setVisible(false)),
+      );
+      this.addLabel({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, b.name, 150);
+    }
+    this.gymArt = this.keep(scene.add.graphics());
+    this.addLabel({ x: GYM.door.x, y: GYM.door.y }, GYM.name + ' · ENTER', 80);
+    for (const model of [player, ...world.npcs]) {
+      const id = model === player ? 'tega' : (model as Npc).npcId;
+      if (!isDirectionalId(id)) continue;
+      const sprite = this.keep(scene.add.image(0, 0, 'explorer-0'));
+      const name = CHARACTERS[id as CharacterId]?.name ?? RESIDENTS[id]?.name;
+      const label =
+        model === player
+          ? undefined
+          : this.keep(
+              scene.add
+                .text(0, 0, name ?? id, {
+                  fontSize: '10px',
+                  color: '#fff1d0',
+                  backgroundColor: '#233a36dc',
+                  padding: { x: 3, y: 2 },
+                })
+                .setOrigin(0.5),
+            );
+      this.actors.push({ model, id, sprite, label });
+    }
+    for (const id of ['sparring_1', 'sparring_2'] as const) {
+      const sprite = this.keep(scene.add.image(0, 0, 'explorer-0'));
+      setDirectionalArt(sprite, id, 0, 0);
+      this.partners.push(sprite);
+    }
+    for (const v of transport.vehicles) {
+      this.vehicleArt.push(this.keep(scene.add.graphics()));
+      this.paintedVehicles.push(
+        this.keep(scene.add.image(0, 0, 'explorer-0').setOrigin(0.5, 1).setVisible(false)),
+      );
+      this.addLabel(v.state, v.state.name, 66);
+    }
+    for (const stop of TRANSPORT_STOPS) this.addLabel(stop.curb, 'BUS · ' + stop.name, 58);
+    this.addLabel(NOTICE, 'NOTICE · E / Interact', 35);
+    this.addLabel({ x: 560, y: 735 }, 'BOXING · E / Interact', 85);
+    this.scene.cameras.main.ignore(this.owned);
+    bindButtonPress(
+      document.getElementById('city-left') as HTMLButtonElement,
+      () => this.rotate(-1),
+      this.controller.signal,
+    );
+    bindButtonPress(
+      document.getElementById('city-right') as HTMLButtonElement,
+      () => this.rotate(1),
+      this.controller.signal,
+    );
+    bindButtonPress(
+      document.getElementById('city-reset') as HTMLButtonElement,
+      () => this.reset(),
+      this.controller.signal,
+    );
+    bindButtonPress(
+      this.overviewButton,
+      () => {
+        if (!this.paused) {
+          this.clearInput();
+          this.overview = !this.overview;
+          this.dirty = true;
+        }
+      },
+      this.controller.signal,
+    );
+    this.isolate();
+    const pos = cityProject(player, this.angle);
+    this.focus.setPosition(pos.x, pos.y);
+    this.camera.centerOn(pos.x, pos.y);
+  }
+  /** Register add-on scenery with this isolated city camera. */
+  keep<T extends Phaser.GameObjects.GameObject>(object: T): T {
+    this.owned.push(object);
+    for (const camera of this.scene.cameras.cameras)
+      if (camera !== this.camera) camera.ignore(object);
+    return object;
+  }
+  get isOverview(): boolean {
+    return this.overview;
+  }
+  /** Expansion systems may widen the continuous city without moving original map coordinates. */
+  setOverviewBounds(bounds: { x: number; y: number; width: number; height: number }): void {
+    this.overviewBounds = { ...bounds };
+    this.dirty = true;
+  }
+  isolate(): void {
+    this.camera.ignore(this.scene.children.list.filter((o) => !this.owned.includes(o)));
+  }
+  private addLabel(at: { x: number; y: number }, title: string, z: number): void {
+    const text = this.keep(
+      this.scene.add
+        .text(0, 0, title, {
+          fontSize: '10px',
+          color: '#f7ecd2',
+          backgroundColor: '#314843dd',
+          padding: { x: 4, y: 3 },
+        })
+        .setOrigin(0.5)
+        .setDepth(9000),
+    );
+    this.labels.push({ at, z, text });
+  }
+  rotate(direction: number): void {
+    if (this.paused) return;
+    this.clearInput();
+    this.step = (this.step + direction + 8) % 8;
+    this.angle = cityAngle(this.step);
+    this.dirty = true;
+  }
+  reset(): void {
+    this.clearInput();
+    this.step = 0;
+    this.angle = 0;
+    this.overview = false;
+    this.dirty = true;
+  }
+
+  showOverview(): void {
+    this.clearInput();
+    this.overview = true;
+    this.dirty = true;
+  }
+
+  showWallContact(): void {
+    this.wallContactUntil = this.scene.time.now + 550;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      this.camera.shake(65, 0.0007);
+  }
+
+  update(paused: boolean, combatVisible: boolean, night: number): void {
+    this.paused = paused || combatVisible;
+    this.controls.hidden = paused || combatVisible;
+    this.camera
+      .setViewport(0, 0, this.scene.scale.width, this.scene.scale.height)
+      .setVisible(!combatVisible);
+    this.scene.cameras.main.setVisible(false);
+    if (combatVisible) return;
+    this.wallContact.clear();
+    const contactLeft = this.wallContactUntil - this.scene.time.now;
+    if (!this.overview && contactLeft > 0) {
+      const at = cityProject(this.player, this.angle);
+      const fraction = contactLeft / 550;
+      this.wallContact
+        .lineStyle(3, 0xffd891, fraction)
+        .strokeCircle(at.x, at.y - 6, 18 + (1 - fraction) * 9);
+    }
+    const roundedNight = Math.round(night * 20) / 20;
+    if (this.dirty || roundedNight !== this.lastNight) {
+      this.redraw(roundedNight);
+      this.lastNight = roundedNight;
+      this.dirty = false;
+    }
+    const position = cityProject(this.player, this.angle);
+    const overviewCenter = cityProject(
+      {
+        x: this.overviewBounds.x + this.overviewBounds.width / 2,
+        y: this.overviewBounds.y + this.overviewBounds.height / 2,
+      },
+      this.angle,
+    );
+    this.focus.setPosition(
+      this.overview ? overviewCenter.x : position.x,
+      this.overview ? overviewCenter.y : position.y - 22,
+    );
+    const corners = [
+      { x: this.overviewBounds.x, y: this.overviewBounds.y },
+      { x: this.overviewBounds.x + this.overviewBounds.width, y: this.overviewBounds.y },
+      {
+        x: this.overviewBounds.x + this.overviewBounds.width,
+        y: this.overviewBounds.y + this.overviewBounds.height,
+      },
+      { x: this.overviewBounds.x, y: this.overviewBounds.y + this.overviewBounds.height },
+    ].map((p) => cityProject(p, this.angle));
+    const spanX = Math.max(...corners.map((p) => p.x)) - Math.min(...corners.map((p) => p.x));
+    const spanY = Math.max(...corners.map((p) => p.y)) - Math.min(...corners.map((p) => p.y)) + 220;
+    this.camera.setZoom(
+      this.overview
+        ? Math.min(this.scene.scale.width / (spanX + 90), this.scene.scale.height / (spanY + 100))
+        : 1,
+    );
+    this.readout.textContent = Math.round((this.angle * 180) / Math.PI) + '°';
+    this.overviewButton.textContent = this.overview ? 'Street view' : 'City view';
+    this.overviewButton.setAttribute('aria-pressed', String(this.overview));
+    for (const button of this.controls.querySelectorAll('button')) button.disabled = this.paused;
+    this.props.clear();
+    for (const actor of this.actors) {
+      const pos = cityProject(actor.model, this.angle),
+        pose = walkingPose(Number(actor.model.texture.key.slice(-1)));
+      setDirectionalArt(
+        actor.sprite,
+        actor.id,
+        orbitFacing(actor.model.facing, this.angle),
+        pose,
+        actor.id === 'tega' ? this.player.gaitFrame : undefined,
+        actor.id === 'tega' && this.player.isRunning,
+      );
+      const depth = streetActorDepth(actor.model, this.angle, this.solidBuildingFootprints, pos.y);
+      actor.sprite.setPosition(pos.x, pos.y).setDepth(depth).setAlpha(actor.model.alpha);
+      lightCharacter(actor.sprite, night);
+      actor.label
+        ?.setPosition(pos.x, pos.y - 84)
+        .setDepth(depth + 1)
+        .setAlpha(actor.model.alpha);
+      contactShadow(this.props, pos.x, pos.y, 1, actor.model.alpha);
+      if (
+        actor.model !== this.player &&
+        'reaction' in actor.model &&
+        actor.model.reaction !== 'calm'
+      ) {
+        actor.label?.setText(
+          (CHARACTERS[actor.id as CharacterId]?.name ?? RESIDENTS[actor.id]?.name ?? actor.id) +
+            ' · ' +
+            (actor.model.reaction === 'returning' ? 'Returning' : 'Keeping clear'),
+        );
+      } else
+        actor.label?.setText(
+          CHARACTERS[actor.id as CharacterId]?.name ?? RESIDENTS[actor.id]?.name ?? actor.id,
+        );
+    }
+    this.combat.snapshot.actors.slice(1).forEach((a, i) => {
+      const pos = cityProject(a, this.angle);
+      setDirectionalArt(this.partners[i], a.id, orbitFacing(a.facing, this.angle), a.pose);
+      lightCharacter(this.partners[i], night);
+      this.partners[i]
+        .setPosition(pos.x, pos.y)
+        .setDepth(pos.y)
+        .setVisible(a.health > 0);
+    });
+    this.transport.vehicles.forEach(({ state }, i) => {
+      const at = cityProject(state, this.angle);
+      const image = this.paintedVehicles[i];
+      if (this.scene.textures.exists('premium-vehicles')) {
+        const turn =
+          ((Math.round(
+            (Math.atan2(state.heading.y, state.heading.x) + this.angle) / (Math.PI / 4),
+          ) %
+            8) +
+            8) %
+          8;
+        image
+          .setTexture('premium-vehicles', state.kind + '-' + turn)
+          .setPosition(at.x, at.y + vehicleGroundOffset(state.kind))
+          .setScale(VEHICLE_ART_SCALE[state.kind])
+          .setDepth(streetActorDepth(state, this.angle, this.solidBuildingFootprints, at.y + 1))
+          .setVisible(true);
+        lightCharacter(image, night);
+        this.vehicleArt[i].setVisible(false);
+        contactShadow(this.props, at.x, at.y, state.kind === 'keke' ? 1.4 : 2.6);
+      } else {
+        image.setVisible(false);
+        orbitVehicle(
+          this.vehicleArt[i],
+          state,
+          this.angle,
+          night,
+          this.transport.rideId === state.id,
+        );
+        this.vehicleArt[i]
+          .setDepth(streetActorDepth(state, this.angle, this.solidBuildingFootprints, at.y))
+          .setVisible(true);
+      }
+    });
+    for (const label of this.labels) {
+      const at = cityProject(label.at, this.angle, label.z);
+      label.text.setPosition(at.x, at.y).setVisible(!this.overview || label.z === 150);
+    }
+  }
+
+  private redraw(night: number): void {
+    this.sceneryCache.begin();
+    const g = this.ground.clear(),
+      p = new OrbitGeometry(g, this.angle);
+    p.tile(-100, -100, WORLD.width + 200, WORLD.height + 200, 0x99a78b);
+    p.tile(0, 0, WORLD.width, WORLD.height, 0xb1b393);
+    for (let y = 16; y < 1190; y += 23)
+      for (let x = 12; x < WORLD.width; x += 37) {
+        const seed = (x * 13 + y * 7) % 31;
+        p.tile(x, y, 3 + (seed % 8), 1, seed % 2 ? 0xa4a787 : 0xbdb696);
+      }
+    const park = namedObject(MAP, 'landmarks', 'park');
+    p.tile(park.x, park.y, park.width, park.height, 0x7d9b69);
+    p.tile(park.x + 205, park.y, 43, park.height, 0xcab99a);
+    p.tile(park.x, park.y + 131, park.width, 40, 0xcab99a);
+    for (const road of MAP.layers.roads) {
+      p.tile(road.x - 14, road.y - 14, road.width + 28, road.height + 28, 0xcec3a8);
+      p.tile(road.x, road.y, road.width, road.height, 0x465153);
+      const horizontal = road.width > road.height,
+        length = horizontal ? road.width : road.height;
+      for (let t = 7; t < length; t += 29) {
+        const seed = (t * 17) % 37,
+          u = horizontal ? road.x + t : road.x + 10 + seed,
+          v = horizontal ? road.y + 10 + seed : road.y + t;
+        p.tile(u, v, horizontal ? 15 : 2, horizontal ? 2 : 15, seed % 2 ? 0x536061 : 0x3d4c51, 0.1);
+        if (night > 0.25 && t % 3 < 1)
+          p.poly(
+            [
+              p.at(u, v, 0.2),
+              p.at(u + 18, v + 1, 0.2),
+              p.at(u + 24, v + 5, 0.2),
+              p.at(u + 3, v + 7, 0.2),
+            ],
+            0xd7ae65,
+            night * 0.17,
+          );
+      }
+      if (horizontal) {
+        p.line(p.at(road.x, road.y - 7), p.at(road.x + road.width, road.y - 7), 0x796e59, 1, 0.5);
+      } else
+        p.line(p.at(road.x - 7, road.y), p.at(road.x - 7, road.y + road.height), 0x796e59, 1, 0.5);
+      for (let t = 18; t < (road.width > road.height ? road.width : road.height); t += 52) {
+        if (road.width > road.height) p.tile(road.x + t, road.y + road.height / 2, 22, 3, 0xcec7a2);
+        else p.tile(road.x + road.width / 2, road.y + t, 3, 22, 0xcec7a2);
+      }
+    }
+    const water = namedObject(MAP, 'landmarks', 'water');
+    p.tile(water.x, water.y, water.width, water.height, 0x437e84);
+    p.tile(water.x, water.y - 16, water.width, 16, 0xccb98c);
+    for (let y = water.y + 20; y < water.y + water.height; y += 33)
+      for (let x = 10; x < WORLD.width; x += 65) p.tile(x, y, 24, 2, 0x78a9a7);
+    for (const b of MAP.layers.buildings) {
+      p.poly(
+        [
+          p.at(b.x, b.y),
+          p.at(b.x + b.width, b.y),
+          p.at(b.x + b.width + 36, b.y + b.height + 24),
+          p.at(b.x + 25, b.y + b.height + 24),
+        ],
+        0x16393c,
+        0.13,
+      );
+      p.tile(b.x - 9, b.y - 9, b.width + 18, b.height + 18, 0xbba982);
+      for (let t = 0; t < b.width; t += 28)
+        p.line(
+          p.at(b.x + t, b.y + b.height + 1),
+          p.at(b.x + t, b.y + b.height + 9),
+          0x796f5a,
+          1,
+          0.5,
+        );
+    }
+    // Colliders are not scenery: never paint water/tree hitboxes over their artwork.
+    const recovery = MAP.layers.collisions.find((b) => b.name === 'recovery-vehicle-solid');
+    if (recovery)
+      p.box(recovery.x, recovery.y, recovery.width, recovery.height, 20, 0x81969a, 0xa8b5b4);
+    this.buildings.forEach((g, i) => {
+      const b = MAP.layers.buildings[i];
+      const design = buildingDesign(b);
+      drawDiverseBuilding(g, this.angle, { ...b, kit: design.id }, night);
+      const corners = [
+        p.at(b.x, b.y),
+        p.at(b.x + b.width, b.y),
+        p.at(b.x + b.width, b.y + b.height),
+        p.at(b.x, b.y + b.height),
+      ];
+      g.setDepth(Math.max(...corners.map((p) => p.y)));
+      g.setVisible(true);
+      this.paintedBuildings[i].setVisible(false);
+    });
+    drawDiverseBuilding(this.gymArt, this.angle, { ...GYM.exterior, kit: 'gym' }, night);
+    // Static decorative geometry is rebuilt only on yaw or lighting changes.
+    this.lights.clear();
+    const l = new OrbitGeometry(this.lights, this.angle);
+    for (const [i, tree] of MAP.layers.trees.entries()) {
+      const a = p.at(tree.x, tree.y),
+        r = numericProperty(tree, 'radius');
+      g.fillStyle(0x334c38, 0.18).fillEllipse(a.x + 9, a.y + 3, r * 2.1, r);
+      const treeG = this.treeArt[i].clear().setDepth(a.y);
+      drawPremiumTree(treeG, a.x, a.y, r, night, 1, i % 3 === 0);
+      this.sceneryCache.bake(treeG, {
+        x: a.x - r * 2 - 8,
+        y: a.y - 100 - r,
+        width: r * 4 + 16,
+        height: 110 + r * 2,
+      });
+    }
+    for (const bench of MAP.layers.benches)
+      l.box(bench.x - 24, bench.y - 3, 48, 12, 10, 0x977c53, 0xb69c6d);
+    const fountain = namedObject(MAP, 'landmarks', 'fountain'),
+      f = p.at(fountain.x, fountain.y);
+    g.fillStyle(0xccc6ad)
+      .fillEllipse(f.x, f.y, 75, 38)
+      .fillStyle(0x55979a)
+      .fillEllipse(f.x, f.y - 3, 52, 26);
+    for (const stop of TRANSPORT_STOPS) {
+      l.line(l.at(stop.curb.x, stop.curb.y), l.at(stop.curb.x, stop.curb.y, 48), 0x536561, 3);
+      l.box(stop.curb.x - 10, stop.curb.y - 3, 20, 6, 12, 0xd8b25d, 0xd8b25d, 45);
+    }
+    l.box(NOTICE.x - 20, NOTICE.y - 15, 40, 12, 32, 0x81684a, 0xb69b6b);
+    this.lights.setDepth(8400);
+    for (const lamp of MAP.layers.lamps) {
+      const a = l.at(lamp.x, lamp.y),
+        b = l.at(lamp.x, lamp.y, 76);
+      l.line(a, b, 0x405653, 3);
+      this.lights.fillStyle(night > 0.2 ? 0xffd181 : 0xd8c9a3).fillCircle(b.x, b.y, 4);
+      if (night > 0.1) {
+        this.lights
+          .fillStyle(0xffd081, night * 0.12)
+          .fillEllipse(a.x, a.y, 125, 60)
+          .fillStyle(0xffd081, night * 0.1)
+          .fillCircle(b.x, b.y, 18);
+        this.lights
+          .fillStyle(0xffdca0, night * 0.07)
+          .fillEllipse(a.x, a.y, 165, 78)
+          .fillCircle(b.x, b.y, 28);
+      }
+    }
+    // Night tint covers scenery/actors, warm lamp pools remain legible.
+    this.camera.setBackgroundColor(night > 0.4 ? 0x253d48 : 0x9cae9c);
+    this.groundShade
+      .clear()
+      .fillStyle(0x10284b, night * 0.4)
+      .fillRect(300, 100, 4600, 3400);
+    const corners = [
+      { x: 0, y: 0 },
+      { x: WORLD.width, y: 0 },
+      { x: WORLD.width, y: WORLD.height },
+      { x: 0, y: WORLD.height },
+    ].map((point) => cityProject(point, this.angle));
+    const left = Math.min(...corners.map((p) => p.x)) - 128,
+      top = Math.min(...corners.map((p) => p.y)) - 128;
+    this.sceneryCache.bake(g, {
+      x: left,
+      y: top,
+      width: Math.max(...corners.map((p) => p.x)) - left + 128,
+      height: Math.max(...corners.map((p) => p.y)) - top + 128,
+    });
+    this.sceneryCache.end();
+  }
+  get telemetry(): string {
+    return JSON.stringify({
+      angle: Math.round((this.angle * 180) / Math.PI),
+      overview: this.overview,
+      zoom: this.camera.zoom,
+      vehicles: this.transport.vehicles.map(({ state }) => ({
+        id: state.id,
+        heading: state.heading,
+      })),
+      frames: this.actors.map((a) => ({ id: a.id, frame: a.sprite.frame.name })),
+      selectableActors: this.actors
+        .filter((a) => a.model !== this.player)
+        .map((a) => {
+          const p = {
+            x: (a.sprite.x - this.camera.worldView.x) * this.camera.zoom + this.camera.x,
+            y: (a.sprite.y - 30 - this.camera.worldView.y) * this.camera.zoom + this.camera.y,
+          };
+          return { id: a.id, x: p.x, y: p.y };
+        }),
+      buildingCount: this.buildings.length,
+      sceneryTiles: this.sceneryCache.count,
+      sceneryRevision: this.sceneryCache.revision,
+      paintedBuildings: this.paintedBuildings
+        .filter((b) => b.visible)
+        .map((b) => ({ atlas: b.texture.key, frame: b.frame.name })),
+      paintedVehicles: this.paintedVehicles.filter((v) => v.visible).map((v) => v.frame.name),
+    });
+  }
+  pickNpc(x: number, y: number): string | null {
+    if (!this.camera.visible || this.paused) return null;
+    const point = this.camera.getWorldPoint(x, y);
+    return (
+      [...this.actors]
+        .sort((a, b) => b.sprite.depth - a.sprite.depth)
+        .find(
+          (a) =>
+            a.model !== this.player &&
+            a.sprite.visible &&
+            a.sprite.getBounds().contains(point.x, point.y),
+        )?.id ?? null
+    );
+  }
+  screenPoint(x: number, y: number): Phaser.Math.Vector2 | null {
+    return this.camera.visible && !this.paused ? this.camera.getWorldPoint(x, y) : null;
+  }
+  groundVisible(at: { x: number; y: number }, margin = 0): boolean {
+    const point = cityProject(at, this.angle);
+    const view = this.camera.worldView;
+    if (!view.width || !view.height) return true;
+    return (
+      point.x >= view.x - margin &&
+      point.x <= view.right + margin &&
+      point.y >= view.y - margin &&
+      point.y <= view.bottom + margin
+    );
+  }
+  destroy(): void {
+    delete document.body.dataset.cityView;
+    this.controller.abort();
+    this.scene.game.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
+    this.controls.hidden = true;
+    this.owned.forEach((o) => o.destroy());
+    this.scene.cameras.remove(this.camera);
+  }
+}

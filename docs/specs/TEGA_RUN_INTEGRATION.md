@@ -1,0 +1,3 @@
+# Dedicated running integration
+
+Accepted 2026-10-15: use all six approved run phases in all eight directions during Shift/phone Run, retaining eight-phase walking and idle. Integrate street, rotated city, interiors and combat/replay snapshots; preserve collision/speeds, action precedence, pause/reduced motion and saves. Keep original PNGs and existing reference URLs. Update comparison/reference labels. Verify six-phase boundaries and metadata, actual keyboard/phone walk/run/idle, all camera yaws, room run and combat lifecycle; build/lint/format and documentation. No new artwork, dependencies or engine change.

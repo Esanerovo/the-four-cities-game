@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "food_vendor-0-0": {
+      "frame": {
+        "x": 83,
+        "y": 14,
+        "w": 140,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 1,
+        "w": 140,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-1-0": {
+      "frame": {
+        "x": 332,
+        "y": 14,
+        "w": 147,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 1,
+        "w": 147,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-2-0": {
+      "frame": {
+        "x": 558,
+        "y": 14,
+        "w": 137,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 1,
+        "w": 137,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-3-0": {
+      "frame": {
+        "x": 757,
+        "y": 14,
+        "w": 136,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 3,
+        "w": 136,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-4-0": {
+      "frame": {
+        "x": 971,
+        "y": 13,
+        "w": 129,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 3,
+        "w": 129,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-5-0": {
+      "frame": {
+        "x": 1187,
+        "y": 14,
+        "w": 142,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 3,
+        "w": 142,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-6-0": {
+      "frame": {
+        "x": 1397,
+        "y": 13,
+        "w": 135,
+        "h": 283
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 0,
+        "w": 135,
+        "h": 283
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-7-0": {
+      "frame": {
+        "x": 1605,
+        "y": 14,
+        "w": 132,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 1,
+        "w": 132,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-0-1": {
+      "frame": {
+        "x": 74,
+        "y": 310,
+        "w": 151,
+        "h": 276
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 7,
+        "w": 151,
+        "h": 276
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-1-1": {
+      "frame": {
+        "x": 327,
+        "y": 311,
+        "w": 152,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 152,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-2-1": {
+      "frame": {
+        "x": 536,
+        "y": 310,
+        "w": 156,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 9,
+        "w": 156,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-3-1": {
+      "frame": {
+        "x": 740,
+        "y": 311,
+        "w": 154,
+        "h": 272
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 11,
+        "w": 154,
+        "h": 272
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-4-1": {
+      "frame": {
+        "x": 966,
+        "y": 311,
+        "w": 136,
+        "h": 277
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 6,
+        "w": 136,
+        "h": 277
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-5-1": {
+      "frame": {
+        "x": 1187,
+        "y": 311,
+        "w": 147,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 147,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-6-1": {
+      "frame": {
+        "x": 1397,
+        "y": 310,
+        "w": 144,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 144,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-7-1": {
+      "frame": {
+        "x": 1597,
+        "y": 313,
+        "w": 145,
+        "h": 273
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 10,
+        "w": 145,
+        "h": 273
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-0-2": {
+      "frame": {
+        "x": 84,
+        "y": 600,
+        "w": 143,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 9,
+        "w": 143,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-1-2": {
+      "frame": {
+        "x": 325,
+        "y": 601,
+        "w": 148,
+        "h": 271
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 12,
+        "w": 148,
+        "h": 271
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-2-2": {
+      "frame": {
+        "x": 541,
+        "y": 600,
+        "w": 159,
+        "h": 271
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 12,
+        "w": 159,
+        "h": 271
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-3-2": {
+      "frame": {
+        "x": 747,
+        "y": 602,
+        "w": 145,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 9,
+        "w": 145,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-4-2": {
+      "frame": {
+        "x": 971,
+        "y": 601,
+        "w": 135,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 135,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-5-2": {
+      "frame": {
+        "x": 1187,
+        "y": 601,
+        "w": 153,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 153,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-6-2": {
+      "frame": {
+        "x": 1392,
+        "y": 600,
+        "w": 151,
+        "h": 273
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 10,
+        "w": 151,
+        "h": 273
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    },
+    "food_vendor-7-2": {
+      "frame": {
+        "x": 1601,
+        "y": 602,
+        "w": 140,
+        "h": 271
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 12,
+        "w": 140,
+        "h": 271
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 283
+      }
+    }
+  },
+  "meta": {
+    "image": "food_vendor.png",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "scale": "1"
+  }
+}

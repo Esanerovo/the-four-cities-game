@@ -1,0 +1,18 @@
+node_modules
+dist
+package-lock.json
+artifacts
+docs/SOURCE_REFERENCE.md
+
+# Compact geographic derivative is generated reproducibly by the OSM importer.
+public/assets/world/warri.json
+public/assets/world/effurun.json
+maps/effurun/buildings-source.json
+
+# Retained geographic source and reproducible generated proposal drawing.
+art/effurun-map-proposal/effurun-roads-source.json
+art/effurun-map-proposal/effurun-story-layout.svg
+
+art/effurun-map-proposal/effurun-story-layout-v2.svg
+
+maps/effurun/effurun-archived.json

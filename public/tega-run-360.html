@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tega — 360 running reference</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #122c26;
+        color: #f3e4bf;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1020px;
+        padding: 20px;
+        margin: auto;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 38px);
+        margin: 8px 0;
+      }
+      p {
+        color: #c3d0c2;
+      }
+      nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 18px 0;
+      }
+      button,
+      select {
+        min-height: 44px;
+        padding: 8px 14px;
+        font: inherit;
+        background: #355447;
+        border: 1px solid #94a17c;
+        border-radius: 8px;
+        color: #fae9c4;
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      a {
+        color: #f4ce77;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        border: 1px solid #647c60;
+        border-radius: 12px;
+        background: #203d32;
+      }
+      small {
+        display: block;
+        margin-top: 16px;
+        color: #b6c7b7;
+      }
+      input {
+        max-width: 130px;
+      }
+      #status[role='alert'] {
+        color: #ffbeaa;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tega · 360° running reference</h1>
+      <p>Front, sides and back moving together. Eight directions around the main character.</p>
+      <nav>
+        <button id="play" type="button" aria-pressed="false">Pause</button
+        ><label
+          >Playback<select id="speed">
+            <option value="1">Normal</option>
+            <option value="0.5">Half speed</option>
+            <option value="0.25">Quarter speed</option>
+          </select></label
+        ><label>Step<input id="phase" type="range" min="0" max="5" step="1" value="0" /></label
+        ><a href="/">Play game</a>
+      </nav>
+      <p id="status" role="status">Loading Tega…</p>
+      <canvas
+        id="board"
+        aria-label="Tega running from eight directions, front through rear and back to front-left"
+      ></canvas>
+      <small
+        >Six running phases per direction: landing, compression, knee drive and airborne stride.
+        Eight 2D views around Tega. This running cycle is integrated into gameplay.</small
+      >
+    </main>
+    <script type="module">
+      import { loadTegaRun } from './run-reference-art.js';
+      (() => {
+        const canvas = document.getElementById('board'),
+          ctx = canvas.getContext('2d'),
+          play = document.getElementById('play'),
+          speed = document.getElementById('speed'),
+          phase = document.getElementById('phase'),
+          status = document.getElementById('status');
+        const labels = [
+          'Front · 0°',
+          'Front right · 45°',
+          'Right · 90°',
+          'Back right · 135°',
+          'Back · 180°',
+          'Back left · 225°',
+          'Left · 270°',
+          'Front left · 315°',
+        ];
+        let sheets = null,
+          time = 0,
+          last = 0,
+          paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function sync() {
+          play.textContent = paused ? 'Play' : 'Pause';
+          play.setAttribute('aria-pressed', String(paused));
+        }
+        sync();
+        play.addEventListener('click', () => {
+          paused = !paused;
+          sync();
+        });
+        phase.addEventListener('input', () => {
+          paused = true;
+          time = Number(phase.value) * 80;
+          sync();
+          draw();
+        });
+        function draw() {
+          const width = Math.round(canvas.getBoundingClientRect().width),
+            cols = width < 620 ? 2 : 4,
+            rows = 8 / cols,
+            cellWidth = width / cols,
+            cellHeight = width < 620 ? 250 : 290,
+            height = 60 + rows * cellHeight + 35,
+            ratio = Math.min(devicePixelRatio || 1, 2);
+          canvas.style.height = height + 'px';
+          if (canvas.width !== width * ratio || canvas.height !== height * ratio) {
+            canvas.width = width * ratio;
+            canvas.height = height * ratio;
+          }
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+          ctx.fillStyle = '#203d32';
+          ctx.fillRect(0, 0, width, height);
+          ctx.fillStyle = '#eed9a9';
+          ctx.font = 'bold 19px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('TEGA — RUN / EIGHT DIRECTIONS', width / 2, 33, width - 24);
+          if (!sheets) return;
+          const pose = Math.floor(time / 80) % 6;
+          for (let direction = 0; direction < 8; direction++) {
+            const x = (direction % cols) * cellWidth,
+              y = 60 + Math.floor(direction / cols) * cellHeight,
+              baseline = y + cellHeight - 35;
+            ctx.strokeStyle = '#4d6b51';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 7, y + 5, cellWidth - 14, cellHeight - 12);
+            ctx.fillStyle = '#f1e0b8';
+            ctx.font = '14px system-ui';
+            ctx.fillText(labels[direction], x + cellWidth / 2, y + 30);
+            ctx.fillStyle = '#a8b5a0';
+            ctx.beginPath();
+            ctx.ellipse(x + cellWidth / 2, baseline, cellWidth * 0.33, 17, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#64826b';
+            const shift = (time * 0.18) % 64.8;
+            for (let i = -2; i < 5; i++) {
+              const gx = x + cellWidth / 2 - 55 + i * 22 - shift;
+              ctx.beginPath();
+              ctx.moveTo(gx, baseline + 5);
+              ctx.lineTo(gx + 25, baseline + 13);
+              ctx.stroke();
+            }
+            const sheet = sheets[Math.floor(direction / 4)],
+              item = sheet.data.frames['tega-run-' + direction + '-' + pose],
+              f = item.frame,
+              s = item.sourceSize,
+              t = item.spriteSourceSize,
+              scale = Math.min((cellHeight - 85) / s.h, (cellWidth - 22) / (s.w * 0.65)),
+              left = x + cellWidth / 2 - (s.w * scale) / 2,
+              top = baseline - s.h * scale;
+            ctx.drawImage(
+              sheet.image,
+              f.x,
+              f.y,
+              f.w,
+              f.h,
+              left + t.x * scale,
+              top + t.y * scale,
+              f.w * scale,
+              f.h * scale,
+            );
+          }
+          ctx.fillStyle = '#c9d4bd';
+          ctx.font = '12px system-ui';
+          ctx.fillText(
+            'Six run phases • landing / compression / flight • 480 ms cycle',
+            width / 2,
+            height - 10,
+            width - 20,
+          );
+          canvas.dataset.pose = String(pose);
+          canvas.dataset.time = String(Math.round(time));
+        }
+        async function load() {
+          try {
+            sheets = await loadTegaRun();
+            status.textContent = 'Ready · all eight directions';
+            draw();
+          } catch (error) {
+            status.setAttribute('role', 'alert');
+            status.textContent =
+              'Could not load the reference. Start the game server and refresh. ' + error.message;
+          }
+        }
+        function tick(now) {
+          const delta = last ? Math.min(100, now - last) : 0;
+          last = now;
+          if (!paused && sheets) {
+            time += delta * Number(speed.value);
+            phase.value = String(Math.floor(time / 80) % 6);
+          }
+          draw();
+          requestAnimationFrame(tick);
+        }
+        document.addEventListener('visibilitychange', () => {
+          last = 0;
+        });
+        load();
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

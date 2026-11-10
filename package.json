@@ -1,0 +1,45 @@
+{
+  "name": "harborline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "dev:mobile": "vite --host 0.0.0.0 --port 5173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "preview:mobile": "vite preview --host 0.0.0.0 --port 4173 --strictPort",
+    "test": "node --test tests/*.test.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:browser": "node tests/browser.smoke.mjs",
+    "test:mobile": "node tests/mobile.smoke.mjs",
+    "source:reference": "node scripts/source-reference.mjs",
+    "test:presentation": "node tests/presentation.smoke.mjs",
+    "test:chapter": "node tests/chapter.smoke.mjs",
+    "test:campaign": "node tests/warriCampaignJourney.smoke.mjs",
+    "test:npc": "node tests/npc.smoke.mjs",
+    "test:story-ui": "node tests/story-ui.smoke.mjs",
+    "test:touch-story": "node tests/touch-story.smoke.mjs",
+    "test:storage-ui": "node tests/storage-ui.smoke.mjs",
+    "test:isometric": "node tests/isometric.smoke.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.2",
+    "eslint": "10.12.0",
+    "playwright": "1.64.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.1",
+    "vite": "8.3.4"
+  }
+}

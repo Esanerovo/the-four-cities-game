@@ -1,0 +1,140 @@
+import { bindButtonPress } from './buttonPress';
+
+function required<T extends HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Missing touch control: ${id}`);
+  return element as T;
+}
+
+/** Pointer capture keeps a drag working outside the stick, including a second finger on Run. */
+export class TouchControls {
+  readonly available =
+    window.matchMedia('(pointer: coarse), (max-width: 760px)').matches ||
+    navigator.maxTouchPoints > 0;
+  x = 0;
+  y = 0;
+  running = false;
+  private pointer: number | null = null;
+  private paused = true;
+  private zone = required('thumbstick');
+  private knob = required('stick-knob');
+  private run = required<HTMLButtonElement>('touch-run');
+  private interact = required<HTMLButtonElement>('touch-interact');
+  private attack = required<HTMLButtonElement>('touch-attack');
+  private guard = required<HTMLButtonElement>('touch-guard');
+  private dodge = required<HTMLButtonElement>('touch-dodge');
+  private lock = required<HTMLButtonElement>('touch-lock');
+  private controls = required('touch-controls');
+  private listeners = new AbortController();
+
+  constructor(
+    onInteract: () => void,
+    onAttack: () => void,
+    onGuard: () => void,
+    onDodge: () => void,
+    onLock: () => void,
+  ) {
+    document.body.dataset.touch = String(this.available);
+    const options = { signal: this.listeners.signal };
+    this.zone.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (this.paused || this.pointer !== null) return;
+        event.preventDefault();
+        this.pointer = event.pointerId;
+        this.zone.setPointerCapture(event.pointerId);
+        this.update(event);
+      },
+      options,
+    );
+    this.zone.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerId === this.pointer) this.update(event);
+      },
+      options,
+    );
+    const release = (event: PointerEvent) => {
+      if (event.pointerId === this.pointer) this.reset();
+    };
+    this.zone.addEventListener('pointerup', release, options);
+    this.zone.addEventListener('pointercancel', release, options);
+    this.zone.addEventListener('lostpointercapture', release, options);
+    bindButtonPress(
+      this.run,
+      () => {
+        if (this.paused) return;
+        this.running = !this.running;
+        this.run.setAttribute('aria-pressed', String(this.running));
+      },
+      this.listeners.signal,
+    );
+    bindButtonPress(this.interact, onInteract, this.listeners.signal);
+    bindButtonPress(this.attack, onAttack, this.listeners.signal);
+    bindButtonPress(this.guard, onGuard, this.listeners.signal);
+    bindButtonPress(this.dodge, onDodge, this.listeners.signal);
+    bindButtonPress(this.lock, onLock, this.listeners.signal);
+    window.addEventListener('resize', () => this.reset(), options);
+  }
+
+  get active(): boolean {
+    return this.pointer !== null;
+  }
+
+  private update(event: PointerEvent): void {
+    const rect = this.zone.getBoundingClientRect();
+    const radius = Math.min(rect.width, rect.height) * 0.3;
+    const screenX = event.clientX - rect.left - rect.width / 2;
+    const screenY = event.clientY - rect.top - rect.height / 2;
+    const sideways = document.body.classList.contains('virtual-landscape');
+    const dx = sideways ? screenY : screenX;
+    const dy = sideways ? -screenX : screenY;
+    const distance = Math.hypot(dx, dy);
+    const scale = distance > radius ? radius / distance : 1;
+    this.x = (dx * scale) / radius;
+    this.y = (dy * scale) / radius;
+    this.knob.style.transform = `translate(${dx * scale}px, ${dy * scale}px)`;
+  }
+
+  reset(): void {
+    const pointer = this.pointer;
+    this.pointer = null;
+    this.x = 0;
+    this.y = 0;
+    this.knob.style.transform = 'translate(0, 0)';
+    if (pointer !== null && this.zone.hasPointerCapture(pointer))
+      this.zone.releasePointerCapture(pointer);
+  }
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    this.controls.hidden = paused;
+    this.run.disabled = paused;
+    this.reset();
+    if (paused) {
+      this.running = false;
+      this.run.setAttribute('aria-pressed', 'false');
+      this.interact.disabled = true;
+    }
+  }
+
+  setInteraction(near: boolean): void {
+    this.interact.disabled = !near || this.paused;
+  }
+
+  setCombat(active: boolean, guarding: boolean): void {
+    this.run.hidden = active;
+    this.interact.textContent = active ? 'End fight' : 'Interact';
+    this.attack.hidden = this.guard.hidden = !active;
+    this.dodge.hidden = this.lock.hidden = !active;
+    this.dodge.disabled = this.lock.disabled = this.paused || !active;
+    this.attack.disabled = this.guard.disabled = this.paused || !active;
+    this.guard.setAttribute('aria-pressed', String(guarding));
+    this.controls.classList.toggle('in-combat', active);
+  }
+
+  destroy(): void {
+    this.reset();
+    this.listeners.abort();
+  }
+}

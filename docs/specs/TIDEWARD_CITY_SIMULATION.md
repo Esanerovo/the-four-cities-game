@@ -1,0 +1,5 @@
+# Tideward city simulation — 2026-10-19
+
+Accepted request: populate the expanded playable city with recognizable churches, mosques, hospitals, clubs, police stations, and an airport, plus people and activities appropriate to each place, and supply original visual references.
+
+Acceptance: six distinct activity venues sit along the continuous Tideward district streets with collision and reachable doors. Each venue has a purpose-specific facade/courtyard, staffed enterable room, contextual interaction and available daily-life activity. Ambient population changes by Nigerian local time, including evening club activity, and freezes on pause. Transport stops remain useful and the free walking/minibus fallback remains. Player can inspect a city guide to find each venue. The original chapter, Meridian follow-up, saves, combat, mobile landscape controls and hidden health/energy meters stay intact. Reference artwork is original concept art and clearly identified as such. Keep no dependency/backend changes. Verify pure placement/scheduling rules, build, browser startup, at least one venue entry and mobile layout.

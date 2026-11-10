@@ -1,0 +1,7 @@
+# Continuous Tideward expansion — 2026-10-17
+
+Accepted: implement the expanded-city/story references. Preserve the original 1920×1440 core, original chapter/save schema, combat, interiors and mobile controls. Add six fictional surrounding districts on continuous walkable streets, bounded nearby scenery/crowds, eight-view art and WAT lighting. No Effurun mode or health/energy indicators.
+
+Acceptance: a city route guide reachable on phones and desktop; distinct free blue-white minibus, western keke and eastern taxi services with visible moving vehicles, stopped boarding, destination selection, safe exits, pause and cancellation; walks remain possible. Follow-up unlocks after Chapter 1, branches on the chosen ally, requires physical staffed equipment at six outer venues, records sourced evidence, offers a consensual resident interview and a checked driver lead, then returns to the original chosen ally. Original clues are not duplicated. Separate validated progress/location save preserves corrupt/future data, safely abandons partial rides, and clears on New game. Original named cast remains unique. New interiors reuse role-appropriate existing room kits with authored equipment and generic staff.
+
+Verify pure gates/save/transport geometry, strict build/lint/format, original chapter and relevant mobile/combat regressions, actual follow-up travel/equipment/reload/reset in a browser, screenshots and bounded rendering. Report physical-phone and visual limitations honestly. No dependencies or online services.

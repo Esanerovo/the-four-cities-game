@@ -1,0 +1,332 @@
+{
+  "frames": {
+    "tega-walk-6-0": {
+      "frame": {
+        "x": 43,
+        "y": 16,
+        "w": 237,
+        "h": 357
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 142,
+        "y": 2,
+        "w": 237,
+        "h": 357
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-6-1": {
+      "frame": {
+        "x": 333,
+        "y": 15,
+        "w": 192,
+        "h": 353
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 177,
+        "y": 6,
+        "w": 192,
+        "h": 353
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-6-2": {
+      "frame": {
+        "x": 584,
+        "y": 16,
+        "w": 178,
+        "h": 356
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 3,
+        "w": 178,
+        "h": 356
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-6-3": {
+      "frame": {
+        "x": 798,
+        "y": 16,
+        "w": 201,
+        "h": 357
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 135,
+        "y": 2,
+        "w": 201,
+        "h": 357
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-6-4": {
+      "frame": {
+        "x": 1045,
+        "y": 16,
+        "w": 239,
+        "h": 356
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 135,
+        "y": 3,
+        "w": 239,
+        "h": 356
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-6-5": {
+      "frame": {
+        "x": 1338,
+        "y": 13,
+        "w": 191,
+        "h": 356
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 174,
+        "y": 3,
+        "w": 191,
+        "h": 356
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-6-6": {
+      "frame": {
+        "x": 1591,
+        "y": 15,
+        "w": 177,
+        "h": 356
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 171,
+        "y": 3,
+        "w": 177,
+        "h": 356
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-6-7": {
+      "frame": {
+        "x": 1809,
+        "y": 15,
+        "w": 212,
+        "h": 357
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 138,
+        "y": 2,
+        "w": 212,
+        "h": 357
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-0": {
+      "frame": {
+        "x": 62,
+        "y": 389,
+        "w": 185,
+        "h": 359
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 153,
+        "y": 0,
+        "w": 185,
+        "h": 359
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-1": {
+      "frame": {
+        "x": 319,
+        "y": 389,
+        "w": 173,
+        "h": 354
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 157,
+        "y": 5,
+        "w": 173,
+        "h": 354
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-2": {
+      "frame": {
+        "x": 576,
+        "y": 389,
+        "w": 165,
+        "h": 355
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 159,
+        "y": 4,
+        "w": 165,
+        "h": 355
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-3": {
+      "frame": {
+        "x": 812,
+        "y": 389,
+        "w": 185,
+        "h": 359
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 149,
+        "y": 0,
+        "w": 185,
+        "h": 359
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-4": {
+      "frame": {
+        "x": 1069,
+        "y": 389,
+        "w": 181,
+        "h": 358
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 153,
+        "y": 1,
+        "w": 181,
+        "h": 358
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-5": {
+      "frame": {
+        "x": 1329,
+        "y": 389,
+        "w": 175,
+        "h": 354
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 156,
+        "y": 5,
+        "w": 175,
+        "h": 354
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-6": {
+      "frame": {
+        "x": 1579,
+        "y": 389,
+        "w": 175,
+        "h": 353
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 154,
+        "y": 6,
+        "w": 175,
+        "h": 353
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    },
+    "tega-walk-7-7": {
+      "frame": {
+        "x": 1830,
+        "y": 389,
+        "w": 176,
+        "h": 358
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 150,
+        "y": 1,
+        "w": 176,
+        "h": 358
+      },
+      "sourceSize": {
+        "w": 478,
+        "h": 359
+      }
+    }
+  },
+  "meta": {
+    "image": "tega-3.png",
+    "size": {
+      "w": 2048,
+      "h": 768
+    },
+    "scale": "1"
+  }
+}

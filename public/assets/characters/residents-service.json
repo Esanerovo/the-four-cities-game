@@ -1,0 +1,317 @@
+{
+  "frames": {
+    "arcade_attendant-0": {
+      "frame": {
+        "x": 43,
+        "y": 178,
+        "w": 136,
+        "h": 337
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 337
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 337
+      }
+    },
+    "arcade_attendant-1": {
+      "frame": {
+        "x": 234,
+        "y": 175,
+        "w": 158,
+        "h": 339
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 158,
+        "h": 339
+      },
+      "sourceSize": {
+        "w": 158,
+        "h": 339
+      }
+    },
+    "arcade_attendant-2": {
+      "frame": {
+        "x": 435,
+        "y": 177,
+        "w": 161,
+        "h": 339
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 161,
+        "h": 339
+      },
+      "sourceSize": {
+        "w": 161,
+        "h": 339
+      }
+    },
+    "arcade_attendant-3": {
+      "frame": {
+        "x": 633,
+        "y": 182,
+        "w": 160,
+        "h": 337
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 337
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 337
+      }
+    },
+    "arcade_attendant-4": {
+      "frame": {
+        "x": 838,
+        "y": 180,
+        "w": 162,
+        "h": 336
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 162,
+        "h": 336
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 336
+      }
+    },
+    "receiving_clerk-0": {
+      "frame": {
+        "x": 16,
+        "y": 638,
+        "w": 172,
+        "h": 385
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 172,
+        "h": 385
+      },
+      "sourceSize": {
+        "w": 172,
+        "h": 385
+      }
+    },
+    "receiving_clerk-1": {
+      "frame": {
+        "x": 214,
+        "y": 637,
+        "w": 199,
+        "h": 386
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 199,
+        "h": 386
+      },
+      "sourceSize": {
+        "w": 199,
+        "h": 386
+      }
+    },
+    "receiving_clerk-2": {
+      "frame": {
+        "x": 431,
+        "y": 637,
+        "w": 187,
+        "h": 386
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 187,
+        "h": 386
+      },
+      "sourceSize": {
+        "w": 187,
+        "h": 386
+      }
+    },
+    "receiving_clerk-3": {
+      "frame": {
+        "x": 640,
+        "y": 637,
+        "w": 197,
+        "h": 386
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 197,
+        "h": 386
+      },
+      "sourceSize": {
+        "w": 197,
+        "h": 386
+      }
+    },
+    "receiving_clerk-4": {
+      "frame": {
+        "x": 846,
+        "y": 639,
+        "w": 173,
+        "h": 385
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 173,
+        "h": 385
+      },
+      "sourceSize": {
+        "w": 173,
+        "h": 385
+      }
+    },
+    "food_vendor-0": {
+      "frame": {
+        "x": 14,
+        "y": 1133,
+        "w": 179,
+        "h": 327
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 179,
+        "h": 327
+      },
+      "sourceSize": {
+        "w": 179,
+        "h": 327
+      }
+    },
+    "food_vendor-1": {
+      "frame": {
+        "x": 215,
+        "y": 1132,
+        "w": 197,
+        "h": 323
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 197,
+        "h": 323
+      },
+      "sourceSize": {
+        "w": 197,
+        "h": 323
+      }
+    },
+    "food_vendor-2": {
+      "frame": {
+        "x": 426,
+        "y": 1130,
+        "w": 189,
+        "h": 323
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 189,
+        "h": 323
+      },
+      "sourceSize": {
+        "w": 189,
+        "h": 323
+      }
+    },
+    "food_vendor-3": {
+      "frame": {
+        "x": 637,
+        "y": 1131,
+        "w": 185,
+        "h": 324
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 185,
+        "h": 324
+      },
+      "sourceSize": {
+        "w": 185,
+        "h": 324
+      }
+    },
+    "food_vendor-4": {
+      "frame": {
+        "x": 839,
+        "y": 1135,
+        "w": 180,
+        "h": 320
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 180,
+        "h": 320
+      },
+      "sourceSize": {
+        "w": 180,
+        "h": 320
+      }
+    }
+  },
+  "meta": {
+    "image": "residents-service.png",
+    "size": {
+      "w": 1024,
+      "h": 1536
+    },
+    "scale": "1"
+  },
+  "characterHeights": {
+    "arcade_attendant": 337,
+    "receiving_clerk": 385,
+    "food_vendor": 327
+  }
+}

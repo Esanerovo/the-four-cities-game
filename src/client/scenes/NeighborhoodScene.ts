@@ -1,0 +1,891 @@
+import { IsometricView } from '../presentation/IsometricView';
+import { TransportWorld } from '../systems/TransportWorld';
+import { CombatWorld } from '../systems/CombatWorld';
+import { CombatCamera } from '../presentation/CombatCamera';
+import { CityOrbitView } from '../presentation/CityOrbitView';
+import { InteriorScene } from './InteriorScene';
+import { GymInteriorScene } from './GymInteriorScene';
+import { CityCampaignScene } from './CityCampaignScene';
+import { CityCampaignStore } from '../story/CityCampaignStore';
+import { type LaterCity } from '../../shared/story/cityCampaign';
+import { GYM, safeGymExit } from '../../shared/gymLayout';
+import { GymProgressStore } from '../../shared/gymProgress';
+import { WorldClockStore } from '../systems/WorldClockStore';
+import { nearestInteraction, type InteractionTarget } from '../../shared/interaction';
+import { MAP } from '../world/mapData';
+import { DayNightView } from '../presentation/DayNightView';
+import { project } from '../../shared/isometric';
+import { placeForTarget, RESIDENTS } from '../../shared/neighborhoodLife';
+import { preloadCharacterArt } from '../presentation/characterArt';
+import { preloadActiveSceneryArt } from '../presentation/activeSceneryArt';
+import Phaser from 'phaser';
+import { StoryWorld } from '../story/StoryWorld';
+import { StoryStore } from '../story/StoryStore';
+import { StoryPanel } from '../story/StoryPanel';
+import { currentObjective } from '../../shared/story/missions';
+import { locationById } from '../../shared/story/storyLocations';
+import { has } from '../../shared/story/state';
+import { Player } from '../entities/Player';
+import { GameUI } from '../ui';
+import { TouchControls } from '../systems/TouchControls';
+import { LifeSystem } from '../systems/LifeSystem';
+import { createNeighborhood, SPAWN, WORLD } from '../world/neighborhood';
+import { ExpandedTideward } from '../systems/ExpandedTideward';
+import {
+  EXPANDED_BOUNDS,
+  EXPANSION_SOLIDS,
+  cityVehicleGroundPosition,
+} from '../../shared/tidewardExpansion';
+import { recipient } from '../../shared/story/state';
+import {
+  buildingEntryFor,
+  safeExteriorSpawn,
+  type BuildingEntry,
+} from '../../shared/buildingEntry';
+import { groundFacing } from '../../shared/characterFacing';
+
+type Controls = Record<
+  'w' | 'a' | 's' | 'd' | 'up' | 'down' | 'left' | 'right' | 'shift',
+  Phaser.Input.Keyboard.Key
+>;
+
+export class NeighborhoodScene extends Phaser.Scene {
+  private life!: LifeSystem;
+  private player!: Player;
+  private view!: IsometricView;
+  private lighting!: DayNightView;
+  private transport!: TransportWorld;
+  private combat!: CombatWorld;
+  private combatCamera!: CombatCamera;
+  private cityView!: CityOrbitView;
+  private expanded!: ExpandedTideward;
+  private inside = false;
+  private gymInside = false;
+  private cityInside = false;
+  private cityStore = new CityCampaignStore();
+  private gymFacing: ReturnType<typeof groundFacing> = 4;
+  private gymProgress = new GymProgressStore();
+  private worldClock = new WorldClockStore(this.gymProgress.state.gymMinutes);
+  private gymReentryBlocked = false;
+  private activeEntrance: BuildingEntry | null = null;
+  private entryLockedUntil = 0;
+  private keys!: Controls;
+  private ui!: GameUI;
+  private touch!: TouchControls;
+  private storyWorld!: StoryWorld;
+  private store!: StoryStore;
+  private storyPanel!: StoryPanel;
+  private unsubscribeStory: () => void = () => {};
+  private reducedMotion = false;
+  private paused = true;
+  private lastFrozen = true;
+  private lastTelemetry = 0;
+  private lastBuildingContactAt = -Infinity;
+  private impactVisibleUntil = 0;
+  private impactNotice!: HTMLElement;
+
+  constructor() {
+    super('Neighborhood');
+  }
+
+  preload(): void {
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+      const percent = Math.floor(value * 100);
+      const progress = document.getElementById('startup-progress') as HTMLProgressElement | null;
+      if (progress) progress.value = percent;
+      const label = document.getElementById('startup-percent');
+      if (label) label.textContent = percent + '%';
+    });
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
+      const status = document.getElementById('startup-status');
+      if (status)
+        status.textContent =
+          'Some game artwork could not load. Check your connection and try again.';
+      const retry = document.getElementById('startup-retry');
+      if (retry) retry.hidden = false;
+      document.getElementById('startup')?.setAttribute('data-error', 'true');
+    });
+    preloadCharacterArt(this);
+    preloadActiveSceneryArt(this);
+  }
+
+  create(): void {
+    this.physics.world.setBounds(0, 0, WORLD.width, WORLD.height);
+    this.impactNotice = document.getElementById('building-impact')!;
+    this.impactNotice.hidden = true;
+    const obstacles = createNeighborhood(this);
+    this.player = new Player(this, SPAWN.x, SPAWN.y);
+    this.physics.add.collider(this.player, obstacles, (_player, obstacle) => {
+      if (
+        !(obstacle instanceof Phaser.GameObjects.Zone) ||
+        obstacle.getData('buildingSolid') !== true ||
+        this.paused ||
+        this.inside ||
+        this.combat?.active ||
+        this.transport?.riding ||
+        this.expanded?.riding
+      )
+        return;
+      const now = this.time.now;
+      if (now - this.lastBuildingContactAt > 180) {
+        this.impactNotice.textContent =
+          obstacle.getData('enterableBuilding') === true
+            ? 'Solid building · interact outside'
+            : 'Solid wall';
+        this.impactNotice.hidden = false;
+        this.impactVisibleUntil = now + 850;
+        this.cityView?.showWallContact();
+        if (this.touch?.available) navigator.vibrate?.(18);
+      }
+      this.lastBuildingContactAt = now;
+    });
+    this.storyWorld = new StoryWorld(this, obstacles);
+    this.store = new StoryStore();
+    this.life = new LifeSystem(() =>
+      this.inside
+        ? this.cityInside
+          ? { context: 'city', x: 0, y: 0 }
+          : this.gymInside
+            ? (this.scene.get('GymInterior') as GymInteriorScene).lifeLocation
+            : (this.scene.get('Interior') as InteriorScene).lifeLocation
+        : { context: 'street', x: this.player.x, y: this.player.y },
+    );
+    const keyboard = this.input.keyboard;
+    if (!keyboard) throw new Error('Keyboard input could not be initialized.');
+    this.keys = keyboard.addKeys({
+      w: 'W',
+      a: 'A',
+      s: 'S',
+      d: 'D',
+      up: 'UP',
+      down: 'DOWN',
+      left: 'LEFT',
+      right: 'RIGHT',
+      shift: 'SHIFT',
+    }) as Controls;
+    // Only directional arrows need browser scrolling prevention; Tab remains usable in menus.
+    keyboard.removeCapture(['W', 'A', 'S', 'D', 'SHIFT', 'E', 'ESC']);
+    const camera = this.cameras.main;
+    camera.ignore(this.children.list);
+    this.view = new IsometricView(this, this.player, this.storyWorld);
+    this.lighting = new DayNightView(this);
+    this.transport = new TransportWorld(this, this.player);
+    this.combat = new CombatWorld(this, this.player, obstacles, this.storyWorld.npcs);
+    camera.setBounds(0, 0, this.view.bounds.width, this.view.bounds.height);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reducedMotion = reducedMotion;
+    this.cityView = new CityOrbitView(
+      this,
+      this.player,
+      this.storyWorld,
+      this.transport,
+      this.combat,
+      reducedMotion,
+      () => {
+        this.touch?.reset();
+        keyboard.resetKeys();
+        this.player.setVelocity(0);
+      },
+    );
+    this.combatCamera = new CombatCamera(this, reducedMotion);
+    this.cityView.isolate();
+    this.combatCamera.bindReplay(this.combat);
+    camera.startFollow(this.view.focus, true, reducedMotion ? 1 : 0.12, reducedMotion ? 1 : 0.12);
+    const fitWorld = () =>
+      camera.setZoom(
+        Math.max(
+          1,
+          this.scale.width / this.view.bounds.width,
+          this.scale.height / this.view.bounds.height,
+        ),
+      );
+    fitWorld();
+    this.scale.on(Phaser.Scale.Events.RESIZE, fitWorld);
+    const projectedSpawn = project(SPAWN, WORLD.height);
+    camera.centerOn(projectedSpawn.x, projectedSpawn.y);
+    const interact = () => {
+      if (this.paused || this.combatCamera.replaying) return;
+      if (this.inside) {
+        if (this.cityInside && this.scene.isActive('Interior'))
+          (this.scene.get('Interior') as InteriorScene).interact();
+        else if (this.cityInside) (this.scene.get('CityCampaign') as CityCampaignScene).interact();
+        else if (this.gymInside) (this.scene.get('GymInterior') as GymInteriorScene).interact();
+        else (this.scene.get('Interior') as InteriorScene).interact();
+        return;
+      }
+      const target = this.combat.active ? this.combat.targets()[0] : this.nearestTarget();
+      if (this.combat.interact(target)) return;
+      if (this.expanded.interact(target)) return;
+      if (this.transport.interact(target)) return;
+      if (target?.id.startsWith('stop:')) {
+        this.ui.showStory(
+          'Tideward transport',
+          'Minibus, shared taxi and keke run between Quayside, Market, Freight Yard and Post House. Wait at the marked curb. Press E or tap Interact when a vehicle stops to board. During a ride, Interact requests the next stop; you will get off at the curb. Rides are free in this chapter.',
+          () => {},
+        );
+        return;
+      }
+      if (!target) return;
+      if (target.id === 'gym:door') {
+        this.enterGym();
+        return;
+      }
+      if (target.id === 'notice') this.ui.show('notice');
+      else {
+        const speaker = placeForTarget(target.id)?.staffId ?? target.id;
+        const npc = this.storyWorld.beginTalk(speaker, this.player);
+        if (RESIDENTS[target.id] || placeForTarget(target.id))
+          this.storyPanel.openLocal(
+            target.id,
+            () => npc?.endTalk(),
+            placeForTarget(target.id) ? () => this.enterBuilding(target) : undefined,
+          );
+        else this.storyPanel.open(target.id, () => npc?.endTalk());
+      }
+    };
+    this.touch = new TouchControls(
+      interact,
+      () => this.combat.attack(this.paused || this.combatCamera.replaying, this.transport.riding),
+      () =>
+        this.combat.toggleGuard(this.paused || this.combatCamera.replaying, this.transport.riding),
+      () => this.combat.dodge(this.paused || this.combatCamera.replaying, this.transport.riding),
+      () =>
+        this.combat.cycleLock(this.paused || this.combatCamera.replaying, this.transport.riding),
+    );
+    this.ui = new GameUI((paused) => {
+      this.paused = paused;
+      if (paused) {
+        this.impactNotice.hidden = true;
+        this.impactVisibleUntil = 0;
+      }
+      this.player.setVelocity(0);
+      this.combat.pause();
+      this.touch.setPaused(paused || this.combatCamera.replaying);
+      keyboard.resetKeys();
+      if (paused) this.physics.world.pause();
+      else {
+        this.physics.world.resume();
+        this.store.dispatch('begin_chapter');
+      }
+    }, this.touch.available);
+    this.life.attach(this.ui);
+    this.expanded = new ExpandedTideward(
+      this,
+      this.player,
+      this.cityView,
+      this.store,
+      this.ui,
+      this.life,
+      obstacles,
+      (target) => this.enterBuilding(target),
+      this.transport.vehicles.map(({ state }) => state),
+      this.gymProgress,
+      this.worldClock,
+      () => this.enterCity('lagos'),
+    );
+    this.storyPanel = new StoryPanel(
+      this.ui,
+      this.store,
+      () => {
+        if (this.inside) {
+          if (this.cityInside && this.scene.isActive('Interior')) this.scene.stop('Interior');
+          this.scene.stop(
+            this.cityInside ? 'CityCampaign' : this.gymInside ? 'GymInterior' : 'Interior',
+          );
+          this.inside = false;
+          this.gymInside = false;
+          this.cityInside = false;
+        }
+        this.activeEntrance = null;
+        this.entryLockedUntil = 0;
+        this.gymReentryBlocked = false;
+        this.gymProgress.reset();
+        this.cityStore.reset();
+        this.worldClock.reset();
+        this.player.setAlpha(1);
+        if (this.player.body) this.player.body.enable = true;
+        try {
+          localStorage.removeItem('fourcities.warri.v1');
+          localStorage.removeItem('fourcities.effurun.v1');
+        } catch {
+          /* Session-only game. */
+        }
+        this.transport.reset();
+        this.expanded.reset();
+        this.combat.reset(true);
+        this.life.reset();
+        this.storyWorld.npcs.forEach((n) => n.resetReaction());
+        this.combatCamera.reset();
+        this.cityView.reset();
+        this.impactNotice.hidden = true;
+        this.impactVisibleUntil = 0;
+        this.player.setPosition(SPAWN.x, SPAWN.y);
+        this.player.setVelocity(0);
+        const projectedSpawn = project(SPAWN, WORLD.height);
+        camera.centerOn(projectedSpawn.x, projectedSpawn.y);
+      },
+      this,
+      this.life,
+      this.cityStore,
+    );
+    const updateStory = () => {
+      const state = this.store.state;
+      this.storyWorld.setEligible('vehicle_note', has(state, 'learned_about_efes_vehicle'));
+      this.storyWorld.setEligible('delivery_record', has(state, 'found_vehicle_note'));
+      this.storyWorld.setEligible('meridian_record', has(state, 'spoke_to_witness'));
+    };
+    updateStory();
+    this.unsubscribeStory = this.store.subscribe(updateStory);
+    // Discrete actions use events so a down/up tap between frames is not lost.
+    const onPause = (event: KeyboardEvent) => {
+      if (!event.repeat) this.ui.togglePause();
+    };
+    const onInteract = (event: KeyboardEvent) => {
+      if (!event.repeat) interact();
+    };
+    // Discrete actions run once at the DOM boundary, independent of Phaser's queued frames.
+    const onAction = (event: KeyboardEvent) => {
+      if (this.combat.choosingStyle) return;
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.repeat) return;
+      if (this.inside && event.code !== 'Escape' && event.code !== 'KeyE') return;
+      const paused = this.paused || this.combatCamera.replaying;
+      if (event.code === 'Escape') onPause(event);
+      else if (event.code === 'KeyE') onInteract(event);
+      else if (!event.repeat && event.code === 'KeyF')
+        this.combat.attack(paused, this.transport.riding);
+      else if (!event.repeat && event.code === 'KeyB')
+        this.combat.toggleGuard(paused, this.transport.riding);
+      else if (event.code === 'Space' && this.combat.active) {
+        event.preventDefault();
+        this.combat.dodge(paused, this.transport.riding);
+      } else if (event.code === 'KeyQ') this.combat.cycleLock(paused, this.transport.riding);
+      else if (event.code === 'KeyC' && !paused) {
+        if (this.combat.active) this.combatCamera.nextAngle();
+        else {
+          this.touch.reset();
+          keyboard.resetKeys();
+          this.cityView.rotate(1);
+        }
+      } else if (event.code === 'BracketLeft' && !paused && !this.combat.active) {
+        this.touch.reset();
+        keyboard.resetKeys();
+        this.cityView.rotate(-1);
+      } else if (event.code === 'Enter' && !this.paused && this.combatCamera.replaying)
+        this.combatCamera.skip();
+    };
+    window.addEventListener('keydown', onAction);
+    const lifePointers = new AbortController();
+    const host = document.getElementById('game')!;
+    let selectionStart: { x: number; y: number } | null = null;
+    host.addEventListener(
+      'pointerdown',
+      (event) => {
+        if ((event.target as HTMLElement).tagName === 'CANVAS')
+          selectionStart = { x: event.clientX, y: event.clientY };
+      },
+      { signal: lifePointers.signal },
+    );
+    host.addEventListener(
+      'pointerup',
+      (event) => {
+        const start = selectionStart;
+        selectionStart = null;
+        if (
+          !start ||
+          Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12 ||
+          this.paused ||
+          this.inside ||
+          this.transport.riding ||
+          this.combat.active ||
+          this.life.busy
+        )
+          return;
+        const rect = host.getBoundingClientRect();
+        const sideways = document.body.classList.contains('virtual-landscape');
+        const x = sideways
+          ? ((event.clientY - rect.top) * host.clientWidth) / rect.height
+          : ((event.clientX - rect.left) * host.clientWidth) / rect.width;
+        const y = sideways
+          ? ((rect.right - event.clientX) * host.clientHeight) / rect.width
+          : ((event.clientY - rect.top) * host.clientHeight) / rect.height;
+        const id = this.cityView.pickNpc(x, y);
+        const candidate = this.storyWorld.targets.find((t) => t.id === id);
+        if (!candidate) {
+          const local = this.expanded.pickPerson(x, y);
+          if (!local) return;
+          if (
+            !nearestInteraction(
+              this.player,
+              [local],
+              [...MAP.layers.collisions, ...EXPANSION_SOLIDS],
+            )
+          ) {
+            this.life.hint('Walk closer along a clear path to ' + local.label.toLowerCase() + '.');
+            return;
+          }
+          this.expanded.interact(local);
+          return;
+        }
+        if (!nearestInteraction(this.player, [candidate], MAP.layers.collisions)) {
+          this.life.hint(
+            'Walk closer along a clear path to ' + candidate.label.toLowerCase() + '.',
+          );
+          return;
+        }
+        const npc = this.storyWorld.npcs.find((n) => n.npcId === id);
+        if (!npc || npc.reaction !== 'calm') return;
+        npc.talkTo(this.player);
+        if (RESIDENTS[candidate.id]) this.storyPanel.openLocal(candidate.id, () => npc.endTalk());
+        else this.storyPanel.open(candidate.id, () => npc.endTalk());
+      },
+      { signal: lifePointers.signal },
+    );
+
+    const onBlur = () => {
+      if (!this.ui.panel) this.ui.show('pause');
+    };
+    const onVisibility = () => {
+      if (document.hidden) onBlur();
+    };
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibility);
+    const cleanup = () => {
+      this.worldClock.save();
+      this.impactNotice.hidden = true;
+      if (this.inside) {
+        this.scene.stop(
+          this.cityInside ? 'CityCampaign' : this.gymInside ? 'GymInterior' : 'Interior',
+        );
+        this.inside = false;
+        this.gymInside = false;
+        this.cityInside = false;
+      }
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+      this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      this.ui.destroy();
+      this.lighting.destroy();
+      this.transport.destroy();
+      this.expanded.destroy();
+      this.combat.destroy();
+      this.combatCamera.destroy();
+      this.cityView.destroy();
+      this.storyPanel.destroy();
+      this.unsubscribeStory();
+      this.store.destroy();
+      this.touch.destroy();
+      this.life.destroy();
+      lifePointers.abort();
+      window.removeEventListener('keydown', onAction);
+      this.scale.off(Phaser.Scale.Events.RESIZE, fitWorld);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+    this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
+  }
+
+  private enterCity(city: LaterCity): void {
+    if (
+      this.paused ||
+      this.transport.riding ||
+      this.expanded.riding ||
+      this.combat.active ||
+      this.inside
+    )
+      return;
+    this.expanded.save();
+    this.cityInside = this.inside = true;
+    this.player.setVelocity(0).setAlpha(0);
+    if (this.player.body) this.player.body.enable = false;
+    this.touch.reset();
+    this.input.keyboard?.resetKeys();
+    this.launchCity(city);
+  }
+
+  private launchCity(city: LaterCity): void {
+    this.scene.launch('CityCampaign', {
+      city,
+      touch: this.touch,
+      ui: this.ui,
+      store: this.cityStore,
+      ally: recipient(this.store.state),
+      trustedWitness: this.store.state.trust.ifeoma > 0,
+      protectedMalik: this.store.state.flags.includes('protected_malik'),
+      paused: () => this.paused,
+      prompt: (available: boolean, label: string) => {
+        this.ui.setInteraction(available, label);
+        this.touch.setInteraction(available);
+      },
+      onExit: () => this.leaveCity(),
+      onTravel: (destination: LaterCity) => {
+        this.scene.stop('CityCampaign');
+        this.time.delayedCall(32, () => {
+          if (this.cityInside && this.scene.isActive()) this.launchCity(destination);
+        });
+      },
+    });
+  }
+
+  private leaveCity(): void {
+    this.scene.stop('CityCampaign');
+    this.physics.world.setBounds(
+      EXPANDED_BOUNDS.x,
+      EXPANDED_BOUNDS.y,
+      EXPANDED_BOUNDS.width,
+      EXPANDED_BOUNDS.height,
+    );
+    this.cityInside = this.inside = false;
+    this.player.setAlpha(1).setVelocity(0);
+    if (this.player.body) {
+      this.player.body.enable = true;
+      this.player.body.reset(this.player.x, this.player.y);
+    }
+    this.touch.reset();
+    this.input.keyboard?.resetKeys();
+  }
+
+  private enterBuilding(target: InteractionTarget): void {
+    if (
+      this.paused ||
+      this.inside ||
+      this.time.now < this.entryLockedUntil ||
+      this.transport.riding ||
+      this.expanded.riding ||
+      this.combat.active
+    )
+      return;
+    const entry = buildingEntryFor(target);
+    if (!entry) return;
+    if (
+      !nearestInteraction(this.player, [target], [...MAP.layers.collisions, ...EXPANSION_SOLIDS])
+    ) {
+      this.life.hint('Walk to the marked entrance before entering.');
+      return;
+    }
+    if (!entry.roomId) {
+      this.ui.showStory(
+        entry.name,
+        'This interior is not open yet. You can still speak with staff at the entrance.',
+        () => {},
+      );
+      return;
+    }
+    this.expanded.save();
+    this.activeEntrance = entry;
+    this.inside = true;
+    this.player.setVelocity(0).setAlpha(0);
+    if (this.player.body) this.player.body.enable = false;
+    this.touch.reset();
+    this.input.keyboard?.resetKeys();
+    this.scene.launch('Interior', {
+      id: entry.roomId,
+      definition: entry.definition,
+      displayName: entry.name,
+      life: this.life,
+      touch: this.touch,
+      paused: () => this.paused,
+      night: () => this.lighting.state.night,
+      prompt: (available: boolean, label: string) => {
+        this.ui.setInteraction(available, label);
+        this.touch.setInteraction(available);
+      },
+      onExit: () => this.leaveBuilding(),
+    });
+  }
+
+  private enterGym(): void {
+    if (
+      this.paused ||
+      this.inside ||
+      this.time.now < this.entryLockedUntil ||
+      this.gymReentryBlocked ||
+      this.transport.riding ||
+      this.expanded.riding ||
+      this.combat.active
+    )
+      return;
+    const target: InteractionTarget = {
+      ...GYM.door,
+      id: 'gym:door',
+      label: 'Enter boxing gym',
+      radius: 62,
+      eligible: true,
+    };
+    if (
+      !nearestInteraction(this.player, [target], [...MAP.layers.collisions, ...EXPANSION_SOLIDS])
+    ) {
+      this.life.hint('Walk to the gym entrance.');
+      return;
+    }
+    this.expanded.save();
+    this.gymProgress.enter(this.player.x, this.player.y, this.player.facing);
+    this.activeEntrance = { id: GYM.id, name: GYM.name, door: GYM.door, roomId: 'gym' };
+    this.gymFacing = this.player.facing;
+    this.gymInside = this.inside = true;
+    this.player.setVelocity(0).setAlpha(0);
+    if (this.player.body) this.player.body.enable = false;
+    this.touch.reset();
+    this.input.keyboard?.resetKeys();
+    this.scene.launch('GymInterior', {
+      touch: this.touch,
+      progress: this.gymProgress,
+      paused: () => this.paused,
+      night: () => this.lighting.state.night,
+      worldMinutes: () => this.worldClock.minutes,
+      prompt: (available: boolean, label: string) => {
+        this.ui.setInteraction(available, label);
+        this.touch.setInteraction(available);
+      },
+      onExit: () => this.leaveBuilding(),
+    });
+  }
+
+  private leaveBuilding(): boolean {
+    const door = this.activeEntrance?.door;
+    if (!door || !this.inside) return false;
+    const vehicles = [
+      ...this.transport.vehicles.map(({ state }) => state),
+      ...this.expanded.vehicles.map((vehicle) => ({
+        ...vehicle,
+        ...cityVehicleGroundPosition(vehicle),
+        kind: vehicle.service.kind,
+      })),
+    ];
+    const point = this.gymInside
+      ? safeGymExit([...MAP.layers.collisions, ...EXPANSION_SOLIDS], vehicles, [
+          ...this.storyWorld.npcs,
+          ...this.expanded.pedestrianPositions,
+        ])
+      : safeExteriorSpawn(door, [...MAP.layers.collisions, ...EXPANSION_SOLIDS], vehicles, [
+          ...this.storyWorld.npcs,
+          ...this.expanded.pedestrianPositions,
+        ]);
+    if (!point) return false;
+    this.player.setPosition(point.x, point.y).setVelocity(0).setAlpha(1);
+    if (this.player.body) {
+      this.player.body.enable = true;
+      this.player.body.reset(point.x, point.y);
+    }
+    this.player.facing = this.gymInside ? this.gymFacing : groundFacing({ x: 0, y: 1 });
+    this.inside = false;
+    if (this.gymInside) this.gymReentryBlocked = true;
+    this.gymInside = false;
+    this.activeEntrance = null;
+    this.entryLockedUntil = this.time.now + 600;
+    this.expanded.save();
+    this.touch.reset();
+    this.input.keyboard?.resetKeys();
+    return true;
+  }
+
+  private nearestTarget() {
+    const story = this.storyWorld.nearest(this.player);
+    return nearestInteraction(
+      this.player,
+      [
+        ...(story ? [story] : []),
+        ...this.expanded.targets(),
+        ...this.transport.targets(),
+        ...this.combat.targets(),
+        {
+          ...GYM.door,
+          id: 'gym:door',
+          label: 'Enter boxing gym',
+          radius: 62,
+          eligible:
+            !this.inside && !this.gymReentryBlocked && this.time.now >= this.entryLockedUntil,
+        },
+      ],
+      [...MAP.layers.collisions, ...EXPANSION_SOLIDS],
+    );
+  }
+
+  update(time: number, delta: number): void {
+    if (!this.player || !this.ui) return;
+    if (
+      !this.inside &&
+      !this.gymProgress.state.discovered &&
+      Math.hypot(this.player.x - GYM.door.x, this.player.y - GYM.door.y) < 240
+    ) {
+      this.gymProgress.discover();
+      this.life.hint('Discovered: Iron Quay Boxing Gym. Use the marked front door to enter.');
+    }
+    if (
+      this.gymReentryBlocked &&
+      Math.hypot(this.player.x - GYM.door.x, this.player.y - GYM.door.y) > 82
+    )
+      this.gymReentryBlocked = false;
+    if (this.impactVisibleUntil && time > this.impactVisibleUntil) {
+      this.impactNotice.hidden = true;
+      this.impactVisibleUntil = 0;
+    }
+    // Wall-clock lighting keeps running while gameplay is paused and catches up after backgrounding.
+    this.lighting.update(Date.now());
+    if (!this.paused && !document.hidden) this.worldClock.tick(delta);
+    const frozen =
+      this.paused || this.combatCamera.replaying || this.inside || this.combat.choosingStyle;
+    const interior = this.inside
+      ? this.cityInside
+        ? null
+        : this.gymInside
+          ? (this.scene.get('GymInterior') as GymInteriorScene)
+          : (this.scene.get('Interior') as InteriorScene)
+      : null;
+    this.life.tick(
+      delta,
+      this.paused || this.combatCamera.replaying || this.combat.choosingStyle,
+      interior
+        ? interior.lifeMovement
+        : this.combat.active
+          ? 'combat'
+          : this.transport.riding || this.expanded.riding
+            ? 'ride'
+            : this.player.isRunning && this.player.body?.velocity.length()
+              ? 'run'
+              : this.player.body?.velocity.length()
+                ? 'walk'
+                : 'idle',
+    );
+    (document.getElementById('life-button') as HTMLButtonElement).disabled =
+      this.ui.panel === 'welcome' || this.combat.active || this.combatCamera.replaying;
+    if (frozen !== this.lastFrozen) {
+      this.touch.setPaused(this.paused || this.combatCamera.replaying || this.combat.choosingStyle);
+      if (frozen) this.input.keyboard?.resetKeys();
+      this.lastFrozen = frozen;
+    }
+    if (frozen) this.physics.world.pause();
+    else this.physics.world.resume();
+    this.storyWorld.tick(
+      delta,
+      frozen,
+      this.reducedMotion,
+      this.combat.active ? this.player : null,
+      this.transport.vehicles.map(({ state }) => state),
+    );
+    this.transport.tick(delta, frozen, this.lighting.state.night, this.storyWorld.npcs);
+    this.expanded.tick(
+      delta,
+      frozen,
+      this.lighting.state.night,
+      this.combat.active || this.inside,
+      this.combat.active,
+    );
+    this.combat.tick(delta, frozen, this.transport.riding);
+    this.touch.setCombat(this.combat.active && !this.transport.riding, this.combat.guarding);
+    const target = this.nearestTarget();
+    if (!this.inside)
+      this.ui.setInteraction(
+        this.transport.riding || this.expanded.riding || !!target,
+        this.transport.riding
+          ? this.transport.rideLabel()
+          : this.expanded.riding
+            ? this.expanded.rideLabel
+            : target?.label,
+      );
+    if (!this.inside)
+      this.touch.setInteraction(
+        this.combat.active || this.transport.riding || this.expanded.riding || !!target,
+      );
+    this.player.viewAngle = this.combat.active ? this.combatCamera.angle : this.cityView.angle;
+    if (
+      !frozen &&
+      !this.transport.riding &&
+      !this.expanded.riding &&
+      !this.combat.choosingStyle &&
+      !this.life.busy
+    ) {
+      if (this.touch.active) this.player.moveAnalog(this.touch.x, this.touch.y, this.touch.running);
+      else
+        this.player.move(
+          {
+            left: this.keys.a.isDown || this.keys.left.isDown,
+            right: this.keys.d.isDown || this.keys.right.isDown,
+            up: this.keys.w.isDown || this.keys.up.isDown,
+            down: this.keys.s.isDown || this.keys.down.isDown,
+          },
+          this.keys.shift.isDown || this.touch.running,
+        );
+      if (this.combat.guarding && this.player.body)
+        this.player.setVelocity(
+          this.player.body.velocity.x * 0.4,
+          this.player.body.velocity.y * 0.4,
+        );
+      this.combat.applyDodge();
+    }
+    if (frozen || this.combat.choosingStyle || this.life.busy) this.player.setVelocity(0);
+    this.player.animate(delta, frozen);
+    this.view.sync();
+    this.combatCamera.update(delta, this.paused, this.combat, this.lighting.state.night);
+    this.cityView.update(
+      this.paused,
+      this.combat.active || this.combatCamera.replaying || this.inside,
+      this.lighting.state.night,
+    );
+    this.player.setDepth(20 + this.player.y / 10000);
+    if (time - this.lastTelemetry > 100) {
+      const objective = currentObjective(this.store.state);
+      this.storyPanel.guide(
+        this.player,
+        this.storyWorld.targets.find((target) => target.id === objective?.target) ??
+          (objective ? locationById(objective.target) : null) ??
+          null,
+        this.cityView.angle,
+      );
+    }
+    if (time - this.lastTelemetry > 100 && !import.meta.env.DEV) this.lastTelemetry = time;
+    // Development-only readout supports repeatable checks without exposing mutation hooks.
+    if (import.meta.env.DEV && time - this.lastTelemetry > 100) {
+      const canvas = this.game.canvas;
+      canvas.dataset.combat = this.combat.telemetry;
+      canvas.dataset.civilianReactions = JSON.stringify(
+        this.storyWorld.npcs.map((n) => ({ id: n.npcId, x: n.x, y: n.y, reaction: n.reaction })),
+      );
+      canvas.dataset.combatCamera = this.combatCamera.telemetry;
+      canvas.dataset.cityCamera = this.cityView.telemetry;
+      canvas.dataset.transportRide =
+        this.transport.rideId || (this.expanded.riding ? 'expanded' : '');
+      canvas.dataset.tidewardExpansion = this.expanded.telemetry;
+      canvas.dataset.transportVehicles = JSON.stringify(
+        this.transport.vehicles.map(({ state }) => ({
+          id: state.id,
+          x: state.x,
+          y: state.y,
+          wait: state.wait,
+          index: state.index,
+        })),
+      );
+      canvas.dataset.view = 'isometric';
+      canvas.dataset.dayPhase = this.lighting.state.phase.toLowerCase();
+      canvas.dataset.nightAmount = this.lighting.state.night.toFixed(4);
+      canvas.dataset.lampCount = String(this.lighting.lampCount);
+      canvas.dataset.characterFrames = this.view.characterFrames;
+      canvas.dataset.residentFrames = this.view.residentFrames;
+      canvas.dataset.residentPositions = JSON.stringify(
+        this.storyWorld.npcs
+          .filter((npc) => RESIDENTS[npc.npcId])
+          .map((npc) => ({ id: npc.npcId, x: Math.round(npc.x), y: Math.round(npc.y) })),
+      );
+      canvas.dataset.projectedX = this.view.focus.x.toFixed(2);
+      canvas.dataset.projectedY = this.view.focus.y.toFixed(2);
+      canvas.dataset.playerFrame = this.player.texture.key;
+      canvas.dataset.interactionTarget = this.transport.riding
+        ? 'riding:' + this.transport.rideId
+        : this.expanded.riding
+          ? 'riding:expanded'
+          : (target?.id ?? '');
+      canvas.dataset.storyFlags = this.store.state.flags.join(',');
+      canvas.dataset.evidenceCount = String(this.store.state.evidence.length);
+      canvas.dataset.npcStates = this.storyWorld.npcs.map((n) => n.npcId + ':' + n.state).join(',');
+      canvas.dataset.mapSource = 'tideward.tmj';
+      canvas.dataset.playerX = this.player.x.toFixed(2);
+      canvas.dataset.playerY = this.player.y.toFixed(2);
+      canvas.dataset.cameraX = this.cameras.main.scrollX.toFixed(2);
+      canvas.dataset.cameraY = this.cameras.main.scrollY.toFixed(2);
+      canvas.dataset.velocityX = this.player.body?.velocity.x.toFixed(2) ?? '0.00';
+      canvas.dataset.velocityY = this.player.body?.velocity.y.toFixed(2) ?? '0.00';
+      canvas.dataset.paused = String(this.paused);
+      this.lastTelemetry = time;
+    }
+  }
+}

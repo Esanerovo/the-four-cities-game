@@ -1,0 +1,317 @@
+{
+  "frames": {
+    "tega-0": {
+      "frame": {
+        "x": 106,
+        "y": 12,
+        "w": 134,
+        "h": 325
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 134,
+        "h": 325
+      },
+      "sourceSize": {
+        "w": 134,
+        "h": 325
+      }
+    },
+    "tega-1": {
+      "frame": {
+        "x": 402,
+        "y": 13,
+        "w": 154,
+        "h": 323
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 154,
+        "h": 323
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 323
+      }
+    },
+    "tega-2": {
+      "frame": {
+        "x": 693,
+        "y": 13,
+        "w": 158,
+        "h": 324
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 158,
+        "h": 324
+      },
+      "sourceSize": {
+        "w": 158,
+        "h": 324
+      }
+    },
+    "tega-3": {
+      "frame": {
+        "x": 988,
+        "y": 13,
+        "w": 157,
+        "h": 324
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 324
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 324
+      }
+    },
+    "tega-4": {
+      "frame": {
+        "x": 1297,
+        "y": 14,
+        "w": 155,
+        "h": 319
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 155,
+        "h": 319
+      },
+      "sourceSize": {
+        "w": 155,
+        "h": 319
+      }
+    },
+    "malik-0": {
+      "frame": {
+        "x": 105,
+        "y": 348,
+        "w": 142,
+        "h": 323
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 323
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 323
+      }
+    },
+    "malik-1": {
+      "frame": {
+        "x": 400,
+        "y": 347,
+        "w": 161,
+        "h": 321
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 161,
+        "h": 321
+      },
+      "sourceSize": {
+        "w": 161,
+        "h": 321
+      }
+    },
+    "malik-2": {
+      "frame": {
+        "x": 692,
+        "y": 348,
+        "w": 169,
+        "h": 318
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 169,
+        "h": 318
+      },
+      "sourceSize": {
+        "w": 169,
+        "h": 318
+      }
+    },
+    "malik-3": {
+      "frame": {
+        "x": 989,
+        "y": 348,
+        "w": 162,
+        "h": 323
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 162,
+        "h": 323
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 323
+      }
+    },
+    "malik-4": {
+      "frame": {
+        "x": 1294,
+        "y": 350,
+        "w": 164,
+        "h": 316
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 164,
+        "h": 316
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 316
+      }
+    },
+    "boma-0": {
+      "frame": {
+        "x": 101,
+        "y": 679,
+        "w": 144,
+        "h": 327
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 327
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 327
+      }
+    },
+    "boma-1": {
+      "frame": {
+        "x": 399,
+        "y": 679,
+        "w": 153,
+        "h": 323
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 153,
+        "h": 323
+      },
+      "sourceSize": {
+        "w": 153,
+        "h": 323
+      }
+    },
+    "boma-2": {
+      "frame": {
+        "x": 689,
+        "y": 678,
+        "w": 162,
+        "h": 323
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 162,
+        "h": 323
+      },
+      "sourceSize": {
+        "w": 162,
+        "h": 323
+      }
+    },
+    "boma-3": {
+      "frame": {
+        "x": 983,
+        "y": 679,
+        "w": 159,
+        "h": 324
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 159,
+        "h": 324
+      },
+      "sourceSize": {
+        "w": 159,
+        "h": 324
+      }
+    },
+    "boma-4": {
+      "frame": {
+        "x": 1281,
+        "y": 679,
+        "w": 174,
+        "h": 321
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 174,
+        "h": 321
+      },
+      "sourceSize": {
+        "w": 174,
+        "h": 321
+      }
+    }
+  },
+  "meta": {
+    "image": "world-men.png",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1"
+  },
+  "characterHeights": {
+    "tega": 325,
+    "malik": 323,
+    "boma": 327
+  }
+}

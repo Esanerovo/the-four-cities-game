@@ -1,0 +1,3 @@
+# Restore the previous map and simplify indicators
+
+Acceptance: the original Tideward neighbourhood is the only registered/playable outdoor map. Remove Effurun and excursion launch buttons/preloads, mapped-story callbacks and mapped dialogue overrides; retain original chapter progress, interiors, mobile controls and combat. Remove visible health bars/numeric health and energy indicators, including combat overlays and the Life menu, while preserving combat rules and other needs. Keep prior geographic sources in an offline archive, not as a shipped Effurun map. Build, check desktop/phone start/pause/interiors, and verify combat with no health displays.
