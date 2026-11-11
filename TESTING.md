@@ -1,5 +1,9 @@
 # Testing
 
+## Hybrid character design Stage 2 profiles — 2026-11-11
+
+`tests/character-profiles.test.ts` verifies all 151 protected profile bindings, deterministic ID seeds, preservation of the 118 street residents' current art after reordering, actual shipped atlas paths and explicit absence of modular layers. Full project checks passed: 161/161 unit tests, typecheck, lint, formatting and production build. The development desktop browser smoke passed all ten checks. The production phone smoke was not run because automatic approval review could not complete after a usage-limit rejection; an in-app browser attempt timed out. The Stage 1 production phone and art-viewer baseline passed before this data-only change, but that is not a new phone result. No physical device or fresh campaign was tested in Stage 2. See `docs/character-stage2-profiles.md`.
+
 ## Hybrid character design Stage 1 baseline — 2026-11-10
 
 The read-only audit records `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run format:check`, and `npm.cmd run build` as the five local gates. `node tests/browser.smoke.mjs` checks the development desktop game. `GAME_URL=http://127.0.0.1:4173/ node tests/mobile.smoke.mjs` and the same built URL with `tests/directional-art.smoke.mjs` check visible phone controls and the complete 21-character design viewer. The development-only directional-art touch wait timed out at line 94, and the development mobile stop-position assertion failed at line 129 in two runs; investigate before using these as a new renderer acceptance gate. The production checks passed. Stage 1 made no runtime changes and did not rerun a fresh campaign or test a physical handset. See `docs/character-system-audit.md` for exact results and asset measurements.

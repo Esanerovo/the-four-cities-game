@@ -215,3 +215,7 @@ The tinted accessory overlays were removed later on 2026-10-21 after they visibl
 ## Gym outfit atlases — 2026-11-02
 
 Four original project-specific Tega atlases in `public/assets/characters/gym/` were generated with the built-in image tool by editing this project's existing `directional/tega.png` and `combat/tega.png` sheets. The boxing prompt requested a navy sleeveless top, white/blue shorts, blue gloves and shoes while preserving eight directions and three poses; the MMA prompt requested a charcoal/teal rash guard, dark shorts, open-finger gloves and low training shoes. A second edit requested true transparent alpha. `scripts/build-gym-atlases.mjs` creates untrimmed 8×3 JSON manifests from the final PNG dimensions. The artwork is used only after accepting the matching gym sparring mode; outdoor Tega art remains the original. These generated atlases do not supply bespoke kicks, takedowns or ground animation frames. No third-party game sprites were copied.
+
+## Character profile metadata — 2026-11-10
+
+`src/shared/characterProfiles.ts` records IDs, file paths, atlas keys, frame counts, scale and origin for the 21 existing directional character sets. It references shipped art only; it adds no image, generated clothing layer, altered pixel, or new runtime download. Established appearance assignments are migration metadata and do not change the game's current renderer.

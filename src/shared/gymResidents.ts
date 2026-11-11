@@ -27,7 +27,7 @@ export interface GymResidentDefinition {
   accent: number;
 }
 const water = { x: 602, y: 586 };
-const GYM_CANDIDATES: readonly GymResidentDefinition[] = [
+export const GYM_CANDIDATES: readonly GymResidentDefinition[] = [
   {
     id: 'isioma',
     name: 'Isioma',
