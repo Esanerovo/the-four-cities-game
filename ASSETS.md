@@ -219,3 +219,7 @@ Four original project-specific Tega atlases in `public/assets/characters/gym/` w
 ## Character profile metadata — 2026-11-10
 
 `src/shared/characterProfiles.ts` records IDs, file paths, atlas keys, frame counts, scale and origin for the 21 existing directional character sets. It references shipped art only; it adds no image, generated clothing layer, altered pixel, or new runtime download. Established appearance assignments are migration metadata and do not change the game's current renderer.
+
+## Character catalogue and MMA metadata — 2026-11-12
+
+`src/shared/appearanceCatalogue.ts` inventories the same 21 shipped complete directional designs plus the two already approved Tega gym outfits. Its 68 PNG/JSON hashes in `characterAssetHashes.ts` are generated from the existing project assets; no external artwork or new bitmap was introduced. The existing `tega-mma-combat.json` now declares one 256×257 source box with bottom-aligned trim offsets for all 24 cells, correcting one-pixel grid differences in its 2043×770 PNG. `scripts/build-gym-atlases.mjs` reproduces this metadata. The PNG itself and original image provenance above are unchanged.

@@ -257,3 +257,7 @@ The new hybrid character brief explicitly stops after Stage 1. Document the curr
 ## 2026-11-10 — Stable character profiles before visual integration
 
 Use namespaced NPC IDs and a deterministic 32-bit seed derived from each ID. Bind protected story, coach, core resident, named district resident and gym-member profiles to their already shipped directional atlases. Freeze the eighteen original district look assignments by ID and calculate the 100 numbered locals' prior look from their stable number, not the current array order. Represent unsupported modular clothing and palette assets explicitly as absent. Keep this Stage 2 module out of scenes and existing saves; add a separate validated appearance save only in Stage 8 after the catalogue and rendering pilot are proven.
+
+## 2026-11-12 — Catalogue complete existing looks before modular clothing
+
+Catalogue the 21 shipped directional looks and two Tega gym event outfits as approved complete baked sets, with hashes and exact motion-sheet references. Keep independent clothing categories empty until real eight-facing, phase-aligned layers pass static and visual checks. Reject protected or event-only looks for incompatible generated characters. The MMA combat atlas had variable source boxes because its PNG grid is 2043×770; normalize its JSON trim/source metadata to one 256×257 body box while preserving the PNG. Do not wire the catalogue into live rendering during this stage.

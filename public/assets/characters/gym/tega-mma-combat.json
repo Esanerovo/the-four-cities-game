@@ -8,16 +8,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 255,
         "h": 256
       },
       "sourceSize": {
-        "w": 255,
-        "h": 256
+        "w": 256,
+        "h": 257
       }
     },
     "tega-1-0": {
@@ -28,16 +28,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 255,
         "h": 256
       },
       "sourceSize": {
-        "w": 255,
-        "h": 256
+        "w": 256,
+        "h": 257
       }
     },
     "tega-2-0": {
@@ -48,16 +48,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 256,
         "h": 256
       },
       "sourceSize": {
         "w": 256,
-        "h": 256
+        "h": 257
       }
     },
     "tega-3-0": {
@@ -68,16 +68,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 255,
         "h": 256
       },
       "sourceSize": {
-        "w": 255,
-        "h": 256
+        "w": 256,
+        "h": 257
       }
     },
     "tega-4-0": {
@@ -88,16 +88,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 255,
         "h": 256
       },
       "sourceSize": {
-        "w": 255,
-        "h": 256
+        "w": 256,
+        "h": 257
       }
     },
     "tega-5-0": {
@@ -108,16 +108,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 256,
         "h": 256
       },
       "sourceSize": {
         "w": 256,
-        "h": 256
+        "h": 257
       }
     },
     "tega-6-0": {
@@ -128,16 +128,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 255,
         "h": 256
       },
       "sourceSize": {
-        "w": 255,
-        "h": 256
+        "w": 256,
+        "h": 257
       }
     },
     "tega-7-0": {
@@ -148,16 +148,16 @@
         "h": 256
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "w": 256,
         "h": 256
       },
       "sourceSize": {
         "w": 256,
-        "h": 256
+        "h": 257
       }
     },
     "tega-0-1": {
@@ -168,7 +168,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -176,7 +176,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -188,7 +188,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -196,7 +196,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -228,7 +228,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -236,7 +236,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -248,7 +248,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -256,7 +256,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -288,7 +288,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -296,7 +296,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -328,7 +328,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -336,7 +336,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -348,7 +348,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -356,7 +356,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -388,7 +388,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -396,7 +396,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -408,7 +408,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -416,7 +416,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },
@@ -448,7 +448,7 @@
         "h": 257
       },
       "rotated": false,
-      "trimmed": false,
+      "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
@@ -456,7 +456,7 @@
         "h": 257
       },
       "sourceSize": {
-        "w": 255,
+        "w": 256,
         "h": 257
       }
     },

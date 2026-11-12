@@ -15,6 +15,8 @@ for (const [mode, variant] of [
   const height = data.readUInt32BE(20);
   if (Math.abs(width - 2048) > 5 || Math.abs(height - 768) > 5 || data[25] !== 6)
     throw new Error(`${png} must be a transparent 8×3 PNG close to 2048×768`);
+  const sourceWidth = Math.ceil(width / 8);
+  const sourceHeight = Math.ceil(height / 3);
   const frames = {};
   for (let pose = 0; pose < 3; pose++)
     for (let direction = 0; direction < 8; direction++) {
@@ -25,9 +27,9 @@ for (const [mode, variant] of [
       frames[`tega-${direction}-${pose}`] = {
         frame: { x, y, w, h },
         rotated: false,
-        trimmed: false,
-        spriteSourceSize: { x: 0, y: 0, w, h },
-        sourceSize: { w, h },
+        trimmed: w !== sourceWidth || h !== sourceHeight,
+        spriteSourceSize: { x: Math.floor((sourceWidth - w) / 2), y: sourceHeight - h, w, h },
+        sourceSize: { w: sourceWidth, h: sourceHeight },
       };
     }
   writeFileSync(

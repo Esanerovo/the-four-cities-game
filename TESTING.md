@@ -1,5 +1,9 @@
 # Testing
 
+## Hybrid character design Stage 3 catalogue — 2026-11-12
+
+`tests/appearance-catalogue.test.ts` validates the 23 approved complete looks against all 34 real PNG/JSON atlas pairs, their 68 reviewed file hashes, all eight facings and declared motion phases, source boxes, feet, PNG bounds, protected/event-only use and rejection of invented modular pieces. Run `node scripts/update-character-hashes.mjs --check` for the committed asset snapshot. `node scripts/build-gym-atlases.mjs` reproduces the corrected MMA combat JSON without editing PNG pixels. Full local gate: 165/165 unit tests, typecheck, lint, format and production build. After the gym metadata correction, `node tests/gym.smoke.mjs` passed boxing/MMA start, pause/resume and exit on development; `node tests/gym.mobile.smoke.mjs` passed portrait and landscape touch controls; `node tests/gym.production.smoke.mjs` passed built gym entry/exit. These phone layouts use browser emulation, not physical Android or iPhone. The full campaign and physical-phone FPS/memory were not rerun for this Stage 3 change. See `docs/character-stage3-catalogue.md`.
+
 ## Hybrid character design Stage 2 profiles — 2026-11-11
 
 `tests/character-profiles.test.ts` verifies all 151 protected profile bindings, deterministic ID seeds, preservation of the 118 street residents' current art after reordering, actual shipped atlas paths and explicit absence of modular layers. Full project checks passed: 161/161 unit tests, typecheck, lint, formatting and production build. The development desktop browser smoke passed all ten checks. The production phone smoke was not run because automatic approval review could not complete after a usage-limit rejection; an in-app browser attempt timed out. The Stage 1 production phone and art-viewer baseline passed before this data-only change, but that is not a new phone result. No physical device or fresh campaign was tested in Stage 2. See `docs/character-stage2-profiles.md`.

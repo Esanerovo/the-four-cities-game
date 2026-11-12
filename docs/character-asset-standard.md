@@ -1,6 +1,6 @@
-# Character asset standard — Stage 1 specification
+# Character asset standard
 
-Status: **proposed production gate, not an implemented modular catalogue**. This standard is grounded in the current `directionalArt.ts`, `characterFacing.ts`, `worldScale.ts` and actual JSON atlases. It applies to candidate character/outfit sets after Stage 1. Existing approved assets are retained unchanged.
+Status: **static gate for shipped complete atlases implemented in Stage 3; modular art remains unimplemented**. This standard is grounded in the current `directionalArt.ts`, `characterFacing.ts`, `worldScale.ts` and actual JSON atlases. `appearanceCatalogue.ts` inventories existing looks and `appearanceValidation.ts` checks frame and anchor metadata. New candidates still require visual review and human approval.
 
 ## Current runtime contract
 
@@ -27,7 +27,7 @@ An approved asset-set record should contain:
 - Palette IDs, silhouette and formality tags, occupation/venue suitability, optional broad city weights, age suitability and any restrictions needed to avoid implausible or unsafe workwear.
 - A validated fallback asset-set ID and retirement/migration mapping, so a missing asset does not break a saved NPC.
 
-These fields are the design target for a later typed catalogue. Stage 1 does not create a runtime manifest or alter any existing PNG.
+The Stage 3 typed catalogue covers existing complete looks, file hashes, motion sheets, renderer scale/origin, usage protection and provenance. Independent body/clothing layers, per-part palette choices and a candidate approval workflow remain future work. No existing PNG was altered; the MMA combat JSON source-box correction is recorded in `character-stage3-catalogue.md`.
 
 ## Compatibility before composition
 
