@@ -1,6 +1,6 @@
 # Hybrid character design architecture
 
-Status: **Stages 2–3 data and validation implemented, 2026-11-12**. Stable profiles and an approved existing-art catalogue now exist; procedural appearance, AI agents, modular clothing assembly, a new save and a studio do not run in the game. The current systems and measured gaps are in `character-system-audit.md` and `character-stage3-catalogue.md`. Preserve the existing Phaser 3, TypeScript, eight-facing renderer, character IDs and campaign.
+Status: **Stages 2–4 data, validation and deterministic selection implemented, 2026-11-13**. Stable profiles, an approved existing-art catalogue and a pure selection rule now exist; generated appearances, AI agents, modular clothing assembly, a new save and a studio do not run in the game. The current systems and measured gaps are in `character-system-audit.md`, `character-stage3-catalogue.md` and `character-stage4-generator.md`. Preserve the existing Phaser 3, TypeScript, eight-facing renderer, character IDs and campaign.
 
 ## Boundary: design time versus play time
 
@@ -28,7 +28,7 @@ The browser must never call an AI model, store a private AI key, or wait for ima
 | Runtime view                | Adapt `directionalArt.ts` only after data tests pass                    | Resolve an approved atlas and frame while retaining eight facing indices, bottom-center ground origin, 72-pixel contract, explicit no-flip rule, existing walk/run behavior and depth sorting. Physics bodies stay in their current owners. |
 | Development studio          | Local development-only page or scene under `scripts/`/`art/`            | Preview all facings and supported motions, compare people, inspect frame/anchor failures, approve/reject, and export a validated manifest. Do not register it in the normal game menu.                                                      |
 
-`characterProfiles.ts` and `appearanceCatalogue.ts` now exist in `src/shared/`, alongside `appearanceValidation.ts` for the static art gate. Generator, persistence and studio paths remain proposed. Keep pure rules in `src/shared/`; Phaser and browser storage stay in `src/client/`. Existing `StoryWorld`, `ExpandedTideward`, `InteriorScene`, `GymInteriorScene`, `CityCampaignScene` and `CityOrbitView` remain owners of NPC behavior, physics, interaction and rendering position. They should request a resolved appearance at creation, not adopt separate gameplay actors.
+`characterProfiles.ts`, `appearanceCatalogue.ts`, `appearanceValidation.ts` and `appearanceGenerator.ts` now exist in `src/shared/`. Rendering integration, persistence and studio paths remain proposed. Keep pure rules in `src/shared/`; Phaser and browser storage stay in `src/client/`. Existing `StoryWorld`, `ExpandedTideward`, `InteriorScene`, `GymInteriorScene`, `CityCampaignScene` and `CityOrbitView` remain owners of NPC behavior, physics, interaction and rendering position. They should request a resolved appearance at creation, not adopt separate gameplay actors.
 
 ## Identity and appearance profile
 

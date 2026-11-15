@@ -1,5 +1,9 @@
 # Testing
 
+## Hybrid character design Stage 4 generator — completed 2026-11-15
+
+`tests/appearance-generator.test.ts` checks sorted-ID determinism, ten distinct nearby approved looks in representative Warri, Lagos, Port Harcourt and Abuja groups, a bounded 512-NPC/64-group ledger, saved-choice retention, unsupported specialist requirements, and canonical protection. Full checks passed: 169/169 unit tests, typecheck, lint, format and production build. The built JavaScript hash is unchanged from Stage 3 because no live scene imports the generator. A new browser run was not needed for this pure data-only stage; Stage 3 has the last desktop/built/emulated-phone browser results. No physical device, persistence or visible NPC art change was verified. See `docs/character-stage4-generator.md`.
+
 ## Hybrid character design Stage 3 catalogue — 2026-11-12
 
 `tests/appearance-catalogue.test.ts` validates the 23 approved complete looks against all 34 real PNG/JSON atlas pairs, their 68 reviewed file hashes, all eight facings and declared motion phases, source boxes, feet, PNG bounds, protected/event-only use and rejection of invented modular pieces. Run `node scripts/update-character-hashes.mjs --check` for the committed asset snapshot. `node scripts/build-gym-atlases.mjs` reproduces the corrected MMA combat JSON without editing PNG pixels. Full local gate: 165/165 unit tests, typecheck, lint, format and production build. After the gym metadata correction, `node tests/gym.smoke.mjs` passed boxing/MMA start, pause/resume and exit on development; `node tests/gym.mobile.smoke.mjs` passed portrait and landscape touch controls; `node tests/gym.production.smoke.mjs` passed built gym entry/exit. These phone layouts use browser emulation, not physical Android or iPhone. The full campaign and physical-phone FPS/memory were not rerun for this Stage 3 change. See `docs/character-stage3-catalogue.md`.

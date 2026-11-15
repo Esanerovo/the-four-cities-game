@@ -261,3 +261,7 @@ Use namespaced NPC IDs and a deterministic 32-bit seed derived from each ID. Bin
 ## 2026-11-12 — Catalogue complete existing looks before modular clothing
 
 Catalogue the 21 shipped directional looks and two Tega gym event outfits as approved complete baked sets, with hashes and exact motion-sheet references. Keep independent clothing categories empty until real eight-facing, phase-aligned layers pass static and visual checks. Reject protected or event-only looks for incompatible generated characters. The MMA combat atlas had variable source boxes because its PNG grid is 2043×770; normalize its JSON trim/source metadata to one 256×257 body box while preserving the PNG. Do not wire the catalogue into live rendering during this stage.
+
+## 2026-11-13 — Stable bounded appearance selection before scene integration
+
+For new ambient, venue and temporary mission NPCs, choose from the ten approved resident full-body atlases at creation time. Sort stable IDs, use deterministic ID/context hashing, and count repeats within a bounded nearby group. Preserve valid saved choices when a later appearance store supplies them. Treat style labels as broad eligibility/preference metadata; reject specialist requirements with no approved art. Keep all established profiles protected. Do not claim palette, hairstyle or city-specific visual uniqueness when only ten complete looks exist, and do not run selection in the frame loop.

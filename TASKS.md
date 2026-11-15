@@ -353,5 +353,6 @@ Acceptance/scope: docs/specs/LIFE_SIM_FOUNDATION.md. Sources: shared/lifeSim.ts,
 - [x] Run the five project checks and desktop/built-phone/design-viewer baseline checks; record the development touch-harness failures rather than hiding them.
 - [x] Stage 2: add data-only stable appearance profiles, canonical protection, existing-art migration assignments and asset metadata without changing visible NPC art.
 - [x] Stage 3: build the approved complete-outfit catalogue, compatibility validator, file-hash gate and eight-direction art gap report; correct the existing MMA combat atlas source-box metadata.
-- [ ] Stage 4: create deterministic appearance selection and bounded nearby uniqueness rules without changing the live renderer.
+- [x] Stage 4: create deterministic appearance selection and bounded nearby uniqueness rules without changing the live renderer.
+- [ ] Stage 5: integrate a small reviewed non-story outfit pilot into rendering, then inspect all eight directions, motion, depth and phone sizing.
 - [ ] Resolve or isolate the development touch-direction and stop-position harness failures before treating them as Stage 5 rendering gates.

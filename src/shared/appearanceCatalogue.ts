@@ -103,6 +103,19 @@ export interface ApprovedFullOutfit {
 
 const ALL_FACINGS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 const ALL_CITIES = ['warri', 'lagos', 'port_harcourt', 'abuja'] as const;
+/** Broad role labels for the existing looks, not independent clothing pieces. */
+const RESIDENT_STYLE_TAGS: Readonly<Record<string, readonly string[]>> = {
+  market_worker: ['service', 'workwear'],
+  street_worker: ['everyday'],
+  yard_worker: ['workwear'],
+  caretaker: ['everyday', 'service'],
+  studio_assistant: ['everyday', 'service'],
+  counter_clerk: ['service'],
+  workshop_assistant: ['workwear'],
+  arcade_attendant: ['service', 'social'],
+  receiving_clerk: ['service', 'workwear'],
+  food_vendor: ['service', 'workwear'],
+};
 
 function sheet(
   atlasKey: string,
@@ -185,7 +198,9 @@ function existingOutfit(id: DirectionalId): ApprovedFullOutfit {
     displayHeight: 72,
     origin: [0.5, 1] as const,
     facings: 8,
-    styleTags: Object.freeze(npcPool ? ['existing_resident'] : ['established_character']),
+    styleTags: Object.freeze(
+      npcPool ? ['existing_resident', ...RESIDENT_STYLE_TAGS[id]] : ['established_character'],
+    ),
     occupationTags: Object.freeze([]),
     cityTags: ALL_CITIES,
     provenance: 'ASSETS.md#runtime-turnaround-sprites',
