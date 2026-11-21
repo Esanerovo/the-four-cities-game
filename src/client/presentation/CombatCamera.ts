@@ -419,7 +419,7 @@ export class CombatCamera {
     this.props.forEach((p) => p.destroy());
     this.actors.forEach((a) => a.destroy());
     this.scene.cameras.remove(this.camera);
-    this.scene.cameras.main.setVisible(true);
+    this.scene.cameras.main?.setVisible(true);
     delete document.body.dataset.combatView;
     delete document.body.dataset.replayOffer;
   }

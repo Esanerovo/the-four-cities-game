@@ -391,7 +391,7 @@ export class StoryPanel {
   private openDesigns(): void {
     this.ui.showStory(
       'Character designs',
-      'Explore eight views and walking poses for the cast, residents and sparring partners.',
+      'Explore eight views and walking poses for the cast, residents, courtyard visitor and sparring partners.',
       () => this.close(),
     );
     this.kind = 'designs';

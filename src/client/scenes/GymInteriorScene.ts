@@ -16,6 +16,7 @@ import { contactShadow, lightCharacter } from '../presentation/premiumArt';
 import { drawGymEquipment, drawGymFloor, drawGymRope } from '../presentation/gymArt';
 import { bindButtonPress } from '../systems/buttonPress';
 import { GymAudio } from '../systems/GymAudio';
+import { NpcAnimation } from '../systems/NpcAnimation';
 import type { TouchControls } from '../systems/TouchControls';
 import type { LifeLocation } from '../systems/LifeSystem';
 import {
@@ -114,6 +115,7 @@ export class GymInteriorScene extends Phaser.Scene {
   private coachArt: Phaser.GameObjects.Image[] = [];
   private coachLabels: Phaser.GameObjects.Text[] = [];
   private residents: GymResident[] = [];
+  private residentMotion: NpcAnimation[] = [];
   private residentArt: Phaser.GameObjects.Image[] = [];
   private residentEffects: Phaser.GameObjects.Graphics[] = [];
   private residentClock = 0;
@@ -166,6 +168,7 @@ export class GymInteriorScene extends Phaser.Scene {
       options.progress.state.populationSeed,
       options.worldMinutes(),
     );
+    this.residentMotion = this.residents.map((_, index) => new NpcAnimation(index));
   }
 
   preload(): void {
@@ -918,7 +921,8 @@ export class GymInteriorScene extends Phaser.Scene {
     });
     this.residents.forEach((person, index) => {
       const sprite = this.residentArt[index],
-        effect = this.residentEffects[index];
+        effect = this.residentEffects[index],
+        motion = this.residentMotion[index];
       const point = cityProject(person, this.angle);
       const view = this.cameras.main.worldView;
       const visible =
@@ -934,17 +938,18 @@ export class GymInteriorScene extends Phaser.Scene {
         return;
       }
       const moving = person.phase === 'move';
-      const pose =
-        moving ||
-        (person.phase === 'train' && person.activity !== 'watch' && person.activity !== 'rest')
+      if (!paused) motion.step(dt, moving ? 2 : 0, moving ? 'walk' : 'idle');
+      const pose = moving
+        ? motion.pose
+        : person.phase === 'train' && person.activity !== 'watch' && person.activity !== 'rest'
           ? ((Math.floor(person.animation / (person.activity === 'skip' ? 180 : 260)) % 2
               ? 1
               : 2) as 1 | 2)
           : 0;
-      setDirectionalArt(sprite, person.look, orbitFacing(4, this.angle), pose);
+      setDirectionalArt(sprite, person.look, motion.facing(orbitFacing(4, this.angle)), pose);
       sprite.setAlpha(person.opacity);
       effect.setAlpha(person.opacity);
-      sprite.setPosition(point.x, point.y).setDepth(point.y);
+      sprite.setPosition(point.x + motion.sway, point.y).setDepth(point.y);
       lightCharacter(sprite, this.options.night());
       effect.clear();
       if (person.phase === 'train') {

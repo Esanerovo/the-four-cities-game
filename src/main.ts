@@ -3,11 +3,14 @@ import { NeighborhoodScene } from './client/scenes/NeighborhoodScene';
 import { InteriorScene } from './client/scenes/InteriorScene';
 import { GymInteriorScene } from './client/scenes/GymInteriorScene';
 import { CityCampaignScene } from './client/scenes/CityCampaignScene';
+import { FreeRoamScene } from './client/scenes/FreeRoamScene';
 import './style.css';
 import { installMobileLandscape } from './client/systems/mobileLandscape';
 
 const disposeLandscape = installMobileLandscape();
 document.getElementById('startup-retry')?.addEventListener('click', () => location.reload());
+const host = document.getElementById('game');
+if (!host) throw new Error('Missing game container.');
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -15,19 +18,22 @@ const game = new Phaser.Game({
   backgroundColor: '#bcc5ad',
   antialias: true,
   fps: { target: 60, smoothStep: true, forceSetTimeOut: false },
-  scale: { mode: Phaser.Scale.NONE, width: '100%', height: '100%' },
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: Math.max(host.clientWidth, 1),
+    height: Math.max(host.clientHeight, 1),
+  },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
-  scene: [NeighborhoodScene, InteriorScene, GymInteriorScene, CityCampaignScene],
+  scene: [NeighborhoodScene, FreeRoamScene, InteriorScene, GymInteriorScene, CityCampaignScene],
 });
 
 // Follow the actual container, including phone rotation and browser toolbar changes.
 // This does not depend on a running game frame to notice the new dimensions.
-const host = document.getElementById('game');
-if (!host) throw new Error('Missing game container.');
 const sizeObserver = new ResizeObserver(() => {
   if (!game.isBooted || host.clientWidth <= 0 || host.clientHeight <= 0) return;
   if (game.scale.width !== host.clientWidth || game.scale.height !== host.clientHeight) {
-    game.scale.resize(host.clientWidth, host.clientHeight);
+    game.scale.setGameSize(host.clientWidth, host.clientHeight);
   }
 });
 sizeObserver.observe(host);

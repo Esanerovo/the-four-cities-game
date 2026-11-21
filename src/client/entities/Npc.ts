@@ -5,7 +5,9 @@ import { groundFacing, type Facing } from '../../shared/characterFacing';
 import { retreatVelocity, REACTION_RADIUS } from '../../shared/civilianReaction';
 import { MAP, WORLD } from '../world/mapData';
 import { planPedestrianPath, vehiclePedestrianObstacle } from '../../shared/pedestrianNavigation';
-import { vehicleOccupiesPoint, type FootprintVehicle } from '../../shared/vehicleFootprint';
+import type { FootprintVehicle } from '../../shared/vehicleFootprint';
+import { NpcSteering } from '../systems/NpcSteering';
+import { NpcAnimation } from '../systems/NpcAnimation';
 export type NpcState = 'idle' | 'walking' | 'talking' | 'unavailable';
 export class Npc extends Phaser.Physics.Arcade.Sprite {
   facing: Facing = 1;
@@ -15,8 +17,9 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   private blockedTime = 0;
   private detour: Point[] = [];
   private label: Phaser.GameObjects.Text;
-  private walkDistance = 0;
+  readonly animation: NpcAnimation;
   private lastGroundPosition: Point;
+  private readonly steering = new NpcSteering();
   reaction: 'calm' | 'alert' | 'retreating' | 'returning' = 'calm';
   private escapeTrail: Point[] = [];
   private displayName: string;
@@ -32,6 +35,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     createPlayerArt(scene);
     super(scene, x, y, 'explorer-0');
     this.displayName = name;
+    this.animation = new NpcAnimation(npcId.length % 7);
     this.lastGroundPosition = { x, y };
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -50,6 +54,8 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   talkTo(player: Point): void {
     this.facing = groundFacing({ x: player.x - this.x, y: player.y - this.y }, this.facing);
     this.state = 'talking';
+    this.animation.step(0, 0, 'idle');
+    this.steering.reset();
     this.setVelocity(0);
     this.setTexture('explorer-0');
     this.setRotation(Math.atan2(player.y - this.y, player.x - this.x) + Math.PI / 2);
@@ -63,6 +69,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   setAvailable(available: boolean): void {
     if (!available) {
       this.state = 'unavailable';
+      this.animation.step(0, 0, 'idle');
       this.setVelocity(0);
       this.setAlpha(0.35);
     } else if (this.state === 'unavailable') {
@@ -77,12 +84,13 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     this.lastGroundPosition = { x: this.x, y: this.y };
     this.escapeTrail = [];
     this.detour = [];
+    this.steering.reset();
     this.reaction = 'calm';
     if (this.state === 'walking') this.state = 'idle';
     this.label.setText(this.displayName);
     this.setVelocity(0);
   }
-  private react(threat: Point | null): boolean {
+  private react(threat: Point | null, delta: number): boolean {
     const near = threat && Math.hypot(this.x - threat.x, this.y - threat.y) < REACTION_RADIUS;
     let velocity: Point = { x: 0, y: 0 };
     if (near) {
@@ -115,7 +123,8 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
       this.label.setText(this.displayName);
       return false;
     }
-    this.setVelocity(velocity.x, velocity.y);
+    const eased = this.steering.motion.step(velocity.x, velocity.y, delta);
+    this.setVelocity(eased.x, eased.y);
     this.state = velocity.x || velocity.y ? 'walking' : 'idle';
     this.label
       .setText(
@@ -135,14 +144,17 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     reducedMotion: boolean,
     threat: Point | null = null,
     vehicles: readonly FootprintVehicle[] = [],
+    peers: readonly Point[] = [],
+    player: Point | null = null,
   ): void {
     if (paused || this.state === 'talking' || this.state === 'unavailable') {
       this.setVelocity(0);
+      this.steering.reset();
       return;
     }
     this.setDepth(20 + this.y / 10000);
-    if (this.react(threat)) {
-      this.syncGait(reducedMotion);
+    if (this.react(threat, delta)) {
+      this.syncGait(delta, reducedMotion);
       return;
     }
     if (this.route.length) {
@@ -166,12 +178,18 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
         } else {
           this.state = 'walking';
           this.facing = groundFacing({ x: dx, y: dy }, this.facing);
-          const velocity = { x: (dx / distance) * 48, y: (dy / distance) * 48 };
-          const ahead = { x: this.x + velocity.x * 0.3, y: this.y + velocity.y * 0.3 };
-          const vehicleBlocked = vehicles.some((vehicle) =>
-            vehicleOccupiesPoint(ahead, vehicle, 15),
+          const velocity = this.steering.step(
+            this,
+            (dx / distance) * 48,
+            (dy / distance) * 48,
+            delta,
+            vehicles,
+            peers,
+            player,
+            MAP.layers.collisions,
           );
-          this.setVelocity(vehicleBlocked ? 0 : velocity.x, vehicleBlocked ? 0 : velocity.y);
+          const vehicleBlocked = velocity.x === 0 && velocity.y === 0;
+          this.setVelocity(velocity.x, velocity.y);
           this.setRotation(Math.atan2(dy, dx) + Math.PI / 2);
           const body = this.body;
           if (
@@ -202,22 +220,23 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
         }
       }
     }
-    this.syncGait(reducedMotion);
+    this.syncGait(delta, reducedMotion);
     this.label.setPosition(this.x, this.y - 30);
   }
-  private syncGait(reducedMotion: boolean): void {
+  private syncGait(delta: number, reducedMotion: boolean): void {
     const distance = Math.hypot(
       this.x - this.lastGroundPosition.x,
       this.y - this.lastGroundPosition.y,
     );
     this.lastGroundPosition.x = this.x;
     this.lastGroundPosition.y = this.y;
-    if (this.state === 'walking' && distance > 0.1) this.walkDistance += distance;
-    const pose =
-      this.state === 'walking' && distance > 0.1 && !reducedMotion
-        ? 1 + (Math.floor(this.walkDistance / 9) % 4)
-        : 0;
-    this.setTexture('explorer-' + pose);
+    this.animation.step(
+      delta,
+      distance,
+      this.state === 'walking' ? (this.reaction === 'retreating' ? 'run' : 'walk') : 'idle',
+      reducedMotion,
+    );
+    this.setTexture('explorer-' + this.animation.pose);
   }
   override destroy(fromScene?: boolean): void {
     this.label.destroy();

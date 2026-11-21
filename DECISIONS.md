@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-11-18 — Separate Free Roam from campaign progress
+
+Implement the approved first driving slice as a registered Free Roam scene reusing the active painted Tideward world. Keep chapter, expansion and activity saves untouched; use a versioned `fourcities.freeRoam.v1` save for the player's position and last vehicle. Retain all public transport routes. Permit taking only a sufficiently stopped ambient car or van; parked examples of all five existing types are drivable. Use invisible Arcade body envelopes for physical collision while existing painted art and eight-view camera remain visual presentation. Limit exits to slow vehicles beside clear curbs or marked entrances. Keep the first handling model conservative and verify physical phone performance separately.
+
+## 2026-11-17 — Keep the measured city renderer
+
+A short Edge CPU profile identified repeated static Graphics triangulation in the busy Warri market. A bounded venue render-texture cache was prototyped and visually checked, but repeated four-second desktop/phone-sized samples varied widely and did not establish a dependable improvement; it also added GPU image memory. The prototype was reverted before the final build. Keep the existing painted venue renderer and measure a controlled, longer baseline before a future rendering change. Emulated browser FPS is not a physical-phone result.
+
+## 2026-11-15 — Venue-only new character art pilot
+
+Keep new anonymous civilian artwork separate from the fixed directional IDs used by protected story, coach and named resident profiles. Register each accepted complete outfit with its provenance and PNG/JSON hashes, and limit the first new commuter to one stable hospital visitor slot. Preload it only in the Warri neighborhood where that slot exists. Reuse the common 72-pixel, bottom-center directional renderer without changing physics bodies, movement or saves. A later general NPC-pool expansion needs its own art review, scene loading budget and saved-choice migration plan. The first selected image is documented in ASSETS.md and `art/character-candidates/courtyard-commuter/README.md`.
+
 ## 2026-11-09 — Building height from shared world scale
 
 Use the existing native Tideward geometry to bring each visible building category closer to the shared 80-unit door and 112-unit floor reference. Change vertical walls, openings, awnings and roofs together for each style, while keeping the authored ground footprint and marked door position authoritative for Arcade collision and entry. Compare the eight styles at all eight camera angles beside Tega before accepting the change. The historical isometric renderer and later-city building fields need separate checks because they use different drawing paths.

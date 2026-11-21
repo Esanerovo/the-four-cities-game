@@ -11,11 +11,20 @@ export async function completeLaterCities(page) {
   async function moveAxis(axis, target, tolerance = 18) {
     const low = axis === 'x' ? 'a' : 'w';
     const high = axis === 'x' ? 'd' : 's';
-    for (let attempt = 0; attempt < 10; attempt++) {
+    for (let attempt = 0; attempt < 18; attempt++) {
       const at = (await cityState())[axis];
       if (Math.abs(at - target) <= tolerance) return;
       const up = at < target;
       const key = up ? high : low;
+      // Polling crosses the goal before key release reaches the game loop.
+      // Short final pulses avoid oscillating past a nearby target on a slow browser frame.
+      if (Math.abs(at - target) < 70) {
+        await page.keyboard.down(key);
+        await page.waitForTimeout(55);
+        await page.keyboard.up(key);
+        await page.waitForTimeout(35);
+        continue;
+      }
       const running = Math.abs(at - target) > 140;
       if (running) await page.keyboard.down('Shift');
       await page.keyboard.down(key);
@@ -35,8 +44,12 @@ export async function completeLaterCities(page) {
         if (running) await page.keyboard.up('Shift');
       }
     }
-    const at = (await cityState())[axis];
-    assert.ok(Math.abs(at - target) <= tolerance + 8, `${axis}: at ${at}, target ${target}`);
+    const finalState = await cityState();
+    const at = finalState[axis];
+    assert.ok(
+      Math.abs(at - target) <= tolerance + 8,
+      `${axis}: at ${at}, target ${target}; city state ${JSON.stringify(finalState)}`,
+    );
   }
 
   async function rideTo(origin, destination) {

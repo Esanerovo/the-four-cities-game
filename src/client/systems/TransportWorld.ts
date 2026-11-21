@@ -4,7 +4,6 @@ import {
   advanceVehicle,
   stoppedAt,
   boardingTarget,
-  vehicleYields,
   nextStop,
   TRANSPORT_STOPS,
   STOP_DWELL_MS,
@@ -16,6 +15,7 @@ import { MAP } from '../world/mapData';
 import { vehicleTexture, vehicleLights, drawVehicleLights } from '../presentation/VehicleView';
 import { vehicleRouteClearsSolids } from '../../shared/vehicleFootprint';
 import type { Player } from '../entities/Player';
+import { TrafficRules } from './TrafficRules';
 interface VehicleView {
   state: VehicleState;
   image: Phaser.GameObjects.Image;
@@ -25,14 +25,34 @@ interface VehicleView {
 }
 export class TransportWorld {
   readonly vehicles: VehicleView[] = [];
+  private suspendedAmbient = new Set<string>();
+  private freeRoamTraffic = false;
   private rider: { vehicle: VehicleState; requested: boolean; departed: boolean } | null = null;
   private status: HTMLElement;
   private lastStatus = '';
+  private readonly trafficRules = new TrafficRules();
+  private readonly trafficStates: VehicleState[] = [];
   get riding(): boolean {
     return this.rider !== null;
   }
   get rideId(): string {
     return this.rider?.vehicle.id ?? '';
+  }
+  /** Free Roam only: let an ordinary car stop long enough to approach safely. */
+  enableFreeRoamTraffic(): void {
+    this.freeRoamTraffic = true;
+    const car = this.vehicles.find(({ state }) => state.id === 'car');
+    if (car) car.state.wait = 8000;
+  }
+  suspendAmbient(id: string): VehicleState | null {
+    const state = this.vehicles.find(({ state }) => state.id === id)?.state;
+    if (!state || state.public || !['car', 'van'].includes(state.kind)) return null;
+    this.suspendedAmbient.add(id);
+    state.wait = 0;
+    return state;
+  }
+  isSuspended(id: string): boolean {
+    return this.suspendedAmbient.has(id);
   }
   constructor(
     private scene: Phaser.Scene,
@@ -53,6 +73,7 @@ export class TransportWorld {
         lights: vehicleLights(scene),
         commuters: scene.add.graphics(),
       });
+      this.trafficStates.push(state);
     }
     for (const stop of TRANSPORT_STOPS) {
       const p = project(stop.curb);
@@ -124,17 +145,23 @@ export class TransportWorld {
   tick(delta: number, paused: boolean, night: number, pedestrians: readonly Point[]): void {
     for (const view of this.vehicles) {
       const { state } = view;
-      if (!paused) {
-        const blocked =
-          pedestrians.some((point) => vehicleYields(state, point)) ||
-          (!this.riding && vehicleYields(state, this.player));
-        const following = this.vehicles.some(
-          (other) =>
-            other !== view &&
-            vehicleYields(state, other.state, 110) &&
-            Math.hypot(other.state.x - state.x, other.state.y - state.y) < 110,
+      if (!paused && !this.suspendedAmbient.has(state.id)) {
+        const previousIndex = state.index;
+        const factor = this.trafficRules.speedFactor(
+          state,
+          this.trafficStates,
+          pedestrians,
+          this.riding ? null : this.player,
         );
-        if (state.wait > 0 || (!blocked && !following)) advanceVehicle(state, delta);
+        if (state.wait > 0 || factor > 0)
+          advanceVehicle(state, delta * (state.wait > 0 ? 1 : factor));
+        if (
+          this.freeRoamTraffic &&
+          !state.public &&
+          state.index === 1 &&
+          previousIndex !== state.index
+        )
+          state.wait = 6000;
       }
       const p = project(state);
       view.image
@@ -229,6 +256,8 @@ export class TransportWorld {
     if (this.rider) this.disembark(TRANSPORT_STOPS[0].curb);
     const initial = createTransport();
     this.vehicles.forEach((view, i) => Object.assign(view.state, initial[i]));
+    this.suspendedAmbient.clear();
+    this.freeRoamTraffic = false;
     this.status.hidden = true;
     this.lastStatus = '';
   }

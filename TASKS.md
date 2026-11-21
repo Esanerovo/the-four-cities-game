@@ -1,5 +1,36 @@
 # Tasks — The Four Cities
 
+## FREEROAM-001 — 2026-11-18 — verified locally
+
+- [x] Register a Free Roam scene and mode switch without advancing the chapter.
+- [x] Isolate Free Roam player/vehicle save from existing story and activity saves.
+- [x] Drive the five existing painted vehicle types; allow stopped ambient car/van takeover and preserve public rides.
+- [x] Stop Arcade vehicle bodies at solid buildings and exit only when slow beside clear curb/door ground.
+- [x] Add keyboard and phone drive controls, pause cleanup and an eight-view following camera.
+- [x] Pass 175 unit tests, desktop/phone Free Roam checks, production-build drive/save/exit, existing desktop/mobile/public transport and full campaign regressions.
+- [ ] Verify driving, landscape, pause, save refresh and performance on a physical Android/iPhone; this belongs to the ongoing MOBILE-LAN-001 device acceptance.
+
+## Local Wi-Fi mobile access — 2026-11-17 — partial
+
+- [x] Confirm the existing network-bound Vite script and current Wi-Fi IPv4 address; print the live Network URL.
+- [x] Let the mobile development server select a free port if 5173 is occupied; verify the fallback to 5174.
+- [x] Correct the landscape touch regression's invalid assumption about the boxing gym entrance; pass twelve phone-sized browser groups.
+- [x] Confirm a desktop browser journey, hospital appearance/reload, venue interaction and a production build.
+- [x] Confirm that a physical phone can open the current link. After an earlier failure, the user reported the phone link is working on the same router and `192.168.3.*` subnet.
+- [ ] Confirm on the physical phone that thumbstick movement, Interact, landscape, pause/resume, venue travel and save refresh work. The user has been asked for those results.
+
+The experimental venue cache was reverted after unstable FPS measurements. The next indigo-tunic character is an unapproved opaque concept, not a playable asset. See the top of PROJECT_STATUS.md and the continuity handoff for results and limits.
+
+## Character asset pilot — 2026-11-15
+
+- [x] Produce one distinct non-story 8-direction × 3-pose candidate and preserve its source and provenance outside runtime assets.
+- [x] Check transparency, complete frames, foot alignment and approximate 72-pixel desktop/sideways-phone presentation.
+- [x] Record the user's go-ahead after the art review as approval for a bounded pilot.
+- [x] Integrate one anonymous hospital visitor, validate atlas/hash and check live desktop/phone-sized loading and walking.
+- [ ] Measure sustained performance and touch feel on physical Android and iPhone devices.
+
+Review files and technical evidence: `art/character-candidates/courtyard-commuter/README.md`. This completes one new-art pilot; a broader varied outfit collection remains future work.
+
 ## Version 1.0 building scale increment — 2026-11-09
 
 The active Tideward native building styles have proportionate wall and frontage heights against the common character, door and floor reference. All eight styles and camera angles are visible in the developer building board. Collision and door coordinates remain fixed. Continue the visual scale work with the remaining legacy view, later-city architecture, named venue details and interior/exterior alignment; see `docs/version-1-audit.md`.
@@ -354,5 +385,6 @@ Acceptance/scope: docs/specs/LIFE_SIM_FOUNDATION.md. Sources: shared/lifeSim.ts,
 - [x] Stage 2: add data-only stable appearance profiles, canonical protection, existing-art migration assignments and asset metadata without changing visible NPC art.
 - [x] Stage 3: build the approved complete-outfit catalogue, compatibility validator, file-hash gate and eight-direction art gap report; correct the existing MMA combat atlas source-box metadata.
 - [x] Stage 4: create deterministic appearance selection and bounded nearby uniqueness rules without changing the live renderer.
-- [ ] Stage 5: integrate a small reviewed non-story outfit pilot into rendering, then inspect all eight directions, motion, depth and phone sizing.
+- [x] Stage 5 pilot: bind thirteen anonymous Motor Park Hospital visitor slots to stable approved looks and verify actual desktop/phone-sized frames and reload. This does not complete Stage 5 art expansion.
+- [x] Stage 5 pilot: integrate one reviewed non-story outfit into rendering; check all eight directions, walking, depth and phone-sized presentation.
 - [ ] Resolve or isolate the development touch-direction and stop-position harness failures before treating them as Stage 5 rendering gates.

@@ -127,7 +127,9 @@ try {
         const stopped = await state();
         await page.waitForTimeout(300);
         assert.ok(Math.abs((await state()).x - stopped.x) < 1);
-        assert.equal(await page.locator('#touch-interact').isDisabled(), true);
+        // The landscape route can stop beside the gym door; its interaction is valid.
+        const interactionAvailable = await page.locator('#interaction-prompt').isVisible();
+        assert.equal(await page.locator('#touch-interact').isDisabled(), !interactionAvailable);
       }
       console.log(
         `PASS ${size.name}: real thumbstick drag, two-finger run toggle, release and range`,

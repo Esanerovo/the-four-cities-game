@@ -80,6 +80,11 @@ try {
   assert.equal(await page.locator('canvas').count(), 1);
   await page.keyboard.press('Tab');
   assert.equal(
+    await page.locator('#free-roam-button').evaluate((node) => node === document.activeElement),
+    true,
+  );
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(
     await page.locator('#continue-button').evaluate((node) => node === document.activeElement),
     true,
   );

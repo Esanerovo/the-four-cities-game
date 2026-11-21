@@ -99,6 +99,7 @@
           Solid wall · use the marked entrance
         </div>
         <div id="transport-status" class="transport-status" role="status" hidden></div>
+        <div id="free-roam-status" class="free-roam-status" role="status" hidden></div>
         <div id="combat-status" class="combat-status" role="status" aria-live="polite" hidden></div>
         <div id="life-queue" class="life-queue" hidden>
           <span id="life-queue-text"></span
@@ -162,6 +163,8 @@
             <button id="touch-dodge" type="button" hidden>Dodge</button>
             <button id="touch-lock" type="button" hidden>Next target</button>
             <button id="touch-run" type="button" aria-pressed="false">Run</button
+            ><button id="touch-accelerate" type="button" hidden>Accelerate</button
+            ><button id="touch-brake" type="button" hidden>Brake</button
             ><button id="touch-interact" type="button" disabled>Interact</button>
           </div>
         </div>
@@ -190,6 +193,16 @@
             <div id="story-content"></div>
             <button id="continue-button" type="button" disabled>
               Enter the neighborhood <span>↗</span>
+            </button>
+            <button id="free-roam-button" type="button" hidden>Free Roam · Drive the city ↗</button>
+            <button id="story-mode-button" type="button" hidden>Return to Story ↗</button>
+            <button
+              id="menu-audio-toggle"
+              class="menu-audio-toggle"
+              type="button"
+              aria-pressed="true"
+            >
+              Sound on · Mute
             </button>
             <small id="modal-footnote">A playable foundation · Keyboard required</small>
           </section>

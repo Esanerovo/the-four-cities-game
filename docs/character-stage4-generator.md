@@ -1,6 +1,6 @@
 # Deterministic NPC appearance selection — Stage 4
 
-Date: 2026-11-13. This stage adds a pure selection rule in `src/shared/appearanceGenerator.ts`. No game scene calls it yet, so the active map, character art, controls, saves and mobile loading remain unchanged.
+Date: 2026-11-13. This stage added a pure selection rule in `src/shared/appearanceGenerator.ts`. At this Stage 4 checkpoint no game scene called it, so the active map, character art, controls, saves and mobile loading were unchanged. The later 2026-11-15 hospital visitor pilot is recorded in `PROJECT_STATUS.md` and the continuity handoff.
 
 ## Selection rule
 

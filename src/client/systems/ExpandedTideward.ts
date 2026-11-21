@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { NpcAnimation } from './NpcAnimation';
 import { GYM } from '../../shared/gymLayout';
 import type { GymProgressStore } from '../../shared/gymProgress';
 import type { WorldClockStore } from './WorldClockStore';
@@ -40,7 +41,12 @@ import {
   type ActivityVenueId,
 } from '../../shared/citySimulation';
 import { cityProject, orbitFacing } from '../../shared/cityOrbit';
-import { groundFacing, type DirectionalId, type Facing } from '../../shared/characterFacing';
+import {
+  groundFacing,
+  type DirectionalId,
+  type Facing,
+  type RenderableDirectionalId,
+} from '../../shared/characterFacing';
 import { nearestInteraction, routeIsClear, type InteractionTarget } from '../../shared/interaction';
 import { has, recipient } from '../../shared/story/state';
 import { currentObjective } from '../../shared/story/missions';
@@ -52,6 +58,10 @@ import {
 } from '../../shared/story/chapterRoute';
 import { knownStoryLocations, locationById } from '../../shared/story/storyLocations';
 import { RESIDENT_IDS } from '../../shared/neighborhoodLife';
+import {
+  hospitalVisitorAppearances,
+  VENUE_VISITOR_SLOTS,
+} from '../../shared/venueVisitorAppearance';
 import {
   CITY_PEOPLE,
   CITY_WALK_ROUTES,
@@ -78,6 +88,9 @@ import { VEHICLE_ART_SCALE, vehicleGroundOffset } from '../../shared/vehicleScal
 import { vehicleRouteClearsSolids } from '../../shared/vehicleFootprint';
 import { vehicleOccupiesPoint } from '../../shared/vehicleFootprint';
 import type { VehicleState } from '../../shared/transport';
+import { NpcSteering } from './NpcSteering';
+import { TrafficRules } from './TrafficRules';
+import type { TrafficActor } from '../../shared/trafficConfig';
 
 const KEY = 'fourcities.tideward.expansion.v1';
 const TRAIL_EVENTS: Record<TrailStep, StoryEvent> = {
@@ -113,6 +126,13 @@ function splitRoads(): RoadSegment[] {
 }
 export class ExpandedTideward {
   readonly vehicles = CITY_SERVICES.map(newCityVehicle);
+  private readonly trafficRules = new TrafficRules();
+  private readonly trafficActors: TrafficActor[] = this.vehicles.map((vehicle) => ({
+    id: vehicle.service.id,
+    x: vehicle.x,
+    y: vehicle.y,
+    heading: vehicle.heading,
+  }));
   state: TrailState = freshTrail();
   warning = '';
   private writable = true;
@@ -135,9 +155,11 @@ export class ExpandedTideward {
     venue: ActivityVenueId;
     index: number;
     sprite: Phaser.GameObjects.Image;
-    design: DirectionalId;
+    design: RenderableDirectionalId;
+    appearanceId: string | null;
     last: { x: number; y: number } | null;
     travel: number;
+    animation: NpcAnimation;
   }[] = [];
   private watHour = 12;
   private solidBuildingFootprints = [...MAP.layers.buildings, ...EXPANSION_SOLIDS];
@@ -151,6 +173,7 @@ export class ExpandedTideward {
     design: DirectionalId;
     last: { x: number; y: number } | null;
     travel: number;
+    animation: NpcAnimation;
   }[] = [];
   private streetPeople: {
     person: CityPerson;
@@ -163,6 +186,8 @@ export class ExpandedTideward {
     walking: boolean;
     time: number;
     distanceTravelled: number;
+    animation: NpcAnimation;
+    steering: NpcSteering;
   }[] = [];
   private clock = 0;
   private lastAngle = -1;
@@ -205,6 +230,7 @@ export class ExpandedTideward {
     private gymProgress: GymProgressStore,
     private worldClock: WorldClockStore,
     private onIntercity: () => void,
+    private passive = false,
   ) {
     this.watHour = Math.floor(this.worldClock.minutes / 60);
     // These actors use timed positions rather than Arcade bodies. Reject an unsafe path
@@ -246,19 +272,22 @@ export class ExpandedTideward {
       if (!routeIsClear(path, allSolids, 14))
         throw new Error('Venue pedestrian route crosses a solid building: ' + venue.id);
     }
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) this.state = parseTrail(raw);
-    } catch {
-      this.writable = false;
-      this.warning =
-        'Expansion save could not be read. Original preserved; this visit saves only for this session.';
-    }
+    if (!this.passive)
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) this.state = parseTrail(raw);
+      } catch {
+        this.writable = false;
+        this.warning =
+          'Expansion save could not be read. Original preserved; this visit saves only for this session.';
+      }
     // Older expansion saves carried trail steps separately from the chapter journal.
     // Replaying guarded story events mirrors them without duplicating evidence or rewards.
-    for (const step of this.state.completed) this.store.dispatch(TRAIL_EVENTS[step]);
+    if (!this.passive)
+      for (const step of this.state.completed) this.store.dispatch(TRAIL_EVENTS[step]);
     const p = this.state.position;
     if (
+      !this.passive &&
       localStorageSafeHas(KEY) &&
       ![...MAP.layers.collisions, ...EXPANSION_SOLIDS].some(
         (s) =>
@@ -318,6 +347,7 @@ export class ExpandedTideward {
         design: RESIDENT_IDS[(index * 3 + 2) % RESIDENT_IDS.length],
         last: null,
         travel: 0,
+        animation: new NpcAnimation(index),
       }),
     );
     CORE_WALK_ROUTES.forEach((route, index) =>
@@ -328,18 +358,25 @@ export class ExpandedTideward {
         design: RESIDENT_IDS[(index * 2 + 3) % RESIDENT_IDS.length],
         last: null,
         travel: 0,
+        animation: new NpcAnimation(index + 100),
       }),
     );
+    const hospitalVisitors = hospitalVisitorAppearances();
     for (const venue of ACTIVITY_VENUES) {
       this.addLabel(activityDoor(venue.id), venue.name + ' · Interact');
-      for (let index = 0; index < 13; index++) {
+      for (let index = 0; index < VENUE_VISITOR_SLOTS; index++) {
         this.activityCrowd.push({
           venue: venue.id,
           index,
           sprite: view.keep(scene.add.image(0, 0, 'explorer-0')),
-          design: RESIDENT_IDS[(index + ACTIVITY_VENUES.indexOf(venue) * 2) % RESIDENT_IDS.length],
+          design:
+            venue.id === 'hospital'
+              ? hospitalVisitors[index].design
+              : RESIDENT_IDS[(index + ACTIVITY_VENUES.indexOf(venue) * 2) % RESIDENT_IDS.length],
+          appearanceId: venue.id === 'hospital' ? hospitalVisitors[index].npcId : null,
           last: null,
           travel: 0,
+          animation: new NpcAnimation(index + ACTIVITY_VENUES.indexOf(venue) * 7),
         });
       }
     }
@@ -356,6 +393,8 @@ export class ExpandedTideward {
         walking: start.walking,
         time: 0,
         distanceTravelled: 0,
+        animation: new NpcAnimation(index),
+        steering: new NpcSteering(),
       });
     });
     this.button = document.getElementById('city-routes') as HTMLButtonElement;
@@ -960,32 +999,49 @@ export class ExpandedTideward {
         const nextTime = a.time + Math.min(delta, 100);
         const next = cityPersonPosition(a.person, nextTime, false);
         const blocked = traffic.some((vehicle) => vehicleOccupiesPoint(next, vehicle, 15));
-        if (!a.alarmed && !blocked) a.time = nextTime;
-        const at = cityPersonPosition(a.person, a.time, a.alarmed || blocked);
+        const desiredX = ((next.x - a.x) / Math.max(delta, 1)) * 1000;
+        const desiredY = ((next.y - a.y) / Math.max(delta, 1)) * 1000;
+        const steered = a.steering.step(
+          a,
+          desiredX,
+          desiredY,
+          delta,
+          traffic,
+          this.streetPeople,
+          this.ride ? null : this.player,
+          this.solidBuildingFootprints,
+        );
+        const desiredSpeed = Math.hypot(desiredX, desiredY);
+        const fraction =
+          desiredSpeed > 1 ? Math.min(1, Math.hypot(steered.x, steered.y) / desiredSpeed) : 1;
+        if (!a.alarmed && !blocked) a.time += Math.min(delta, 100) * fraction;
+        const at = cityPersonPosition(a.person, a.time, a.alarmed || blocked || fraction < 0.01);
         const distance = Math.hypot(at.x - a.x, at.y - a.y);
         if (distance > 0.1) a.distanceTravelled += distance;
         a.x = at.x;
         a.y = at.y;
         if (distance > 0.1) a.facing = groundFacing({ x: at.headingX, y: at.headingY }, a.facing);
         a.walking = at.walking && distance > 0.1;
+        a.animation.step(delta, distance, a.walking ? 'walk' : 'idle');
       }
       this.watHour = Math.floor(this.worldClock.minutes / 60);
-      for (const vehicle of this.vehicles) {
-        // Yield when the on-foot player is immediately ahead; stopped dwell still advances.
-        const ground = cityVehicleGroundPosition(vehicle);
-        const dx = this.player.x - ground.x,
-          dy = this.player.y - ground.y;
-        const ahead = dx * vehicle.heading.x + dy * vehicle.heading.y;
-        if (
-          this.ride ||
-          vehicle.wait > 0 ||
-          ahead < 0 ||
-          ahead > 110 ||
-          Math.abs(dx * vehicle.heading.y - dy * vehicle.heading.x) > 40
-        ) {
-          if (this.vehicles.some((other) => cityVehicleFollows(vehicle, other))) continue;
-          tickCityVehicle(vehicle, delta);
-        }
+      for (let i = 0; i < this.vehicles.length; i++) {
+        const ground = cityVehicleGroundPosition(this.vehicles[i]);
+        this.trafficActors[i].x = ground.x;
+        this.trafficActors[i].y = ground.y;
+        this.trafficActors[i].heading = this.vehicles[i].heading;
+      }
+      for (let i = 0; i < this.vehicles.length; i++) {
+        const vehicle = this.vehicles[i];
+        const factor = this.trafficRules.speedFactor(
+          this.trafficActors[i],
+          this.trafficActors,
+          this.streetPeople,
+          this.ride ? null : this.player,
+        );
+        if (this.vehicles.some((other) => cityVehicleFollows(vehicle, other))) continue;
+        if (vehicle.wait > 0 || factor > 0)
+          tickCityVehicle(vehicle, delta * (vehicle.wait > 0 ? 1 : factor));
       }
       if (this.ride) {
         const r = this.ride,
@@ -1030,7 +1086,7 @@ export class ExpandedTideward {
       this.lastAngle = angle;
       this.lastNight = roundedNight;
     }
-    this.drawActors(night);
+    this.drawActors(night, frozen ? 0 : delta);
     this.routeRefresh += delta;
     if (this.routeMenu && this.routeRefresh > 700) {
       this.routeRefresh = 0;
@@ -1117,7 +1173,7 @@ export class ExpandedTideward {
       this.activityArt[index].setVisible(true);
     });
   }
-  private drawActors(night: number): void {
+  private drawActors(night: number, delta: number): void {
     const overview = this.view.isOverview;
     const nearby = (at: { x: number; y: number }, margin = 150) =>
       overview || this.view.groundVisible(at, margin);
@@ -1190,21 +1246,24 @@ export class ExpandedTideward {
       const moved = a.last ? Math.hypot(x - a.last.x, y - a.last.y) : 0;
       a.travel += moved;
       a.last = { x, y };
+      a.animation.step(delta, moved, moved > 0.1 ? 'walk' : 'idle');
       const at = cityProject({ x, y }, this.view.angle);
       setDirectionalArt(
         a.sprite,
         a.design,
         orbitFacing(
-          groundFacing({
-            x: (a.route.to.x - a.route.from.x) * Math.cos(t),
-            y: (a.route.to.y - a.route.from.y) * Math.cos(t),
-          }),
+          a.animation.facing(
+            groundFacing({
+              x: (a.route.to.x - a.route.from.x) * Math.cos(t),
+              y: (a.route.to.y - a.route.from.y) * Math.cos(t),
+            }),
+          ),
           this.view.angle,
         ),
-        moved < 0.1 ? 0 : Math.floor(a.travel / 10) % 2 ? 1 : 2,
+        a.animation.pose,
       );
       a.sprite
-        .setPosition(at.x, at.y)
+        .setPosition(at.x + a.animation.sway, at.y)
         .setDepth(streetActorDepth({ x, y }, this.view.angle, this.solidBuildingFootprints, at.y));
       lightCharacter(a.sprite, night);
     }
@@ -1216,11 +1275,11 @@ export class ExpandedTideward {
       setDirectionalArt(
         a.sprite,
         a.design,
-        orbitFacing(a.facing, this.view.angle),
-        a.walking ? (Math.floor(a.distanceTravelled / 10) % 2 ? 1 : 2) : 0,
+        orbitFacing(a.animation.facing(a.facing), this.view.angle),
+        a.animation.pose,
       );
       a.sprite
-        .setPosition(at.x, at.y)
+        .setPosition(at.x + a.animation.sway, at.y)
         .setDepth(streetActorDepth(a, this.view.angle, this.solidBuildingFootprints, at.y));
       lightCharacter(a.sprite, night);
     }
@@ -1236,18 +1295,19 @@ export class ExpandedTideward {
       const moved = a.last ? Math.hypot(x - a.last.x, y - a.last.y) : 0;
       a.travel += moved;
       a.last = { x, y };
+      a.animation.step(delta, moved, moved > 0.1 ? 'walk' : 'idle');
       const at = cityProject({ x, y }, this.view.angle);
       setDirectionalArt(
         a.sprite,
         a.design,
         orbitFacing(
-          groundFacing({ x: Math.cos(this.clock / 3300 + a.index) * 16, y: 0 }),
+          a.animation.facing(groundFacing({ x: Math.cos(this.clock / 3300 + a.index) * 16, y: 0 })),
           this.view.angle,
         ),
-        moved < 0.1 ? 0 : Math.floor(a.travel / 10) % 2 ? 1 : 2,
+        a.animation.pose,
       );
       a.sprite
-        .setPosition(at.x, at.y)
+        .setPosition(at.x + a.animation.sway, at.y)
         .setDepth(streetActorDepth({ x, y }, this.view.angle, this.solidBuildingFootprints, at.y));
       lightCharacter(a.sprite, night);
     }
@@ -1272,6 +1332,7 @@ export class ExpandedTideward {
     });
   }
   save(updatePosition = true): void {
+    if (this.passive) return;
     if (updatePosition && !this.ride) this.state.position = { x: this.player.x, y: this.player.y };
     if (!this.writable) return;
     try {
@@ -1306,6 +1367,15 @@ export class ExpandedTideward {
       })),
       crowd: this.crowd.filter((a) => a.sprite.visible).length,
       activityCrowd: this.activityCrowd.filter((a) => a.sprite.visible).length,
+      hospitalVisitorPilot: this.activityCrowd
+        .filter((a) => a.venue === 'hospital')
+        .map((a) => ({
+          id: a.appearanceId,
+          design: a.design,
+          texture: a.sprite.texture.key,
+          frame: a.sprite.frame.name,
+          visible: a.sprite.visible,
+        })),
       streetPeople: this.streetPeople.filter((a) => a.sprite.visible).length,
       reactingPeople: this.streetPeople.filter((a) => a.alarmed).length,
       watHour: this.watHour,

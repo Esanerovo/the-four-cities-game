@@ -134,9 +134,10 @@ export class StoryWorld {
     reducedMotion: boolean,
     threat: Point | null = null,
     vehicles: readonly FootprintVehicle[] = [],
+    player: Point | null = null,
   ): void {
     for (const npc of this.npcs) {
-      npc.tick(delta, paused, reducedMotion, threat, vehicles);
+      npc.tick(delta, paused, reducedMotion, threat, vehicles, this.npcs, player);
       const target = this.targets.find((t) => t.id === npc.npcId);
       if (target) {
         target.x = npc.x;

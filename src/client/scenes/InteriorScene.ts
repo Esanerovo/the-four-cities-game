@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { NpcAnimation } from '../systems/NpcAnimation';
 import {
   roomFor,
   ROOM_SIZE,
@@ -42,6 +43,7 @@ interface IndoorActor {
   time: number;
   route: number;
   wait: number;
+  animation: NpcAnimation;
 }
 export class InteriorScene extends Phaser.Scene {
   get lifeLocation(): LifeLocation {
@@ -144,7 +146,17 @@ export class InteriorScene extends Phaser.Scene {
             padding: { x: 3, y: 2 },
           })
           .setOrigin(0.5);
-      this.people.push({ profile, body, art, label, facing: 0, time: 0, route: 0, wait: 800 });
+      this.people.push({
+        profile,
+        body,
+        art,
+        label,
+        facing: 0,
+        time: 0,
+        route: 0,
+        wait: 800,
+        animation: new NpcAnimation(this.people.length),
+      });
     }
     const keyboard = this.input.keyboard;
     if (!keyboard) throw Error('Interior keyboard unavailable');
@@ -468,13 +480,15 @@ export class InteriorScene extends Phaser.Scene {
     for (const person of this.people) {
       const at = cityProject(person.body, this.angle),
         moving = (person.body.body as Phaser.Physics.Arcade.Body).velocity.length() > 1;
+      if (!paused)
+        person.animation.step(dt, moving ? (26 * dt) / 1000 : 0, moving ? 'walk' : 'idle');
       setDirectionalArt(
         person.art,
         person.profile.design,
-        orbitFacing(person.facing, this.angle),
-        moving ? (Math.floor(person.time / 240) % 2 ? 1 : 2) : 0,
+        orbitFacing(person.animation.facing(person.facing), this.angle),
+        person.animation.pose,
       );
-      person.art.setPosition(at.x, at.y).setDepth(at.y);
+      person.art.setPosition(at.x + person.animation.sway, at.y).setDepth(at.y);
       contactShadow(this.actorShadows, at.x, at.y);
       lightCharacter(person.art, this.options.night());
       person.label.setPosition(at.x, at.y - 72).setDepth(at.y + 1);

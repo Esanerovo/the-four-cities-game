@@ -1,6 +1,6 @@
 # Hybrid character design architecture
 
-Status: **Stages 2–4 data, validation and deterministic selection implemented, 2026-11-13**. Stable profiles, an approved existing-art catalogue and a pure selection rule now exist; generated appearances, AI agents, modular clothing assembly, a new save and a studio do not run in the game. The current systems and measured gaps are in `character-system-audit.md`, `character-stage3-catalogue.md` and `character-stage4-generator.md`. Preserve the existing Phaser 3, TypeScript, eight-facing renderer, character IDs and campaign.
+Status: **Stages 2–4 data and a bounded hospital visitor runtime pilot implemented, 2026-11-15**. Stable profiles, an approved existing-art catalogue and deterministic selection now supply the thirteen anonymous hospital visitor slots through existing directional atlases. Other ambient/venue/later-city NPCs, AI agents, modular clothing, a new appearance save and a studio are not integrated. The current systems and measured gaps are in `character-system-audit.md`, `character-stage3-catalogue.md`, `character-stage4-generator.md` and `PROJECT_STATUS.md`. Preserve the existing Phaser 3, TypeScript, eight-facing renderer, character IDs and campaign.
 
 ## Boundary: design time versus play time
 

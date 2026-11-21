@@ -3,7 +3,7 @@ import men from '../../../art/character-references/01-tega-efe-malik.png';
 import women from '../../../art/character-references/02-amara-kemi-ifeoma.png';
 import leaders from '../../../art/character-references/03-adrian-emeka-boma.png';
 import { CHARACTERS, type CharacterId } from '../../shared/story/characters';
-import { preloadDirectionalArt } from './directionalArt';
+import { preloadCourtyardCommuterArt, preloadDirectionalArt } from './directionalArt';
 
 export const CHARACTER_ART: Record<CharacterId, { sheet: string; crop: number[]; atlas?: string }> =
   {
@@ -20,6 +20,7 @@ export const CHARACTER_ART: Record<CharacterId, { sheet: string; crop: number[];
 
 export function preloadCharacterArt(scene: Phaser.Scene): void {
   preloadDirectionalArt(scene);
+  preloadCourtyardCommuterArt(scene);
 }
 
 export function portrait(id: CharacterId): HTMLElement {

@@ -36,6 +36,10 @@ export const CHARACTER_ASSET_HASHES: Readonly<Record<string, string>> = Object.f
     'cea3a7f8a5021fe57ce60117634656e423029fb355dd1a9d5954d8aac2797fba',
   'assets/characters/directional/counter_clerk.png':
     '45124f3b9fa65ee787ef0c359546d0d90af3fcffc69d12edf2b77f2596a7d8f2',
+  'assets/characters/directional/courtyard_commuter.json':
+    'ec5fe6839af171075131030bb6b88a16f36534e56aa9e4228029acd8e243bfe4',
+  'assets/characters/directional/courtyard_commuter.png':
+    '6bd30c2deda6593f8b9849da7625a0db4d716742467343458a63dbd9f017a316',
   'assets/characters/directional/efe.json':
     'aa1dac52d40ac50c20c3ea38b2ef63a45782c6c777c285236c23ba3951b41d83',
   'assets/characters/directional/efe.png':

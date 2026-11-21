@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "THE FOUR CITIES / Harborline",
+    "version": "0.1.0",
+    "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
+  },
+  "phase": "NPC visuals, responsive scaling and menu sound verified locally; physical phone acceptance remains partial",
+  "activeTask": {
+    "id": "NPC-VIEW-MENU-001",
+    "status": "VERIFIED",
+    "objective": "Make NPC visual motion readable, fit the game to devices and add original responsive menu audio",
+    "scope": "Visual-only shared NPC animation, FIT/CENTER_BOTH sizing, responsive menu and synthesized sound; preserve story, saves, routes, collisions and art",
+    "dependencies": ["CONT-002 verified", "MOTION-TRAFFIC-001 locally verified"],
+    "affectedFiles": [
+      "src/client/systems/NpcAnimation.ts",
+      "src/client/systems/MenuAudio.ts",
+      "src/client/entities/Npc.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/scenes/InteriorScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/presentation/CityOrbitView.ts",
+      "src/client/presentation/IsometricView.ts",
+      "src/main.ts",
+      "src/client/ui.ts",
+      "src/style.css",
+      "index.html",
+      "package.json",
+      "tests/npc-animation.test.ts",
+      "tests/menu-responsive.smoke.mjs",
+      "ASSETS.md",
+      "PROJECT_STATUS.md",
+      ".ai-continuity/HANDOFF.md",
+      ".ai-continuity/CURRENT_TASK.md",
+      ".ai-continuity/PROJECT_STATE.md",
+      ".ai-continuity/PROJECT_STATE.json",
+      ".ai-continuity/IMPLEMENTATION_LOG.md",
+      ".ai-continuity/TEST_HISTORY.md",
+      ".ai-continuity/TASK_QUEUE.md"
+    ],
+    "acceptanceCriteria": [
+      "A real moving NPC changes between both painted walking contacts",
+      "Named, ambient, interior, gym and later-city people have low-cost idle variation",
+      "Phaser FIT/CENTER_BOTH and modal controls remain usable at desktop and phone sizes",
+      "Original menu audio starts after a gesture and stops on gameplay entry",
+      "Existing mobile, NPC and four-city campaign regressions pass locally"
+    ],
+    "verificationCommands": [
+      "npm.cmd test",
+      "npm.cmd run typecheck",
+      "npm.cmd run lint",
+      "npm.cmd run format:check",
+      "npm.cmd run build",
+      "npm.cmd run test:menu",
+      "npm.cmd run test:browser",
+      "npm.cmd run test:mobile",
+      "npm.cmd run test:npc",
+      "npm.cmd run test:campaign",
+      "npm.cmd run continuity:check"
+    ]
+  },
+  "lastVerifiedCheckpoint": {
+    "kind": "git",
+    "id": "1bd045b6bf117e738e3f5c7cdd8aceb3726cd814",
+    "branch": "codex/character-stage4-generator",
+    "verifiedAt": "2026-11-15",
+    "evidence": "Stage 4 record: 169 unit tests, typecheck, lint, format and build passed; current audit reran 169 unit tests."
+  },
+  "currentImplementation": {
+    "status": "VERIFIED",
+    "summary": "NPC visual animation, FIT/CENTER_BOTH sizing and original menu audio passed 189 units, static checks, build, desktop/phone menu and mobile controls, NPC, gym, interior, transport, Free Roam and four-city campaign checks. Physical devices remain unverified.",
+    "integratedInGame": true,
+    "verifiedInRunningGame": true,
+    "uncommitted": true,
+    "changedFiles": [
+      "index.html",
+      "src/shared/freeRoam.ts",
+      "src/client/entities/DrivableVehicle.ts",
+      "src/client/scenes/FreeRoamScene.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/systems/FreeRoamDriving.ts",
+      "src/client/systems/FreeRoamStore.ts",
+      "src/client/systems/TransportWorld.ts",
+      "src/client/systems/TouchControls.ts",
+      "src/client/systems/mobileLandscape.ts",
+      "src/client/presentation/CityOrbitView.ts",
+      "src/client/presentation/CombatCamera.ts",
+      "src/client/ui.ts",
+      "src/main.ts",
+      "src/style.css",
+      "tests/free-roam.test.ts",
+      "tests/free-roam.smoke.mjs",
+      "tests/free-roam-carjack.smoke.mjs",
+      "tests/free-roam-mobile.smoke.mjs",
+      "tests/free-roam-production.smoke.mjs",
+      "tests/browser.smoke.mjs",
+      "AGENTS.md",
+      "ASSETS.md",
+      "DECISIONS.md",
+      "README.md",
+      "art/character-candidates/civic-courtyard-visitor/README.md",
+      "art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-fringed-draft.png",
+      "art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-opaque-source.png",
+      "art/character-candidates/courtyard-commuter/README.md",
+      "art/character-candidates/courtyard-commuter/courtyard-commuter-fringed-draft.png",
+      "art/character-candidates/courtyard-commuter/courtyard-commuter-opaque-source.png",
+      "art/character-candidates/courtyard-commuter/courtyard-commuter-transparent-v2.png",
+      "art/character-candidates/courtyard-commuter/review.html",
+      "art/character-candidates/courtyard-commuter/review-desktop.png",
+      "art/character-candidates/courtyard-commuter/review-phone-landscape.png",
+      "public/assets/characters/directional/courtyard_commuter.png",
+      "public/assets/characters/directional/courtyard_commuter.json",
+      "scripts/inspect-character-candidate.mjs",
+      "scripts/directional-atlases.mjs",
+      "scripts/update-character-hashes.mjs",
+      "src/shared/characterAssetHashes.ts",
+      "src/shared/characterFacing.ts",
+      "src/shared/appearanceCatalogue.ts",
+      "src/shared/appearanceValidation.ts",
+      "src/shared/appearanceGenerator.ts",
+      "src/client/presentation/directionalArt.ts",
+      "src/client/presentation/characterArt.ts",
+      "src/client/presentation/characterDesignViewer.ts",
+      "src/client/story/StoryPanel.ts",
+      "tests/appearance-catalogue.test.ts",
+      "tests/directional-art.smoke.mjs",
+      "tests/mobile.smoke.mjs",
+      "docs/character-asset-standard.md",
+      "package.json",
+      ".ai-continuity/README.md",
+      ".ai-continuity/PROJECT_STATE.md",
+      ".ai-continuity/PROJECT_STATE.json",
+      ".ai-continuity/CURRENT_TASK.md",
+      ".ai-continuity/IMPLEMENTATION_LOG.md",
+      ".ai-continuity/TASK_QUEUE.md",
+      ".ai-continuity/ARCHITECTURE.md",
+      ".ai-continuity/DECISIONS.md",
+      ".ai-continuity/HANDOFF.md",
+      ".ai-continuity/TEST_HISTORY.md",
+      ".ai-continuity/CHECKPOINTS.md",
+      "scripts/continuity-check.mjs",
+      "tests/continuity-handoff.test.mjs",
+      "src/shared/venueVisitorAppearance.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "tests/venue-visitor-appearance.test.ts",
+      "tests/appearance-pilot.smoke.mjs",
+      "ARCHITECTURE.md",
+      "PROJECT_STATUS.md",
+      "TASKS.md",
+      "TESTING.md",
+      "docs/character-design-architecture.md",
+      "docs/character-stage4-generator.md",
+      "src/shared/motionConfig.ts",
+      "src/shared/trafficConfig.ts",
+      "src/client/systems/CharacterMotion.ts",
+      "src/client/systems/NpcSteering.ts",
+      "src/client/systems/TrafficRules.ts",
+      "src/client/entities/Player.ts",
+      "src/client/entities/Npc.ts",
+      "src/client/story/StoryWorld.ts",
+      "src/client/presentation/IsometricView.ts",
+      "tests/motion-traffic.test.ts",
+      "tests/motion-traffic-performance.smoke.mjs",
+      "tests/later-city-journey.mjs",
+      "src/client/systems/NpcAnimation.ts",
+      "src/client/systems/MenuAudio.ts",
+      "src/client/scenes/InteriorScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/scenes/CityCampaignScene.ts",
+      "tests/npc-animation.test.ts",
+      "tests/menu-responsive.smoke.mjs"
+    ]
+  },
+  "completedMilestones": [
+    {
+      "id": "NPC-VIEW-MENU-001",
+      "status": "VERIFIED",
+      "summary": "Visual NPC animation, responsive Phaser sizing and original gesture-unlocked menu audio passed local unit, browser, mobile and full campaign checks; physical devices remain unverified."
+    },
+    {
+      "id": "MOTION-TRAFFIC-001",
+      "status": "VERIFIED",
+      "summary": "Deterministic player/NPC motion, core/outer traffic priority and Free Roam soft feedback passed local browser, transport, campaign and production checks; physical devices remain unverified."
+    },
+    {
+      "id": "FREEROAM-001",
+      "status": "VERIFIED",
+      "summary": "Separate Tideward Free Roam, isolated save, five drivable painted types, ambient carjacking, Arcade building collision and phone controls passed local browser and campaign regressions; physical phone check open."
+    },
+    {
+      "id": "GAME-CAMPAIGN",
+      "status": "VERIFIED",
+      "summary": "Fresh-save development-browser route through four cities, final choice, Warri return and reload; physical phones unverified."
+    },
+    {
+      "id": "CHAR-STAGE4",
+      "status": "VERIFIED",
+      "summary": "Pure deterministic appearance selector and 169-test suite; not connected to live NPCs."
+    },
+    {
+      "id": "CONT-001",
+      "status": "VERIFIED",
+      "summary": "Provider-independent continuity records, read-only checker and separate-process completed/interrupted handoff simulation passed; uncommitted."
+    },
+    {
+      "id": "CONT-002",
+      "status": "VERIFIED",
+      "summary": "Thirteen anonymous hospital visitor slots use approved stable looks; 170 unit tests and focused desktop/phone-sized browser checks passed; uncommitted."
+    },
+    {
+      "id": "CHAR-ASSETS-PILOT",
+      "status": "VERIFIED",
+      "summary": "One new approved commuter atlas used by a single anonymous hospital visitor; 24 frames, 70 asset hashes, 170 unit tests and desktop/phone-sized gameplay plus production viewer checks passed; uncommitted."
+    }
+  ],
+  "inProgressTasks": ["MOBILE-LAN-001", "CHAR-ASSETS"],
+  "pendingTasks": ["CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
+  "blockers": [
+    "Physical phone touch, landscape, pause, venue and save-refresh acceptance has not yet been reported"
+  ],
+  "importantFiles": [
+    "src/shared/motionConfig.ts",
+    "src/shared/trafficConfig.ts",
+    "src/client/systems/CharacterMotion.ts",
+    "src/client/systems/NpcSteering.ts",
+    "src/client/systems/TrafficRules.ts",
+    "src/shared/freeRoam.ts",
+    "src/client/scenes/FreeRoamScene.ts",
+    "src/client/systems/FreeRoamDriving.ts",
+    "src/client/systems/FreeRoamStore.ts",
+    "AGENTS.md",
+    "PROJECT_STATUS.md",
+    "ARCHITECTURE.md",
+    "TASKS.md",
+    "TESTING.md",
+    "docs/version-1-audit.md",
+    "docs/gym-implementation.md",
+    "docs/character-stage4-generator.md",
+    "src/shared/venueVisitorAppearance.ts",
+    "src/client/systems/ExpandedTideward.ts",
+    "src/main.ts",
+    "src/shared/appearanceGenerator.ts",
+    "src/shared/appearanceCatalogue.ts",
+    "art/character-candidates/courtyard-commuter/README.md",
+    "art/character-candidates/civic-courtyard-visitor/README.md",
+    "README.md",
+    ".ai-continuity/HANDOFF.md",
+    ".ai-continuity/CURRENT_TASK.md"
+  ],
+  "latestTests": [
+    {
+      "command": "npm.cmd run test:campaign",
+      "result": "PASSED",
+      "observedAt": "2026-11-21T19:38:46Z",
+      "scope": "Corrected near-target browser helper completed fresh-save four-city ending, Warri return and reload on final source"
+    },
+    {
+      "command": "npm.cmd run test:campaign",
+      "result": "FAILED",
+      "observedAt": "2026-11-21T19:38:46Z",
+      "scope": "Prior final-source run overshot x=1800 at x=1831 in Abuja navigation helper; zero browser errors; corrected test-only key pulses and full rerun passed"
+    },
+    {
+      "command": "Wi-Fi 2 IPv4, Vite 0.0.0.0:5175, HTTP HEAD at 192.168.3.125:5175",
+      "result": "PASSED",
+      "observedAt": "2026-11-21T14:36:13Z",
+      "scope": "Computer served HTTP 200 at phone test URL; actual phone access and controls unverified"
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-21T19:38:46Z",
+      "scope": "189/189 units and static/build checks; JS 1,662,135 bytes / 461,667 gzip bytes, existing chunk advisory"
+    },
+    {
+      "command": "npm.cmd run test:menu; npm.cmd run test:mobile; npm.cmd run test:browser; npm.cmd run test:npc; node tests/gym.smoke.mjs; node tests/public-venue-interiors.smoke.mjs; node tests/transport.smoke.mjs; npm.cmd run test:free-roam",
+      "result": "PASSED",
+      "observedAt": "2026-11-21T19:38:46Z",
+      "scope": "Menu mute/gesture and NPC frame cycle, 12 phone and 10 desktop groups, Malik, gym, six interiors, three public ride sizes and Free Roam; Edge emulation only"
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-21T08:01:13Z",
+      "scope": "NPC-VIEW-MENU-001: 188/188 units, clean TypeScript and production build; final source/static rerun follows"
+    },
+    {
+      "command": "node tests/menu-responsive.smoke.mjs; npm.cmd run test:mobile; npm.cmd run test:npc",
+      "result": "PASSED",
+      "observedAt": "2026-11-21T08:01:13Z",
+      "scope": "Desktop/portrait/landscape menu, audio and canvas; actual moving NPC frames; 12 mobile groups and Malik interaction; emulation only"
+    },
+    {
+      "command": "Wi-Fi IPv4 and port 5173 listener check; npm.cmd run dev:mobile; Wi-Fi HTTP request",
+      "result": "PASSED",
+      "observedAt": "2026-11-21T01:53:30Z",
+      "scope": "Wi-Fi still 192.168.3.125; no port listener before restart; Vite bound all interfaces and returned HTTP 200 with game menu from computer; physical phone pending"
+    },
+    {
+      "command": "node tests/npc.smoke.mjs; node tests/building-collision.smoke.mjs; npm.cmd run continuity:check; npm.cmd run continuity:handoff-test",
+      "result": "PASSED",
+      "observedAt": "2026-11-20T18:11:59Z",
+      "scope": "Named NPC interaction, walls and running/phone collision; continuity records and interrupted handoff fixture passed"
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-20T18:07:55.006Z",
+      "scope": "185/185 units; clean static checks; JS 1,657,084 bytes and 459,866 default-gzip bytes; existing large-chunk advisory"
+    },
+    {
+      "command": "npm.cmd run test:browser; npm.cmd run test:mobile; npm.cmd run test:free-roam; node tests/transport.smoke.mjs; npm.cmd run test:campaign; npm.cmd run test:free-roam-production",
+      "result": "PASSED",
+      "observedAt": "2026-11-20T18:07:55.006Z",
+      "scope": "Desktop 10, touch 12, Free Roam drive/car takeover/touch, public rides at three widths, full four-city ending/reload, production save/exit/Story"
+    },
+    {
+      "command": "node tests/motion-traffic-performance.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-20T18:07:55.006Z",
+      "scope": "Four-second Edge phone emulation: 52.4 FPS portrait, 53.5 FPS landscape; traffic advanced; sustained/physical FPS unverified"
+    },
+    {
+      "command": "Physical Android/iPhone controls, orientation, sustained FPS and save refresh",
+      "result": "NOT_RUN",
+      "observedAt": "2026-11-20T18:07:55.006Z",
+      "scope": "Emulated browser checks do not establish real-device behavior"
+    },
+    {
+      "command": "npm.cmd run lint; npm.cmd run format:check; npm.cmd run continuity:check; Wi-Fi HTTP request",
+      "result": "PASSED",
+      "observedAt": "2026-11-20T10:16:32Z",
+      "scope": "Fresh checks, zero continuity warnings, and HTTP 200 with Free Roam menu at 192.168.3.125:5173; physical phone gameplay not tested"
+    },
+    {
+      "command": "npm.cmd run test:free-roam; npm.cmd run test:free-roam-production",
+      "result": "PASSED",
+      "observedAt": "2026-11-18T11:52:27Z",
+      "scope": "Combined development driving/collision/carjack/phone tests and built-game visible drive/save/exit/Story return"
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-18T11:52:27Z",
+      "scope": "175/175 unit tests and final local project checks; index-DyvSmyXl.js 1,649,500 bytes / 457,036 gzip"
+    },
+    {
+      "command": "node tests/free-roam.smoke.mjs; node tests/free-roam-carjack.smoke.mjs; node tests/free-roam-mobile.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-18T11:52:27Z",
+      "scope": "Free Roam drive, exit, save isolation, building collision, stopped car takeover, portrait and landscape touch"
+    },
+    {
+      "command": "node tests/browser.smoke.mjs; node tests/mobile.smoke.mjs; node tests/transport.smoke.mjs; node tests/warriCampaignJourney.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-18T11:52:27Z",
+      "scope": "Existing desktop 10, mobile 12, public rides at three widths, and complete four-city campaign ending/return/reload"
+    },
+    {
+      "command": "Physical Android/iPhone Free Roam drive and save-refresh",
+      "result": "NOT_RUN",
+      "observedAt": "2026-11-18T11:52:27Z",
+      "scope": "Earlier user report confirmed phone page access only; new driving controls and FPS require physical-device observation"
+    },
+    {
+      "command": "Physical phone opens current Wi-Fi URL",
+      "result": "PASSED",
+      "observedAt": "2026-11-17T16:40:25Z",
+      "scope": "User reports link is working after earlier failed attempt; physical gameplay controls not yet verified"
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-17T15:38:16Z",
+      "scope": "Final 170/170 unit tests, lint, formatting, typecheck and unchanged production build"
+    },
+    {
+      "command": "npm.cmd run test:browser; npm.cmd run test:mobile",
+      "result": "PASSED",
+      "observedAt": "2026-11-17T15:38:16Z",
+      "scope": "Final unchanged renderer on current Wi-Fi URL: 10 desktop checks and 12 phone-sized touch groups; not a physical phone"
+    },
+    {
+      "command": "Physical phone opens current Wi-Fi URL",
+      "result": "FAILED",
+      "observedAt": "2026-11-17T15:38:16Z",
+      "scope": "User reports page will not open; same router and 192.168.3 subnet, exact browser error unknown"
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run lint; npm.cmd run format:check; npm.cmd run continuity:check; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-11-16T20:16:06Z",
+      "scope": "Final 170/170 unit tests, lint, formatting, continuity with zero warnings and whitespace check after the integration handoff edits"
+    },
+    {
+      "command": "node scripts/update-character-hashes.mjs --check; npm.cmd test; npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T21:49:47Z",
+      "scope": "70 approved asset hashes, 170/170 unit tests, typecheck and final production build index-BFDLHeQN.js"
+    },
+    {
+      "command": "node tests/appearance-pilot.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T21:49:47Z",
+      "scope": "Development desktop/phone-sized commuter atlas, walking contacts, orbit, reload and one cold 1,928,994-byte transfer per context"
+    },
+    {
+      "command": "node tests/directional-art.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T21:49:47Z",
+      "scope": "Production viewer: 22 designs, eight facings, three poses at 1024x768, 320x568 and 844x390; full commuter fits landscape"
+    },
+    {
+      "command": "npm.cmd run test:browser; node tests/city-simulation.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T21:49:47Z",
+      "scope": "Ten desktop gameplay checks and desktop/phone-sized hospital entry, exit, staff interaction"
+    },
+    {
+      "command": "npm.cmd run test:mobile",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T21:49:47Z",
+      "scope": "Full rerun passed 12 phone-sized touch/layout groups after an initial landscape assertion failure"
+    },
+    {
+      "command": "npm.cmd run test:mobile",
+      "result": "FAILED",
+      "observedAt": "2026-11-15T21:49:47Z",
+      "scope": "First run stopped at timing-sensitive landscape Interact-disabled assertion after timed movement; no browser errors; full rerun passed"
+    },
+    {
+      "command": "node scripts/inspect-character-candidate.mjs art/character-candidates/courtyard-commuter/courtyard-commuter-transparent-v2.png",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:36:29Z",
+      "scope": "24 complete transparent frames, stable source scale and 4-13-pixel foot gaps; visual approval pending"
+    },
+    {
+      "command": "node scripts/update-character-hashes.mjs --check",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:36:29Z",
+      "scope": "68 existing approved character hashes unchanged"
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:36:29Z",
+      "scope": "170/170 unit tests and five project checks passed before final continuity record update"
+    },
+    {
+      "command": "Local Edge review.html at 1360x900 and 844x390",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:36:29Z",
+      "scope": "Desktop and sideways-phone candidate comparison; not a running-game or physical-device check"
+    },
+    {
+      "command": "npm.cmd test",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "CONT-002 final unit suite; 170/170 passed"
+    },
+    {
+      "command": "npm.cmd run continuity:check",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "CONT-002 state and files; zero warnings before final record update"
+    },
+    {
+      "command": "npm.cmd run typecheck",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "CONT-002 TypeScript check; build repeated it"
+    },
+    {
+      "command": "npm.cmd run lint",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "CONT-002 lint after three browser-script global references were fixed"
+    },
+    {
+      "command": "npm.cmd run format:check",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "CONT-002 project formatting"
+    },
+    {
+      "command": "npm.cmd run build",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "114 modules; index-D41Jks6U.js, 1,632.43 KB; existing large-chunk advisory"
+    },
+    {
+      "command": "npm.cmd run test:browser",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "Ten desktop Edge checks on development preview port 5174"
+    },
+    {
+      "command": "npm.cmd run test:mobile",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "Twelve phone-sized Edge layout and touch groups on development preview port 5174"
+    },
+    {
+      "command": "node tests/appearance-pilot.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "Desktop and phone-sized Edge hospital atlas/frame/reload; development preview port 5174"
+    },
+    {
+      "command": "node tests/city-simulation.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-11-15T16:02:44Z",
+      "scope": "Desktop and phone-sized Edge hospital entry, exit and staff interaction"
+    }
+  ],
+  "git": {
+    "branch": "codex/character-stage4-generator",
+    "head": "1bd045b6bf117e738e3f5c7cdd8aceb3726cd814",
+    "workingTree": "UNCOMMITTED_CHANGES"
+  },
+  "lastUpdated": "2026-11-21T19:38:46Z"
+}

@@ -1,4 +1,5 @@
 import { bindButtonPress } from './systems/buttonPress';
+import { menuAudio } from './systems/MenuAudio';
 
 function element<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -13,6 +14,9 @@ export class GameUI {
   private overlay = element('overlay');
   private action = element<HTMLButtonElement>('continue-button');
   private pause = element<HTMLButtonElement>('pause-button');
+  private freeRoam = element<HTMLButtonElement>('free-roam-button');
+  private storyMode = element<HTMLButtonElement>('story-mode-button');
+  private audioToggle = element<HTMLButtonElement>('menu-audio-toggle');
   private prompt = element('interaction-prompt');
   private storyClose: (() => void) | null = null;
   private interactionLabel = '';
@@ -21,9 +25,79 @@ export class GameUI {
   constructor(
     private onChange: (paused: boolean) => void,
     private touch = false,
+    private onFreeRoam?: () => void,
+    private onStoryMode?: () => void,
   ) {
+    const menuButtons = [this.action, this.freeRoam, this.storyMode, this.audioToggle];
+    let pressed = false;
+    this.overlay.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest('button');
+        if (!button || !menuButtons.includes(button as HTMLButtonElement)) return;
+        menuAudio.unlock();
+        menuAudio.cue('down');
+        pressed = true;
+      },
+      { capture: true, signal: this.cleanup.signal },
+    );
+    document.addEventListener(
+      'pointerup',
+      () => {
+        if (pressed) menuAudio.cue('up');
+        pressed = false;
+      },
+      { signal: this.cleanup.signal },
+    );
+    this.overlay.addEventListener(
+      'pointerover',
+      (event) => {
+        if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+        if (event.target.closest('button')) menuAudio.cue('hover');
+      },
+      { signal: this.cleanup.signal },
+    );
+    this.overlay.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        menuAudio.unlock();
+        menuAudio.cue('down');
+      },
+      { capture: true, signal: this.cleanup.signal },
+    );
+    bindButtonPress(
+      this.audioToggle,
+      () => {
+        menuAudio.setMuted(!menuAudio.isMuted);
+        this.audioToggle.textContent = menuAudio.isMuted
+          ? 'Sound off · Turn on'
+          : 'Sound on · Mute';
+        this.audioToggle.setAttribute('aria-pressed', String(!menuAudio.isMuted));
+      },
+      this.cleanup.signal,
+    );
     bindButtonPress(this.action, () => this.close(), this.cleanup.signal);
     bindButtonPress(this.pause, () => this.togglePause(), this.cleanup.signal);
+    bindButtonPress(
+      this.freeRoam,
+      () => {
+        menuAudio.cue('confirm');
+        menuAudio.showMenu(false);
+        this.onFreeRoam?.();
+      },
+      this.cleanup.signal,
+    );
+    bindButtonPress(
+      this.storyMode,
+      () => {
+        menuAudio.cue('confirm');
+        menuAudio.showMenu(false);
+        this.onStoryMode?.();
+      },
+      this.cleanup.signal,
+    );
     // Keep focus inside the active dialog; the single action is its only focusable control.
     document.addEventListener(
       'keydown',
@@ -86,6 +160,8 @@ export class GameUI {
     element('modal-title').textContent = copy[1];
     element('modal-text').textContent = copy[2];
     this.action.textContent = `${copy[3]} ↗`;
+    this.freeRoam.hidden = !this.onFreeRoam || (panel !== 'welcome' && panel !== 'pause');
+    this.storyMode.hidden = !this.onStoryMode || panel !== 'pause';
     element('modal-footnote').textContent =
       panel === 'notice'
         ? 'Orientation complete · Keep exploring'
@@ -96,6 +172,7 @@ export class GameUI {
     this.prompt.hidden = true;
     this.action.focus();
     this.onChange(true);
+    menuAudio.showMenu(true);
     if (panel === 'notice') {
       element('objective-title').textContent = 'Make yourself at home';
       element('objective-text').textContent =
@@ -119,10 +196,13 @@ export class GameUI {
       ? 'Back to the room ↗'
       : 'Back to the street ↗';
     this.action.hidden = false;
+    this.freeRoam.hidden = true;
+    this.storyMode.hidden = true;
     this.overlay.hidden = false;
     this.prompt.hidden = true;
     this.action.focus();
     this.onChange(true);
+    menuAudio.showMenu(false);
   }
 
   updateStory(title: string, text: string): void {
@@ -132,6 +212,7 @@ export class GameUI {
   }
 
   close(): void {
+    const previousPanel = this.panel;
     this.storyClose?.();
     this.storyClose = null;
     element('story-content').replaceChildren();
@@ -139,6 +220,8 @@ export class GameUI {
     this.overlay.hidden = true;
     element('game').focus();
     this.onChange(false);
+    menuAudio.cue(previousPanel === 'story' ? 'back' : 'confirm');
+    menuAudio.showMenu(false);
   }
 
   togglePause(): void {
@@ -161,6 +244,7 @@ export class GameUI {
     this.storyClose?.();
     this.storyClose = null;
     this.cleanup.abort();
+    menuAudio.showMenu(false);
     this.action.disabled = true;
     this.pause.disabled = true;
   }

@@ -115,7 +115,8 @@ try {
     const ids = await select
       .locator('option')
       .evaluateAll((options) => options.map((o) => o.value));
-    assert.equal(ids.length, 21);
+    assert.equal(ids.length, 22);
+    assert.ok(ids.includes('courtyard_commuter'));
     for (const id of ids) {
       await select.selectOption(id);
       const image = page.locator('#story-content [role="img"]');
@@ -139,8 +140,12 @@ try {
       assert.match(await image.getAttribute('aria-label'), /Walking step 2/);
       await page.getByRole('button', { name: 'Change pose', exact: true }).click();
     }
-    await select.selectOption('tega');
+    await select.selectOption('courtyard_commuter');
     await select.scrollIntoViewIfNeeded();
+    if (viewport.height < 500) {
+      const bounds = await page.getByRole('img', { name: /Courtyard commuter/ }).boundingBox();
+      assert.ok(bounds && bounds.y + bounds.height <= viewport.height + 1);
+    }
     await page.screenshot({
       path: `artifacts/directional-viewer-${process.env.GAME_URL ? 'production' : 'dev'}-${viewport.width}.png`,
     });
@@ -156,7 +161,7 @@ try {
     await page.getByRole('button', { name: 'Close journal', exact: true }).click();
     assert.deepEqual(errors, []);
     console.log(
-      `PASS directional art: 21 characters × 8 facings × 3 poses, ${viewport.width}×${viewport.height}`,
+      `PASS directional art: 22 characters × 8 facings × 3 poses, ${viewport.width}×${viewport.height}`,
     );
     await context.close();
   }

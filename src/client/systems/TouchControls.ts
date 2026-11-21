@@ -14,11 +14,16 @@ export class TouchControls {
   x = 0;
   y = 0;
   running = false;
+  accelerating = false;
+  braking = false;
+  private driving = false;
   private pointer: number | null = null;
   private paused = true;
   private zone = required('thumbstick');
   private knob = required('stick-knob');
   private run = required<HTMLButtonElement>('touch-run');
+  private accelerate = required<HTMLButtonElement>('touch-accelerate');
+  private brake = required<HTMLButtonElement>('touch-brake');
   private interact = required<HTMLButtonElement>('touch-interact');
   private attack = required<HTMLButtonElement>('touch-attack');
   private guard = required<HTMLButtonElement>('touch-guard');
@@ -74,6 +79,28 @@ export class TouchControls {
     bindButtonPress(this.guard, onGuard, this.listeners.signal);
     bindButtonPress(this.dodge, onDodge, this.listeners.signal);
     bindButtonPress(this.lock, onLock, this.listeners.signal);
+    const hold = (button: HTMLButtonElement, key: 'accelerating' | 'braking') => {
+      button.addEventListener(
+        'pointerdown',
+        (event) => {
+          if (this.paused || !this.driving) return;
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          this[key] = true;
+          button.setAttribute('aria-pressed', 'true');
+        },
+        options,
+      );
+      const release = () => {
+        this[key] = false;
+        button.setAttribute('aria-pressed', 'false');
+      };
+      button.addEventListener('pointerup', release, options);
+      button.addEventListener('pointercancel', release, options);
+      button.addEventListener('lostpointercapture', release, options);
+    };
+    hold(this.accelerate, 'accelerating');
+    hold(this.brake, 'braking');
     window.addEventListener('resize', () => this.reset(), options);
   }
 
@@ -86,9 +113,8 @@ export class TouchControls {
     const radius = Math.min(rect.width, rect.height) * 0.3;
     const screenX = event.clientX - rect.left - rect.width / 2;
     const screenY = event.clientY - rect.top - rect.height / 2;
-    const sideways = document.body.classList.contains('virtual-landscape');
-    const dx = sideways ? screenY : screenX;
-    const dy = sideways ? -screenX : screenY;
+    const dx = screenX;
+    const dy = screenY;
     const distance = Math.hypot(dx, dy);
     const scale = distance > radius ? radius / distance : 1;
     this.x = (dx * scale) / radius;
@@ -111,6 +137,7 @@ export class TouchControls {
     this.controls.hidden = paused;
     this.run.disabled = paused;
     this.reset();
+    this.accelerating = this.braking = false;
     if (paused) {
       this.running = false;
       this.run.setAttribute('aria-pressed', 'false');
@@ -123,6 +150,7 @@ export class TouchControls {
   }
 
   setCombat(active: boolean, guarding: boolean): void {
+    if (this.driving) return;
     this.run.hidden = active;
     this.interact.textContent = active ? 'End fight' : 'Interact';
     this.attack.hidden = this.guard.hidden = !active;
@@ -131,6 +159,25 @@ export class TouchControls {
     this.attack.disabled = this.guard.disabled = this.paused || !active;
     this.guard.setAttribute('aria-pressed', String(guarding));
     this.controls.classList.toggle('in-combat', active);
+  }
+
+  setDriving(active: boolean): void {
+    this.driving = active;
+    this.reset();
+    this.accelerating = this.braking = false;
+    this.run.hidden = active;
+    this.accelerate.hidden = this.brake.hidden = !active;
+    this.accelerate.disabled = this.brake.disabled = this.paused || !active;
+    this.interact.textContent = active ? 'Exit' : 'Interact';
+    this.controls.classList.toggle('in-driving', active);
+    this.controls.classList.remove('in-combat');
+    this.attack.hidden = this.guard.hidden = this.dodge.hidden = this.lock.hidden = true;
+    const label = this.controls.querySelector('.stick-label');
+    if (label) label.textContent = active ? 'STEER' : 'MOVE';
+    this.zone.setAttribute(
+      'aria-label',
+      active ? 'Drag thumbstick to steer' : 'Drag thumbstick to move',
+    );
   }
 
   destroy(): void {

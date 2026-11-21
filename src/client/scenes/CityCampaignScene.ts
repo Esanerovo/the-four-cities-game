@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { NpcAnimation } from '../systems/NpcAnimation';
 import {
   flatActorDepth,
   flatBuildingDepth,
@@ -122,6 +123,7 @@ export class CityCampaignScene extends Phaser.Scene {
     image: Phaser.GameObjects.Image;
     label: Phaser.GameObjects.Text;
     phase: number;
+    animation: NpcAnimation;
     facing: Facing;
     design: DirectionalId;
     name: string;
@@ -428,6 +430,7 @@ export class CityCampaignScene extends Phaser.Scene {
           image,
           label,
           phase: (i + 1) * 1.7,
+          animation: new NpcAnimation(i),
           facing: 1,
           design,
           name,
@@ -922,16 +925,21 @@ export class CityCampaignScene extends Phaser.Scene {
     );
     const labelledPerson = this.nearestPerson(86);
     for (const [index, person] of this.people.entries()) {
-      person.x = person.startX + Math.sin(this.peopleClock / 1800 + person.phase) * 18;
-      person.facing = person.x > person.image.x ? 1 : 5;
-      person.image.setPosition(person.x, person.y).setDepth(flatActorDepth(person));
+      const nextX = person.startX + Math.sin(this.peopleClock / 1800 + person.phase) * 18;
+      const distance = Math.abs(nextX - person.x);
+      if (distance > 0.1) person.facing = nextX > person.x ? 1 : 5;
+      person.x = nextX;
+      person.animation.step(frozen ? 0 : delta, distance, distance > 0.1 ? 'walk' : 'idle');
+      person.image
+        .setPosition(person.x + person.animation.sway, person.y)
+        .setDepth(flatActorDepth(person));
       person.label.setPosition(person.x, person.y - 74).setDepth(flatActorDepth(person) + 0.1);
       person.label.setVisible(!this.ride && index === labelledPerson);
       setDirectionalArt(
         person.image,
         person.design,
-        person.facing,
-        Math.floor(this.peopleClock / 180) % 2 ? 1 : 2,
+        person.animation.facing(person.facing),
+        person.animation.pose,
       );
     }
     if (!frozen && !this.ride) {

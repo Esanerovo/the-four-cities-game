@@ -325,13 +325,18 @@ export class IsometricView {
         pose = actor.model.texture.key.slice(-1),
         key = 'iso-person-' + pose;
       const depth = buildingActorDepth(actor.model, MAP.layers.buildings, WORLD.height);
-      actor.sprite.setPosition(p.x, p.y).setDepth(depth).setAlpha(actor.model.alpha);
+      actor.sprite
+        .setPosition(p.x + ('animation' in actor.model ? actor.model.animation.sway : 0), p.y)
+        .setDepth(depth)
+        .setAlpha(actor.model.alpha);
       if (actor.directionalId)
         setDirectionalArt(
           actor.sprite,
           actor.directionalId,
-          actor.model.facing,
-          walkingPose(Number(pose)),
+          'visualFacing' in actor.model
+            ? actor.model.visualFacing
+            : actor.model.animation.facing(actor.model.facing),
+          'animation' in actor.model ? actor.model.animation.pose : walkingPose(Number(pose)),
           'gaitFrame' in actor.model ? actor.model.gaitFrame : undefined,
           'isRunning' in actor.model && actor.model.isRunning,
         );

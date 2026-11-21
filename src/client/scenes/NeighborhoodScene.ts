@@ -43,6 +43,7 @@ import {
   type BuildingEntry,
 } from '../../shared/buildingEntry';
 import { groundFacing } from '../../shared/characterFacing';
+import { FreeRoamDriving } from '../systems/FreeRoamDriving';
 
 type Controls = Record<
   'w' | 'a' | 's' | 'd' | 'up' | 'down' | 'left' | 'right' | 'shift',
@@ -83,9 +84,11 @@ export class NeighborhoodScene extends Phaser.Scene {
   private lastBuildingContactAt = -Infinity;
   private impactVisibleUntil = 0;
   private impactNotice!: HTMLElement;
+  private freeRoamDriving: FreeRoamDriving | null = null;
 
-  constructor() {
-    super('Neighborhood');
+  constructor(private readonly freeRoamMode = false) {
+    super(freeRoamMode ? 'FreeRoam' : 'Neighborhood');
+    if (freeRoamMode) this.worldClock = new WorldClockStore(17 * 60, null);
   }
 
   preload(): void {
@@ -205,6 +208,18 @@ export class NeighborhoodScene extends Phaser.Scene {
     camera.centerOn(projectedSpawn.x, projectedSpawn.y);
     const interact = () => {
       if (this.paused || this.combatCamera.replaying) return;
+      if (this.freeRoamMode) {
+        const target = this.nearestTarget();
+        if (this.freeRoamDriving?.interact(target)) return;
+        if (this.transport.interact(target)) return;
+        if (target?.id.startsWith('stop:'))
+          this.ui.showStory(
+            'Tideward transport',
+            'Wait at the marked curb for a minibus, taxi or keke. Interact to board and request a stop.',
+            () => {},
+          );
+        return;
+      }
       if (this.inside) {
         if (this.cityInside && this.scene.isActive('Interior'))
           (this.scene.get('Interior') as InteriorScene).interact();
@@ -252,23 +267,28 @@ export class NeighborhoodScene extends Phaser.Scene {
       () =>
         this.combat.cycleLock(this.paused || this.combatCamera.replaying, this.transport.riding),
     );
-    this.ui = new GameUI((paused) => {
-      this.paused = paused;
-      if (paused) {
-        this.impactNotice.hidden = true;
-        this.impactVisibleUntil = 0;
-      }
-      this.player.setVelocity(0);
-      this.combat.pause();
-      this.touch.setPaused(paused || this.combatCamera.replaying);
-      keyboard.resetKeys();
-      if (paused) this.physics.world.pause();
-      else {
-        this.physics.world.resume();
-        this.store.dispatch('begin_chapter');
-      }
-    }, this.touch.available);
-    this.life.attach(this.ui);
+    this.ui = new GameUI(
+      (paused) => {
+        this.paused = paused;
+        if (paused) {
+          this.impactNotice.hidden = true;
+          this.impactVisibleUntil = 0;
+        }
+        this.player.setVelocity(0);
+        this.combat.pause();
+        this.touch.setPaused(paused || this.combatCamera.replaying);
+        keyboard.resetKeys();
+        if (paused) this.physics.world.pause();
+        else {
+          this.physics.world.resume();
+          if (!this.freeRoamMode) this.store.dispatch('begin_chapter');
+        }
+      },
+      this.touch.available,
+      this.freeRoamMode ? undefined : () => this.scene.start('FreeRoam'),
+      this.freeRoamMode ? () => this.scene.start('Neighborhood') : undefined,
+    );
+    if (!this.freeRoamMode) this.life.attach(this.ui);
     this.expanded = new ExpandedTideward(
       this,
       this.player,
@@ -282,7 +302,17 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.gymProgress,
       this.worldClock,
       () => this.enterCity('lagos'),
+      this.freeRoamMode,
     );
+    if (this.freeRoamMode)
+      this.freeRoamDriving = new FreeRoamDriving(
+        this,
+        this.player,
+        this.cityView,
+        this.transport,
+        this.touch,
+        obstacles,
+      );
     this.storyPanel = new StoryPanel(
       this.ui,
       this.store,
@@ -336,6 +366,10 @@ export class NeighborhoodScene extends Phaser.Scene {
     };
     updateStory();
     this.unsubscribeStory = this.store.subscribe(updateStory);
+    if (this.freeRoamMode) {
+      document.body.dataset.gameMode = 'free-roam';
+      this.ui.close();
+    } else document.body.dataset.gameMode = 'story';
     // Discrete actions use events so a down/up tap between frames is not lost.
     const onPause = (event: KeyboardEvent) => {
       if (!event.repeat) this.ui.togglePause();
@@ -352,6 +386,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       const paused = this.paused || this.combatCamera.replaying;
       if (event.code === 'Escape') onPause(event);
       else if (event.code === 'KeyE') onInteract(event);
+      else if (this.freeRoamMode) return;
       else if (!event.repeat && event.code === 'KeyF')
         this.combat.attack(paused, this.transport.riding);
       else if (!event.repeat && event.code === 'KeyB')
@@ -397,18 +432,14 @@ export class NeighborhoodScene extends Phaser.Scene {
           this.paused ||
           this.inside ||
           this.transport.riding ||
+          this.freeRoamMode ||
           this.combat.active ||
           this.life.busy
         )
           return;
         const rect = host.getBoundingClientRect();
-        const sideways = document.body.classList.contains('virtual-landscape');
-        const x = sideways
-          ? ((event.clientY - rect.top) * host.clientWidth) / rect.height
-          : ((event.clientX - rect.left) * host.clientWidth) / rect.width;
-        const y = sideways
-          ? ((rect.right - event.clientX) * host.clientHeight) / rect.width
-          : ((event.clientY - rect.top) * host.clientHeight) / rect.height;
+        const x = ((event.clientX - rect.left) * host.clientWidth) / rect.width;
+        const y = ((event.clientY - rect.top) * host.clientHeight) / rect.height;
         const id = this.cityView.pickNpc(x, y);
         const candidate = this.storyWorld.targets.find((t) => t.id === id);
         if (!candidate) {
@@ -451,7 +482,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     window.addEventListener('blur', onBlur);
     document.addEventListener('visibilitychange', onVisibility);
     const cleanup = () => {
-      this.worldClock.save();
+      if (!this.freeRoamMode) this.worldClock.save();
       this.impactNotice.hidden = true;
       if (this.inside) {
         this.scene.stop(
@@ -464,6 +495,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
       this.ui.destroy();
+      this.freeRoamDriving?.destroy();
+      this.freeRoamDriving = null;
       this.lighting.destroy();
       this.transport.destroy();
       this.expanded.destroy();
@@ -480,6 +513,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, fitWorld);
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVisibility);
+      if (this.freeRoamMode) delete document.body.dataset.gameMode;
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
     this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
@@ -680,6 +714,12 @@ export class NeighborhoodScene extends Phaser.Scene {
   }
 
   private nearestTarget() {
+    if (this.freeRoamMode)
+      return nearestInteraction(
+        this.player,
+        [...(this.freeRoamDriving?.targets() ?? []), ...this.transport.targets()],
+        [...MAP.layers.collisions, ...EXPANSION_SOLIDS],
+      );
     const story = this.storyWorld.nearest(this.player);
     return nearestInteraction(
       this.player,
@@ -703,6 +743,10 @@ export class NeighborhoodScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     if (!this.player || !this.ui) return;
+    if (this.freeRoamMode) {
+      this.updateFreeRoam(time, delta);
+      return;
+    }
     if (
       !this.inside &&
       !this.gymProgress.state.discovered &&
@@ -762,6 +806,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.reducedMotion,
       this.combat.active ? this.player : null,
       this.transport.vehicles.map(({ state }) => state),
+      this.player,
     );
     this.transport.tick(delta, frozen, this.lighting.state.night, this.storyWorld.npcs);
     this.expanded.tick(
@@ -795,7 +840,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       !this.combat.choosingStyle &&
       !this.life.busy
     ) {
-      if (this.touch.active) this.player.moveAnalog(this.touch.x, this.touch.y, this.touch.running);
+      if (this.touch.active)
+        this.player.moveAnalog(this.touch.x, this.touch.y, this.touch.running, delta);
       else
         this.player.move(
           {
@@ -805,6 +851,7 @@ export class NeighborhoodScene extends Phaser.Scene {
             down: this.keys.s.isDown || this.keys.down.isDown,
           },
           this.keys.shift.isDown || this.touch.running,
+          delta,
         );
       if (this.combat.guarding && this.player.body)
         this.player.setVelocity(
@@ -813,7 +860,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         );
       this.combat.applyDodge();
     }
-    if (frozen || this.combat.choosingStyle || this.life.busy) this.player.setVelocity(0);
+    if (frozen || this.combat.choosingStyle || this.life.busy) this.player.stopMotion();
     this.player.animate(delta, frozen);
     this.view.sync();
     this.combatCamera.update(delta, this.paused, this.combat, this.lighting.state.night);
@@ -877,6 +924,13 @@ export class NeighborhoodScene extends Phaser.Scene {
       canvas.dataset.storyFlags = this.store.state.flags.join(',');
       canvas.dataset.evidenceCount = String(this.store.state.evidence.length);
       canvas.dataset.npcStates = this.storyWorld.npcs.map((n) => n.npcId + ':' + n.state).join(',');
+      if (
+        import.meta.env.DEV &&
+        Math.floor(this.time.now / 200) !== Math.floor((this.time.now - delta) / 200)
+      )
+        canvas.dataset.npcVisualFrames = this.storyWorld.npcs
+          .map((n) => n.npcId + ':' + n.animation.mode + ':' + n.animation.pose)
+          .join(',');
       canvas.dataset.mapSource = 'tideward.tmj';
       canvas.dataset.playerX = this.player.x.toFixed(2);
       canvas.dataset.playerY = this.player.y.toFixed(2);
@@ -885,6 +939,87 @@ export class NeighborhoodScene extends Phaser.Scene {
       canvas.dataset.velocityX = this.player.body?.velocity.x.toFixed(2) ?? '0.00';
       canvas.dataset.velocityY = this.player.body?.velocity.y.toFixed(2) ?? '0.00';
       canvas.dataset.paused = String(this.paused);
+      this.lastTelemetry = time;
+    }
+  }
+
+  private updateFreeRoam(time: number, delta: number): void {
+    if (this.impactVisibleUntil && time > this.impactVisibleUntil) {
+      this.impactNotice.hidden = true;
+      this.impactVisibleUntil = 0;
+    }
+    this.lighting.update(Date.now());
+    const frozen = this.paused || document.hidden;
+    if (frozen !== this.lastFrozen) {
+      this.touch.setPaused(frozen);
+      if (frozen) this.input.keyboard?.resetKeys();
+      this.lastFrozen = frozen;
+    }
+    if (frozen) this.physics.world.pause();
+    else this.physics.world.resume();
+    this.storyWorld.tick(
+      delta,
+      frozen,
+      this.reducedMotion,
+      null,
+      this.transport.vehicles.map(({ state }) => state),
+      this.player,
+    );
+    this.transport.tick(delta, frozen, this.lighting.state.night, this.storyWorld.npcs);
+    const driving = this.freeRoamDriving?.driving ?? false;
+    this.freeRoamDriving?.tick(
+      delta,
+      frozen,
+      {
+        throttle:
+          Number(this.keys.w.isDown || this.keys.up.isDown || this.touch.accelerating) -
+          Number(this.keys.s.isDown || this.keys.down.isDown || this.touch.braking),
+        steer:
+          Number(this.keys.d.isDown || this.keys.right.isDown) -
+          Number(this.keys.a.isDown || this.keys.left.isDown) +
+          this.touch.x,
+      },
+      this.lighting.state.night,
+      this.storyWorld.npcs,
+      this.expanded.pedestrianPositions,
+    );
+    this.expanded.tick(delta, frozen, this.lighting.state.night, true);
+    const target = this.nearestTarget();
+    this.ui.setInteraction(
+      this.transport.riding || !!target,
+      this.transport.riding ? this.transport.rideLabel() : target?.label,
+    );
+    this.touch.setInteraction(this.transport.riding || !!target);
+    this.player.viewAngle = this.cityView.angle;
+    if (!frozen && !driving && !this.transport.riding) {
+      if (this.touch.active)
+        this.player.moveAnalog(this.touch.x, this.touch.y, this.touch.running, delta);
+      else
+        this.player.move(
+          {
+            left: this.keys.a.isDown || this.keys.left.isDown,
+            right: this.keys.d.isDown || this.keys.right.isDown,
+            up: this.keys.w.isDown || this.keys.up.isDown,
+            down: this.keys.s.isDown || this.keys.down.isDown,
+          },
+          this.keys.shift.isDown || this.touch.running,
+          delta,
+        );
+    } else this.player.stopMotion();
+    this.player.animate(delta, frozen || driving);
+    this.view.sync();
+    this.cityView.update(this.paused, false, this.lighting.state.night);
+    this.player.setDepth(20 + this.player.y / 10000);
+    if (import.meta.env.DEV && time - this.lastTelemetry > 100) {
+      const canvas = this.game.canvas;
+      canvas.dataset.gameMode = 'free-roam';
+      canvas.dataset.driving = String(driving);
+      canvas.dataset.driveState = this.freeRoamDriving?.telemetry ?? '';
+      canvas.dataset.playerX = this.player.x.toFixed(2);
+      canvas.dataset.playerY = this.player.y.toFixed(2);
+      canvas.dataset.interactionTarget = target?.id ?? '';
+      canvas.dataset.paused = String(this.paused);
+      canvas.dataset.cityCamera = this.cityView.telemetry;
       this.lastTelemetry = time;
     }
   }

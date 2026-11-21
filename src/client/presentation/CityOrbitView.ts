@@ -23,9 +23,12 @@ import { streetActorDepth } from '../../shared/streetOcclusion';
 import { VEHICLE_ART_SCALE, vehicleGroundOffset } from '../../shared/vehicleScale';
 import { EXPANSION_SOLIDS } from '../../shared/tidewardExpansion';
 import { GYM } from '../../shared/gymLayout';
+import { headingStep } from '../../shared/freeRoam';
+import type { Point } from '../../shared/interaction';
 
 export class CityOrbitView {
   angle = 0;
+  private drivingTarget: (Point & { heading: number }) | null = null;
   private readonly solidBuildingFootprints = [...MAP.layers.buildings, ...EXPANSION_SOLIDS];
   private step = 0;
   private overview = false;
@@ -201,13 +204,14 @@ export class CityOrbitView {
     this.labels.push({ at, z, text });
   }
   rotate(direction: number): void {
-    if (this.paused) return;
+    if (this.paused || this.drivingTarget) return;
     this.clearInput();
     this.step = (this.step + direction + 8) % 8;
     this.angle = cityAngle(this.step);
     this.dirty = true;
   }
   reset(): void {
+    if (this.drivingTarget) return;
     this.clearInput();
     this.step = 0;
     this.angle = 0;
@@ -227,7 +231,20 @@ export class CityOrbitView {
       this.camera.shake(65, 0.0007);
   }
 
+  setDrivingTarget(target: (Point & { heading: number }) | null): void {
+    this.drivingTarget = target;
+    this.dirty = true;
+  }
+
   update(paused: boolean, combatVisible: boolean, night: number): void {
+    if (this.drivingTarget) {
+      const step = headingStep(this.drivingTarget.heading);
+      if (step !== this.step) {
+        this.step = step;
+        this.angle = cityAngle(step);
+        this.dirty = true;
+      }
+    }
     this.paused = paused || combatVisible;
     this.controls.hidden = paused || combatVisible;
     this.camera
@@ -238,7 +255,7 @@ export class CityOrbitView {
     this.wallContact.clear();
     const contactLeft = this.wallContactUntil - this.scene.time.now;
     if (!this.overview && contactLeft > 0) {
-      const at = cityProject(this.player, this.angle);
+      const at = cityProject(this.drivingTarget ?? this.player, this.angle);
       const fraction = contactLeft / 550;
       this.wallContact
         .lineStyle(3, 0xffd891, fraction)
@@ -250,7 +267,7 @@ export class CityOrbitView {
       this.lastNight = roundedNight;
       this.dirty = false;
     }
-    const position = cityProject(this.player, this.angle);
+    const position = cityProject(this.drivingTarget ?? this.player, this.angle);
     const overviewCenter = cityProject(
       {
         x: this.overviewBounds.x + this.overviewBounds.width / 2,
@@ -278,24 +295,38 @@ export class CityOrbitView {
         ? Math.min(this.scene.scale.width / (spanX + 90), this.scene.scale.height / (spanY + 100))
         : 1,
     );
-    this.readout.textContent = Math.round((this.angle * 180) / Math.PI) + '°';
+    this.readout.textContent =
+      Math.round((this.angle * 180) / Math.PI) + '°' + (this.drivingTarget ? ' · AUTO' : '');
     this.overviewButton.textContent = this.overview ? 'Street view' : 'City view';
     this.overviewButton.setAttribute('aria-pressed', String(this.overview));
-    for (const button of this.controls.querySelectorAll('button')) button.disabled = this.paused;
+    for (const button of this.controls.querySelectorAll('button'))
+      button.disabled = this.paused || this.drivingTarget !== null;
     this.props.clear();
     for (const actor of this.actors) {
       const pos = cityProject(actor.model, this.angle),
-        pose = walkingPose(Number(actor.model.texture.key.slice(-1)));
+        npcAnimation = 'animation' in actor.model ? actor.model.animation : null,
+        pose = npcAnimation?.pose ?? walkingPose(Number(actor.model.texture.key.slice(-1)));
       setDirectionalArt(
         actor.sprite,
         actor.id,
-        orbitFacing(actor.model.facing, this.angle),
+        orbitFacing(
+          actor.model === this.player
+            ? this.player.visualFacing
+            : (npcAnimation?.facing(actor.model.facing) ?? actor.model.facing),
+          this.angle,
+        ),
         pose,
         actor.id === 'tega' ? this.player.gaitFrame : undefined,
         actor.id === 'tega' && this.player.isRunning,
       );
       const depth = streetActorDepth(actor.model, this.angle, this.solidBuildingFootprints, pos.y);
-      actor.sprite.setPosition(pos.x, pos.y).setDepth(depth).setAlpha(actor.model.alpha);
+      actor.sprite
+        .setPosition(
+          pos.x + (actor.model === this.player ? this.player.idleSway : (npcAnimation?.sway ?? 0)),
+          pos.y,
+        )
+        .setDepth(depth)
+        .setAlpha(actor.model.alpha);
       lightCharacter(actor.sprite, night);
       actor.label
         ?.setPosition(pos.x, pos.y - 84)

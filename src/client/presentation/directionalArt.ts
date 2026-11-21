@@ -3,14 +3,23 @@ import type { GymMode } from '../../shared/gymCombat';
 import { WORLD_SCALE } from '../../shared/worldScale';
 import { lightCharacter } from './premiumArt';
 import {
+  COURTYARD_COMMUTER_ID,
   DIRECTIONAL_IDS,
   directionalFrame,
   type DirectionalId,
   type Facing,
+  type RenderableDirectionalId,
 } from '../../shared/characterFacing';
 
-export function directionalAtlas(id: DirectionalId): string {
+export function directionalAtlas(id: RenderableDirectionalId): string {
   return 'directional-' + id;
+}
+
+/** This approved pilot is used only in the Warri neighborhood, not every city scene. */
+export function preloadCourtyardCommuterArt(scene: Phaser.Scene): void {
+  const id = COURTYARD_COMMUTER_ID;
+  const base = import.meta.env.BASE_URL + 'assets/characters/directional/' + id;
+  scene.load.atlas(directionalAtlas(id), base + '.png', base + '.json');
 }
 export function preloadDirectionalArt(scene: Phaser.Scene): void {
   for (const id of DIRECTIONAL_IDS) {
@@ -77,7 +86,7 @@ export function hasDirectionalArt(scene: Phaser.Scene, id: DirectionalId): boole
 /** All frames use one metadata-defined body box and foot baseline; scale is stable during turning. */
 export function setDirectionalArt(
   image: Phaser.GameObjects.Image,
-  id: DirectionalId,
+  id: RenderableDirectionalId,
   direction: Facing,
   pose: 0 | 1 | 2,
   gaitPhase?: number,

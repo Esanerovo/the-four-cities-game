@@ -34,7 +34,8 @@ function cuts(image, count, axis, reachFraction = 0.22, otherRange) {
 const combat = process.argv.includes('--combat');
 const requested = process.argv.slice(2).filter((arg) => arg !== '--combat');
 for (const id of requested.length ? requested : DIRECTIONAL_IDS) {
-  if (!DIRECTIONAL_IDS.includes(id)) throw new Error('Unknown character ' + id);
+  if (!DIRECTIONAL_IDS.includes(id) && id !== 'courtyard_commuter')
+    throw new Error('Unknown character ' + id);
   const base = 'public/assets/characters/' + (combat ? 'combat/' : 'directional/') + id;
   const image = readAlpha(base + '.png');
   if (image.alpha(0, 0) !== 0) throw new Error('Nontransparent background ' + id);

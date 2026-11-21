@@ -1,10 +1,15 @@
-import { DIRECTIONAL_IDS, type DirectionalId } from './characterFacing.ts';
+import {
+  COURTYARD_COMMUTER_ID,
+  DIRECTIONAL_IDS,
+  type DirectionalId,
+  type RenderableDirectionalId,
+} from './characterFacing.ts';
 import { CHARACTER_ASSET_HASHES } from './characterAssetHashes.ts';
 import { EXISTING_APPEARANCE_ASSETS } from './characterProfiles.ts';
 import { RESIDENT_IDS } from './neighborhoodLife.ts';
 
 /** Only assets already shipped and documented in ASSETS.md are in this catalogue. */
-export const APPEARANCE_CATALOGUE_VERSION = 1 as const;
+export const APPEARANCE_CATALOGUE_VERSION = 2 as const;
 export type ClothingPartCategory =
   | 'body_base'
   | 'skin'
@@ -83,9 +88,9 @@ export interface ApprovedFullOutfit {
   readonly assetSetId: string;
   readonly catalogueVersion: typeof APPEARANCE_CATALOGUE_VERSION;
   readonly category: 'complete_baked_outfit';
-  readonly approval: 'existing_shipped';
-  readonly assignability: 'npc_pool' | 'protected' | 'event_only';
-  readonly subjectId: DirectionalId;
+  readonly approval: 'existing_shipped' | 'human_approved';
+  readonly assignability: 'npc_pool' | 'protected' | 'event_only' | 'venue_pilot';
+  readonly subjectId: RenderableDirectionalId;
   readonly eventId: 'boxing' | 'mma' | null;
   readonly bodyBaseId: null;
   readonly paletteId: null;
@@ -97,7 +102,10 @@ export interface ApprovedFullOutfit {
   readonly occupationTags: readonly string[];
   /** Existing looks are available in every city; no city is a hard filter. */
   readonly cityTags: readonly ['warri', 'lagos', 'port_harcourt', 'abuja'];
-  readonly provenance: 'ASSETS.md#runtime-turnaround-sprites' | 'ASSETS.md#gym-outfit-atlases';
+  readonly provenance:
+    | 'ASSETS.md#runtime-turnaround-sprites'
+    | 'ASSETS.md#gym-outfit-atlases'
+    | 'ASSETS.md#courtyard-commuter-approved-pilot';
   readonly sheets: readonly AtlasSheet[];
 }
 
@@ -235,10 +243,44 @@ function gymOutfit(mode: 'boxing' | 'mma'): ApprovedFullOutfit {
   });
 }
 
+export const COURTYARD_COMMUTER_SLOT_ID = 'venue_visitor:warri:motor:hospital_00' as const;
+function courtyardCommuterOutfit(): ApprovedFullOutfit {
+  return Object.freeze({
+    assetSetId: `directional-${COURTYARD_COMMUTER_ID}`,
+    catalogueVersion: APPEARANCE_CATALOGUE_VERSION,
+    category: 'complete_baked_outfit',
+    approval: 'human_approved',
+    assignability: 'venue_pilot',
+    subjectId: COURTYARD_COMMUTER_ID,
+    eventId: null,
+    bodyBaseId: null,
+    paletteId: null,
+    layerOrder: 0,
+    displayHeight: 72,
+    origin: [0.5, 1] as const,
+    facings: 8,
+    styleTags: Object.freeze(['everyday', 'new_art_pilot']),
+    occupationTags: Object.freeze(['visitor']),
+    cityTags: ALL_CITIES,
+    provenance: 'ASSETS.md#courtyard-commuter-approved-pilot',
+    sheets: Object.freeze([
+      sheet(
+        `directional-${COURTYARD_COMMUTER_ID}`,
+        `assets/characters/directional/${COURTYARD_COMMUTER_ID}`,
+        COURTYARD_COMMUTER_ID,
+        'base',
+        ALL_FACINGS,
+        3,
+      ),
+    ]),
+  });
+}
+
 export const APPROVED_FULL_OUTFITS: readonly ApprovedFullOutfit[] = Object.freeze([
   ...DIRECTIONAL_IDS.map(existingOutfit),
   gymOutfit('boxing'),
   gymOutfit('mma'),
+  courtyardCommuterOutfit(),
 ]);
 export const APPROVED_OUTFIT_BY_ID: Readonly<Record<string, ApprovedFullOutfit>> = Object.freeze(
   Object.fromEntries(APPROVED_FULL_OUTFITS.map((entry) => [entry.assetSetId, entry])),
@@ -269,6 +311,8 @@ export function outfitCompatibility(entry: ApprovedFullOutfit, use: OutfitUse): 
     (entry.subjectId !== use.subjectId || entry.eventId !== use.eventId)
   )
     issues.push('outfit requires its approved character event');
+  if (entry.assignability === 'venue_pilot' && use.npcId !== COURTYARD_COMMUTER_SLOT_ID)
+    issues.push('pilot outfit belongs to its approved visitor slot');
   if (
     entry.assignability === 'npc_pool' &&
     (use.npcId.startsWith('story:') || use.npcId.startsWith('coach:'))

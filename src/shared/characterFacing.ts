@@ -21,6 +21,9 @@ export const DIRECTIONAL_IDS = [
   'sparring_2',
 ] as const;
 export type DirectionalId = (typeof DIRECTIONAL_IDS)[number];
+/** A venue-only approved look; it is not an established person identity. */
+export const COURTYARD_COMMUTER_ID = 'courtyard_commuter' as const;
+export type RenderableDirectionalId = DirectionalId | typeof COURTYARD_COMMUTER_ID;
 export function isDirectionalId(id: string): id is DirectionalId {
   return DIRECTIONAL_IDS.some((known) => known === id);
 }
@@ -36,7 +39,11 @@ export function groundFacing(vector: Point, previous: Facing = 1): Facing {
   const angle = Math.atan2((vector.x - vector.y) * ISO_X, (vector.x + vector.y) * ISO_Y);
   return ((Math.round(angle / (Math.PI / 4)) + 8) % 8) as Facing;
 }
-export function directionalFrame(id: DirectionalId, direction: Facing, pose: 0 | 1 | 2): string {
+export function directionalFrame(
+  id: RenderableDirectionalId,
+  direction: Facing,
+  pose: 0 | 1 | 2,
+): string {
   return `${id}-${direction}-${pose}`;
 }
 export function walkingPose(pose: number): 0 | 1 | 2 {

@@ -8,6 +8,7 @@ import { DIRECTIONAL_IDS } from '../src/shared/characterFacing.ts';
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const basenames = [
   ...DIRECTIONAL_IDS.map((id) => `assets/characters/directional/${id}`),
+  'assets/characters/directional/courtyard_commuter',
   ...['tega', 'sparring_1', 'sparring_2'].map((id) => `assets/characters/combat/${id}`),
   ...Array.from({ length: 4 }, (_, index) => `assets/characters/walk/tega-${index}`),
   ...Array.from({ length: 2 }, (_, index) => `assets/characters/run-reference/tega-${index}`),

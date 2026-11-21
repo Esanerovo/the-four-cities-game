@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import {
+  COURTYARD_COMMUTER_ID,
   DIRECTIONAL_IDS,
   FACING_LABELS,
   directionalFrame,
@@ -9,25 +10,29 @@ import { CHARACTERS } from '../../shared/story/characters';
 import { RESIDENTS } from '../../shared/neighborhoodLife';
 import { directionalAtlas } from './directionalArt';
 
+const VIEWABLE_IDS = [...DIRECTIONAL_IDS, COURTYARD_COMMUTER_ID] as const;
+
 export function characterDesignViewer(scene: Phaser.Scene, signal: AbortSignal): HTMLElement {
   const root = document.createElement('section');
   const label = document.createElement('label');
   label.textContent = 'Character ';
   const select = document.createElement('select');
   select.setAttribute('aria-label', 'Character design');
-  for (const id of DIRECTIONAL_IDS) {
+  for (const id of VIEWABLE_IDS) {
     const option = document.createElement('option');
     option.value = id;
     option.textContent =
-      CHARACTERS[id as keyof typeof CHARACTERS]?.name ??
-      RESIDENTS[id]?.name ??
-      (id === 'sparring_1' ? 'Sparring partner 1' : 'Sparring partner 2');
+      id === COURTYARD_COMMUTER_ID
+        ? 'Courtyard commuter'
+        : (CHARACTERS[id as keyof typeof CHARACTERS]?.name ??
+          RESIDENTS[id]?.name ??
+          (id === 'sparring_1' ? 'Sparring partner 1' : 'Sparring partner 2'));
     select.append(option);
   }
   label.append(select);
   const preview = document.createElement('div');
-  preview.style.cssText =
-    'height:190px;display:flex;justify-content:center;align-items:end;margin:16px 0';
+  const previewHeight = Math.min(160, Math.max(90, Math.round(window.innerHeight * 0.25)));
+  preview.style.cssText = `height:${previewHeight + 30}px;display:flex;justify-content:center;align-items:end;margin:16px 0`;
   const image = document.createElement('div');
   image.setAttribute('role', 'img');
   preview.append(image);
@@ -36,10 +41,10 @@ export function characterDesignViewer(scene: Phaser.Scene, signal: AbortSignal):
   let facing: Facing = 0;
   let pose: 0 | 1 | 2 = 0;
   const render = () => {
-    const id = DIRECTIONAL_IDS.find((id) => id === select.value)!;
+    const id = VIEWABLE_IDS.find((id) => id === select.value)!;
     const frame = scene.textures.get(directionalAtlas(id)).get(directionalFrame(id, facing, pose));
-    const scale = 160 / frame.cutHeight;
-    image.style.cssText = `width:${frame.cutWidth * scale}px;height:160px;background-image:url('${import.meta.env.BASE_URL}assets/characters/directional/${id}.png');background-repeat:no-repeat;background-size:${frame.source.width * scale}px ${frame.source.height * scale}px;background-position:${-frame.cutX * scale}px ${-frame.cutY * scale}px`;
+    const scale = previewHeight / frame.cutHeight;
+    image.style.cssText = `width:${frame.cutWidth * scale}px;height:${previewHeight}px;background-image:url('${import.meta.env.BASE_URL}assets/characters/directional/${id}.png');background-repeat:no-repeat;background-size:${frame.source.width * scale}px ${frame.source.height * scale}px;background-position:${-frame.cutX * scale}px ${-frame.cutY * scale}px`;
     caption.textContent = `${select.selectedOptions[0].textContent} · ${FACING_LABELS[facing]} · ${pose === 0 ? 'Idle' : 'Walking step ' + pose}`;
     image.setAttribute('aria-label', caption.textContent);
   };

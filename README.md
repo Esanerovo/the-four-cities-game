@@ -1,5 +1,13 @@
 # The Four Cities
 
+## Free Roam driving
+
+Choose **Free Roam · Drive the city** on the start screen, or open Pause in Story mode and choose it there. This uses the existing Tideward city, traffic and painted vehicle art without advancing the chapter. Pause in Free Roam and choose **Return to Story** to resume the separate story save. Free Roam positions and the last driven vehicle save under `fourcities.freeRoam.v1`; existing story, expansion and activity saves have their own keys.
+
+Walk near a parked car, van, taxi, blue-white minibus or keke and press **E / Interact** to enter. A stopped ordinary car or van can also be taken; public minibus, shared taxi and keke services remain boardable at their marked stops. When driving, **W / Up** accelerates, **S / Down** brakes and reverses, **A/D / Left/Right** steers, and **E / Interact** exits only after stopping beside a clear curb or marked entrance. On phones, use the left stick to steer and hold **Accelerate** or **Brake** on the right; tap **Exit** when stopped. The city camera follows the vehicle and turns through its eight painted views. Buildings and other solid map objects stop the vehicle.
+
+This is the first local driving slice: vehicle motion uses a conservative rectangular Arcade body, and the existing five painted vehicle types share one handling model. Physical Android/iPhone driving performance and controls still need direct device testing.
+
 **Explore central Warri:** after entering the game, select **Explore Warri** in the top bar. This separate district uses real OpenStreetMap road geometry and mapped building footprints. Choose a destination, then **Queue walk** (up to three destinations) or **Take shuttle** (free on-demand chapter service). **Cancel journey** stops immediately. WASD/arrows or the phone stick chooses streets at junctions; movement stays on the road network. Shift/Run uses energy. **Rotate view / C** gives eight angles. **Return to Tideward** resumes the original mission world.
 
 At marked service stops, choose **Use place / E / Interact** for a meal, rest, printing or scanning. These use your existing money and needs. For the delivery route, take a shuttle, print a route copy, then use the scanning desk. **Review delivery record** accesses the chapter's existing archive conversation after you have found the recovery-van clue in Tideward. Nearby generic residents can be greeted. The 56 residents follow Nigeria-time home/work/social routines; eight ambient vehicles circulate.
@@ -50,7 +58,9 @@ Desktop: WASD/arrows move in screen directions, Shift runs, E interacts with the
 
 ## Play on a phone
 
-Connect laptop and phone to the same Wi-Fi. Stop the desktop server, then run `npm.cmd run dev:mobile`. Open Vite's printed **Network** address on the phone. Keep the laptop awake. Allow private-network access if Windows prompts. Drag the thumbstick, tap Run to toggle speed, and tap Interact near a person or document. Portrait, compact portrait and landscape layouts are supported. This is local network access, not public hosting.
+Connect the computer and phone to the same Wi-Fi, then run `npm.cmd run dev:mobile` in this folder. Keep that terminal open and enter the exact **Network** URL Vite prints in the phone browser; **Local** is for the computer. If port 5173 is occupied, Vite selects another free port and prints the correct URL. If the computer changes Wi-Fi or receives a new IPv4 address, press Ctrl+C and restart the command to get a fresh link. The link works only while the server runs and the devices can communicate on the local network.
+
+If no **Network** URL appears, check that Wi-Fi is connected and run `ipconfig` to find the active Wi-Fi IPv4 address. If Windows Firewall asks on a trusted private network, allow Node.js on **Private networks**; do not disable the firewall or enable router port forwarding. If the computer opens the **Network** URL but the phone cannot, compare the phone's Wi-Fi IP range with the computer's and check the router for guest-network or device-isolation settings. Drag the thumbstick, tap Run to toggle speed, and tap Interact near a person or document. Portrait, compact portrait and landscape layouts are supported.
 
 ## Complete The Last Delivery
 

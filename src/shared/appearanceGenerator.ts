@@ -12,6 +12,7 @@ import {
   type AppearanceProfile,
   type CharacterCity,
 } from './characterProfiles.ts';
+import { isDirectionalId } from './characterFacing.ts';
 
 export type GeneratedGroup = 'ambient' | 'venue_visitor' | 'mission';
 export type OutfitPurpose =
@@ -130,6 +131,8 @@ export function generateAppearanceBatch(
         : best;
     });
     nearby.set(chosen.assetSetId, (nearby.get(chosen.assetSetId) ?? 0) + 1);
+    if (!isDirectionalId(chosen.subjectId))
+      throw new Error(`Generated NPC pool contains a venue-only look: ${chosen.assetSetId}`);
     profiles.push(
       makeAppearanceProfile({
         npcId: request.npcId,

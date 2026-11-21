@@ -41,9 +41,9 @@ function loadSource(sheet: AtlasSheet): AtlasSource {
 }
 
 test('approved catalogue inventories all real complete looks without pretending modular parts exist', () => {
-  assert.equal(APPROVED_FULL_OUTFITS.length, 23);
-  assert.equal(Object.keys(APPROVED_OUTFIT_BY_ID).length, 23);
-  assert.equal(APPROVED_FULL_OUTFITS.flatMap((entry) => entry.sheets).length, 34);
+  assert.equal(APPROVED_FULL_OUTFITS.length, 24);
+  assert.equal(Object.keys(APPROVED_OUTFIT_BY_ID).length, 24);
+  assert.equal(APPROVED_FULL_OUTFITS.flatMap((entry) => entry.sheets).length, 35);
   assert.deepEqual(
     Object.keys(MODULAR_CLOTHING_PARTS).sort(),
     [...CLOTHING_PART_CATEGORIES].sort(),
@@ -61,6 +61,10 @@ test('approved catalogue inventories all real complete looks without pretending 
   assert.equal(
     APPROVED_FULL_OUTFITS.filter((entry) => entry.assignability === 'event_only').length,
     2,
+  );
+  assert.equal(
+    APPROVED_FULL_OUTFITS.filter((entry) => entry.assignability === 'venue_pilot').length,
+    1,
   );
 });
 
@@ -122,6 +126,7 @@ test('compatibility protects canonical art and gym events; unsupported modular p
   const resident = APPROVED_OUTFIT_BY_ID['directional-market_worker'];
   const story = APPROVED_OUTFIT_BY_ID['directional-tega'];
   const gym = APPROVED_OUTFIT_BY_ID['gym-tega-boxing'];
+  const commuter = APPROVED_OUTFIT_BY_ID['directional-courtyard_commuter'];
   assert.deepEqual(
     outfitCompatibility(resident, {
       npcId: 'ambient:warri:market:01',
@@ -192,4 +197,19 @@ test('compatibility protects canonical art and gym events; unsupported modular p
     provenance: 'none',
   } as const satisfies ModularClothingPart;
   assert.match(modularCompatibility([inventedPart]).join(), /unapproved clothing part/);
+  assert.equal(commuter.approval, 'human_approved');
+  assert.deepEqual(
+    outfitCompatibility(commuter, {
+      npcId: 'venue_visitor:warri:motor:hospital_00',
+      subjectId: 'courtyard_commuter',
+    }),
+    [],
+  );
+  assert.match(
+    outfitCompatibility(commuter, {
+      npcId: 'venue_visitor:warri:motor:hospital_01',
+      subjectId: 'courtyard_commuter',
+    }).join(),
+    /approved visitor slot/,
+  );
 });

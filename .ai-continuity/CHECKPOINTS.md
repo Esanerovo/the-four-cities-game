@@ -1,0 +1,17 @@
+# Checkpoints and recovery
+
+## Last committed verified state
+
+- Git branch: codex/character-stage4-generator.
+- Commit: 1bd045b6bf117e738e3f5c7cdd8aceb3726cd814, deterministic NPC appearance selection.
+- Stage 4 record: 169/169 unit tests and typecheck, lint, format and production build passed on 2026-11-15. The current audit independently reran the 169 tests.
+- This commit has no .ai-continuity folder. CONT-001 records and tooling passed their local checks on 2026-11-15, but remain uncommitted. They are verified working-tree changes, not a new committed checkpoint.
+- CONT-002 hospital visitor integration also passed its unit, build, desktop and phone-sized browser checks on 2026-11-15, but remains in the uncommitted working tree. No new committed or archive checkpoint was created.
+
+## Recovery archives
+
+- ../four-cities-character-stage1-baseline-2026-11-10.tar.gz exists; documented size 211,605,584 bytes and SHA-256 BA9A527A0FE1ABDAFA47A4B6C3B697D43A74BD6B10C065577EB79A6D427D775E. It predates Stages 2–4.
+- ../four-cities-version-1-public-venues-2026-11-10.tar.gz exists; documented size 211,605,584 bytes. It predates the committed character stages.
+- ../four-cities-campaign-acceptance-2026-11-08.tar.gz exists; documented size 211,576,185 bytes. It predates later Version 1.0 changes.
+
+Archive existence and sizes were inspected in the current audit; their contents and hashes were not independently revalidated. Do not overwrite archives or use destructive Git recovery. Inspect Git diff and the records before choosing a recovery source.

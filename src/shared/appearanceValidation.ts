@@ -123,7 +123,7 @@ export function validateOutfitSet(
   const issues: string[] = [];
   if (
     outfit.category !== 'complete_baked_outfit' ||
-    outfit.approval !== 'existing_shipped' ||
+    !['existing_shipped', 'human_approved'].includes(outfit.approval) ||
     outfit.displayHeight !== 72 ||
     outfit.origin[0] !== 0.5 ||
     outfit.origin[1] !== 1 ||

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Courtyard commuter character review</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        color: #192333;
+        font:
+          16px system-ui,
+          sans-serif;
+        background: #e5eaf0;
+      }
+      h1 {
+        margin: 0 0 8px;
+      }
+      h2 {
+        margin: 24px 0 8px;
+        font-size: 18px;
+      }
+      p {
+        margin: 0 0 16px;
+        max-width: 70ch;
+      }
+      .panel {
+        max-width: 1300px;
+        padding: 16px;
+        border-radius: 14px;
+        background: white;
+      }
+      .checker {
+        padding: 12px;
+        overflow: auto;
+        background-color: #f4f4f4;
+        background-image:
+          linear-gradient(45deg, #c9ced5 25%, transparent 25%),
+          linear-gradient(-45deg, #c9ced5 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #c9ced5 75%),
+          linear-gradient(-45deg, transparent 75%, #c9ced5 75%);
+        background-size: 20px 20px;
+        background-position:
+          0 0,
+          0 10px,
+          10px -10px,
+          -10px 0;
+      }
+      img {
+        display: block;
+        height: auto;
+        max-width: none;
+      }
+      .large {
+        width: 100%;
+        max-width: 1280px;
+      }
+      .candidate-scale {
+        width: 597px;
+      }
+      .existing-scale {
+        width: 450px;
+      }
+      .comparison {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        padding-top: 6px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Courtyard commuter: art review</h1>
+    <p>
+      Draft only. Eight facings in columns; idle and two walking contacts in rows. The checkerboard
+      shows whether empty space is truly transparent.
+    </p>
+    <div class="panel">
+      <h2>Enlarged candidate</h2>
+      <div class="checker">
+        <img
+          class="large"
+          src="courtyard-commuter-transparent-v2.png"
+          alt="24 candidate character poses"
+        />
+      </div>
+      <h2>Approximate 72-pixel game scale</h2>
+      <div class="comparison">
+        <figure>
+          <div class="checker">
+            <img
+              class="candidate-scale"
+              src="courtyard-commuter-transparent-v2.png"
+              alt="Candidate at game scale"
+            />
+          </div>
+          <figcaption>Candidate</figcaption>
+        </figure>
+        <figure>
+          <div class="checker">
+            <img
+              class="existing-scale"
+              src="../../../public/assets/characters/directional/market_worker.png"
+              alt="Existing atlas at game scale"
+            />
+          </div>
+          <figcaption>Existing market worker for scale comparison</figcaption>
+        </figure>
+      </div>
+    </div>
+  </body>
+</html>

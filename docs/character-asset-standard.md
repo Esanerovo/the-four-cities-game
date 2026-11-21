@@ -1,6 +1,6 @@
 # Character asset standard
 
-Status: **static gate for shipped complete atlases implemented in Stage 3; modular art remains unimplemented**. This standard is grounded in the current `directionalArt.ts`, `characterFacing.ts`, `worldScale.ts` and actual JSON atlases. `appearanceCatalogue.ts` inventories existing looks and `appearanceValidation.ts` checks frame and anchor metadata. New candidates still require visual review and human approval.
+Status: **static gate for shipped complete atlases implemented in Stage 3; one new complete outfit pilot approved in Stage 5; modular art remains unimplemented**. This standard is grounded in the current `directionalArt.ts`, `characterFacing.ts`, `worldScale.ts` and actual JSON atlases. `appearanceCatalogue.ts` inventories shipped looks and `appearanceValidation.ts` checks frame and anchor metadata. New candidates still require visual review and human approval. The 2026-11-15 courtyard commuter uses one venue-only atlas and leaves the protected identity list unchanged; see ASSETS.md and `art/character-candidates/courtyard-commuter/README.md`.
 
 ## Current runtime contract
 
@@ -13,7 +13,7 @@ Status: **static gate for shipped complete atlases implemented in Stage 3; modul
 | Alignment        | `sourceSize` remains the same for all 24 base frames of one identity; `spriteSourceSize.y + frame.h === sourceSize.h` keeps feet on a common baseline. No clipping outside the PNG or opaque pixels cut at frame edges.                                                   |
 | Body/world scale | The existing character scale is 72 displayed pixels with an approximately 9–10 map-unit lower-body Arcade footprint. Clothing art must not alter physics dimensions or origin.                                                                                            |
 
-The current atlases have **variable PNG and source-box dimensions**; do not force every artist to a single raw canvas size. For example, `market_worker.json` has a 1774×887 atlas and a 157×287 source box for its front idle frame; its trim is 141×285. Display height and foot alignment are the shared constraints. Tests already validate 21 current atlas sets with 24 frames each.
+The current atlases have **variable PNG and source-box dimensions**; do not force every artist to a single raw canvas size. For example, `market_worker.json` has a 1774×887 atlas and a 157×287 source box for its front idle frame; its trim is 141×285. Display height and foot alignment are the shared constraints. Tests now validate 22 base directional atlas sets with 24 frames each, including the venue-only commuter.
 
 ## Candidate metadata
 
@@ -27,7 +27,7 @@ An approved asset-set record should contain:
 - Palette IDs, silhouette and formality tags, occupation/venue suitability, optional broad city weights, age suitability and any restrictions needed to avoid implausible or unsafe workwear.
 - A validated fallback asset-set ID and retirement/migration mapping, so a missing asset does not break a saved NPC.
 
-The Stage 3 typed catalogue covers existing complete looks, file hashes, motion sheets, renderer scale/origin, usage protection and provenance. Independent body/clothing layers, per-part palette choices and a candidate approval workflow remain future work. No existing PNG was altered; the MMA combat JSON source-box correction is recorded in `character-stage3-catalogue.md`.
+The typed catalogue covers the existing complete looks plus one approved venue-only commuter, file hashes, motion sheets, renderer scale/origin, usage protection and provenance. Independent body/clothing layers, per-part palette choices and a general candidate approval workflow remain future work. No existing PNG was altered; the MMA combat JSON source-box correction is recorded in `character-stage3-catalogue.md`.
 
 ## Compatibility before composition
 
@@ -44,7 +44,7 @@ The art director/developer studio should reject a candidate unless it passes: PN
 
 ## Loading and mobile budget gate
 
-The current neighborhood already queues 30 character atlas PNGs totaling **49,880,444 bytes** on disk; gym outfit PNGs add **7,482,629 bytes** only on gym entry. A new complete-outfit collection must therefore start with a measured pilot, load only approved sets needed by the current district/scene when possible, reuse texture cache entries, and dispose scene-owned temporary composites. Do not create textures or compare outfits every frame. Measure cold request count, transferred bytes, decoded/GPU memory where available, entry latency and short frame samples on the same desktop and phone-sized browser setup before and after each art batch. Emulated results cannot establish physical Android/iPhone performance.
+The Warri neighborhood now queues 31 character atlas PNGs totaling **51,809,138 bytes** on disk, including the 1,928,694-byte commuter; gym outfit PNGs add **7,482,629 bytes** only on gym entry. The commuter made one cold PNG request in each desktop/phone-sized browser check; its measured transfer was 1,928,994 bytes including overhead. A wider complete-outfit collection must load only approved sets needed by the current district/scene when possible, reuse texture cache entries, and dispose scene-owned temporary composites. Do not create textures or compare outfits every frame. Measure cold request count, transferred bytes, decoded/GPU memory where available, entry latency and short frame samples on the same desktop and phone-sized browser setup before and after each art batch. Emulated results cannot establish physical Android/iPhone performance.
 
 ## Review and provenance
 

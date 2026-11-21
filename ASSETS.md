@@ -1,5 +1,17 @@
 # Assets and provenance
 
+## Original menu audio — 2026-11-21
+
+`src/client/systems/MenuAudio.ts` synthesizes the menu pulse, intro notes, hover, press, release, confirm and back cues using the browser's Web Audio oscillators. The code and tone sequence were created for this project. There are no imported sound files, third-party audio licenses or copied franchise samples. Playback starts only after a user gesture; the menu's Sound button mutes its shared output. To tune it, change the frequencies, envelopes, sequence and gain in that module. The existing gym sounds remain separate.
+
+## Civic courtyard visitor concept — 2026-11-17
+
+`art/character-candidates/civic-courtyard-visitor/` contains an unapproved indigo-tunic, eight-facing/three-pose visitor concept and its rejected fringed draft. The source is a clean but opaque 2048 × 768 RGB PNG; built-in background-removal attempts did not produce usable alpha. The folder README records prompts, hashes and rejection reasons. Neither image is loaded by the game or included in the approved asset catalogue.
+
+## Courtyard commuter approved pilot
+
+On 2026-11-15, after the desktop and sideways-phone art preview was presented for approval, the user replied “continue.” That instruction was treated as approval to integrate the reviewed art in one anonymous hospital visitor slot. `public/assets/characters/directional/courtyard_commuter.png` is an unchanged copy of the selected built-in image-generation output (SHA-256 `6BD30C2DEDA6593F8B9849DA7625A0DB4D716742467343458A63DBD9F017A316`). Its generated atlas JSON (SHA-256 `EC5FE6839AF171075131030BB6B88A16F36534E56AA9E4228029ACD8E243BFE4`) has 24 trimmed, foot-aligned frames. Both hashes are in the approved catalogue snapshot. The new art is limited to hospital visitor `venue_visitor:warri:motor:hospital_00`; protected cast, coaches, named residents and other visitors keep their established art. The catalogue version is 2. The original opaque source, rejected fringed draft, selected source, edit instruction and review captures remain in `art/character-candidates/courtyard-commuter/`. No third-party game artwork was copied; the original independent source-generation prompt was not retained verbatim, and that limitation is documented in the folder README.
+
 ## Vehicle proportion adjustment — 2026-10-22
 
 The existing original 40-frame five-vehicle atlas was reused unchanged. Display scale, wheel baseline and route footprints changed in code only; no external or replacement art was added.

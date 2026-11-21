@@ -139,7 +139,11 @@ try {
   await choice('Hand over redacted findings');
   assert.deepEqual((await trail()).completed, TRAIL_STEPS);
   await approach('city-stop:motor', curb('motor'), 75);
-  await choice('Intercity coach → Lagos');
+  // This live choice list refreshes as vehicles move; a DOM click avoids a
+  // Playwright stability wait against a button that is repeatedly replaced.
+  await page
+    .getByRole('button', { name: 'Intercity coach → Lagos', exact: true })
+    .evaluate((button) => button.click());
   await page.waitForFunction(
     () =>
       JSON.parse(document.querySelector('canvas')?.dataset.cityCampaign ?? '{}').city === 'lagos',

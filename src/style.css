@@ -482,6 +482,35 @@ h1 span {
 .modal button:hover {
   background: #f1d695;
 }
+.modal button:focus-visible {
+  outline: 3px solid #fff2bd;
+  outline-offset: 2px;
+}
+.modal button:active {
+  background: #cda04d;
+  transform: translateY(1px);
+}
+.modal button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.modal .menu-audio-toggle {
+  margin-top: 8px;
+  min-height: 44px;
+  background: transparent;
+  border-color: #718571;
+  color: #d1ddcd;
+  justify-content: center;
+}
+.modal .menu-audio-toggle:hover {
+  background: #294344;
+}
+.overlay .modal {
+  max-height: calc(100% - 24px);
+  min-width: 0;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
 .modal > small {
   display: block;
   font-size: 9px;
@@ -658,6 +687,46 @@ button:disabled {
   background: #e4c474;
   color: #172d28;
   border-color: #f0d699;
+}
+.in-driving .touch-actions {
+  gap: 8px;
+}
+.in-driving #touch-accelerate {
+  background: #2e7057;
+  border-color: #a9e0b1;
+}
+.in-driving #touch-brake {
+  background: #693d36;
+  border-color: #e5af9f;
+}
+.in-driving .touch-actions button {
+  min-height: 48px;
+  min-width: 94px;
+}
+.free-roam-status {
+  position: absolute;
+  z-index: 5;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(76vw, 520px);
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: #17312de8;
+  color: #f4e4bd;
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+body[data-game-mode='free-roam'] #chapter-tracker,
+body[data-game-mode='free-roam'] #life-button,
+body[data-game-mode='free-roam'] #journal-button,
+body[data-game-mode='free-roam'] #chapter-objective,
+body[data-game-mode='free-roam'] #chapter-direction {
+  display: none !important;
+}
+body[data-game-mode='free-roam'] .world-chip {
+  visibility: hidden;
 }
 .combat-status {
   position: absolute;
@@ -1161,6 +1230,8 @@ body[data-touch='true'] .interaction-prompt .touch-hint {
 }
 .modal {
   max-height: calc(100dvh - 70px);
+  width: min(430px, 100%);
+  box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1213,7 +1284,7 @@ body[data-touch='true'] .interaction-prompt .touch-hint {
 }
 @media (max-height: 500px) and (pointer: coarse) {
   .chapter-tracker {
-    top: 14px;
+    top: 70px;
     left: auto;
     right: 14px;
     width: 270px;
@@ -1547,112 +1618,6 @@ button:enabled:hover {
   }
 }
 
-/* A portrait browser still presents a complete landscape game, without OS lock support. */
-body.virtual-landscape {
-  position: fixed;
-  top: 0;
-  left: 100vw;
-  width: var(--game-width);
-  height: var(--game-height);
-  min-width: 0;
-  transform-origin: 0 0;
-  transform: rotate(90deg);
-}
-.virtual-landscape .masthead {
-  height: 56px;
-  padding: 0 14px;
-}
-.virtual-landscape main {
-  height: calc(100% - 56px);
-}
-.virtual-landscape .modal {
-  max-height: calc(var(--game-height) - 24px);
-  padding: 18px 22px;
-}
-.virtual-landscape .modal h2 {
-  font-size: 24px;
-  margin: 12px 0;
-}
-.virtual-landscape .modal p {
-  font-size: 12px;
-  line-height: 1.6;
-}
-.virtual-landscape #story-content.city-person-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.virtual-landscape #story-content.city-person-options .story-choice {
-  margin: 0;
-  padding: 6px 8px;
-  font-size: 11px;
-  min-height: 40px;
-}
-.virtual-landscape .modal-controls {
-  margin: 12px 0;
-}
-.virtual-landscape .modal > small {
-  margin-top: 10px;
-}
-.virtual-landscape .thumbstick {
-  width: 96px;
-  height: 96px;
-}
-.virtual-landscape .touch-controls {
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
-.virtual-landscape .touch-actions {
-  flex-direction: row;
-  gap: 10px;
-  padding-bottom: 10px;
-}
-.virtual-landscape .interaction-prompt {
-  top: 14px;
-  bottom: auto;
-  left: auto;
-  right: 14px;
-  transform: none;
-}
-.virtual-landscape .chapter-tracker {
-  top: 14px;
-  left: auto;
-  right: 14px;
-  width: 270px;
-  max-width: 45%;
-}
-.virtual-landscape .chapter-tracker p {
-  font-size: 10px;
-}
-.virtual-landscape #save-status {
-  display: none;
-}
-.virtual-landscape .startup {
-  padding: 18px 32px;
-}
-.virtual-landscape .startup-copy {
-  padding-bottom: 0;
-}
-.virtual-landscape .startup h1 {
-  font-size: 40px;
-  margin: 10px 0;
-}
-.virtual-landscape .startup h2 {
-  margin: 12px 0;
-}
-.virtual-landscape .startup label {
-  margin-top: 15px;
-}
-.virtual-landscape .startup-copy > p {
-  margin: 8px 0;
-  font-size: 12px;
-}
-.virtual-landscape .startup-mark {
-  font-size: 54px;
-}
-.virtual-landscape .startup-district {
-  display: block;
-}
 #fight-style-menu {
   z-index: 10020;
 }
@@ -1773,20 +1738,13 @@ body[data-combat='true'] .life-queue {
   right: 12px;
   left: auto;
   width: min(380px, calc(100% - 140px));
-  max-height: min(260px, calc(var(--game-height, 100dvh) - 220px));
+  max-height: min(260px, calc(100dvh - 220px));
   overflow: auto;
 }
 @media (max-height: 500px) {
   .interior-message {
     bottom: 90px;
   }
-}
-.virtual-landscape .interior-message:not(:has(button)) {
-  top: auto;
-  bottom: 90px;
-  left: 135px;
-  right: 135px;
-  max-width: 400px;
 }
 body[data-interior='gym'] .gym-dialogue,
 body[data-interior='gym'] .gym-fight-hud {
@@ -1969,9 +1927,6 @@ body[data-interior='gym'][data-touch='true'] .gym-mobile-controls[hidden] {
     max-height: calc(100dvh - 80px);
   }
 }
-.virtual-landscape .overlay .modal {
-  max-height: calc(var(--game-height) - 80px);
-}
 @media (max-height: 500px) {
   .local-identity .character-portrait {
     width: 36px;
@@ -1985,18 +1940,6 @@ body[data-interior='gym'][data-touch='true'] .gym-mobile-controls[hidden] {
     padding-top: 6px;
     font-size: 11px;
   }
-}
-.virtual-landscape .local-identity .character-portrait {
-  width: 36px;
-  flex-basis: 36px;
-}
-.virtual-landscape .local-identity {
-  padding: 6px 8px;
-}
-.virtual-landscape .life-service-heading {
-  margin: 6px 0;
-  padding-top: 6px;
-  font-size: 11px;
 }
 body[data-district] #chapter-tracker,
 body[data-district] .world-label,
@@ -2083,20 +2026,6 @@ body[data-district] main {
   font-size: 12px;
 }
 
-.virtual-landscape #warri-panel {
-  width: 210px;
-  top: 8px;
-  left: 8px;
-  max-height: calc(100% - 110px);
-  padding: 9px;
-}
-.virtual-landscape #warri-panel small {
-  display: none;
-}
-.virtual-landscape #warri-panel button {
-  padding: 6px;
-  font-size: 11px;
-}
 /* Local route readout for the three later city fields. */
 .city-campaign-hud,
 .city-campaign-message {
@@ -2163,5 +2092,73 @@ body[data-district] main {
   .city-campaign-map-button {
     top: 8px;
     right: 8px;
+  }
+}
+
+/* Keep the whole game upright when a phone browser cannot lock landscape. */
+@media (pointer: coarse) {
+  #journal-button,
+  #life-button,
+  #city-routes,
+  #pause-button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .masthead {
+    height: calc(106px + env(safe-area-inset-top));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+    padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right)) 6px
+      max(10px, env(safe-area-inset-left));
+  }
+  .brand {
+    min-height: 30px;
+    font-size: 12px;
+  }
+  .brand-mark {
+    font-size: 18px;
+  }
+  .header-right {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .header-right > button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  #journal-button,
+  #life-button,
+  #city-routes,
+  #pause-button {
+    min-height: 44px;
+  }
+  main {
+    height: calc(100% - 106px - env(safe-area-inset-top));
+  }
+  .chapter-tracker {
+    top: 70px;
+  }
+  .touch-controls {
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+  .thumbstick {
+    width: 104px;
+    height: 104px;
+  }
+  .touch-actions {
+    gap: 8px;
   }
 }

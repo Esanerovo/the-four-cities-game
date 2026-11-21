@@ -1,0 +1,14 @@
+# Architecture for resuming development
+
+The authoritative detailed module map is ../ARCHITECTURE.md. This file identifies the current entry points and dependencies; inspect source before changing them.
+
+- Runtime: src/main.ts registers NeighborhoodScene, InteriorScene, GymInteriorScene and CityCampaignScene. The historical WarriDistrictScene and Effurun source are not active scene registrations.
+- Browser systems: src/client/scenes/* own active gameplay scenes; src/client/systems/ExpandedTideward.ts, TransportWorld.ts, CombatWorld.ts, LifeSystem.ts, TouchControls.ts and mobileLandscape.ts own major world behavior. Presentation modules under src/client/presentation draw the angled city, actors, vehicles and buildings.
+- Pure rules: src/shared/* contains map, collision, movement, transport, gym, story and appearance logic. Story persistence is in src/client/story/StoryStore.ts and CityCampaignStore.ts; gym and life stores are separate. Preserve current save versions and fallback behavior.
+- Character pipeline: src/shared/characterProfiles.ts defines stable canonical IDs; appearanceCatalogue.ts lists 23 complete approved looks and no modular layers; appearanceValidation.ts checks atlas compatibility; appearanceGenerator.ts selects from ten reusable resident looks. The selector is now used only by the hospital visitor pilot; other scene NPC paths do not use it. Read ../docs/character-stage4-generator.md before expanding integration.
+- Hospital pilot: src/shared/venueVisitorAppearance.ts uses the generator for thirteen fixed anonymous visitor IDs. src/client/systems/ExpandedTideward.ts binds their approved atlas subjects at scene creation; the existing directional renderer handles frames, depth and lighting. Other NPC creation paths remain unchanged. The fixed batch is reproducible after reload without a new save.
+- World: active Tideward is fictional Warri-area geography. Later-city fields use a different, flatter renderer. Solid ground footprints and marked entrances govern interaction. The offline Effurun map is historical, not a live game mode.
+- Tests/build: package.json defines npm.cmd test, typecheck, lint, format:check, build and targeted browser tests. ../TESTING.md holds gameplay test details. dist and node_modules are generated/ignored.
+- Continuity: root AGENTS.md is the universal entry point. PROJECT_STATE.json supplies parseable state, while HANDOFF.md and CURRENT_TASK.md supply operational detail. scripts/continuity-check.mjs checks records without modifying them. Documentation is advisory; actual source, Git and passing tests are authoritative.
+
+Do not use old line numbers as the sole locator. Find named files, classes, exported functions and unique headings. The latest status may disagree with older historical sections of ../MASTER.md or ../ROADMAP.md; reconcile using active source and dated verification.
