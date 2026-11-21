@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-11-21 — snapshot commit
+
+Committed the existing verified local work on `codex/character-stage4-generator` as `197ffb11904bcba26b036015b8408783f741c2f4`. No gameplay, asset, or test behavior changed in this step. Push did not run because the repository has no remote. Physical-phone acceptance remains open.
+
 Entries describe meaningful work; code written, live integration, tests and running-game verification are separate claims. Older project history remains in ../PROJECT_STATUS.md.
 
 ## 2026-11-21 — NPC-VIEW-MENU-001 — verified locally

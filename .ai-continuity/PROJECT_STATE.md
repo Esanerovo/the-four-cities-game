@@ -1,5 +1,7 @@
 # Project state — 2026-11-21
 
+The verified local tree is committed as `197ffb11904bcba26b036015b8408783f741c2f4` on `codex/character-stage4-generator`. The working tree is clean. The last fully re-tested checkpoint before that snapshot remains `1bd045b`. There is no Git remote, so the commit is local only.
+
 ## NPC-VIEW-MENU-001 — verified locally
 
 On 2026-11-21, checked the uncommitted source, asset metadata and the earlier 185-unit baseline before implementing the attached NPC/viewport/menu increment. Characters use JSON atlas frames rather than a spritesheet with `frameWidth`; the issue was sparse displayed walk contacts and frozen idle presentation across multiple renderers. `NpcAnimation` now drives visual-only idle/walk/run contacts for named, ambient, interior, gym and later-city people; actual ground movement, collision and saves remain authoritative. Phaser FIT/CENTER_BOTH tracks the play container. The menu has responsive bounds, focus/press/disabled states, a Sound toggle and original gesture-unlocked procedural audio. No new character, vehicle or third-party sound asset was introduced.

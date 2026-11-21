@@ -73,7 +73,7 @@
     "summary": "NPC visual animation, FIT/CENTER_BOTH sizing and original menu audio passed 189 units, static checks, build, desktop/phone menu and mobile controls, NPC, gym, interior, transport, Free Roam and four-city campaign checks. Physical devices remain unverified.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
-    "uncommitted": true,
+    "uncommitted": false,
     "changedFiles": [
       "index.html",
       "src/shared/freeRoam.ts",
@@ -517,8 +517,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "1bd045b6bf117e738e3f5c7cdd8aceb3726cd814",
-    "workingTree": "UNCOMMITTED_CHANGES"
+    "head": "197ffb11904bcba26b036015b8408783f741c2f4",
+    "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-11-21T19:38:46Z"
+  "lastUpdated": "2026-11-21T20:48:07Z"
 }

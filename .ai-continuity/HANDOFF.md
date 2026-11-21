@@ -1,5 +1,7 @@
 # Handoff — NPC-VIEW-MENU-001 verified locally
 
+2026-11-21 commit: the verified local working tree was committed on `codex/character-stage4-generator` as `197ffb11904bcba26b036015b8408783f741c2f4`. The parent checkpoint remains `1bd045b6bf117e738e3f5c7cdd8aceb3726cd814`. This commit was not pushed: the repository has no Git remote. Physical phone checks remain open. No new gameplay change was made for the commit.
+
 Phone test link at this handoff: `http://192.168.3.125:5175/`. A Vite server is bound to `0.0.0.0:5175` and this computer received HTTP 200 at its Wi-Fi address. This proves local serving; actual phone access and controls remain unverified. The phone must use the same router and the server must remain running.
 
 Final visual refinement adds a 120 ms stop phase before idle and cycles painted contacts faster when a named NPC retreats. The pure animation tests now cover walk, run, stop and idle. A final-source campaign run reached Abuja but missed a navigation test target by 31 units without a browser error. `tests/later-city-journey.mjs` now uses short key pulses inside 70 units of the target to avoid polling/release overshoot; the complete fresh-save rerun passed all four cities, final choice, Warri return and reload. This changed only the browser test, not player speed or collision.
