@@ -3,7 +3,12 @@
   "project": {
     "name": "THE FOUR CITIES / Harborline",
     "version": "0.1.0",
-    "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
+    "stack": [
+      "Phaser 3.90.0",
+      "TypeScript",
+      "Vite",
+      "Arcade Physics"
+    ]
   },
   "phase": "Title menu, controller input, control settings and phone HUD verified locally; physical phone and real gamepad acceptance remain partial",
   "activeTask": {
@@ -11,7 +16,11 @@
     "status": "VERIFIED",
     "objective": "Replace the bare welcome modal with a premium, controller-friendly title menu and add persistent control settings and a phone HUD",
     "scope": "DOM title shell over original key art, New Game confirmation, saved-journey summary, settings persistence, shared keyboard/touch/gamepad actions, touch camera button and map/objective HUD; preserve story, saves, routes, collisions, combat and approved character art",
-    "dependencies": ["NPC-VIEW-MENU-001 verified", "MOBILE-LAN-001 partial", "CHAR-ASSETS partial"],
+    "dependencies": [
+      "NPC-VIEW-MENU-001 verified",
+      "MOBILE-LAN-001 partial",
+      "CHAR-ASSETS partial"
+    ],
     "affectedFiles": [
       "index.html",
       "src/main.ts",
@@ -160,8 +169,14 @@
       "summary": "One new approved commuter atlas used by a single anonymous hospital visitor; 24 frames, 70 asset hashes, 170 unit tests and desktop/phone-sized gameplay plus production viewer checks passed; uncommitted."
     }
   ],
-  "inProgressTasks": ["MOBILE-LAN-001", "CHAR-ASSETS"],
-  "pendingTasks": ["CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
+  "inProgressTasks": [
+    "MOBILE-LAN-001",
+    "CHAR-ASSETS"
+  ],
+  "pendingTasks": [
+    "CHAR-AI-WORKFLOW",
+    "VERSION-1-POLISH"
+  ],
   "blockers": [
     "Physical phone title, touch camera/HUD, settings, orientation and save-refresh acceptance has not been reported",
     "A real standard-mapping gamepad has not been tested; browser evidence uses a synthetic mapping"
@@ -517,8 +532,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "1ba46f19c6ef880267820b11c03f5385572d5c85",
+    "head": "3198c3c04ba4a9b21b2f6545232d4ebe7d1b143d",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-11-22T04:39:08.118Z"
+  "lastUpdated": "2026-11-22T06:43:55.807Z"
 }
