@@ -1,5 +1,9 @@
 # Assets and provenance
 
+## Title menu key art — 2026-11-22
+
+`public/assets/menu/title-city-sunset.png` (1672 × 941, 2,094,306 bytes, SHA-256 `C19A6D4854CDE21F86281B2050AB857AE8094ADDD5583DFB8E7B3E0BC4A59C26`) is the start-menu backdrop. `public/assets/menu/city-showcase.png` (2172 × 724, 3,217,227 bytes, SHA-256 `D0030A352D9D25DA0291E5257F2E34209A39F5E513831F9935A36F8551B12228`) is a four-panel strip cropped by CSS into the Warri, Lagos, Port Harcourt and Abuja showcase thumbnails. Both are original runtime key art for this menu increment, referenced only by `src/style.css`; they show fictional people, streets and skyline rather than copied franchise artwork, photographs or identifiable real people. The generating session ended before an exact prompt or original output path was written to the project, so the images cannot be reproduced byte-for-byte from this record; the hashes above identify the delivered files. Combined transfer is 5,311,533 bytes, with an RGBA base of about 12.6 MB before texture overhead. No physical-phone cold-load or memory measurement exists yet.
+
 ## Original menu audio — 2026-11-21
 
 `src/client/systems/MenuAudio.ts` synthesizes the menu pulse, intro notes, hover, press, release, confirm and back cues using the browser's Web Audio oscillators. The code and tone sequence were created for this project. There are no imported sound files, third-party audio licenses or copied franchise samples. Playback starts only after a user gesture; the menu's Sound button mutes its shared output. To tune it, change the frequencies, envelopes, sequence and gain in that module. The existing gym sounds remain separate.

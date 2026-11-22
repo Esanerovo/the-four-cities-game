@@ -139,7 +139,7 @@ export class GameUI {
         'THE FOUR CITIES · WARRI',
         'Warri · The Last Delivery.',
         'Tega, 29, is back in Tideward. His older brother Efe is missing, and familiar voices have become careful. Malik is at the workshop. Explore the neighbourhood, enter buildings, use public transport or visit the park for combat practice.',
-        'Enter the neighborhood',
+        'Continue Game · Enter the neighborhood',
       ],
       pause: [
         'TAKE A BREATHER',
@@ -162,6 +162,9 @@ export class GameUI {
     this.action.textContent = `${copy[3]} ↗`;
     this.freeRoam.hidden = !this.onFreeRoam || (panel !== 'welcome' && panel !== 'pause');
     this.storyMode.hidden = !this.onStoryMode || panel !== 'pause';
+    this.overlay.classList.toggle('is-start-menu', panel === 'welcome');
+    for (const id of ['title-new-game', 'title-settings', 'title-about', 'title-exit'])
+      element<HTMLButtonElement>(id).hidden = panel !== 'welcome';
     element('modal-footnote').textContent =
       panel === 'notice'
         ? 'Orientation complete · Keep exploring'
@@ -198,6 +201,9 @@ export class GameUI {
     this.action.hidden = false;
     this.freeRoam.hidden = true;
     this.storyMode.hidden = true;
+    for (const id of ['title-new-game', 'title-settings', 'title-about', 'title-exit'])
+      element<HTMLButtonElement>(id).hidden = true;
+    this.overlay.classList.remove('is-start-menu');
     this.overlay.hidden = false;
     this.prompt.hidden = true;
     this.action.focus();
@@ -218,6 +224,7 @@ export class GameUI {
     element('story-content').replaceChildren();
     this.panel = null;
     this.overlay.hidden = true;
+    this.overlay.classList.remove('is-start-menu');
     element('game').focus();
     this.onChange(false);
     menuAudio.cue(previousPanel === 'story' ? 'back' : 'confirm');

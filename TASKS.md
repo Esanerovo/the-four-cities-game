@@ -1,5 +1,15 @@
 # Tasks — The Four Cities
 
+## START-MENU-001 — 2026-11-22 — verified locally
+
+- [x] Replace the bare welcome modal with a title menu over original key art: Continue, Free Roam, New Game, Settings, About, Exit, city showcase and shortcut panels.
+- [x] Keep the existing story, pause and New Game confirmation flows working; the title reports the saved journey and a confirmed reset clears story progress.
+- [x] Add a shared input-action map and first-standard-gamepad support for menu navigation, confirm, back, pause and in-game camera.
+- [x] Add persistent control settings (stick sensitivity, button opacity, vibration, left-handed layout) and apply them to touch controls.
+- [x] Add the phone map/objective HUD and Camera button; keep desktop tracker and world label behavior intact.
+- [x] Pass 192 unit tests, typecheck, lint, formatting, build, title/controller, menu, mobile-layout, 10 desktop, 12 touch, Free Roam and full campaign checks locally.
+- [ ] Verify the title menu, settings, controller and phone HUD on a physical Android/iPhone and with real standard-gamepad hardware. Emulated touch and a synthetic gamepad do not establish device behavior.
+
 ## FREEROAM-001 — 2026-11-18 — verified locally
 
 - [x] Register a Free Roam scene and mode switch without advancing the chapter.

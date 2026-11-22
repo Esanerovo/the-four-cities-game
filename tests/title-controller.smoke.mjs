@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const url = process.env.GAME_URL ?? 'http://127.0.0.1:5173/';
+
+try {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    const pad = {
+      id: 'Test standard gamepad',
+      index: 0,
+      connected: true,
+      mapping: 'standard',
+      timestamp: globalThis.performance.now(),
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 16 }, () => ({ value: 0, pressed: false })),
+    };
+    window.__testPad = pad;
+    Object.defineProperty(window.navigator, 'getGamepads', { value: () => [pad] });
+  });
+  const press = async (index) => {
+    await page.evaluate((index) => {
+      const pad = window.__testPad;
+      pad.buttons[index].value = 1;
+      pad.buttons[index].pressed = true;
+      pad.timestamp = globalThis.performance.now();
+    }, index);
+    await page.waitForTimeout(400);
+    await page.evaluate((index) => {
+      const pad = window.__testPad;
+      pad.buttons[index].value = 0;
+      pad.buttons[index].pressed = false;
+      pad.timestamp = globalThis.performance.now();
+    }, index);
+    await page.waitForTimeout(80);
+  };
+
+  await page.goto(url);
+  await page.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
+  await page.locator('#overlay[data-start-menu-ready="true"]').waitFor({ timeout: 15000 });
+  await page.evaluate(() => {
+    const event = new Event('gamepadconnected');
+    Object.defineProperty(event, 'gamepad', { value: window.__testPad });
+    window.dispatchEvent(event);
+  });
+  await page.waitForTimeout(100);
+  assert.equal(
+    await page.locator('#overlay').evaluate((node) => node.classList.contains('is-start-menu')),
+    true,
+  );
+  await page.locator('#continue-button').focus();
+  await press(13);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'free-roam-button');
+  await page.locator('#title-settings').focus();
+  await press(0);
+  assert.equal(
+    await page.locator('#title-subpanel-heading').textContent(),
+    'Controls Customisation',
+  );
+  assert.equal(await page.locator('#title-subpanel').isVisible(), true);
+  await press(1);
+  assert.equal(await page.locator('#title-subpanel').isVisible(), false);
+
+  await page.locator('#title-about').focus();
+  await page.keyboard.press('Space');
+  assert.equal(
+    await page.locator('#title-subpanel-heading').textContent(),
+    'About The Four Cities',
+  );
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#title-subpanel').isVisible(), false);
+  await page.locator('#title-settings').click();
+  await page.locator('#setting-left-handed').check();
+  await page.locator('#setting-sensitivity').fill('85');
+  await page.locator('#setting-opacity').fill('60');
+  assert.equal(await page.evaluate(() => document.body.classList.contains('left-handed')), true);
+  assert.equal(await page.locator('#sensitivity-value').textContent(), '85%');
+  await page.locator('#title-subpanel-back').click();
+  await page.locator('#title-new-game').click();
+  assert.equal(await page.locator('#modal-title').textContent(), 'Start a new game?');
+  assert.equal(
+    await page.locator('#overlay').evaluate((node) => node.classList.contains('is-start-menu')),
+    false,
+  );
+  assert.equal(await page.locator('#title-settings').isVisible(), false);
+  await page.locator('#story-content button', { hasText: 'Keep this game' }).click();
+  assert.equal(
+    await page.locator('#overlay').evaluate((node) => node.classList.contains('is-start-menu')),
+    true,
+  );
+  assert.equal(await page.locator('#title-settings').isVisible(), true);
+  await page.locator('#continue-button').click();
+  await page.locator('#overlay').waitFor({ state: 'hidden' });
+  const before = Number(await page.locator('canvas').getAttribute('data-player-x'));
+  await page.evaluate(() => {
+    window.__testPad.axes[0] = 1;
+    window.__testPad.timestamp = globalThis.performance.now();
+  });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    window.__testPad.axes[0] = 0;
+    window.__testPad.timestamp = globalThis.performance.now();
+  });
+  const after = Number(await page.locator('canvas').getAttribute('data-player-x'));
+  assert.ok(Math.abs(after - before) > 4, `controller stick moves player: ${before} → ${after}`);
+  await press(9);
+  assert.equal(await page.locator('#overlay').isVisible(), true);
+  await press(0);
+  assert.equal(await page.locator('#overlay').isVisible(), false);
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS title keyboard/gamepad navigation, settings, saved preferences, controller movement and pause',
+  );
+  await context.close();
+} finally {
+  await browser.close();
+}

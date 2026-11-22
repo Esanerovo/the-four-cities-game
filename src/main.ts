@@ -4,9 +4,12 @@ import { InteriorScene } from './client/scenes/InteriorScene';
 import { GymInteriorScene } from './client/scenes/GymInteriorScene';
 import { CityCampaignScene } from './client/scenes/CityCampaignScene';
 import { FreeRoamScene } from './client/scenes/FreeRoamScene';
+import { StartMenuScene } from './client/scenes/StartMenuScene';
 import './style.css';
 import { installMobileLandscape } from './client/systems/mobileLandscape';
+import { applyControlSettings } from './client/systems/ControlSettings';
 
+applyControlSettings();
 const disposeLandscape = installMobileLandscape();
 document.getElementById('startup-retry')?.addEventListener('click', () => location.reload());
 const host = document.getElementById('game');
@@ -25,7 +28,15 @@ const game = new Phaser.Game({
     height: Math.max(host.clientHeight, 1),
   },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
-  scene: [NeighborhoodScene, FreeRoamScene, InteriorScene, GymInteriorScene, CityCampaignScene],
+  input: { gamepad: true },
+  scene: [
+    NeighborhoodScene,
+    StartMenuScene,
+    FreeRoamScene,
+    InteriorScene,
+    GymInteriorScene,
+    CityCampaignScene,
+  ],
 });
 
 // Follow the actual container, including phone rotation and browser toolbar changes.

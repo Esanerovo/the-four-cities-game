@@ -75,6 +75,20 @@
           tabindex="0"
           aria-label="Game. Move with WASD or arrows, run with Shift, interact with E, punch with F, guard with B, dodge with Space, lock opponent with Q, change combat angle with C, skip replay with Enter, pause with Escape. Touch controls are available on phones."
         ></div>
+        <div
+          id="mobile-hud-top"
+          class="mobile-hud-top"
+          aria-label="Mobile navigation and objective"
+        >
+          <div class="mobile-mini-map" aria-label="Nearby roads and position">
+            <svg id="mobile-mini-map-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            <span class="mini-compass">N</span><span class="mini-player" aria-hidden="true">▲</span>
+          </div>
+          <div class="mobile-objective">
+            <strong>Current objective</strong
+            ><span id="mobile-objective-text">Explore Tideward</span>
+          </div>
+        </div>
         <div class="world-label">
           <span class="live-dot"></span> TIDEWARD <span>/</span> QUAYSIDE
           <time
@@ -166,9 +180,22 @@
             ><button id="touch-accelerate" type="button" hidden>Accelerate</button
             ><button id="touch-brake" type="button" hidden>Brake</button
             ><button id="touch-interact" type="button" disabled>Interact</button>
+            <button
+              id="touch-jump"
+              type="button"
+              disabled
+              title="Jump is not available in this top-down game"
+            >
+              Jump
+            </button>
+            <button id="touch-camera" type="button">Camera</button>
           </div>
         </div>
-        <div id="overlay" class="overlay">
+        <div id="overlay" class="overlay" hidden>
+          <div id="title-brand" class="title-brand" aria-hidden="true">
+            <span>THE</span><strong>FOUR CITIES</strong
+            ><small>EXPLORE · LIVE · FIGHT · SURVIVE</small>
+          </div>
           <section
             class="modal"
             role="dialog"
@@ -195,6 +222,10 @@
               Enter the neighborhood <span>↗</span>
             </button>
             <button id="free-roam-button" type="button" hidden>Free Roam · Drive the city ↗</button>
+            <button id="title-new-game" type="button">New Game</button>
+            <button id="title-settings" type="button">Settings</button>
+            <button id="title-about" type="button">About</button>
+            <button id="title-exit" type="button">Exit</button>
             <button id="story-mode-button" type="button" hidden>Return to Story ↗</button>
             <button
               id="menu-audio-toggle"
@@ -205,6 +236,54 @@
               Sound on · Mute
             </button>
             <small id="modal-footnote">A playable foundation · Keyboard required</small>
+          </section>
+          <section id="title-showcase" class="title-showcase" aria-label="City showcase">
+            <h2>City Showcase</h2>
+            <button type="button" data-showcase="warri" aria-pressed="true">
+              <span class="city-thumb"></span>Warri
+            </button>
+            <button type="button" data-showcase="lagos" aria-pressed="false">
+              <span class="city-thumb"></span>Lagos
+            </button>
+            <button type="button" data-showcase="port-harcourt" aria-pressed="false">
+              <span class="city-thumb"></span>Port Harcourt
+            </button>
+            <button type="button" data-showcase="abuja" aria-pressed="false">
+              <span class="city-thumb"></span>Abuja
+            </button>
+          </section>
+          <nav id="title-shortcuts" class="title-shortcuts" aria-label="Menu shortcuts">
+            <button type="button" data-shortcut="achievements"><span>★</span>Achievements</button>
+            <button type="button" data-shortcut="leaderboards"><span>▥</span>Leaderboards</button>
+            <button type="button" data-shortcut="guide"><span>▣</span>Game Guide</button>
+            <button type="button" data-shortcut="controls"><span>✣</span>Controls</button>
+          </nav>
+          <section
+            id="title-subpanel"
+            class="title-subpanel"
+            role="dialog"
+            aria-label="Menu details"
+            hidden
+          >
+            <h2 id="title-subpanel-heading">Settings</h2>
+            <p id="title-subpanel-copy"></p>
+            <div id="title-control-settings" hidden>
+              <label
+                >Joystick sensitivity <output id="sensitivity-value">70%</output>
+                <input id="setting-sensitivity" type="range" min="30" max="100" value="70" />
+              </label>
+              <label
+                >Button opacity <output id="opacity-value">80%</output>
+                <input id="setting-opacity" type="range" min="40" max="100" value="80" />
+              </label>
+              <label class="setting-check"
+                ><input id="setting-vibration" type="checkbox" checked /> Vibration</label
+              >
+              <label class="setting-check"
+                ><input id="setting-left-handed" type="checkbox" /> Left-handed controls</label
+              >
+            </div>
+            <button id="title-subpanel-back" type="button">Back to menu</button>
           </section>
         </div>
       </section>

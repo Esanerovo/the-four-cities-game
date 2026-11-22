@@ -56,6 +56,8 @@ Open [the game](http://127.0.0.1:5173). Leave the terminal running; Ctrl+C stops
 
 Desktop: WASD/arrows move in screen directions, Shift runs, E interacts with the nearest eligible target, Escape pauses or closes a conversation. Journal opens evidence and objectives. Dialogue buttons support Tab, Shift+Tab and Enter. Conversations pause movement.
 
+A standard-mapping controller also works: the left stick or D-pad navigates menus and moves Tega, A confirms or interacts, B goes back, Start pauses, and the third face button rotates the camera. The title's **Settings** panel tunes touch-stick sensitivity, button opacity, vibration and a left-handed layout; those preferences are saved in this browser. On touch screens a compact map/objective HUD and a Camera button sit alongside the thumbstick. **New Game** asks for confirmation before replacing this browser's story save.
+
 ## Play on a phone
 
 Connect the computer and phone to the same Wi-Fi, then run `npm.cmd run dev:mobile` in this folder. Keep that terminal open and enter the exact **Network** URL Vite prints in the phone browser; **Local** is for the computer. If port 5173 is occupied, Vite selects another free port and prints the correct URL. If the computer changes Wi-Fi or receives a new IPv4 address, press Ctrl+C and restart the command to get a fresh link. The link works only while the server runs and the devices can communicate on the local network.

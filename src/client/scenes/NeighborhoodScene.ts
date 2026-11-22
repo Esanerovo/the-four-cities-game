@@ -44,6 +44,9 @@ import {
 } from '../../shared/buildingEntry';
 import { groundFacing } from '../../shared/characterFacing';
 import { FreeRoamDriving } from '../systems/FreeRoamDriving';
+import { controlSettings } from '../systems/ControlSettings';
+import { InputManager } from '../systems/InputManager';
+import { MobileHUD } from '../systems/MobileHUD';
 
 type Controls = Record<
   'w' | 'a' | 's' | 'd' | 'up' | 'down' | 'left' | 'right' | 'shift',
@@ -73,6 +76,8 @@ export class NeighborhoodScene extends Phaser.Scene {
   private keys!: Controls;
   private ui!: GameUI;
   private touch!: TouchControls;
+  private inputManager!: InputManager;
+  private mobileHUD!: MobileHUD;
   private storyWorld!: StoryWorld;
   private store!: StoryStore;
   private storyPanel!: StoryPanel;
@@ -138,7 +143,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         this.impactNotice.hidden = false;
         this.impactVisibleUntil = now + 850;
         this.cityView?.showWallContact();
-        if (this.touch?.available) navigator.vibrate?.(18);
+        if (this.touch?.available && controlSettings.vibration) navigator.vibrate?.(18);
       }
       this.lastBuildingContactAt = now;
     });
@@ -258,15 +263,39 @@ export class NeighborhoodScene extends Phaser.Scene {
         else this.storyPanel.open(target.id, () => npc?.endTalk());
       }
     };
+    this.inputManager = new InputManager(this.input.gamepad);
+    this.inputManager.on('interact', interact);
+    this.inputManager.on('pause', () => {
+      if (this.ui?.panel !== 'welcome') this.ui?.togglePause();
+    });
+    this.inputManager.on('back', () => {
+      if (this.ui?.panel === 'welcome') return;
+      this.ui?.togglePause();
+    });
+    this.inputManager.on('confirm', () => {
+      if (
+        this.ui?.panel &&
+        this.ui.panel !== 'welcome' &&
+        document.activeElement instanceof HTMLButtonElement
+      )
+        document.activeElement.click();
+    });
+    this.inputManager.on('camera', () => {
+      if (this.paused || this.inside) return;
+      if (this.combat.active) this.combatCamera.nextAngle();
+      else this.cityView.rotate(1);
+    });
     this.touch = new TouchControls(
-      interact,
+      () => this.inputManager.touch('interact', 'gameplay'),
       () => this.combat.attack(this.paused || this.combatCamera.replaying, this.transport.riding),
       () =>
         this.combat.toggleGuard(this.paused || this.combatCamera.replaying, this.transport.riding),
       () => this.combat.dodge(this.paused || this.combatCamera.replaying, this.transport.riding),
       () =>
         this.combat.cycleLock(this.paused || this.combatCamera.replaying, this.transport.riding),
+      () => this.inputManager.touch('camera', 'gameplay'),
     );
+    this.mobileHUD = new MobileHUD();
     this.ui = new GameUI(
       (paused) => {
         this.paused = paused;
@@ -358,6 +387,15 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.life,
       this.cityStore,
     );
+    if (!this.freeRoamMode)
+      this.scene.launch('StartMenu', {
+        input: this.inputManager,
+        saveSummary:
+          this.store.state.flags.length > 0
+            ? `${this.store.state.city.toUpperCase()} · ${this.store.state.flags.length} milestones`
+            : 'New journey',
+        onNewGame: () => this.storyPanel.requestNewGameFromTitle(),
+      });
     const updateStory = () => {
       const state = this.store.state;
       this.storyWorld.setEligible('vehicle_note', has(state, 'learned_about_efes_vehicle'));
@@ -372,10 +410,10 @@ export class NeighborhoodScene extends Phaser.Scene {
     } else document.body.dataset.gameMode = 'story';
     // Discrete actions use events so a down/up tap between frames is not lost.
     const onPause = (event: KeyboardEvent) => {
-      if (!event.repeat) this.ui.togglePause();
+      if (!event.repeat) this.inputManager.keyboard('Escape', 'gameplay');
     };
     const onInteract = (event: KeyboardEvent) => {
-      if (!event.repeat) interact();
+      if (!event.repeat) this.inputManager.keyboard('KeyE', 'gameplay');
     };
     // Discrete actions run once at the DOM boundary, independent of Phaser's queued frames.
     const onAction = (event: KeyboardEvent) => {
@@ -507,6 +545,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.unsubscribeStory();
       this.store.destroy();
       this.touch.destroy();
+      this.inputManager.destroy();
+      if (this.scene.isActive('StartMenu')) this.scene.stop('StartMenu');
       this.life.destroy();
       lifePointers.abort();
       window.removeEventListener('keydown', onAction);
@@ -743,6 +783,8 @@ export class NeighborhoodScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     if (!this.player || !this.ui) return;
+    this.inputManager.update(this.ui.panel ? 'menu' : 'gameplay', this.touch);
+    this.mobileHUD.update(time, this.player.x, this.player.y);
     if (this.freeRoamMode) {
       this.updateFreeRoam(time, delta);
       return;

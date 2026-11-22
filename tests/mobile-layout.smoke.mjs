@@ -25,6 +25,10 @@ const measure = (page) =>
       header: rect('.masthead'),
       tracker: rect('#chapter-tracker'),
       camera: rect('#city-camera-controls'),
+      trackerVisible:
+        window.getComputedStyle(document.querySelector('#chapter-tracker')).display !== 'none',
+      cameraVisible:
+        window.getComputedStyle(document.querySelector('#city-camera-controls')).display !== 'none',
       buttons: ['#journal-button', '#life-button', '#city-routes', '#pause-button'].map(rect),
     };
   });
@@ -69,7 +73,7 @@ function checkControls(layout, label) {
         `${label} header buttons do not overlap`,
       );
   }
-  if (height < 500)
+  if (height < 500 && layout.trackerVisible && layout.cameraVisible)
     assert.ok(
       layout.tracker.top >= layout.camera.bottom - 1,
       `${label} camera control does not cover the mission tracker`,

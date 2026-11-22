@@ -30,6 +30,7 @@
     "test:campaign": "node tests/warriCampaignJourney.smoke.mjs",
     "test:npc": "node tests/npc.smoke.mjs",
     "test:menu": "node tests/menu-responsive.smoke.mjs",
+    "test:title-controller": "node tests/title-controller.smoke.mjs",
     "test:story-ui": "node tests/story-ui.smoke.mjs",
     "test:touch-story": "node tests/touch-story.smoke.mjs",
     "test:storage-ui": "node tests/storage-ui.smoke.mjs",

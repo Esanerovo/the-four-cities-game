@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-11-22 — DOM title shell and one input-action bus
+
+Keep the start/title menu as semantic DOM over the Phaser canvas, owned by a lightweight `StartMenuScene`, so focus, labels, audio toggles and responsive CSS stay native while `NeighborhoodScene` remains the single owner of gameplay state. Map keyboard, touch and standard-gamepad buttons onto shared actions in the pure `src/shared/inputActions.ts` module, and poll only the first gamepad from a client wrapper; feed the pad's stick through the existing touch velocity path so interiors, later cities and Free Roam need no separate controller code. Persist control preferences under their own `fourcities.controls.v1` key rather than any story or vehicle save. Keep the overlay hidden in markup until the welcome panel is shown so a fast tap cannot close an uninitialized title and leave touch play paused.
+
 ## 2026-11-18 — Separate Free Roam from campaign progress
 
 Implement the approved first driving slice as a registered Free Roam scene reusing the active painted Tideward world. Keep chapter, expansion and activity saves untouched; use a versioned `fourcities.freeRoam.v1` save for the player's position and last vehicle. Retain all public transport routes. Permit taking only a sufficiently stopped ambient car or van; parked examples of all five existing types are drivable. Use invisible Arcade body envelopes for physical collision while existing painted art and eight-view camera remain visual presentation. Limit exits to slow vehicles beside clear curbs or marked entrances. Keep the first handling model conservative and verify physical phone performance separately.

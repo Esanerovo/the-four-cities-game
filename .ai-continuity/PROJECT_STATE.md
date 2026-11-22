@@ -1,8 +1,14 @@
-# Project state — 2026-11-21
+# Project state â€” 2026-11-22
 
-The verified local tree is committed as `197ffb11904bcba26b036015b8408783f741c2f4` on `codex/character-stage4-generator`. The working tree is clean. The last fully re-tested checkpoint before that snapshot remains `1bd045b`. There is no Git remote, so the commit is local only.
+The last commit is `1ba46f19c6ef880267820b11c03f5385572d5c85` (a docs-only record of the verified `197ffb11904bcba26b036015b8408783f741c2f4` gameplay snapshot) on `codex/character-stage4-generator`. The working tree is **not clean**: START-MENU-001 (title menu, controller input, control settings and phone HUD) is implemented and verified locally but uncommitted. There is no Git remote, so both commits are local only.
 
-## NPC-VIEW-MENU-001 — verified locally
+## START-MENU-001 â€” verified locally
+
+On 2026-11-22 the bare welcome modal was replaced by a title shell over original city key art: Continue with a saved-journey summary, Free Roam, New Game with confirmation, Settings, About, Exit, a four-city showcase, shortcut panels and the Sound toggle. Settings persist in `fourcities.controls.v1` and tune touch-stick sensitivity, button opacity, vibration and left-handed layout. A shared action map plus `InputManager` supports keyboard, touch and the first standard-mapping gamepad (stick/D-pad, A confirm/interact, B back, Start pause, camera rotation, vibration). `StartMenuScene` owns the title DOM and focus; `MobileHUD` provides a touch map/objective panel and `TouchControls` gained a Camera button. The initial overlay is hidden until the welcome panel is shown, removing a fast-tap race that could leave the title stuck open.
+
+Observed: 192/192 units, typecheck, lint, formatting and production build; title/controller test with a synthetic standard gamepad, settings persistence, pause/resume and New Game confirm/Keep; three menu layouts; three phone layout groups; 10 desktop and 12 touch groups; Free Roam desktop/car takeover/touch; a saved-journey summary plus confirmed New Game reset; and the full four-city campaign ending/return/reload. Built JS `index-CqCPJCb6.js` is 1,673,190 bytes / 465,096 default-gzip; Vite retains the existing >500 kB advisory. The two title PNGs total 5,311,533 bytes and were not profiled on a physical phone. Physical Android/iPhone behavior, real gamepad hardware, sustained FPS and native orientation are unverified. This increment is uncommitted.
+
+## NPC-VIEW-MENU-001 â€” verified locally
 
 On 2026-11-21, checked the uncommitted source, asset metadata and the earlier 185-unit baseline before implementing the attached NPC/viewport/menu increment. Characters use JSON atlas frames rather than a spritesheet with `frameWidth`; the issue was sparse displayed walk contacts and frozen idle presentation across multiple renderers. `NpcAnimation` now drives visual-only idle/walk/run contacts for named, ambient, interior, gym and later-city people; actual ground movement, collision and saves remain authoritative. Phaser FIT/CENTER_BOTH tracks the play container. The menu has responsive bounds, focus/press/disabled states, a Sound toggle and original gesture-unlocked procedural audio. No new character, vehicle or third-party sound asset was introduced.
 
@@ -28,7 +34,7 @@ Fresh evidence: 175/175 unit tests, typecheck, lint, format and production build
 
 **Next action:** physical-phone Free Roam and prior MOBILE-LAN-001 interaction acceptance, then return to the separate character-art task if the user requests it.
 
-## Prior project state — 2026-11-17
+## Prior project state â€” 2026-11-17
 
 ## Current continuation
 
@@ -38,7 +44,7 @@ CONT-002 was inspected and freshly reverified: 170/170 unit tests, 70 approved h
 
 CHAR-ASSETS is explicitly handed off as partial. Its approved single commuter remains live; a proposed indigo-tunic second visitor exists only as an opaque review source and rejected fringed draft under `art/character-candidates/civic-courtyard-visitor/`. No second runtime art or save binding was added. Last committed checkpoint remains `1bd045b6bf117e738e3f5c7cdd8aceb3726cd814`; the substantial prior and current work is uncommitted. No archive was overwritten, and CONT-003 was not started.
 
-## Prior state — 2026-11-15 (retained for history)
+## Prior state â€” 2026-11-15 (retained for history)
 
 ## Project and phase
 
@@ -58,7 +64,7 @@ The first anonymous hospital slot uses the new `courtyard_commuter` art. The rem
 
 ## Exact next action
 
-Inspect the verified pilot diff and choose one different anonymous venue role for the next distinct 8×3 outfit candidate. Prepare provenance, transparency/frame/foot checks and a review board outside runtime assets; seek a new human art decision before integrating. CONT-002 needs no further implementation work.
+Inspect the verified pilot diff and choose one different anonymous venue role for the next distinct 8Ã—3 outfit candidate. Prepare provenance, transparency/frame/foot checks and a review board outside runtime assets; seek a new human art decision before integrating. CONT-002 needs no further implementation work.
 
 ## Known limits
 

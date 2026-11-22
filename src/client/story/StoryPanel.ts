@@ -401,7 +401,10 @@ export class StoryPanel {
     this.button('Close designs', () => this.ui.close());
     this.content.querySelector<HTMLSelectElement>('select')?.focus();
   }
-  private confirmReset(): void {
+  requestNewGameFromTitle(): void {
+    this.confirmReset(true);
+  }
+  private confirmReset(fromTitle = false): void {
     this.ui.showStory(
       'Start a new game?',
       'This replaces the story, wallet, inventory and local relationships on this browser and returns Tega to Tideward. It does not affect another device’s game.',
@@ -409,7 +412,7 @@ export class StoryPanel {
     );
     this.kind = 'reset';
     this.clear();
-    this.button('Keep this game', () => this.openJournal());
+    this.button('Keep this game', () => (fromTitle ? this.ui.show('welcome') : this.openJournal()));
     this.button('Start a new game', () => {
       this.store.reset();
       this.localVisits.clear();

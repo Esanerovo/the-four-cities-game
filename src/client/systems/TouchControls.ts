@@ -1,4 +1,5 @@
 import { bindButtonPress } from './buttonPress';
+import { controlSettings } from './ControlSettings';
 
 function required<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -17,6 +18,7 @@ export class TouchControls {
   accelerating = false;
   braking = false;
   private driving = false;
+  private gamepadActive = false;
   private pointer: number | null = null;
   private paused = true;
   private zone = required('thumbstick');
@@ -29,6 +31,8 @@ export class TouchControls {
   private guard = required<HTMLButtonElement>('touch-guard');
   private dodge = required<HTMLButtonElement>('touch-dodge');
   private lock = required<HTMLButtonElement>('touch-lock');
+  private jump = required<HTMLButtonElement>('touch-jump');
+  private camera = required<HTMLButtonElement>('touch-camera');
   private controls = required('touch-controls');
   private listeners = new AbortController();
 
@@ -38,6 +42,7 @@ export class TouchControls {
     onGuard: () => void,
     onDodge: () => void,
     onLock: () => void,
+    onCamera: () => void,
   ) {
     document.body.dataset.touch = String(this.available);
     const options = { signal: this.listeners.signal };
@@ -79,6 +84,7 @@ export class TouchControls {
     bindButtonPress(this.guard, onGuard, this.listeners.signal);
     bindButtonPress(this.dodge, onDodge, this.listeners.signal);
     bindButtonPress(this.lock, onLock, this.listeners.signal);
+    bindButtonPress(this.camera, onCamera, this.listeners.signal);
     const hold = (button: HTMLButtonElement, key: 'accelerating' | 'braking') => {
       button.addEventListener(
         'pointerdown',
@@ -105,7 +111,14 @@ export class TouchControls {
   }
 
   get active(): boolean {
-    return this.pointer !== null;
+    return this.pointer !== null || this.gamepadActive;
+  }
+
+  setGamepadAxis(x: number, y: number): void {
+    this.gamepadActive = !this.paused && Math.hypot(x, y) > 0.18;
+    if (this.pointer !== null) return;
+    this.x = this.gamepadActive ? x : 0;
+    this.y = this.gamepadActive ? y : 0;
   }
 
   private update(event: PointerEvent): void {
@@ -117,14 +130,18 @@ export class TouchControls {
     const dy = screenY;
     const distance = Math.hypot(dx, dy);
     const scale = distance > radius ? radius / distance : 1;
-    this.x = (dx * scale) / radius;
-    this.y = (dy * scale) / radius;
+    const horizontal = (dx * scale) / radius;
+    const vertical = (dy * scale) / radius;
+    const curve = 0.7 / controlSettings.sensitivity;
+    this.x = Math.sign(horizontal) * Math.pow(Math.abs(horizontal), curve);
+    this.y = Math.sign(vertical) * Math.pow(Math.abs(vertical), curve);
     this.knob.style.transform = `translate(${dx * scale}px, ${dy * scale}px)`;
   }
 
   reset(): void {
     const pointer = this.pointer;
     this.pointer = null;
+    this.gamepadActive = false;
     this.x = 0;
     this.y = 0;
     this.knob.style.transform = 'translate(0, 0)';
@@ -136,6 +153,7 @@ export class TouchControls {
     this.paused = paused;
     this.controls.hidden = paused;
     this.run.disabled = paused;
+    this.camera.disabled = paused;
     this.reset();
     this.accelerating = this.braking = false;
     if (paused) {
@@ -155,6 +173,7 @@ export class TouchControls {
     this.interact.textContent = active ? 'End fight' : 'Interact';
     this.attack.hidden = this.guard.hidden = !active;
     this.dodge.hidden = this.lock.hidden = !active;
+    this.jump.hidden = this.camera.hidden = active;
     this.dodge.disabled = this.lock.disabled = this.paused || !active;
     this.attack.disabled = this.guard.disabled = this.paused || !active;
     this.guard.setAttribute('aria-pressed', String(guarding));
@@ -172,6 +191,8 @@ export class TouchControls {
     this.controls.classList.toggle('in-driving', active);
     this.controls.classList.remove('in-combat');
     this.attack.hidden = this.guard.hidden = this.dodge.hidden = this.lock.hidden = true;
+    this.jump.hidden = active;
+    this.camera.hidden = false;
     const label = this.controls.querySelector('.stick-label');
     if (label) label.textContent = active ? 'STEER' : 'MOVE';
     this.zone.setAttribute(

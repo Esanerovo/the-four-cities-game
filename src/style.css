@@ -1004,6 +1004,11 @@ body[data-combat='true'] .location-tag {
     padding-right: 10px;
   }
 }
+@media (max-height: 500px) and (pointer: coarse) {
+  body[data-touch='true'] .interaction-prompt {
+    top: 80px;
+  }
+}
 @media (max-height: 500px) {
   body[data-touch='true'] .combat-status {
     font-size: 11px;
@@ -2160,5 +2165,566 @@ body[data-district] main {
   }
   .touch-actions {
     gap: 8px;
+  }
+}
+
+/* The title scene uses real controls over original city key art. */
+.title-brand,
+.title-showcase,
+.title-shortcuts {
+  display: none;
+}
+#overlay.is-start-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(250px, 26%) 1fr minmax(160px, 17%);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(14px, 2vw, 32px);
+  overflow: hidden;
+  background: #14242a;
+  backdrop-filter: none;
+  color: #f4e3bf;
+}
+#overlay.is-start-menu::before {
+  content: '';
+  position: absolute;
+  inset: -3%;
+  background:
+    linear-gradient(90deg, #0c1727b8, #10202a20 53%, #121d2f77),
+    url('/assets/menu/title-city-sunset.png') center / cover no-repeat;
+  animation: title-pan 28s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+#overlay.is-start-menu > * {
+  position: relative;
+  z-index: 1;
+}
+#overlay.is-start-menu .title-brand {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: Georgia, serif;
+  text-shadow: 0 3px 16px #000c;
+}
+.title-brand span {
+  font-size: clamp(13px, 2vw, 23px);
+  letter-spacing: 0.2em;
+}
+.title-brand strong {
+  font-size: clamp(28px, 3.6vw, 53px);
+  font-weight: 500;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.title-brand small {
+  margin-top: 10px;
+  font-size: clamp(9px, 0.8vw, 13px);
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+#overlay.is-start-menu .modal {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+  padding: clamp(12px, 1.3vw, 20px);
+  background: #111d29dc;
+  border: 1px solid #d4b77b;
+  box-shadow:
+    0 0 0 3px #1825319c,
+    0 15px 40px #050d1dcc;
+  animation: title-rise 450ms both;
+}
+#overlay.is-start-menu .modal .eyebrow,
+#overlay.is-start-menu .modal h2,
+#overlay.is-start-menu .modal p,
+#overlay.is-start-menu .modal-controls,
+#overlay.is-start-menu .modal #story-content,
+#overlay.is-start-menu .modal #modal-footnote {
+  display: none;
+}
+#overlay.is-start-menu .modal button {
+  display: block;
+  min-height: 46px;
+  margin: 7px 0;
+  padding: 8px 10px;
+  border: 1px solid #cbb68e63;
+  border-radius: 5px;
+  background: #17232bcf;
+  color: #f4e5c8;
+  font:
+    600 clamp(14px, 1.4vw, 21px) Georgia,
+    serif;
+  text-align: center;
+  transition:
+    transform 180ms,
+    box-shadow 180ms,
+    background-color 180ms;
+}
+#overlay.is-start-menu .modal button[hidden] {
+  display: none;
+}
+#overlay.is-start-menu .modal button:hover,
+#overlay.is-start-menu .modal button:focus-visible {
+  transform: scale(1.025);
+  background: #344238;
+  box-shadow: 0 0 18px #f6d69b66;
+}
+#overlay.is-start-menu .modal #continue-button {
+  background: #514838e8;
+  border-color: #ead5a6;
+  color: #fff0ce;
+}
+#overlay.is-start-menu .modal #continue-button strong,
+#overlay.is-start-menu .modal #continue-button small {
+  display: block;
+}
+#overlay.is-start-menu .modal #continue-button small {
+  margin-top: 3px;
+  font:
+    500 10px/1.2 Arial,
+    sans-serif;
+}
+#overlay.is-start-menu .modal #free-roam-button {
+  border-color: #72a99b;
+}
+#overlay.is-start-menu .modal #menu-audio-toggle {
+  min-height: 40px;
+  margin-top: 10px;
+  font:
+    600 12px Arial,
+    sans-serif;
+}
+#overlay.is-start-menu .title-showcase {
+  grid-column: 3;
+  grid-row: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  align-self: stretch;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 1px solid #d6be8d77;
+  border-radius: 10px;
+  background: #111923d9;
+  box-shadow: 0 10px 30px #060d1c9c;
+}
+.title-showcase h2 {
+  margin: 0;
+  font:
+    600 clamp(12px, 1.1vw, 17px) Georgia,
+    serif;
+  text-align: center;
+  text-transform: uppercase;
+}
+.title-showcase button {
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #f2deb7;
+  font:
+    600 clamp(11px, 1vw, 15px) Georgia,
+    serif;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.city-thumb {
+  display: block;
+  width: clamp(55px, 7vw, 92px);
+  aspect-ratio: 1;
+  margin: 0 auto 4px;
+  border: 2px solid #d9c394;
+  border-radius: 50%;
+  background-image: url('/assets/menu/city-showcase.png');
+  background-size: 400% 100%;
+  box-shadow: 0 3px 12px #000a;
+  transition:
+    transform 220ms,
+    box-shadow 220ms;
+}
+.title-showcase button:nth-of-type(2) .city-thumb {
+  background-position: 33.33% center;
+}
+.title-showcase button:nth-of-type(3) .city-thumb {
+  background-position: 66.67% center;
+}
+.title-showcase button:nth-of-type(4) .city-thumb {
+  background-position: 100% center;
+}
+.title-showcase button[aria-pressed='true'] .city-thumb,
+.title-showcase button:hover .city-thumb,
+.title-showcase button:focus-visible .city-thumb {
+  transform: scale(1.09);
+  box-shadow: 0 0 18px #f5d387a8;
+}
+#overlay.is-start-menu .title-shortcuts {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  justify-self: center;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid #cdb99082;
+  border-radius: 18px 18px 0 0;
+  background: #0e1723df;
+}
+.title-shortcuts button {
+  min-width: 76px;
+  min-height: 50px;
+  padding: 3px 7px;
+  border: 0;
+  background: transparent;
+  color: #f4e4bf;
+  font-size: 10px;
+  cursor: pointer;
+}
+.title-shortcuts button span {
+  display: block;
+  font-size: 22px;
+}
+.title-shortcuts button:hover,
+.title-shortcuts button:focus-visible {
+  background: #374032;
+}
+.title-subpanel {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  width: min(350px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid #dec697;
+  border-radius: 10px;
+  background: #121f2af2;
+  box-shadow: 0 14px 40px #0009;
+}
+.title-subpanel h2 {
+  margin: 0 0 12px;
+  font:
+    500 25px Georgia,
+    serif;
+}
+.title-subpanel p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.title-subpanel label {
+  display: block;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.title-subpanel output {
+  float: right;
+}
+.title-subpanel input[type='range'] {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  accent-color: #e7c982;
+}
+.title-subpanel .setting-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.title-subpanel button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d6bc88;
+  border-radius: 5px;
+  background: #b39862;
+  color: #162632;
+}
+@keyframes title-pan {
+  from {
+    transform: scale(1.03) translateX(-0.5%);
+  }
+  to {
+    transform: scale(1.07) translateX(0.5%);
+  }
+}
+@keyframes title-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body[data-touch='true'] .touch-actions button {
+  opacity: var(--control-opacity, 0.8);
+}
+body.left-handed .touch-controls {
+  flex-direction: row-reverse;
+}
+.mobile-hud-top {
+  display: none;
+}
+body[data-touch='true'] .mobile-hud-top {
+  position: absolute;
+  z-index: 3;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(95px, calc(85px + env(safe-area-inset-right)));
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+body[data-touch='true'] .world-label,
+body[data-touch='true'] #chapter-tracker {
+  display: none;
+}
+body[data-interior] .mobile-hud-top,
+body[data-combat='true'] .mobile-hud-top {
+  display: none;
+}
+.mobile-mini-map {
+  position: relative;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border: 2px solid #e7d49d;
+  border-radius: 50%;
+  background: #24404d;
+  box-shadow: 0 3px 12px #0019;
+}
+.mobile-mini-map svg {
+  width: 100%;
+  height: 100%;
+}
+.mini-compass {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 5px);
+  font:
+    700 10px Arial,
+    sans-serif;
+  color: #fff2c9;
+  text-shadow: 0 1px 3px #000;
+}
+.mini-player {
+  position: absolute;
+  left: calc(50% - 7px);
+  top: calc(50% - 8px);
+  color: #efc46b;
+  font-size: 15px;
+  text-shadow: 0 1px 3px #000;
+}
+.mobile-objective {
+  flex: 1;
+  max-width: 360px;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #e1c18182;
+  border-radius: 7px;
+  background: #10272bdb;
+  color: #f8edcf;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.mobile-objective strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #e6c776;
+  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+.touch-controls:not(.in-combat):not(.in-driving) .touch-actions,
+.in-driving.touch-controls .touch-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(86px, 1fr));
+  gap: 8px;
+  padding-bottom: 0;
+}
+.in-driving.touch-controls .touch-actions button {
+  min-height: 52px;
+  min-width: 86px;
+}
+.touch-controls:not(.in-combat):not(.in-driving) .touch-actions {
+  grid-template-columns: repeat(2, 64px);
+}
+.touch-controls:not(.in-combat):not(.in-driving) .touch-actions button {
+  width: 64px;
+  height: 64px;
+  min-height: 64px;
+  min-width: 64px;
+  border-radius: 50%;
+  font-size: 11px;
+}
+.touch-actions #touch-jump:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 380px) {
+  .mobile-mini-map {
+    flex-basis: 70px;
+    width: 70px;
+    height: 70px;
+  }
+  .mobile-objective {
+    font-size: 10px;
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions,
+  .in-driving.touch-controls .touch-actions {
+    grid-template-columns: repeat(2, 86px);
+    gap: 5px;
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions {
+    grid-template-columns: repeat(2, 64px);
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .thumbstick {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+@media (max-width: 760px), (max-height: 550px) {
+  #overlay.is-start-menu {
+    grid-template-columns: minmax(195px, 38%) 1fr minmax(120px, 20%);
+    gap: 8px;
+    padding: 10px;
+  }
+  #overlay.is-start-menu .modal {
+    padding: 8px;
+  }
+  #overlay.is-start-menu .modal button {
+    min-height: 40px;
+    margin: 4px 0;
+    font-size: 13px;
+  }
+  #overlay.is-start-menu .modal #menu-audio-toggle {
+    min-height: 36px;
+  }
+  .title-brand strong {
+    font-size: 27px;
+  }
+  .city-thumb {
+    width: 48px;
+  }
+  .title-shortcuts button {
+    min-width: 52px;
+    font-size: 9px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #overlay.is-start-menu {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #overlay.is-start-menu .title-brand {
+    gap: 0;
+  }
+  .title-brand span {
+    font-size: 12px;
+  }
+  .title-brand strong {
+    font-size: 25px;
+  }
+  .title-brand small {
+    margin-top: 2px;
+    font-size: 8px;
+  }
+  #overlay.is-start-menu .modal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(44px, 1fr));
+    gap: 4px;
+    align-self: stretch;
+    overflow: hidden;
+  }
+  #overlay.is-start-menu .modal button {
+    min-height: 44px;
+    margin: 0;
+    padding: 3px;
+    font-size: 12px;
+  }
+  #overlay.is-start-menu .modal #continue-button {
+    grid-column: 1 / 3;
+  }
+  #overlay.is-start-menu .modal #continue-button strong {
+    font-size: 13px;
+  }
+  #overlay.is-start-menu .modal #continue-button small {
+    font-size: 9px;
+  }
+  #overlay.is-start-menu .title-shortcuts {
+    padding: 2px;
+  }
+  .title-shortcuts button {
+    min-height: 42px;
+  }
+  .title-shortcuts button span {
+    font-size: 16px;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #overlay.is-start-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  }
+  #overlay.is-start-menu .title-brand {
+    flex: none;
+  }
+  #overlay.is-start-menu .modal {
+    flex: none;
+    overflow: visible;
+  }
+  #overlay.is-start-menu .modal button {
+    min-height: 44px;
+  }
+  #overlay.is-start-menu .title-showcase {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-self: stretch;
+    padding: 8px;
+  }
+  .title-showcase h2 {
+    width: 100%;
+  }
+  .city-thumb {
+    width: 48px;
+  }
+  #overlay.is-start-menu .title-shortcuts {
+    flex: none;
+    align-self: center;
+  }
+  .title-subpanel {
+    position: fixed !important;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(350px, calc(100% - 28px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #overlay.is-start-menu::before,
+  #overlay.is-start-menu .modal {
+    animation: none;
+  }
+  #overlay.is-start-menu .modal button,
+  .city-thumb {
+    transition: none;
   }
 }

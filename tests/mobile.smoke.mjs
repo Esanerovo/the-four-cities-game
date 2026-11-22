@@ -49,6 +49,7 @@ try {
     }
     async function start() {
       await page.goto(url);
+      await page.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
       await page.getByRole('button', { name: 'Enter the neighborhood' }).tap();
       await page.locator('#touch-controls').waitFor({ state: 'visible' });
       await page.locator('#interaction-prompt').waitFor({ state: 'visible' });

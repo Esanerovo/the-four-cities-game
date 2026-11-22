@@ -1,5 +1,11 @@
 # Testing
 
+## Title menu, controller and phone HUD — 2026-11-22
+
+Run the development server on port 5173 (or set `GAME_URL`), then `npm.cmd run test:title-controller`. It injects a synthetic standard-mapping gamepad and checks D-pad focus, A/B confirm and back, Settings persistence, stick movement, Start pause/resume and the New Game confirmation/Keep path. This does not test real hardware or Bluetooth latency. Wait for `#overlay[data-start-menu-ready="true"]` before interacting with the title; the overlay is hidden until the welcome panel is shown.
+
+Around it, `npm.cmd run test:menu` checks three menu layouts and gesture audio, `npm.cmd run test:mobile-layout` checks portrait/compact/landscape layout, `npm.cmd run test:browser` checks ten desktop gameplay flows, and `npm.cmd run test:mobile` checks twelve touch groups including start, pause, rotation and cleanup. Run `npm.cmd run test:free-roam` and `npm.cmd run test:campaign` when the input or title flow changes. The five project gates remain `npm.cmd test`, `typecheck`, `lint`, `format:check` and `build`. Physical phones, real gamepad hardware, sustained FPS and the menu PNGs' cold-load/memory cost are separate device acceptance.
+
 ## Free Roam driving — 2026-11-18
 
 Run `npm.cmd run test:free-roam` against a running development server on the default local port, or set `GAME_URL` and run the three underlying scripts individually. They check desktop entry/drive/coast/exit, separate save and Story return, a car stopped by a solid building, stopped ambient-car takeover, and held touch acceleration/exit in 844×390 and 390×844 views. The five `tests/free-roam.test.ts` cases check speed/turning/friction, oriented body envelope, exit safety, carjack eligibility and save validation. Local Edge runs passed. Existing `tests/browser.smoke.mjs`, `tests/mobile.smoke.mjs`, `tests/transport.smoke.mjs` and `tests/warriCampaignJourney.smoke.mjs` passed on sequential reruns; the complete campaign reached ending, Warri return and reload. 175/175 units, typecheck, lint, formatting and build passed. Physical Android/iPhone driving, FPS and save refresh were not tested. Early parallel browser/build runs stalled before Start enabled, and one campaign run was interrupted by a live source edit; stable reruns passed.
