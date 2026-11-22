@@ -1,5 +1,5 @@
 import { bindButtonPress } from './buttonPress';
-import { controlSettings } from './ControlSettings';
+import { controlSettings, vibrateTouch } from './ControlSettings';
 
 function required<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -31,7 +31,6 @@ export class TouchControls {
   private guard = required<HTMLButtonElement>('touch-guard');
   private dodge = required<HTMLButtonElement>('touch-dodge');
   private lock = required<HTMLButtonElement>('touch-lock');
-  private jump = required<HTMLButtonElement>('touch-jump');
   private camera = required<HTMLButtonElement>('touch-camera');
   private controls = required('touch-controls');
   private listeners = new AbortController();
@@ -76,15 +75,22 @@ export class TouchControls {
         if (this.paused) return;
         this.running = !this.running;
         this.run.setAttribute('aria-pressed', String(this.running));
+        vibrateTouch(8);
       },
       this.listeners.signal,
     );
-    bindButtonPress(this.interact, onInteract, this.listeners.signal);
-    bindButtonPress(this.attack, onAttack, this.listeners.signal);
-    bindButtonPress(this.guard, onGuard, this.listeners.signal);
-    bindButtonPress(this.dodge, onDodge, this.listeners.signal);
-    bindButtonPress(this.lock, onLock, this.listeners.signal);
-    bindButtonPress(this.camera, onCamera, this.listeners.signal);
+    const withHaptic =
+      (callback: () => void, ms = 10) =>
+      () => {
+        vibrateTouch(ms);
+        callback();
+      };
+    bindButtonPress(this.interact, withHaptic(onInteract, 12), this.listeners.signal);
+    bindButtonPress(this.attack, withHaptic(onAttack, 14), this.listeners.signal);
+    bindButtonPress(this.guard, withHaptic(onGuard, 10), this.listeners.signal);
+    bindButtonPress(this.dodge, withHaptic(onDodge, 12), this.listeners.signal);
+    bindButtonPress(this.lock, withHaptic(onLock, 8), this.listeners.signal);
+    bindButtonPress(this.camera, withHaptic(onCamera, 8), this.listeners.signal);
     const hold = (button: HTMLButtonElement, key: 'accelerating' | 'braking') => {
       button.addEventListener(
         'pointerdown',
@@ -94,6 +100,7 @@ export class TouchControls {
           button.setPointerCapture(event.pointerId);
           this[key] = true;
           button.setAttribute('aria-pressed', 'true');
+          vibrateTouch(8);
         },
         options,
       );
@@ -173,7 +180,7 @@ export class TouchControls {
     this.interact.textContent = active ? 'End fight' : 'Interact';
     this.attack.hidden = this.guard.hidden = !active;
     this.dodge.hidden = this.lock.hidden = !active;
-    this.jump.hidden = this.camera.hidden = active;
+    this.camera.hidden = active;
     this.dodge.disabled = this.lock.disabled = this.paused || !active;
     this.attack.disabled = this.guard.disabled = this.paused || !active;
     this.guard.setAttribute('aria-pressed', String(guarding));
@@ -191,7 +198,6 @@ export class TouchControls {
     this.controls.classList.toggle('in-driving', active);
     this.controls.classList.remove('in-combat');
     this.attack.hidden = this.guard.hidden = this.dodge.hidden = this.lock.hidden = true;
-    this.jump.hidden = active;
     this.camera.hidden = false;
     const label = this.controls.querySelector('.stick-label');
     if (label) label.textContent = active ? 'STEER' : 'MOVE';

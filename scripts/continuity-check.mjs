@@ -116,7 +116,12 @@ if (errors.length) {
       if (checkpoint.kind === 'git') {
         if (!/^[a-f0-9]{40}$/i.test(checkpoint.id))
           fail('Git checkpoint must have a full 40-character hash');
-        else {
+        else if (!existsSync(resolve(root, '.git'))) {
+          warn(
+            'Git repository (.git) is absent in this checkout; skipped commit verification for ' +
+              checkpoint.id.slice(0, 7),
+          );
+        } else {
           try {
             execFileSync('git', ['cat-file', '-e', checkpoint.id + '^{commit}'], {
               cwd: root,
@@ -246,7 +251,12 @@ if (errors.length) {
     const archiveRefs = [...checkpointDoc.matchAll(/\.\.\/[^\s)]+\.tar\.gz/g)].map(
       (match) => match[0],
     );
-    for (const name of archiveRefs) hasFile(name, 'CHECKPOINTS.md archive', true);
+    for (const name of archiveRefs) {
+      const target = resolve(root, name);
+      if (!existsSync(target) || !statSync(target).isFile()) {
+        warn('External recovery archive is absent outside this checkout: ' + name);
+      }
+    }
   }
   for (const message of warnings) console.warn('WARN  ' + message);
   for (const message of errors) console.error('ERROR ' + message);

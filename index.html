@@ -82,7 +82,8 @@
         >
           <div class="mobile-mini-map" aria-label="Nearby roads and position">
             <svg id="mobile-mini-map-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
-            <span class="mini-compass">N</span><span class="mini-player" aria-hidden="true">▲</span>
+            <span id="mobile-mini-compass" class="mini-compass">N</span
+            ><span class="mini-player" aria-hidden="true">▲</span>
           </div>
           <div class="mobile-objective">
             <strong>Current objective</strong
@@ -180,14 +181,6 @@
             ><button id="touch-accelerate" type="button" hidden>Accelerate</button
             ><button id="touch-brake" type="button" hidden>Brake</button
             ><button id="touch-interact" type="button" disabled>Interact</button>
-            <button
-              id="touch-jump"
-              type="button"
-              disabled
-              title="Jump is not available in this top-down game"
-            >
-              Jump
-            </button>
             <button id="touch-camera" type="button">Camera</button>
           </div>
         </div>
@@ -251,6 +244,10 @@
             <button type="button" data-showcase="abuja" aria-pressed="false">
               <span class="city-thumb"></span>Abuja
             </button>
+            <div id="title-showcase-spotlight" class="title-showcase-spotlight" aria-live="polite">
+              <strong id="title-showcase-name">Warri · Tideward</strong>
+              <small id="title-showcase-detail">Chapter 1 · Quayside &amp; Workshops</small>
+            </div>
           </section>
           <nav id="title-shortcuts" class="title-shortcuts" aria-label="Menu shortcuts">
             <button type="button" data-shortcut="achievements"><span>★</span>Achievements</button>
@@ -282,6 +279,9 @@
               <label class="setting-check"
                 ><input id="setting-left-handed" type="checkbox" /> Left-handed controls</label
               >
+              <button id="setting-reset" type="button" class="setting-reset">
+                Reset to defaults
+              </button>
             </div>
             <button id="title-subpanel-back" type="button">Back to menu</button>
           </section>

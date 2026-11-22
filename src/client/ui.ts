@@ -98,17 +98,21 @@ export class GameUI {
       },
       this.cleanup.signal,
     );
-    // Keep focus inside the active dialog; the single action is its only focusable control.
+    // Keep focus inside the active dialog across buttons, sliders, and checkboxes.
     document.addEventListener(
       'keydown',
       (event) => {
         if (this.panel && event.key === 'Tab') {
           event.preventDefault();
-          const buttons = Array.from(
-            this.overlay.querySelectorAll<HTMLButtonElement>('button:not([disabled])'),
-          ).filter((button) => button.getClientRects().length > 0);
-          const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
-          buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length]?.focus();
+          const controls = Array.from(
+            this.overlay.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), input:not([disabled]), select:not([disabled])',
+            ),
+          ).filter((control) => control.getClientRects().length > 0);
+          const index = controls.indexOf(document.activeElement as HTMLElement);
+          controls[
+            (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length
+          ]?.focus();
         }
       },
       { signal: this.cleanup.signal },

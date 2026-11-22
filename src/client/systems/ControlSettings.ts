@@ -5,13 +5,14 @@ export interface ControlSettings {
   leftHanded: boolean;
 }
 
-const key = 'fourcities.controls.v1';
-const defaults: ControlSettings = {
+export const DEFAULT_CONTROL_SETTINGS: Readonly<ControlSettings> = {
   sensitivity: 0.7,
   opacity: 0.8,
   vibration: true,
   leftHanded: false,
 };
+
+const key = 'fourcities.controls.v1';
 
 function bounded(value: unknown, fallback: number, min: number): number {
   return typeof value === 'number' && Number.isFinite(value)
@@ -22,16 +23,20 @@ function bounded(value: unknown, fallback: number, min: number): number {
 function read(): ControlSettings {
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return { ...defaults };
+    if (!raw) return { ...DEFAULT_CONTROL_SETTINGS };
     const value = JSON.parse(raw) as Partial<ControlSettings>;
     return {
-      sensitivity: bounded(value.sensitivity, defaults.sensitivity, 0.3),
-      opacity: bounded(value.opacity, defaults.opacity, 0.4),
-      vibration: typeof value.vibration === 'boolean' ? value.vibration : defaults.vibration,
-      leftHanded: typeof value.leftHanded === 'boolean' ? value.leftHanded : defaults.leftHanded,
+      sensitivity: bounded(value.sensitivity, DEFAULT_CONTROL_SETTINGS.sensitivity, 0.3),
+      opacity: bounded(value.opacity, DEFAULT_CONTROL_SETTINGS.opacity, 0.4),
+      vibration:
+        typeof value.vibration === 'boolean' ? value.vibration : DEFAULT_CONTROL_SETTINGS.vibration,
+      leftHanded:
+        typeof value.leftHanded === 'boolean'
+          ? value.leftHanded
+          : DEFAULT_CONTROL_SETTINGS.leftHanded,
     };
   } catch {
-    return { ...defaults };
+    return { ...DEFAULT_CONTROL_SETTINGS };
   }
 }
 
@@ -53,4 +58,15 @@ export function updateControlSettings(next: Partial<ControlSettings>): void {
   } catch {
     // Settings remain usable for this session when storage is unavailable.
   }
+}
+
+export function resetControlSettings(): ControlSettings {
+  updateControlSettings({ ...DEFAULT_CONTROL_SETTINGS });
+  return controlSettings;
+}
+
+export function vibrateTouch(duration = 10): void {
+  if (!controlSettings.vibration) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  navigator.vibrate?.(duration);
 }
