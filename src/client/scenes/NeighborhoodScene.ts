@@ -784,7 +784,7 @@ export class NeighborhoodScene extends Phaser.Scene {
   update(time: number, delta: number): void {
     if (!this.player || !this.ui) return;
     this.inputManager.update(this.ui.panel ? 'menu' : 'gameplay', this.touch);
-    this.mobileHUD.update(time, this.player.x, this.player.y);
+    this.mobileHUD.update(time, this.player.x, this.player.y, this.cityView.angle);
     if (this.freeRoamMode) {
       this.updateFreeRoam(time, delta);
       return;

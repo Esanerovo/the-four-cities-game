@@ -1657,6 +1657,14 @@ button:enabled:hover {
   left: 135px;
   bottom: 18px;
 }
+body.left-handed .mma-kick {
+  left: auto;
+  right: 135px;
+}
+body.left-handed[data-interior='gym'][data-touch='true'] .gym-mobile-controls {
+  right: auto;
+  left: max(10px, env(safe-area-inset-left));
+}
 
 /* Activity status stays between the two thumb-control zones. */
 #life-button {
@@ -2195,9 +2203,24 @@ body[data-district] main {
   inset: -3%;
   background:
     linear-gradient(90deg, #0c1727b8, #10202a20 53%, #121d2f77),
-    url('/assets/menu/title-city-sunset.png') center / cover no-repeat;
+    url('/assets/menu/title-city-sunset.png') 50% center / cover no-repeat;
   animation: title-pan 28s ease-in-out infinite alternate;
+  transition:
+    background-position 420ms ease,
+    filter 420ms ease;
   pointer-events: none;
+}
+#overlay.is-start-menu[data-showcase-city='lagos']::before {
+  background-position: 62% center;
+  filter: saturate(1.08) brightness(1.03);
+}
+#overlay.is-start-menu[data-showcase-city='port-harcourt']::before {
+  background-position: 38% center;
+  filter: hue-rotate(-8deg) saturate(1.04);
+}
+#overlay.is-start-menu[data-showcase-city='abuja']::before {
+  background-position: 54% center;
+  filter: sepia(0.14) saturate(1.1);
 }
 #overlay.is-start-menu > * {
   position: relative;
@@ -2362,11 +2385,35 @@ body[data-district] main {
 .title-showcase button:nth-of-type(4) .city-thumb {
   background-position: 100% center;
 }
+.title-showcase button[aria-pressed='true'] {
+  color: #ffeab8;
+}
 .title-showcase button[aria-pressed='true'] .city-thumb,
 .title-showcase button:hover .city-thumb,
 .title-showcase button:focus-visible .city-thumb {
   transform: scale(1.09);
   box-shadow: 0 0 18px #f5d387a8;
+  border-color: #ffe3a1;
+}
+.title-showcase-spotlight {
+  width: 100%;
+  padding: 7px 6px 2px;
+  border-top: 1px solid #d6be8d44;
+  text-align: center;
+}
+.title-showcase-spotlight strong {
+  display: block;
+  font:
+    600 11px/1.25 Georgia,
+    serif;
+  color: #f7e4bc;
+}
+.title-showcase-spotlight small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: #b7c9be;
 }
 #overlay.is-start-menu .title-shortcuts {
   grid-column: 2;
@@ -2441,11 +2488,24 @@ body[data-district] main {
 }
 .title-subpanel button {
   min-height: 44px;
+  width: 100%;
   padding: 8px 12px;
   border: 1px solid #d6bc88;
   border-radius: 5px;
   background: #b39862;
   color: #162632;
+  font-weight: 600;
+  cursor: pointer;
+}
+.title-subpanel .setting-reset {
+  margin: 14px 0 8px;
+  border-color: #8fa79a88;
+  background: #1b2e37;
+  color: #efe0bf;
+}
+.title-subpanel .setting-reset:hover,
+.title-subpanel .setting-reset:focus-visible {
+  background: #274049;
 }
 @keyframes title-pan {
   from {
@@ -2466,7 +2526,8 @@ body[data-district] main {
   }
 }
 
-body[data-touch='true'] .touch-actions button {
+body[data-touch='true'] .touch-actions button,
+body[data-touch='true'] .thumbstick {
   opacity: var(--control-opacity, 0.8);
 }
 body.left-handed .touch-controls {
@@ -2511,8 +2572,11 @@ body[data-combat='true'] .mobile-hud-top {
 }
 .mini-compass {
   position: absolute;
-  top: 2px;
-  left: calc(50% - 5px);
+  top: 11%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+  pointer-events: none;
   font:
     700 10px Arial,
     sans-serif;
@@ -2570,8 +2634,13 @@ body[data-combat='true'] .mobile-hud-top {
   border-radius: 50%;
   font-size: 11px;
 }
-.touch-actions #touch-jump:disabled {
-  opacity: 0.4;
+.touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-interact {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 50px;
+  min-height: 50px;
+  border-radius: 25px;
+  font-size: 12px;
 }
 @media (max-width: 380px) {
   .mobile-mini-map {
@@ -2718,10 +2787,21 @@ body[data-combat='true'] .mobile-hud-top {
     width: min(350px, calc(100% - 28px));
   }
 }
+@media (max-height: 500px) and (pointer: coarse) {
+  .mobile-mini-map {
+    flex-basis: 68px;
+    width: 68px;
+    height: 68px;
+  }
+  .title-showcase-spotlight small {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #overlay.is-start-menu::before,
   #overlay.is-start-menu .modal {
     animation: none;
+    transition: none;
   }
   #overlay.is-start-menu .modal button,
   .city-thumb {

@@ -65,6 +65,13 @@ try {
   await press(1);
   assert.equal(await page.locator('#title-subpanel').isVisible(), false);
 
+  await page.locator('[data-showcase="lagos"]').click();
+  assert.equal(
+    await page.locator('#title-showcase-name').textContent(),
+    'Lagos · Harbour Crossing',
+  );
+  assert.equal(await page.locator('#overlay').getAttribute('data-showcase-city'), 'lagos');
+
   await page.locator('#title-about').focus();
   await page.keyboard.press('Space');
   assert.equal(
@@ -73,13 +80,30 @@ try {
   );
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#title-subpanel').isVisible(), false);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'title-about');
+
   await page.locator('#title-settings').click();
   await page.locator('#setting-left-handed').check();
   await page.locator('#setting-sensitivity').fill('85');
   await page.locator('#setting-opacity').fill('60');
   assert.equal(await page.evaluate(() => document.body.classList.contains('left-handed')), true);
   assert.equal(await page.locator('#sensitivity-value').textContent(), '85%');
+  await page.locator('#setting-opacity').focus();
+  await press(15);
+  assert.equal(await page.locator('#opacity-value').textContent(), '65%');
+  await page.locator('#setting-reset').click();
+  assert.equal(await page.evaluate(() => document.body.classList.contains('left-handed')), false);
+  assert.equal(await page.locator('#sensitivity-value').textContent(), '70%');
+  assert.equal(await page.locator('#opacity-value').textContent(), '80%');
+  await page.locator('#setting-left-handed').check();
+  await page.locator('#setting-sensitivity').fill('85');
+  await page.locator('#setting-opacity').fill('60');
   await page.locator('#title-subpanel-back').click();
+  await page.reload();
+  await page.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
+  await page.locator('#overlay[data-start-menu-ready="true"]').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#sensitivity-value').textContent(), '85%');
+  assert.equal(await page.locator('#opacity-value').textContent(), '60%');
   await page.locator('#title-new-game').click();
   assert.equal(await page.locator('#modal-title').textContent(), 'Start a new game?');
   assert.equal(

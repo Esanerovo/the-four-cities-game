@@ -5,17 +5,18 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "Title menu, controller input, control settings and phone HUD verified locally; physical phone and real gamepad acceptance remain partial",
+  "phase": "Start menu and mobile controls polish integrated; unit/static/build passed, browser smoke blocked in container without Edge/Chromium",
   "activeTask": {
     "id": "START-MENU-001",
-    "status": "VERIFIED",
-    "objective": "Replace the bare welcome modal with a premium, controller-friendly title menu and add persistent control settings and a phone HUD",
-    "scope": "DOM title shell over original key art, New Game confirmation, saved-journey summary, settings persistence, shared keyboard/touch/gamepad actions, touch camera button and map/objective HUD; preserve story, saves, routes, collisions, combat and approved character art",
+    "status": "PARTIALLY_COMPLETED",
+    "objective": "Polish the controller-friendly title menu and mobile controls (interactive showcase spotlight/backdrop, settings sync & reset, focus trap/restoration, haptic touch feedback, 3-button street grid, left-handed combat layout and rotating minimap compass)",
+    "scope": "DOM title shell over original key art, showcase spotlight & backdrop mood, settings sync/reset, shared keyboard/touch/gamepad actions, touch haptics & layout grid, and rotating minimap/compass; preserve story, saves, routes, collisions, combat and approved character art",
     "dependencies": ["NPC-VIEW-MENU-001 verified", "MOBILE-LAN-001 partial", "CHAR-ASSETS partial"],
     "affectedFiles": [
       "index.html",
       "src/main.ts",
       "src/style.css",
+      "src/shared/startMenu.ts",
       "src/client/ui.ts",
       "src/client/story/StoryPanel.ts",
       "src/client/scenes/NeighborhoodScene.ts",
@@ -26,9 +27,11 @@
       "src/client/systems/TouchControls.ts",
       "src/shared/inputActions.ts",
       "tests/input-actions.test.ts",
+      "tests/start-menu-polish.test.ts",
       "tests/title-controller.smoke.mjs",
       "tests/mobile.smoke.mjs",
       "tests/mobile-layout.smoke.mjs",
+      "scripts/continuity-check.mjs",
       "package.json",
       "public/assets/menu/title-city-sunset.png",
       "public/assets/menu/city-showcase.png",
@@ -75,15 +78,16 @@
     "evidence": "Docs-only commit recording the verified 197ffb1 local snapshot (189 units and the NPC/menu local checks). The 2026-11-22 START-MENU-001 increment is later and uncommitted."
   },
   "currentImplementation": {
-    "status": "VERIFIED",
-    "summary": "Title menu, persistent control settings, shared keyboard/touch/gamepad actions and the touch map/objective HUD passed 192 units, static checks, build, title/controller, menu, phone layout, 10 desktop, 12 touch, Free Roam, New Game reset and full four-city campaign checks. Physical phones and real gamepad hardware remain unverified.",
+    "status": "PARTIALLY_COMPLETED",
+    "summary": "2026-11-22 polish pass added City Showcase spotlight/backdrop variants, settings sync/reset, slider stepping, focus trap & restoration, touch haptics, rotating minimap compass, thumbstick opacity, clean 3-button street grid and left-handed combat mirroring. Passed 194/194 unit tests, typecheck, lint, format:check, build and continuity checks; Playwright browser smoke suites are BLOCKED in this container (no Edge/Chromium binary).",
     "integratedInGame": true,
-    "verifiedInRunningGame": true,
+    "verifiedInRunningGame": false,
     "uncommitted": true,
     "changedFiles": [
       "index.html",
       "src/main.ts",
       "src/style.css",
+      "src/shared/startMenu.ts",
       "src/client/ui.ts",
       "src/client/story/StoryPanel.ts",
       "src/client/scenes/NeighborhoodScene.ts",
@@ -94,9 +98,11 @@
       "src/client/systems/TouchControls.ts",
       "src/shared/inputActions.ts",
       "tests/input-actions.test.ts",
+      "tests/start-menu-polish.test.ts",
       "tests/title-controller.smoke.mjs",
       "tests/mobile.smoke.mjs",
       "tests/mobile-layout.smoke.mjs",
+      "scripts/continuity-check.mjs",
       "package.json",
       "public/assets/menu/title-city-sunset.png",
       "public/assets/menu/city-showcase.png",
@@ -114,11 +120,6 @@
     ]
   },
   "completedMilestones": [
-    {
-      "id": "START-MENU-001",
-      "status": "VERIFIED",
-      "summary": "Premium title menu over original key art, persistent control settings, shared keyboard/touch/gamepad actions and a touch map/objective HUD passed local unit, static, 10 desktop, 12 touch, Free Roam, New Game reset and full campaign checks; physical devices and real gamepad hardware remain unverified."
-    },
     {
       "id": "NPC-VIEW-MENU-001",
       "status": "VERIFIED",
@@ -160,11 +161,12 @@
       "summary": "One new approved commuter atlas used by a single anonymous hospital visitor; 24 frames, 70 asset hashes, 170 unit tests and desktop/phone-sized gameplay plus production viewer checks passed; uncommitted."
     }
   ],
-  "inProgressTasks": ["MOBILE-LAN-001", "CHAR-ASSETS"],
+  "inProgressTasks": ["START-MENU-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
   "pendingTasks": ["CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
   "blockers": [
-    "Physical phone title, touch camera/HUD, settings, orientation and save-refresh acceptance has not been reported",
-    "A real standard-mapping gamepad has not been tested; browser evidence uses a synthetic mapping"
+    "Playwright browser smoke checks for the 2026-11-22 START-MENU-001 polish increment are blocked in this Linux container because neither msedge nor Chromium is installed",
+    "Physical phone title, touch camera/HUD, haptics, settings, orientation and save-refresh acceptance has not been reported",
+    "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
   ],
   "importantFiles": [
     "src/shared/motionConfig.ts",
@@ -196,6 +198,18 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm run build && npm run lint && npm run format:check && npm test && npm run continuity:handoff-test",
+      "result": "PASSED",
+      "observedAt": "2026-11-22T08:23:57Z",
+      "scope": "2026-11-22 polish increment: 194/194 unit tests (including tests/start-menu-polish.test.ts), typecheck, lint, Prettier check, Vite production build (dist/assets/index-B5b6QXC2.js) and continuity handoff test."
+    },
+    {
+      "command": "npm run test:title-controller; npm run test:menu; npm run test:mobile-layout; npm run test:mobile",
+      "result": "BLOCKED",
+      "observedAt": "2026-11-22T08:22:12Z",
+      "scope": "Blocked in this Linux container: neither Microsoft Edge (channel: 'msedge') nor Chromium is installed in ~/.cache/ms-playwright or system PATH."
+    },
     {
       "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build",
       "result": "PASSED",
@@ -520,5 +534,5 @@
     "head": "1ba46f19c6ef880267820b11c03f5385572d5c85",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-11-22T04:39:08.118Z"
+  "lastUpdated": "2026-11-22T08:25:00Z"
 }
