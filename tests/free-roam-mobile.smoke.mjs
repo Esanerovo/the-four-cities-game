@@ -8,6 +8,10 @@ try {
     { width: 844, height: 390 },
     { width: 390, height: 844 },
   ]) {
+    const playSize = {
+      width: Math.max(size.width, size.height),
+      height: Math.min(size.width, size.height),
+    };
     const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     const errors = [];
@@ -15,6 +19,11 @@ try {
     await page.goto(url);
     await page.evaluate(() => globalThis.localStorage.clear());
     await page.reload();
+    if (size.height > size.width) {
+      await page.locator('#rotate-device').waitFor({ state: 'visible' });
+      await page.setViewportSize(playSize);
+      await page.locator('#rotate-device').waitFor({ state: 'hidden' });
+    }
     await page.getByRole('button', { name: /Free Roam/ }).tap();
     await page.waitForFunction(() => document.body.dataset.gameMode === 'free-roam');
     await page.locator('#touch-controls').waitFor({ state: 'visible' });
@@ -29,8 +38,8 @@ try {
       box &&
         box.x >= 0 &&
         box.y >= 0 &&
-        box.x + box.width <= size.width + 2 &&
-        box.y + box.height <= size.height + 2,
+        box.x + box.width <= playSize.width + 2 &&
+        box.y + box.height <= playSize.height + 2,
     );
     const client = await context.newCDPSession(page);
     const center = { id: 1, x: box.x + box.width / 2, y: box.y + box.height / 2 };

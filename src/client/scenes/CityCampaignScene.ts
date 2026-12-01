@@ -27,11 +27,12 @@ import {
   cityBusRoute,
   type BusPoint,
 } from '../../shared/story/cityBusRoute';
-import { groundFacing, type DirectionalId, type Facing } from '../../shared/characterFacing';
+import { type DirectionalId, type Facing } from '../../shared/characterFacing';
 import { RESIDENT_IDS } from '../../shared/neighborhoodLife';
 import { movementVelocity, analogVelocity } from '../../shared/movement';
-import { locomotionFrame } from '../../shared/locomotion';
+import { GroundGait } from '../../shared/locomotion';
 import { setDirectionalArt } from '../presentation/directionalArt';
+import { CharacterMotion } from '../systems/CharacterMotion';
 import { cityFacadeRoofLift, drawCityFacadeIdentity } from '../presentation/cityFacadeIdentity';
 import { bindButtonPress } from '../systems/buttonPress';
 import type { TouchControls } from '../systems/TouchControls';
@@ -134,7 +135,9 @@ export class CityCampaignScene extends Phaser.Scene {
   private message!: HTMLElement;
   private mapButton!: HTMLButtonElement;
   private listeners = new AbortController();
-  private lastStep = 0;
+  private readonly gait = new GroundGait();
+  private readonly motion = new CharacterMotion('player');
+  private readonly lastGroundPosition = { x: 600, y: 710 };
   private peopleClock = 0;
   private facing: Facing = 4;
   private restoreLabels: (() => void)[] = [];
@@ -150,7 +153,10 @@ export class CityCampaignScene extends Phaser.Scene {
     this.options = options;
     this.listeners = new AbortController();
     this.people = [];
-    this.lastStep = 0;
+    this.gait.reset();
+    this.motion.reset();
+    this.lastGroundPosition.x = 600;
+    this.lastGroundPosition.y = 710;
     this.peopleClock = 0;
     this.restoreLabels = [];
     this.ride = null;
@@ -874,7 +880,9 @@ export class CityCampaignScene extends Phaser.Scene {
     if (!frozen) this.peopleClock += Math.min(delta, 100);
     if (frozen) this.physics.world.pause();
     else this.physics.world.resume();
+    const ridingThisFrame = this.ride !== null;
     if (!frozen && this.ride) {
+      this.motion.reset();
       const ride = this.ride;
       ride.distance = Math.min(ride.length, ride.distance + Math.min(delta, 100) * 0.65);
       const point = busRoutePosition(ride.path, ride.distance);
@@ -897,8 +905,10 @@ export class CityCampaignScene extends Phaser.Scene {
         this.message.textContent =
           'Arrived at ' + destination.name + '. ' + destination.landmark + ' is nearby.';
       }
-    } else if (frozen || this.ride) this.avatar.setVelocity(0);
-    else {
+    } else if (frozen || this.ride) {
+      this.avatar.setVelocity(0);
+      this.motion.reset();
+    } else {
       const move = this.options.touch.active
         ? analogVelocity(this.options.touch.x, this.options.touch.y, this.options.touch.running)
         : movementVelocity(
@@ -910,19 +920,31 @@ export class CityCampaignScene extends Phaser.Scene {
             },
             this.keys.shift.isDown || this.options.touch.running,
           );
-      this.avatar.setVelocity(move.x, move.y);
-      if (move.x || move.y) this.facing = groundFacing(move, this.facing);
+      const velocity = this.motion.step(move.x, move.y, delta);
+      this.avatar.setVelocity(velocity.x, velocity.y);
+      if (move.x || move.y) this.facing = this.motion.state.facing;
     }
     this.art.setPosition(this.avatar.x, this.avatar.y).setDepth(flatActorDepth(this.avatar));
-    if (!frozen && this.avatar.body?.velocity.length()) this.lastStep += delta;
+    const distance = Math.hypot(
+      this.avatar.x - this.lastGroundPosition.x,
+      this.avatar.y - this.lastGroundPosition.y,
+    );
+    this.lastGroundPosition.x = this.avatar.x;
+    this.lastGroundPosition.y = this.avatar.y;
+    if (frozen || ridingThisFrame) this.gait.reset();
+    else {
+      this.gait.advance(distance, delta, this.keys.shift.isDown || this.options.touch.running);
+      this.motion.recordTravel(distance);
+    }
     setDirectionalArt(
       this.art,
       'tega',
       this.facing,
-      frozen || !this.avatar.body?.velocity.length() ? 0 : 1,
-      locomotionFrame(this.lastStep, this.keys.shift.isDown || this.options.touch.running),
-      this.keys.shift.isDown || this.options.touch.running,
+      this.gait.pose,
+      this.gait.frame,
+      this.gait.running,
     );
+    this.art.setRotation(this.gait.lean(this.facing));
     const labelledPerson = this.nearestPerson(86);
     for (const [index, person] of this.people.entries()) {
       const nextX = person.startX + Math.sin(this.peopleClock / 1800 + person.phase) * 18;

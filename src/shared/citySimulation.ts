@@ -144,7 +144,8 @@ export function activityWalkerPosition(
     { x: venue.x - 60, y: venue.y - 25 },
   ];
   const cycle = 1560;
-  let travel = (((Math.max(0, elapsedMs) / 10 + index * 131) % cycle) + cycle) % cycle;
+  // Thirteen visitor slots must not wrap back onto one another along this 1560-unit loop.
+  let travel = (((Math.max(0, elapsedMs) / 10 + index * 115) % cycle) + cycle) % cycle;
   for (let segment = 0; segment < path.length; segment++) {
     const from = path[segment],
       to = path[(segment + 1) % path.length];

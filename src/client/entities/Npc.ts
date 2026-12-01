@@ -7,6 +7,7 @@ import { MAP, WORLD } from '../world/mapData';
 import { planPedestrianPath, vehiclePedestrianObstacle } from '../../shared/pedestrianNavigation';
 import type { FootprintVehicle } from '../../shared/vehicleFootprint';
 import { NpcSteering } from '../systems/NpcSteering';
+import type { PedestrianGrid } from '../../shared/pedestrianSpacing';
 import { NpcAnimation } from '../systems/NpcAnimation';
 export type NpcState = 'idle' | 'walking' | 'talking' | 'unavailable';
 export class Npc extends Phaser.Physics.Arcade.Sprite {
@@ -144,7 +145,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     reducedMotion: boolean,
     threat: Point | null = null,
     vehicles: readonly FootprintVehicle[] = [],
-    peers: readonly Point[] = [],
+    peers: readonly Point[] | PedestrianGrid<Point> = [],
     player: Point | null = null,
   ): void {
     if (paused || this.state === 'talking' || this.state === 'unavailable') {
@@ -230,6 +231,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     );
     this.lastGroundPosition.x = this.x;
     this.lastGroundPosition.y = this.y;
+    if (this.state === 'walking') this.steering.motion.recordTravel(distance);
     this.animation.step(
       delta,
       distance,

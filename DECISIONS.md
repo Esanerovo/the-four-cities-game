@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-11-30 — Phone layout follows the visible browser area
+
+Use a mobile-only stylesheet after the existing styles. On touch devices, expose `visualViewport.height` as `--mobile-view-height` and update it on resize, scroll, rotation and page restore. The title puts core choices first with scroll access to extras; play uses a compact top HUD and lower edge controls. Phaser's `RESIZE` canvas follows the same body size. Desktop presentation, scene logic and saves remain unchanged. A physical iPhone check is still required.
+
 ## 2026-11-22 — DOM title shell and one input-action bus
 
 Keep the start/title menu as semantic DOM over the Phaser canvas, owned by a lightweight `StartMenuScene`, so focus, labels, audio toggles and responsive CSS stay native while `NeighborhoodScene` remains the single owner of gameplay state. Map keyboard, touch and standard-gamepad buttons onto shared actions in the pure `src/shared/inputActions.ts` module, and poll only the first gamepad from a client wrapper; feed the pad's stick through the existing touch velocity path so interiors, later cities and Free Roam need no separate controller code. Persist control preferences under their own `fourcities.controls.v1` key rather than any story or vehicle save. Keep the overlay hidden in markup until the welcome panel is shown so a fast tap cannot close an uninitialized title and leave touch play paused.

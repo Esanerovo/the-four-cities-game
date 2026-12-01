@@ -28,6 +28,11 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(url);
+    if (size.height > size.width) {
+      await page.locator('#rotate-device').waitFor({ state: 'visible' });
+      await page.setViewportSize({ width: size.height, height: size.width });
+      await page.locator('#rotate-device').waitFor({ state: 'hidden' });
+    }
     await page.getByRole('button', { name: /Enter the neighborhood/ }).click();
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.transportVehicles);
     const before = await page

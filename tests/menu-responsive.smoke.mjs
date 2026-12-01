@@ -46,6 +46,11 @@ try {
     assert.equal(before.notes, 0, scenario.name + ' waits for gesture');
     assert.ok(before.buttonHeight >= 44, scenario.name + ' touch target');
     assert.ok(before.modal.height <= before.overlay.height + 1, scenario.name + ' menu fits');
+    if (scenario.mobile && scenario.viewport.height > scenario.viewport.width) {
+      await page.locator('#rotate-device').waitFor({ state: 'visible' });
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.locator('#rotate-device').waitFor({ state: 'hidden' });
+    }
     await page.getByRole('button', { name: 'Sound on · Mute' }).click();
     assert.equal(await page.locator('#menu-audio-toggle').getAttribute('aria-pressed'), 'false');
     const mutedNotes = await page.evaluate(() => window.__menuNotes);

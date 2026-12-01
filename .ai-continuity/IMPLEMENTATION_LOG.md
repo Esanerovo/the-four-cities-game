@@ -1,5 +1,73 @@
 # Implementation log
 
+## 2026-12-01 — GitHub Pages deployment preparation and menu audit
+
+After the user chose GitHub Pages, audited existing Phase 0.7 Start-menu actions, animations and gesture-unlocked audio against current source and browser checks. No new gameplay code was needed. Added `.github/workflows/pages.yml` with only a manual trigger, locked Node/npm install, GitHub repository-name Vite base and Pages artifact deployment. Updated `docs/deployment-guide.md` with the review, publication and iPhone acceptance sequence. A generic subpath build passed; root build restored. This work does not authorize or perform a commit, push, Pages configuration change or deployment.
+
+## 2026-12-01 — PWA and Vite 8 code split
+
+Physical iPhone layout was confirmed fixed by the user. Installed `vite-plugin-pwa@2.0.0` as a development dependency. `vite.config.ts` keeps the existing relative manifest, generates and registers a production service worker, precaches shell files and menu art, and uses Rolldown `codeSplitting.groups` to separate Phaser from game code. `tests/pwa-production.smoke.mjs` checks registration, manifest, cache and menu reload. `package.json` adds the script; lockfile records resolved dependencies. No scene, save, story or character changes. The root build was restored after the repository-path build.
+
+## 2026-12-01 — approved Phase 0.5 mobile display repair
+
+In `src/mobile-layout.css`, scoped the top-right desktop Camera menu out of touch play and fixed non-title overlays to the browser's measured visible height. In `src/client/systems/mobileViewport.ts`, used the smaller visual/layout height and floored the pixel value. Extended the existing short WebKit browser test to assert a single mobile Camera, unobscured play, non-overlapping header/minimap/objective and Pause bounds. Production screenshots and regression results are recorded in `TEST_HISTORY.md`. No game scene, physics, story, asset, save, PWA or transport logic was changed.
+
+## 2026-11-30 — coordinated brief Phase 0 audit only
+
+Inspected current mobile DOM/CSS, Phaser Scale Manager, ground gait, NPC steering and activity routes, local save stores, Vite config and existing menu/waypoint implementation. Added a dated, evidence-based section to `docs/game-audit.md`; reconciled the brief's stale 194-test count with 207 passing units. Confirmed duplicate mobile Camera controls and documented the limits of the supplied iPhone and blue-overlay evidence. Updated continuity only. No gameplay, UI, PWA, asset, save or transport implementation changed. The new brief instructs a stop for approval before Phase 0.5.
+
+## 2026-11-30 — MOBILE-HOST-001 mobile layout consolidation
+
+Reviewed CSS, title markup, UI pause handling, mobile HUD, Phaser sizing and phone captures. Added `src/mobile-layout.css` after the established stylesheet; `mobileViewport.ts` reads `visualViewport.height` on touch devices and updates a root CSS variable on resize, scroll, rotation and page restore, with cleanup on game destroy. Phone title uses a main-action grid with scrollable shortcuts/showcase; play uses a compact header/map/objective and lower edge controls. Corrected the inherited four-row title grid found in the first capture. Extended WebKit tests to five short sizes, scroll access, Settings bounds and viewport measurement; aligned the menu regression's portrait flow with landscape play and hardened missing-asset interception. No gameplay, art, map, NPC, physics or save change. Local checks pass; physical iPhone confirmation remains pending.
+
+## 2026-11-30 — MOBILE-HOST-001 screenshot-led Pause repair
+
+The newly supplied Safari screenshot showed Pause with a clipped Continue button below the browser chrome. Marked the active overlay panel in `src/client/ui.ts`, shortened touch Pause text and made short-height Pause flex content place Continue just below the title. Hidden duplicate instruction chips and footnote at ≤500px, and the paragraph at ≤300px. Reverted an unrelated Start-menu scroll fallback after a WebKit check caught clipped shortcuts. The final WebKit 667×250 capture has all three visible Pause buttons; a touch tap resumes play. Save and gameplay state are unchanged; physical iPhone verification is still pending.
+
+## 2026-11-30 — MOBILE-HOST-001 short Safari layout repair
+
+After the user confirmed the game opens but remains cut off, measured three short landscape viewports in WebKit. The original layout pushed Camera below the viewport with a 16px transform; the four-row Start menu pushed Exit/Sound below 667×250. In `src/style.css`, removed that transform, placed Run/Camera/Interact in one row for short on-foot play, compressed the short title menu into three button rows, and allowed body touch scrolling so the existing scrollable Pause modal is not prevented by its ancestor. Added `tests/mobile-short-viewport.smoke.mjs`, a package script and testing notes. Production build, normal/short WebKit, three mobile layouts and twelve touch groups pass; physical iPhone acceptance is open.
+
+## 2026-11-30 — MOBILE-HOST-001 server continuity and WebKit check
+
+Added a Playwright WebKit regression for portrait rotation, 844×390 landscape canvas/CSS and reachable Pause/Continue. The prior local production preview had stopped; restarted the existing `dist` preview as a hidden background Node process on all interfaces, port 4173. No gameplay logic, art, saves or checkpoints changed. Browser and computer-side LAN checks pass; actual iPhone acceptance is pending.
+
+## 2026-11-30 — MOBILE-HOST-001 local implementation, phone acceptance open
+
+After approval, added a linked Vite CSS entry and inline startup/rotate/retry styles/script in `index.html`; reused the rotate node and set RESIZE/refresh in the Phaser entry. Touch CSS now gives the street the full viewport, overlays the masthead, separates camera/prompt controls and scrolls short panels. Added `vite.config.ts` with `GAME_BASE_PATH`, `public/manifest.webmanifest` and `public/icon.svg`. Added a blocked-JS/CSS browser regression, full-height/pause assertions and production deployment instructions. No save schema, gameplay route, NPC, asset replacement or publication. Initial rotate visibility and zero-size WebGL errors were found and fixed; then Camera/Pause overlap and a test lint error were fixed. Final local gates and journeys passed, but the user reports the physical iPhone preview still fails, so work remains partial pending the current device symptom.
+
+## 2026-11-29 — MOBILE-HOST-AUDIT-001 Phase 0
+
+Inspected the revised attachment and two real iPhone screenshots; reviewed `index.html`, Phaser scale setup, portrait/fullscreen code, responsive CSS, scene resize listeners, Vite build, storage and prior continuity. Extended `docs/game-audit.md` with separate load-failure, short-landscape and hosting findings. Added `docs/deployment-guide.md` for a root-domain static host, with the 112.56 MB upload size and localStorage origin boundary. Built `dist` successfully. Existing phone-sized Edge layout and startup/landscape checks passed on clean reruns; initial attempts failed before page launch in a restricted process or could not reach the server. No implementation code, assets, saves, checkpoints or deployment changed. Await audit approval for the mobile repair.
+
+## 2026-11-29 — TRANSPORT-HUD-AUDIT-001 Phase 0
+
+Read the revised attached request, AGENTS and continuity records, inspected source/Git for gait, NPC spacing, roads, camera/landscape, MobileHUD, Arcade driving and public passenger routes. Extended `docs/game-audit.md` with current findings and Phase 1-6 proposals; retained the old pre-implementation audit as history. No gameplay source, assets, save schema or checkpoints changed. Baseline 207/207 units, typecheck and lint passed. Speedometer and custom road transport await approval. Existing uncommitted source is preserved.
+
+## 2026-11-24 — MOVE-WAYPOINT-001 — Phases 2–5 locally verified
+
+Introduced `PedestrianGrid` and four density settings; core and named expanded walkers query nearby feet, pass on their own right and apply bounded lateral motion to actual displayed positions. Generated city routes now sample for road/solid clearance and retain 240 routes and 100 deterministic named locals. Venue loop slots use 115-unit spacing to remove first/last visitor overlap. `cityPersonPosition()` caches each person's unchanged routine/seed and can write into reused outputs. Distant named people update less often; distant decorative and inactive venue walkers are culled. Added a touch portrait rotation overlay, canvas hiding and Phaser loop sleep/wake, with held movement released on rotation. The existing gesture path requests native fullscreen and landscape where supported. `MobileHUD` draws active-mission or custom road-snapped Free Roam routes, ground distance and a viewport-edge arrow. Core labels now appear near the player, avoid one another and respect phone control space; expanded labels are near their doors and expanded pedestrians have foot contact shadows. No save schema, story flag, NPC identity, art asset, checkpoint or engine replacement changed. `docs/character-movement-decisions.md` and `TESTING.md` document the new behavior.
+
+Final local checks: 207 units, typecheck, lint, formatting and production build; ten desktop, twelve touch, three mobile-layout, NPC, Free Roam, startup/rotate/fullscreen request, driving waypoint, city-density, traffic and complete four-city ending/return/reload browser journeys passed. An initial full-campaign session was interrupted by a user message; the logged background rerun exited 0. A compact landscape control position was fixed; one touch run failed during Vite HMR and a rotation assertion initially read stale paused-loop telemetry, then the clean 12-group run passed. Physical Android/iPhone controls, native orientation/fullscreen and sustained FPS remain unverified. Work remains uncommitted; CONT-003 not started.
+
+## 2026-11-23 — MOVE-WAYPOINT-001 — Phase 1 locally verified
+
+Added `GroundGait` in `src/shared/locomotion.ts`: walk frames represent 10.8 resolved ground units, run frames 16; phase survives run transitions, a wall shows idle feet and scene transfers reset gait. `Player`, `CityCampaignScene`, `InteriorScene` and `GymInteriorScene` use it, with later-city/interior/gym player acceleration through `CharacterMotion`. `NpcAnimation` now advances contact poses only from actual distance, and `recordGroundTravel()` keeps footstep hooks tied to resolved travel. `CityOrbitView` and other active presentations apply a small camera-facing, foot-anchored run lean without stretching approved art. A compact-phone Interact tap-through discovered during browser verification was fixed by deferring that touch action until release; `tests/interior-mobile.smoke.mjs` waits for the resulting inspection state. Added focused gait tests and a browser held-wall frame assertion. `docs/character-movement-decisions.md` records the design. No Phase 2-5 implementation or save/story/art change.
+
+Verification: 198 unit tests, typecheck, lint, formatting and production build passed; desktop collision/walk/run/pause, NPC encounter, twelve touch groups, Free Roam, gym desktop/mobile, six public venues, compact-phone interior and full four-city campaign passed in Edge. Initial restricted Edge launch and compact interior/touch test failures were diagnosed and rerun; details in TEST_HISTORY.md. Physical devices are NOT_RUN. All changes remain uncommitted.
+
+## 2026-11-23 — GAME-AUDIT-001 — Phase 0 completed
+
+Read the current source and pre-existing Git diff; created `docs/game-audit.md` with evidence and proposed phases. No gameplay source, asset, save or checkpoint changed. Baseline `npm.cmd test` 194/194, typecheck and lint passed. Future behavior is unimplemented; user approval is required by the attached task before Phase 1.
+
+## 2026-11-23 — MOBILE-LAN-001 link restoration
+
+The user reported the mobile link failed. `ipconfig` confirmed Wi-Fi 2 at `192.168.3.125`, while `netstat` showed no game listener on 5173/5174/5184: the prior chat-bound Vite process had ended. Started the existing Vite dev server as a hidden background Node process on `0.0.0.0:5173` (PID 21440). Vite printed the Wi-Fi URL, the computer received HTTP 200, and the portrait/compact/landscape mobile-layout checks passed through it. Physical-phone access is pending the user's reply. No game source or save changed, and no commit, push or publication was performed.
+
+## 2026-11-23 — START-MENU-001 combined-source verification
+
+Reconciled stashed continuity conflicts after merging local title work with `6da11d3` polish at HEAD `0f77a95`. Preserved the compact portrait four-column showcase and touch test. Formatted the merged source under the project rules. Windows Edge verified the combined title/controller path, three menu sizes, three mobile layouts, 12 touch groups, 10 desktop checks, Free Roam driving and the complete four-city campaign through ending, Warri return and reload. The layout test now checks the Run circle's centre in the lower half: its top edge can sit 9 pixels above the midpoint in landscape while the full target remains visible. Static gates, 194 units, build and continuity handoff passed. Physical phones and real gamepad hardware remain unverified. No commit, push or publication.
+
 ## 2026-11-22 — START-MENU-001 polish pass — PARTIALLY_COMPLETED (browser smoke blocked in container)
 
 Implemented bounded UI, focus, haptic, and responsive mobile-control polish on top of `START-MENU-001` in the imported AI Studio workspace (keeping Vite on default local config on port 3000 without recreating `vite.config.ts`):
@@ -11,6 +79,10 @@ Implemented bounded UI, focus, haptic, and responsive mobile-control polish on t
 - Updated `scripts/continuity-check.mjs` to warn (rather than fail) when `.git` or external `../four-cities-*.tar.gz` archives are absent in an imported checkout, and added `tests/start-menu-polish.test.ts` plus extended `tests/title-controller.smoke.mjs`.
 
 Observed: `npm test` (194/194 units), `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` (`dist/assets/index-B5b6QXC2.js`), `npm run continuity:handoff-test`, and `npm run continuity:check` all passed. Playwright browser smokes could not execute in this Linux container (no Edge/Chromium browser binary installed); physical device and real gamepad checks remain `NOT_RUN`.
+
+## 2026-11-23 — START-MENU-001 Git reconciliation
+
+Current Windows HEAD `0f77a95` merges `6da11d3` polish with the earlier verified menu. The reapplied compact-portrait CSS/test refinement produced documentation conflicts; resolved those without dropping either implementation. The imported workspace's static/build evidence and the earlier Windows compact browser evidence apply to separate source snapshots; fresh combined-source checks are required. Physical phones and real controller hardware remain unverified. No commit, push or publication in this reconciliation.
 
 ## 2026-11-22 — START-MENU-001 — verified locally
 

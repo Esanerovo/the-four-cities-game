@@ -54,6 +54,8 @@ export class CityOrbitView {
   private paintedVehicles: Phaser.GameObjects.Image[] = [];
   private treeArt: Phaser.GameObjects.Graphics[] = [];
   private labels: { at: { x: number; y: number }; z: number; text: Phaser.GameObjects.Text }[] = [];
+  private visibleLabelX: number[] = [];
+  private visibleLabelY: number[] = [];
   private actors: {
     model: Player | Npc;
     id: DirectionalId;
@@ -302,19 +304,22 @@ export class CityOrbitView {
     for (const button of this.controls.querySelectorAll('button'))
       button.disabled = this.paused || this.drivingTarget !== null;
     this.props.clear();
+    this.visibleLabelX.length = 0;
+    this.visibleLabelY.length = 0;
     for (const actor of this.actors) {
       const pos = cityProject(actor.model, this.angle),
         npcAnimation = 'animation' in actor.model ? actor.model.animation : null,
-        pose = npcAnimation?.pose ?? walkingPose(Number(actor.model.texture.key.slice(-1)));
-      setDirectionalArt(
-        actor.sprite,
-        actor.id,
-        orbitFacing(
+        pose = npcAnimation?.pose ?? walkingPose(Number(actor.model.texture.key.slice(-1))),
+        facing = orbitFacing(
           actor.model === this.player
             ? this.player.visualFacing
             : (npcAnimation?.facing(actor.model.facing) ?? actor.model.facing),
           this.angle,
-        ),
+        );
+      setDirectionalArt(
+        actor.sprite,
+        actor.id,
+        facing,
         pose,
         actor.id === 'tega' ? this.player.gaitFrame : undefined,
         actor.id === 'tega' && this.player.isRunning,
@@ -327,11 +332,24 @@ export class CityOrbitView {
         )
         .setDepth(depth)
         .setAlpha(actor.model.alpha);
+      actor.sprite.setRotation(
+        actor.model === this.player
+          ? this.player.leanForFacing(facing)
+          : npcAnimation?.mode === 'run'
+            ? Math.sin((facing * Math.PI) / 4) * 0.025
+            : 0,
+      );
       lightCharacter(actor.sprite, night);
       actor.label
         ?.setPosition(pos.x, pos.y - 84)
         .setDepth(depth + 1)
-        .setAlpha(actor.model.alpha);
+        .setAlpha(actor.model.alpha)
+        .setScale(1 / Math.max(0.55, this.camera.zoom))
+        .setVisible(
+          actor.model !== this.player &&
+            Math.hypot(actor.model.x - this.player.x, actor.model.y - this.player.y) < 145 &&
+            this.reserveLabel(pos.x, pos.y - 84),
+        );
       contactShadow(this.props, pos.x, pos.y, 1, actor.model.alpha);
       if (
         actor.model !== this.player &&
@@ -393,8 +411,40 @@ export class CityOrbitView {
     });
     for (const label of this.labels) {
       const at = cityProject(label.at, this.angle, label.z);
-      label.text.setPosition(at.x, at.y).setVisible(!this.overview || label.z === 150);
+      label.text
+        .setPosition(at.x, at.y)
+        .setScale(1 / Math.max(0.55, this.camera.zoom))
+        .setVisible(
+          !this.overview &&
+            Math.hypot(label.at.x - this.player.x, label.at.y - this.player.y) < 190 &&
+            this.reserveLabel(at.x, at.y),
+        );
     }
+  }
+
+  private reserveLabel(x: number, y: number): boolean {
+    const zoom = this.camera.zoom;
+    const screenX = (x - this.camera.scrollX) * zoom;
+    const screenY = (y - this.camera.scrollY) * zoom;
+    const safeTop = document.body.dataset.touch === 'true' ? 112 : 24;
+    const safeBottom = document.body.dataset.touch === 'true' ? 95 : 24;
+    if (
+      screenX < 48 ||
+      screenX > this.camera.width - 48 ||
+      screenY < safeTop ||
+      screenY > this.camera.height - safeBottom
+    )
+      return false;
+    for (let i = 0; i < this.visibleLabelX.length; i++) {
+      if (
+        Math.abs(screenX - this.visibleLabelX[i]) < 90 &&
+        Math.abs(screenY - this.visibleLabelY[i]) < 30
+      )
+        return false;
+    }
+    this.visibleLabelX.push(screenX);
+    this.visibleLabelY.push(screenY);
+    return true;
   }
 
   private redraw(night: number): void {

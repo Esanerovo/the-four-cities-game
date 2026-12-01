@@ -67,6 +67,7 @@ import {
   CITY_WALK_ROUTES,
   CORE_WALK_ROUTES,
   cityPersonPosition,
+  type CityPersonPosition,
   type CityPerson,
   type WalkRoute,
 } from '../../shared/cityPeople';
@@ -74,7 +75,7 @@ import { OrbitGeometry } from '../presentation/OrbitGeometry';
 import { drawCityVenue } from '../presentation/cityVenueArt';
 import { drawCityBlock } from '../presentation/cityBlockArt';
 import { drawDiverseBuilding } from '../presentation/diverseBuildingArt';
-import { lightCharacter, drawPremiumTree } from '../presentation/premiumArt';
+import { lightCharacter, drawPremiumTree, contactShadow } from '../presentation/premiumArt';
 import { setDirectionalArt } from '../presentation/directionalArt';
 import type { CityOrbitView } from '../presentation/CityOrbitView';
 import type { Player } from '../entities/Player';
@@ -89,6 +90,7 @@ import { vehicleRouteClearsSolids } from '../../shared/vehicleFootprint';
 import { vehicleOccupiesPoint } from '../../shared/vehicleFootprint';
 import type { VehicleState } from '../../shared/transport';
 import { NpcSteering } from './NpcSteering';
+import { PedestrianGrid, type PedestrianZone } from '../../shared/pedestrianSpacing';
 import { TrafficRules } from './TrafficRules';
 import type { TrafficActor } from '../../shared/trafficConfig';
 
@@ -139,6 +141,7 @@ export class ExpandedTideward {
   private listeners = new AbortController();
   private menu = new AbortController();
   private ground: Phaser.GameObjects.Graphics;
+  private shadows: Phaser.GameObjects.Graphics;
   private roadArt: { road: RoadSegment; graphic: Phaser.GameObjects.Graphics }[];
   private parcelArt: (Phaser.GameObjects.Graphics | null)[];
   private districtArt: { id: OuterId; graphic: Phaser.GameObjects.Graphics }[];
@@ -153,6 +156,7 @@ export class ExpandedTideward {
   private activityArt: Phaser.GameObjects.Graphics[];
   private activityCrowd: {
     venue: ActivityVenueId;
+    center: { x: number; y: number };
     index: number;
     sprite: Phaser.GameObjects.Image;
     design: RenderableDirectionalId;
@@ -168,6 +172,7 @@ export class ExpandedTideward {
   private objectiveMarker: Phaser.GameObjects.Text;
   private crowd: {
     route: WalkRoute;
+    center: { x: number; y: number };
     i: number;
     sprite: Phaser.GameObjects.Image;
     design: DirectionalId;
@@ -188,7 +193,11 @@ export class ExpandedTideward {
     distanceTravelled: number;
     animation: NpcAnimation;
     steering: NpcSteering;
+    lagMs: number;
+    nextPosition: CityPersonPosition;
+    routePosition: CityPersonPosition;
   }[] = [];
+  private readonly pedestrianGrid = new PedestrianGrid<{ x: number; y: number }>();
   private clock = 0;
   private lastAngle = -1;
   private lastNight = -1;
@@ -313,6 +322,7 @@ export class ExpandedTideward {
       obstacles.add(zone);
     }
     this.ground = view.keep(scene.add.graphics().setDepth(-10002));
+    this.shadows = view.keep(scene.add.graphics().setDepth(-450));
     this.roadArt = splitRoads().map((road) => ({
       road,
       graphic: view.keep(scene.add.graphics().setDepth(-10001)),
@@ -342,6 +352,7 @@ export class ExpandedTideward {
     CITY_WALK_ROUTES.slice(100).forEach((route, index) =>
       this.crowd.push({
         route,
+        center: { x: (route.from.x + route.to.x) / 2, y: (route.from.y + route.to.y) / 2 },
         i: index,
         sprite: view.keep(scene.add.image(0, 0, 'explorer-0')),
         design: RESIDENT_IDS[(index * 3 + 2) % RESIDENT_IDS.length],
@@ -353,6 +364,7 @@ export class ExpandedTideward {
     CORE_WALK_ROUTES.forEach((route, index) =>
       this.crowd.push({
         route,
+        center: { x: (route.from.x + route.to.x) / 2, y: (route.from.y + route.to.y) / 2 },
         i: index + 100,
         sprite: view.keep(scene.add.image(0, 0, 'explorer-0')),
         design: RESIDENT_IDS[(index * 2 + 3) % RESIDENT_IDS.length],
@@ -367,6 +379,7 @@ export class ExpandedTideward {
       for (let index = 0; index < VENUE_VISITOR_SLOTS; index++) {
         this.activityCrowd.push({
           venue: venue.id,
+          center: { x: venue.x + 180, y: venue.y + 125 },
           index,
           sprite: view.keep(scene.add.image(0, 0, 'explorer-0')),
           design:
@@ -395,6 +408,9 @@ export class ExpandedTideward {
         distanceTravelled: 0,
         animation: new NpcAnimation(index),
         steering: new NpcSteering(),
+        lagMs: 0,
+        nextPosition: { ...start },
+        routePosition: { ...start },
       });
     });
     this.button = document.getElementById('city-routes') as HTMLButtonElement;
@@ -994,35 +1010,70 @@ export class ExpandedTideward {
           heading: vehicle.heading,
         })),
       ];
+      this.pedestrianGrid.rebuild(this.streetPeople);
       for (const a of this.streetPeople) {
+        a.lagMs += Math.min(delta, 100);
+        if (Math.hypot(a.x - this.player.x, a.y - this.player.y) > 850 && a.lagMs < 120) continue;
+        const stepDelta = a.lagMs;
+        a.lagMs = 0;
         a.alarmed = fight && Math.hypot(a.x - this.player.x, a.y - this.player.y) < 230;
-        const nextTime = a.time + Math.min(delta, 100);
-        const next = cityPersonPosition(a.person, nextTime, false);
+        const nextTime = a.time + stepDelta;
+        const next = cityPersonPosition(a.person, nextTime, false, a.nextPosition);
         const blocked = traffic.some((vehicle) => vehicleOccupiesPoint(next, vehicle, 15));
-        const desiredX = ((next.x - a.x) / Math.max(delta, 1)) * 1000;
-        const desiredY = ((next.y - a.y) / Math.max(delta, 1)) * 1000;
+        const desiredX = ((next.x - a.x) / Math.max(stepDelta, 1)) * 1000;
+        const desiredY = ((next.y - a.y) / Math.max(stepDelta, 1)) * 1000;
         const steered = a.steering.step(
           a,
           desiredX,
           desiredY,
-          delta,
+          stepDelta,
           traffic,
-          this.streetPeople,
+          this.pedestrianGrid,
           this.ride ? null : this.player,
           this.solidBuildingFootprints,
+          this.walkingZone(a.person),
         );
         const desiredSpeed = Math.hypot(desiredX, desiredY);
+        const forwardSpeed =
+          desiredSpeed > 1 ? (steered.x * desiredX + steered.y * desiredY) / desiredSpeed : 0;
         const fraction =
-          desiredSpeed > 1 ? Math.min(1, Math.hypot(steered.x, steered.y) / desiredSpeed) : 1;
-        if (!a.alarmed && !blocked) a.time += Math.min(delta, 100) * fraction;
-        const at = cityPersonPosition(a.person, a.time, a.alarmed || blocked || fraction < 0.01);
-        const distance = Math.hypot(at.x - a.x, at.y - a.y);
+          desiredSpeed > 1 ? Math.max(0, Math.min(1, forwardSpeed / desiredSpeed)) : 1;
+        const seconds = stepDelta / 1000;
+        let movedX = a.alarmed || blocked ? a.x : a.x + steered.x * seconds;
+        let movedY = a.alarmed || blocked ? a.y : a.y + steered.y * seconds;
+        if (!this.walkerPointClear(movedX, movedY)) {
+          movedX = a.x;
+          movedY = a.y;
+        }
+        if (!a.alarmed && !blocked && (fraction > 0 || desiredSpeed <= 1))
+          a.time += stepDelta * fraction;
+        const at = cityPersonPosition(
+          a.person,
+          a.time,
+          a.alarmed || blocked || fraction < 0.01,
+          a.routePosition,
+        );
+        // The route clock remains deterministic; visible feet retain a bounded
+        // lateral offset so the steering decision is not discarded each frame.
+        const offsetX = movedX - at.x;
+        const offsetY = movedY - at.y;
+        const offsetLength = Math.hypot(offsetX, offsetY);
+        if (offsetLength > 20) {
+          const scale = 20 / offsetLength;
+          movedX = at.x + offsetX * scale;
+          movedY = at.y + offsetY * scale;
+        }
+        if (!this.walkerPointClear(movedX, movedY)) {
+          movedX = a.x;
+          movedY = a.y;
+        }
+        const distance = Math.hypot(movedX - a.x, movedY - a.y);
         if (distance > 0.1) a.distanceTravelled += distance;
-        a.x = at.x;
-        a.y = at.y;
-        if (distance > 0.1) a.facing = groundFacing({ x: at.headingX, y: at.headingY }, a.facing);
+        a.x = movedX;
+        a.y = movedY;
+        if (distance > 0.1) a.facing = groundFacing({ x: steered.x, y: steered.y }, a.facing);
         a.walking = at.walking && distance > 0.1;
-        a.animation.step(delta, distance, a.walking ? 'walk' : 'idle');
+        a.animation.step(stepDelta, distance, a.walking ? 'walk' : 'idle');
       }
       this.watHour = Math.floor(this.worldClock.minutes / 60);
       for (let i = 0; i < this.vehicles.length; i++) {
@@ -1175,6 +1226,7 @@ export class ExpandedTideward {
   }
   private drawActors(night: number, delta: number): void {
     const overview = this.view.isOverview;
+    this.shadows.clear();
     const nearby = (at: { x: number; y: number }, margin = 150) =>
       overview || this.view.groundVisible(at, margin);
     for (const { road, graphic } of this.roadArt)
@@ -1217,7 +1269,7 @@ export class ExpandedTideward {
     this.activityArt.forEach((graphic, i) => graphic.setVisible(nearby(ACTIVITY_VENUES[i], 460)));
     for (const label of this.labels) {
       const at = cityProject(label.at, this.view.angle, 70);
-      label.text.setPosition(at.x, at.y).setVisible(nearby(label.at));
+      label.text.setPosition(at.x, at.y).setVisible(!overview && nearby(label.at, 190));
     }
     const objective = this.unlocked ? nextTrailStep(this.state) : null;
     const destination =
@@ -1233,6 +1285,11 @@ export class ExpandedTideward {
       this.objectiveMarker.setPosition(at.x, at.y).setVisible(nearby(destination, 180));
     } else this.objectiveMarker.setVisible(false);
     for (const a of this.crowd) {
+      if (overview || !nearby(a.center, 220)) {
+        a.sprite.setVisible(false);
+        a.last = null;
+        continue;
+      }
       const t = (this.clock * 0.04 + a.i * 73) / 145;
       const progress = (Math.sin(t) + 1) / 2;
       const x = a.route.from.x + (a.route.to.x - a.route.from.x) * progress;
@@ -1248,6 +1305,7 @@ export class ExpandedTideward {
       a.last = { x, y };
       a.animation.step(delta, moved, moved > 0.1 ? 'walk' : 'idle');
       const at = cityProject({ x, y }, this.view.angle);
+      contactShadow(this.shadows, at.x, at.y, 0.85);
       setDirectionalArt(
         a.sprite,
         a.design,
@@ -1272,6 +1330,7 @@ export class ExpandedTideward {
       a.sprite.setVisible(visible);
       if (!visible) continue;
       const at = cityProject(a, this.view.angle);
+      contactShadow(this.shadows, at.x, at.y, 0.85);
       setDirectionalArt(
         a.sprite,
         a.design,
@@ -1285,6 +1344,11 @@ export class ExpandedTideward {
     }
     for (const a of this.activityCrowd) {
       const active = a.index < venueVisitors(a.venue, this.watHour);
+      if (!active || overview || !nearby(a.center, 500)) {
+        a.sprite.setVisible(false);
+        a.last = null;
+        continue;
+      }
       const { x, y } = activityWalkerPosition(a.venue, a.index, this.clock);
       const visible = active && !overview && nearby({ x, y });
       a.sprite.setVisible(visible);
@@ -1297,6 +1361,7 @@ export class ExpandedTideward {
       a.last = { x, y };
       a.animation.step(delta, moved, moved > 0.1 ? 'walk' : 'idle');
       const at = cityProject({ x, y }, this.view.angle);
+      contactShadow(this.shadows, at.x, at.y, 0.85);
       setDirectionalArt(
         a.sprite,
         a.design,
@@ -1330,6 +1395,24 @@ export class ExpandedTideward {
         );
       lightCharacter(sprite, night);
     });
+  }
+  private walkingZone(person: CityPerson): PedestrianZone {
+    if (person.district === 'market') return 'market';
+    if (person.district === 'homes') return 'residential';
+    if (person.district === 'motor' || person.district === 'docks') return 'narrow';
+    return 'wide';
+  }
+  private walkerPointClear(x: number, y: number): boolean {
+    for (const solid of this.solidBuildingFootprints) {
+      if (
+        x >= solid.x - 9 &&
+        x <= solid.x + solid.width + 9 &&
+        y >= solid.y - 9 &&
+        y <= solid.y + solid.height + 9
+      )
+        return false;
+    }
+    return true;
   }
   save(updatePosition = true): void {
     if (this.passive) return;

@@ -517,8 +517,15 @@ export class NeighborhoodScene extends Phaser.Scene {
     const onVisibility = () => {
       if (document.hidden) onBlur();
     };
+    const onLandscape = () => {
+      if (document.body.dataset.landscape !== 'portrait') return;
+      this.touch.reset();
+      this.player.stopMotion();
+      this.player.setVelocity(0);
+    };
     window.addEventListener('blur', onBlur);
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('game-landscape-change', onLandscape);
     const cleanup = () => {
       if (!this.freeRoamMode) this.worldClock.save();
       this.impactNotice.hidden = true;
@@ -545,6 +552,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.unsubscribeStory();
       this.store.destroy();
       this.touch.destroy();
+      this.mobileHUD.destroy();
       this.inputManager.destroy();
       if (this.scene.isActive('StartMenu')) this.scene.stop('StartMenu');
       this.life.destroy();
@@ -553,6 +561,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, fitWorld);
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('game-landscape-change', onLandscape);
       if (this.freeRoamMode) delete document.body.dataset.gameMode;
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
@@ -784,7 +793,12 @@ export class NeighborhoodScene extends Phaser.Scene {
   update(time: number, delta: number): void {
     if (!this.player || !this.ui) return;
     this.inputManager.update(this.ui.panel ? 'menu' : 'gameplay', this.touch);
-    this.mobileHUD.update(time, this.player.x, this.player.y, this.cityView.angle);
+    const waypointObjective = this.freeRoamMode ? null : currentObjective(this.store.state);
+    const waypointTarget = waypointObjective
+      ? (this.storyWorld.targets.find((target) => target.id === waypointObjective.target) ??
+        locationById(waypointObjective.target))
+      : null;
+    this.mobileHUD.update(time, this.player.x, this.player.y, this.cityView.angle, waypointTarget);
     if (this.freeRoamMode) {
       this.updateFreeRoam(time, delta);
       return;

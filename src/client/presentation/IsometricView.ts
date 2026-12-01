@@ -340,6 +340,8 @@ export class IsometricView {
           'gaitFrame' in actor.model ? actor.model.gaitFrame : undefined,
           'isRunning' in actor.model && actor.model.isRunning,
         );
+      if (actor.directionalId)
+        actor.sprite.setRotation('gaitLean' in actor.model ? actor.model.gaitLean : 0);
       else if (actor.atlas) actor.sprite.setFrame((actor.character ?? actor.resident) + '-' + pose);
       else if (actor.resident) actor.sprite.setTexture(actor.resident + '-' + pose);
       else if (actor.sprite.texture.key !== key) actor.sprite.setTexture(key);

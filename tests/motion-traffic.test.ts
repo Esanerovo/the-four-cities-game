@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MOTION, facingDistance, newMotionState, stepMotion } from '../src/shared/motionConfig.ts';
+import {
+  MOTION,
+  facingDistance,
+  newMotionState,
+  recordGroundTravel,
+  stepMotion,
+} from '../src/shared/motionConfig.ts';
 import {
   TRAFFIC,
   crossingWindow,
@@ -48,7 +54,11 @@ test('idle variation and footstep hooks advance deterministically', () => {
   for (let i = 0; i < 269; i++) stepMotion(state, 0, 1, 16, MOTION.player);
   assert.equal(state.idleVariation, 1);
   for (let i = 0; i < 5; i++) stepMotion(state, 120, 1, 100, MOTION.player);
-  assert.ok(state.steps > 0);
+  assert.equal(state.steps, 0, 'requested movement against a wall has no footstep');
+  recordGroundTravel(state, 44, MOTION.player);
+  assert.equal(state.steps, 2);
+  recordGroundTravel(state, 0, MOTION.player);
+  assert.equal(state.steps, 2);
 });
 
 test('junction priority is one sided and inside vehicle can clear', () => {

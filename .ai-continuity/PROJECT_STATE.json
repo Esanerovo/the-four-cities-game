@@ -3,60 +3,80 @@
   "project": {
     "name": "THE FOUR CITIES / Harborline",
     "version": "0.1.0",
-    "stack": [
-      "Phaser 3.90.0",
-      "TypeScript",
-      "Vite",
-      "Arcade Physics"
-    ]
+    "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "Start menu and mobile controls polish integrated; unit/static/build passed, browser smoke blocked in container without Edge/Chromium",
-  "activeTask": {
-    "id": "START-MENU-001",
-<<<<<<< HEAD
-    "status": "VERIFIED",
-    "objective": "Replace the bare welcome modal with a premium, controller-friendly title menu and add persistent control settings and a phone HUD",
-    "scope": "DOM title shell over original key art, New Game confirmation, saved-journey summary, settings persistence, shared keyboard/touch/gamepad actions, touch camera button and map/objective HUD; preserve story, saves, routes, collisions, combat and approved character art",
-    "dependencies": [
-      "NPC-VIEW-MENU-001 verified",
-      "MOBILE-LAN-001 partial",
-      "CHAR-ASSETS partial"
+  "phase": "Phase 0.5 iPhone display accepted; Phase 0.6 PWA and Phase 0.7 menu verified locally; GitHub Pages prepared but HTTPS installed-app acceptance pending",
+  "hostingPreparation": {
+    "date": "2026-12-01",
+    "provider": "GitHub Pages",
+    "status": "PREPARED_NOT_PUBLISHED",
+    "workflow": ".github/workflows/pages.yml",
+    "trigger": "manual",
+    "repositorySubpathBuildVerified": true,
+    "publicHostPublished": false,
+    "installedIphoneVerified": false
+  },
+  "phase06": {
+    "date": "2026-12-01",
+    "status": "VERIFIED_LOCALLY_HTTPS_INSTALL_PENDING",
+    "changedFiles": [
+      "vite.config.ts",
+      "package.json",
+      "package-lock.json",
+      "tests/pwa-production.smoke.mjs"
     ],
-=======
+    "result": "Root and repository-path service-worker builds, registration/cache/reload and split game/Phaser bundles passed",
+    "publicHostPublished": false
+  },
+  "phase05": {
+    "date": "2026-12-01",
+    "status": "VERIFIED_LOCALLY_DEVICE_PENDING",
+    "changedFiles": [
+      "src/mobile-layout.css",
+      "src/client/systems/mobileViewport.ts",
+      "tests/mobile-short-viewport.smoke.mjs"
+    ],
+    "result": "One touch Camera, visible-height non-title overlays, clear HUD and bounded Pause pass production WebKit, Edge, touch and desktop regressions",
+    "physicalIphoneVerified": true
+  },
+  "latestAudit": {
+    "date": "2026-11-30",
+    "document": "docs/game-audit.md",
+    "status": "COMPLETED_DOCUMENTATION_ONLY",
+    "findings": "Duplicate mobile Camera controls confirmed; latest physical Safari clipping unresolved; giant blue overlay not reproduced; movement, NPC spacing and versioned saves reconciled",
+    "implementationStarted": false,
+    "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
+  },
+  "activeTask": {
+    "id": "MOBILE-HOST-001",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Polish the controller-friendly title menu and mobile controls (interactive showcase spotlight/backdrop, settings sync & reset, focus trap/restoration, haptic touch feedback, 3-button street grid, left-handed combat layout and rotating minimap compass)",
-    "scope": "DOM title shell over original key art, showcase spotlight & backdrop mood, settings sync/reset, shared keyboard/touch/gamepad actions, touch haptics & layout grid, and rotating minimap/compass; preserve story, saves, routes, collisions, combat and approved character art",
-    "dependencies": ["NPC-VIEW-MENU-001 verified", "MOBILE-LAN-001 partial", "CHAR-ASSETS partial"],
->>>>>>> origin/codex/character-stage4-generator
+    "objective": "Repair iPhone startup and landscape presentation and prepare static hosting without changing saves or gameplay",
+    "scope": "Inline resilient loading and rotate shell, RESIZE canvas, touch viewport and modal layout, root/subpath production build, manifest, focused regressions and device acceptance",
+    "dependencies": ["MOBILE-HOST-AUDIT-001 completed", "User approved implementation"],
     "affectedFiles": [
       "index.html",
       "src/main.ts",
       "src/style.css",
-      "src/shared/startMenu.ts",
+      "src/mobile-layout.css",
+      "src/client/systems/mobileViewport.ts",
+      "src/client/systems/mobileLandscape.ts",
       "src/client/ui.ts",
-      "src/client/story/StoryPanel.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/scenes/StartMenuScene.ts",
-      "src/client/systems/InputManager.ts",
-      "src/client/systems/ControlSettings.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/systems/TouchControls.ts",
-      "src/shared/inputActions.ts",
-      "tests/input-actions.test.ts",
-      "tests/start-menu-polish.test.ts",
-      "tests/title-controller.smoke.mjs",
-      "tests/mobile.smoke.mjs",
-      "tests/mobile-layout.smoke.mjs",
-      "scripts/continuity-check.mjs",
+      "vite.config.ts",
+      "public/manifest.webmanifest",
+      "public/icon.svg",
       "package.json",
-      "public/assets/menu/title-city-sunset.png",
-      "public/assets/menu/city-showcase.png",
-      "ASSETS.md",
-      "README.md",
+      "tests/mobile-bootstrap.smoke.mjs",
+      "tests/mobile-layout.smoke.mjs",
+      "tests/mobile-webkit.smoke.mjs",
+      "tests/mobile-short-viewport.smoke.mjs",
+      "tests/menu-responsive.smoke.mjs",
+      "docs/game-audit.md",
+      "docs/deployment-guide.md",
+      ".github/workflows/pages.yml",
+      "TESTING.md",
       "PROJECT_STATUS.md",
-      "TASKS.md",
-      ".ai-continuity/HANDOFF.md",
       ".ai-continuity/CURRENT_TASK.md",
+      ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
       ".ai-continuity/PROJECT_STATE.json",
       ".ai-continuity/IMPLEMENTATION_LOG.md",
@@ -64,11 +84,12 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "The title menu offers Continue with saved summary, Free Roam, New Game confirmation, Settings, About, Exit and the existing Sound toggle",
-      "Mouse, keyboard, touch and a standard-mapping gamepad can navigate and activate the title menu, and the gamepad moves Tega and pauses",
-      "Control settings persist locally and change stick response, button opacity, vibration and handedness",
-      "Touch layouts show the map/objective HUD and Camera button without regressing the desktop tracker",
-      "New Game resets story progress only after confirmation, and existing menu, mobile, Free Roam and campaign journeys pass"
+      "Missing game JS/CSS leaves a styled rotate or loading screen with a working retry action",
+      "Touch canvas fills the usable landscape viewport and pause controls remain reachable after rotation",
+      "Existing movement, controls, story, saves, art and scene transitions keep passing locally",
+      "Root and repository-subpath builds resolve CSS, JavaScript, artwork and manifest assets",
+      "A physical iPhone loads and plays the updated mobile display; the user confirmed this on 2026-12-01",
+      "Static hosting is prepared; no publication or save migration is claimed"
     ],
     "verificationCommands": [
       "npm.cmd test",
@@ -76,56 +97,76 @@
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "npm.cmd run test:title-controller",
-      "npm.cmd run test:menu",
+      "npm.cmd run test:mobile-bootstrap",
       "npm.cmd run test:mobile-layout",
-      "npm.cmd run test:browser",
+      "npm.cmd run test:mobile-webkit",
+      "npm.cmd run test:mobile-short-viewport",
+      "node tests/startup-landscape.smoke.mjs",
       "npm.cmd run test:mobile",
-      "npm.cmd run test:free-roam",
+      "npm.cmd run test:browser",
+      "npm.cmd run test:free-roam-production",
       "npm.cmd run test:campaign",
-      "npm.cmd run continuity:check"
+      "npm.cmd run continuity:check",
+      "git diff --check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "1ba46f19c6ef880267820b11c03f5385572d5c85",
+    "id": "0f77a95e9877d1ed6f61c2856b6e814556f3e166",
     "branch": "codex/character-stage4-generator",
-    "verifiedAt": "2026-11-21",
-    "evidence": "Docs-only commit recording the verified 197ffb1 local snapshot (189 units and the NPC/menu local checks). The 2026-11-22 START-MENU-001 increment is later and uncommitted."
+    "verifiedAt": "2026-11-23",
+    "evidence": "Merged start-menu polish and compact portrait refinement passed 194 units, static/build gates, title/controller, menu, 3 layouts, 12 touch groups, 10 desktop checks, Free Roam and a full four-city ending/return/reload campaign on Windows Edge. Refinement and records remain uncommitted."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "2026-11-22 polish pass added City Showcase spotlight/backdrop variants, settings sync/reset, slider stepping, focus trap & restoration, touch haptics, rotating minimap compass, thumbstick opacity, clean 3-button street grid and left-handed combat mirroring. Passed 194/194 unit tests, typecheck, lint, format:check, build and continuity checks; Playwright browser smoke suites are BLOCKED in this container (no Edge/Chromium binary).",
+    "summary": "Earlier movement and waypoint work remains verified locally. MOBILE-HOST-001 includes resilient startup, RESIZE, measured-height phone layout, compact menu/HUD/controls and root/subpath builds. Phase 0.5 mobile display is user-confirmed on iPhone. Phase 0.6 adds a production PWA worker and splits Phaser/game bundles; 207 units, build, WebKit, Free Roam and PWA browser checks pass locally. Existing Phase 0.7 menu/audio passed its development browser check. A manual GitHub Pages workflow is prepared and a repository-subpath build passed; public HTTPS hosting and installed-iPhone acceptance remain open.",
     "integratedInGame": true,
-    "verifiedInRunningGame": false,
+    "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "index.html",
-      "src/main.ts",
-      "src/style.css",
-      "src/shared/startMenu.ts",
-      "src/client/ui.ts",
-      "src/client/story/StoryPanel.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/scenes/StartMenuScene.ts",
-      "src/client/systems/InputManager.ts",
-      "src/client/systems/ControlSettings.ts",
-      "src/client/systems/MobileHUD.ts",
+      "src/shared/locomotion.ts",
+      "src/shared/motionConfig.ts",
+      "src/client/systems/CharacterMotion.ts",
+      "src/client/systems/NpcAnimation.ts",
+      "src/client/systems/buttonPress.ts",
       "src/client/systems/TouchControls.ts",
-      "src/shared/inputActions.ts",
-      "tests/input-actions.test.ts",
-      "tests/start-menu-polish.test.ts",
-      "tests/title-controller.smoke.mjs",
+      "src/client/entities/Player.ts",
+      "src/client/entities/Npc.ts",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/scenes/InteriorScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/presentation/CityOrbitView.ts",
+      "src/client/presentation/IsometricView.ts",
+      "src/client/story/StoryWorld.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/systems/NpcSteering.ts",
+      "src/client/systems/mobileLandscape.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/main.ts",
+      "src/shared/cityPeople.ts",
+      "src/shared/citySimulation.ts",
+      "src/shared/pedestrianSpacing.ts",
+      "src/shared/waypoint.ts",
+      "src/style.css",
+      "tests/ground-gait.test.ts",
+      "tests/motion-traffic.test.ts",
+      "tests/npc-animation.test.ts",
+      "tests/browser.smoke.mjs",
+      "tests/interior-mobile.smoke.mjs",
+      "tests/citySimulation.test.ts",
+      "tests/pedestrian-spacing.test.ts",
+      "tests/waypoint.test.ts",
+      "tests/waypoint-mobile.smoke.mjs",
       "tests/mobile.smoke.mjs",
       "tests/mobile-layout.smoke.mjs",
-      "scripts/continuity-check.mjs",
-      "package.json",
-      "public/assets/menu/title-city-sunset.png",
-      "public/assets/menu/city-showcase.png",
-      "ASSETS.md",
-      "README.md",
+      "tests/startup-landscape.smoke.mjs",
+      "tests/free-roam-mobile.smoke.mjs",
+      "tests/city-density.smoke.mjs",
+      "tests/motion-traffic-performance.smoke.mjs",
+      "docs/character-movement-decisions.md",
       "PROJECT_STATUS.md",
-      "TASKS.md",
+      "TESTING.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -136,6 +177,26 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "MOBILE-HOST-AUDIT-001",
+      "status": "COMPLETED",
+      "summary": "Real iPhone screenshot/source audit and deployment guide completed; production build and two Edge phone-sized suites passed, while the iPhone fault remains unresolved."
+    },
+    {
+      "id": "TRANSPORT-HUD-AUDIT-001",
+      "status": "COMPLETED",
+      "summary": "Phase 0 source audit identifies fixed-stop passenger routing and commanded-speed HUD gap; 207 unit tests, typecheck and lint passed; no gameplay change."
+    },
+    {
+      "id": "MOVE-WAYPOINT-001",
+      "status": "VERIFIED",
+      "summary": "Phases 1-5 movement, crowd spacing, strict mobile landscape, mission and Free Roam waypoints, labels and bounded updates passed 207 units, static/build, desktop/mobile/Free Roam and full four-city campaign checks locally; physical devices remain unverified."
+    },
+    {
+      "id": "START-MENU-001",
+      "status": "VERIFIED",
+      "summary": "Title shell and 2026-11-22 polish passed local static/build, desktop, touch, Free Roam and full campaign checks on Windows Edge; physical devices and real gamepad hardware remain unverified."
+    },
     {
       "id": "NPC-VIEW-MENU-001",
       "status": "VERIFIED",
@@ -177,21 +238,11 @@
       "summary": "One new approved commuter atlas used by a single anonymous hospital visitor; 24 frames, 70 asset hashes, 170 unit tests and desktop/phone-sized gameplay plus production viewer checks passed; uncommitted."
     }
   ],
-<<<<<<< HEAD
-  "inProgressTasks": [
-    "MOBILE-LAN-001",
-    "CHAR-ASSETS"
-  ],
-  "pendingTasks": [
-    "CHAR-AI-WORKFLOW",
-    "VERSION-1-POLISH"
-  ],
-=======
-  "inProgressTasks": ["START-MENU-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
-  "pendingTasks": ["CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
->>>>>>> origin/codex/character-stage4-generator
+  "inProgressTasks": ["MOBILE-HOST-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
+  "pendingTasks": ["TRANSPORT-HUD-001", "CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
   "blockers": [
-    "Playwright browser smoke checks for the 2026-11-22 START-MENU-001 polish increment are blocked in this Linux container because neither msedge nor Chromium is installed",
+    "User reports the 2026-11-30 iPhone preview is not fixed; exact current screen or Safari request error is still needed",
+    "No public static hosting account or site has been selected, so no permanent HTTPS link exists",
     "Physical phone title, touch camera/HUD, haptics, settings, orientation and save-refresh acceptance has not been reported",
     "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
   ],
@@ -225,6 +276,42 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run test:browser; npm.cmd run test:mobile; npm.cmd run test:mobile-layout; npm.cmd run test:npc; npm.cmd run test:free-roam; node tests/startup-landscape.smoke.mjs; node tests/waypoint-mobile.smoke.mjs; node tests/city-density.smoke.mjs; node tests/motion-traffic-performance.smoke.mjs; npm.cmd run test:campaign",
+      "result": "PASSED",
+      "observedAt": "2026-11-24T13:48:40Z",
+      "scope": "MOVE-WAYPOINT-001 final local source: 207 units, static/build, ten desktop checks, twelve touch groups, three layouts, NPC, Free Roam, landscape/fullscreen request, mission/driving waypoints, crowd/traffic and full four-city ending/Warri return/reload. Physical devices and sustained FPS not run."
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run test:browser; npm.cmd run test:npc; npm.cmd run test:mobile; npm.cmd run test:free-roam; node tests/gym.smoke.mjs; node tests/gym.mobile.smoke.mjs; node tests/interior-mobile.smoke.mjs; node tests/public-venue-interiors.smoke.mjs; npm.cmd run test:campaign",
+      "result": "PASSED",
+      "observedAt": "2026-11-23T20:44:28Z",
+      "scope": "MOVE-WAYPOINT-001 Phase 1 local checks: 198 units, final static/build, 10 desktop, NPC, 12 phone-sized touch, Free Roam, gym, six public venues, compact phone interior and full four-city campaign twice, including the final rerun after ride reset. Physical devices unverified."
+    },
+    {
+      "command": "npm.cmd run format:check; git diff --check; npm.cmd run continuity:check",
+      "result": "PASSED",
+      "observedAt": "2026-11-23T14:16:07Z",
+      "scope": "GAME-AUDIT-001 documentation gates passed after formatting the new audit and continuity tables. Initial format check had failed on those three files; no gameplay or browser test was rerun."
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint",
+      "result": "PASSED",
+      "observedAt": "2026-11-23T14:13:13Z",
+      "scope": "GAME-AUDIT-001 baseline only: 194/194 unit tests, TypeScript and ESLint passed on existing source. No new movement, crowd, landscape or waypoint behavior was implemented or browser-tested."
+    },
+    {
+      "command": "Wi-Fi 2 IP; netstat 0.0.0.0:5173; HTTP GET http://192.168.3.125:5173/; GAME_URL=http://192.168.3.125:5173/ npm.cmd run test:mobile-layout",
+      "result": "PASSED",
+      "observedAt": "2026-11-23T13:49:26.548Z",
+      "scope": "Restarted stopped local Vite server as hidden background Node PID 21440. Computer received HTTP 200 and portrait, compact portrait and landscape browser layout checks passed through the actual Wi-Fi URL. Physical phone open and touch play pending user confirmation."
+    },
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:handoff-test; npm.cmd run test:title-controller; npm.cmd run test:menu; npm.cmd run test:mobile-layout; npm.cmd run test:mobile; npm.cmd run test:browser; npm.cmd run test:free-roam; npm.cmd run test:campaign",
+      "result": "PASSED",
+      "observedAt": "2026-11-23T09:12:41Z",
+      "scope": "Merged polish and compact refinement: 194/194 units, static/build, synthetic controller and compact touch title, 3 menu and 3 mobile layout groups, 12 touch groups, 10 desktop checks, Free Roam, four-city ending/Warri return/reload. Real phone and hardware gamepad not run."
+    },
     {
       "command": "npm run build && npm run lint && npm run format:check && npm test && npm run continuity:handoff-test",
       "result": "PASSED",
@@ -558,12 +645,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "7329acb2e71a0e44d38f4d67151d705a18de5bed",
-    "workingTree": "CLEAN"
+    "head": "0f77a95e9877d1ed6f61c2856b6e814556f3e166",
+    "workingTree": "UNCOMMITTED_CHANGES"
   },
-<<<<<<< HEAD
-  "lastUpdated": "2026-11-22T06:46:01.424Z"
-=======
-  "lastUpdated": "2026-11-22T08:25:00Z"
->>>>>>> origin/codex/character-stage4-generator
+  "lastUpdated": "2026-11-30T00:00:00Z"
 }

@@ -13,6 +13,11 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.env.GAME_URL ?? 'http://127.0.0.1:4174');
+    if (phone) {
+      await page.locator('#rotate-device').waitFor({ state: 'visible' });
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.locator('#rotate-device').waitFor({ state: 'hidden' });
+    }
     await page.getByRole('button', { name: /Enter the neighborhood/ }).click();
     await page.waitForTimeout(850);
     await page.screenshot({

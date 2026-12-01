@@ -1,5 +1,31 @@
 # Testing
 
+## Visible-area phone layout — 2026-11-30
+
+After building and starting the production preview, run `npm.cmd run test:mobile-short-viewport` and `npm.cmd run test:mobile-webkit`. The short test covers five WebKit landscape sizes: primary title buttons, scroll access to Controls and Abuja, Settings bounds, thumbstick/action positions, Pause buttons and touch Continue. It checks that the measured height matches `visualViewport`. Run `npm.cmd run test:mobile-layout` for portrait/compact/landscape canvas geometry. The development server is needed for `npm.cmd run test:menu` and `npm.cmd run test:mobile`; the former samples development-only NPC animation diagnostics. Browser tests do not replace an iPhone check.
+
+## iPhone startup and landscape regression — 2026-11-30
+
+`npm.cmd run test:mobile-webkit` runs a Safari-engine check through the built preview on port 4173. It begins in portrait, rotates to 844×390, verifies the canvas and stylesheet, opens Pause, checks the modal stays inside the viewport, and resumes without page errors. Install the matching browser once with `npx.cmd playwright install webkit` if Playwright reports a missing executable. Set `GAME_URL` to test the LAN preview address. This is a browser simulation; physical iPhone acceptance remains separate.
+
+`npm.cmd run test:mobile-short-viewport` checks the visible Start menu buttons, on-foot touch controls and scrollable Pause panel at 844×320, 844×270 and 667×250 in WebKit. These short sizes model the content area left by mobile browser chrome; physical Safari still needs confirmation. The test requires a built preview on port 4173 and the WebKit browser binary.
+
+The short-viewport test also checks that Pause's Continue, Free Roam and Sound buttons fit and taps Continue. Set `PAUSE_SCREENSHOT=1` to save the three Pause captures in `artifacts/` for visual inspection; PowerShell uses `$env:PAUSE_SCREENSHOT = '1'` before the command.
+
+## Mobile startup, scaling and static hosting — 2026-11-30
+
+Run `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run format:check` and `npm.cmd run build`. With a development or production-preview server running, set `GAME_URL` to its current URL and run `npm.cmd run test:mobile-bootstrap`, `npm.cmd run test:mobile-layout`, `node tests/startup-landscape.smoke.mjs`, `npm.cmd run test:mobile` and `npm.cmd run test:browser`. The bootstrap check deliberately blocks both game JavaScript and CSS, then verifies a styled rotate/loading screen and Retry. The layout check requires a full-height canvas and a reachable Pause action in portrait, compact and landscape phone emulation. Run `npm.cmd run test:free-roam-production` against the root production preview and `npm.cmd run test:campaign` after a scale or scene change. Set `GAME_BASE_PATH='/REPOSITORY_NAME/'` before a separate subpath build and inspect the emitted `dist/index.html` and CSS asset URLs; rebuild at root for Netlify Drop.
+
+Windows Edge emulation does not verify iPhone Safari. The user reported that the 2026-11-30 local preview still fails on the physical iPhone; capture its current screen and, if possible, Safari request errors before closing this task. A local preview is not a permanent hosted site.
+
+## Movement, crowd spacing and waypoints — 2026-11-24
+
+The approved movement upgrade adds `tests/ground-gait.test.ts`, `tests/pedestrian-spacing.test.ts`, `tests/waypoint.test.ts` and a busy-venue visitor separation case in `tests/citySimulation.test.ts`. Run `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run format:check` and `npm.cmd run build`. Against a running Vite server, set `GAME_URL` to its current local URL and run `npm.cmd run test:browser`, `npm.cmd run test:mobile-layout`, `npm.cmd run test:mobile`, `npm.cmd run test:npc`, `npm.cmd run test:free-roam`, `node tests/startup-landscape.smoke.mjs`, `node tests/waypoint-mobile.smoke.mjs`, `node tests/city-density.smoke.mjs`, `node tests/motion-traffic-performance.smoke.mjs` and `npm.cmd run test:campaign`. The mobile scripts now rotate a portrait phone into landscape before starting play and check the rotation screen when upright. `startup-landscape.smoke.mjs` checks the fullscreen and orientation-lock request through browser stubs; a physical browser may reject either request.
+
+The unit tests prove distance-driven gait, a two-walker passing case, authored road-safe routes, venue slot separation, waypoint math and road snapping. Browser emulation checks the integrated HUD and controls; it cannot establish sustained physical Android/iPhone FPS, native orientation support or touch feel. Keep the Vite process and computer running while using a same-Wi-Fi phone link.
+
+2026-11-23 combined-source result: 194/194 units, typecheck, lint, format, production build, continuity handoff, title/controller, three menu sizes, three mobile layouts, 12 touch groups, 10 desktop checks, Free Roam and the full four-city ending/return/reload campaign passed in Windows Edge. The imported Linux workspace's missing-browser limitation is historical. Physical Android/iPhone gameplay and real standard-gamepad hardware remain untested.
+
 ## Title menu, controller and phone HUD — 2026-11-22
 
 Run the development server on port 5173 (or set `GAME_URL`), then `npm.cmd run test:title-controller`. It injects a synthetic standard-mapping gamepad and checks D-pad focus, A/B confirm and back, Settings persistence, stick movement, Start pause/resume and the New Game confirmation/Keep path. This does not test real hardware or Bluetooth latency. Wait for `#overlay[data-start-menu-ready="true"]` before interacting with the title; the overlay is hidden until the welcome panel is shown.

@@ -1,6 +1,11 @@
 import type { Point, Rectangle } from '../../shared/interaction';
 import { vehicleOccupiesPoint, type FootprintVehicle } from '../../shared/vehicleFootprint.ts';
 import { TRAFFIC, vehicleApproaches } from '../../shared/trafficConfig.ts';
+import {
+  PEDESTRIAN_SPACE,
+  PedestrianGrid,
+  type PedestrianZone,
+} from '../../shared/pedestrianSpacing.ts';
 import { CharacterMotion } from './CharacterMotion.ts';
 
 /** Sidewalk look-ahead and short checking pauses; uses one reusable output per NPC. */
@@ -8,6 +13,7 @@ export class NpcSteering {
   readonly motion = new CharacterMotion('npc');
   private readonly output = { x: 0, y: 0 };
   private readonly ahead = { x: 0, y: 0 };
+  private readonly neighbors: Point[] = [];
   private checkingMs = 0;
 
   step(
@@ -16,9 +22,10 @@ export class NpcSteering {
     desiredY: number,
     deltaMs: number,
     vehicles: readonly FootprintVehicle[],
-    peers: readonly Point[],
+    peers: readonly Point[] | PedestrianGrid<Point>,
     player: Point | null,
     solids: readonly Rectangle[],
+    zone: PedestrianZone = 'wide',
   ): Readonly<Point> {
     const magnitude = Math.hypot(desiredX, desiredY);
     if (magnitude < 1) {
@@ -47,30 +54,47 @@ export class NpcSteering {
         TRAFFIC.pedestrianPlayerDistance
     )
       blocked = true;
-    let peerClose = false;
-    for (const peer of peers) {
+    const space = PEDESTRIAN_SPACE[zone];
+    const neighbors =
+      peers instanceof PedestrianGrid ? peers.queryInto(at, space * 2.4, this.neighbors) : peers;
+    let closest = Number.POSITIVE_INFINITY;
+    let nearest: Point | null = null;
+    for (const peer of neighbors) {
       if (peer === at) continue;
-      if (
-        Math.hypot(peer.x - this.ahead.x, peer.y - this.ahead.y) < TRAFFIC.pedestrianGroupDistance
-      ) {
-        peerClose = true;
-        break;
+      const separation = Math.hypot(peer.x - at.x, peer.y - at.y);
+      if (separation < closest) {
+        closest = separation;
+        nearest = peer;
       }
     }
     if (blocked) this.checkingMs = TRAFFIC.pedestrianCheckingMs;
     else this.checkingMs = Math.max(0, this.checkingMs - deltaMs);
-    let speed = Math.min(magnitude, 48);
+    let speed = Math.min(magnitude, zone === 'market' ? 39 : 64);
     if (blocked || this.checkingMs > 0) speed = 0;
-    else if (peerClose) speed *= 0.65;
+    else if (nearest && closest < space * 1.5) speed *= closest < space ? 0.55 : 0.82;
     let vx = dx * speed;
     let vy = dy * speed;
-    if (peerClose && speed > 0) {
-      // A shallow, stable sidestep is only used when its ground footprint is clear.
-      const side = at.x + -dy * 8;
-      const front = at.y + dx * 8;
-      if (!this.insideSolid(side, front, solids)) {
-        vx += -dy * 6;
-        vy += dx * 6;
+    if (nearest && closest < space * 1.5 && speed > 0) {
+      // Everyone passes on their own right. Opposing walkers therefore choose
+      // opposite world-space sides instead of meeting in the same gap.
+      const sideX = -dy;
+      const sideY = dx;
+      const ahead = (nearest.x - at.x) * dx + (nearest.y - at.y) * dy > -space * 0.3;
+      const passing = ahead ? 44 : 10;
+      const clearance = Math.max(0, 1 - closest / (space * 1.8));
+      const probeX = at.x + dx * 9 + sideX * 12;
+      const probeY = at.y + dy * 9 + sideY * 12;
+      if (!this.insideSolid(probeX, probeY, solids)) {
+        vx += sideX * passing * clearance;
+        vy += sideY * passing * clearance;
+      } else if (closest < space * 0.8) {
+        // The near side is a wall: try the other clear side before stopping.
+        const otherX = at.x + dx * 9 - sideX * 12;
+        const otherY = at.y + dy * 9 - sideY * 12;
+        if (!this.insideSolid(otherX, otherY, solids)) {
+          vx -= sideX * passing * clearance;
+          vy -= sideY * passing * clearance;
+        }
       }
     }
     const moved = this.motion.step(vx, vy, deltaMs);

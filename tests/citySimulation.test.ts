@@ -46,3 +46,15 @@ test('venue visitors follow Nigeria-time patterns while pedestrian loops avoid i
       }
   }
 });
+
+test('all thirteen busy-venue visitors keep separate ground footprints around the loop', () => {
+  for (let time = 0; time < 16000; time += 160) {
+    for (let first = 0; first < 13; first++) {
+      const a = activityWalkerPosition('club', first, time);
+      for (let second = first + 1; second < 13; second++) {
+        const b = activityWalkerPosition('club', second, time);
+        assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 18);
+      }
+    }
+  }
+});

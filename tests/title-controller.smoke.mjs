@@ -136,10 +136,36 @@ try {
   await press(0);
   assert.equal(await page.locator('#overlay').isVisible(), false);
   assert.deepEqual(errors, []);
-  console.log(
-    'PASS title keyboard/gamepad navigation, settings, saved preferences, controller movement and pause',
-  );
+  console.log('PASS title keyboard/gamepad navigation, settings, controller movement and pause');
   await context.close();
+
+  const phone = await browser.newContext({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
+  const mobilePage = await phone.newPage();
+  await mobilePage.goto(url);
+  await mobilePage.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
+  await mobilePage.locator('#title-settings').tap();
+  const panel = await mobilePage.locator('#title-subpanel').boundingBox();
+  assert.ok(panel && panel.x >= 0 && panel.y >= 0 && panel.x + panel.width <= 321);
+  await mobilePage.locator('#setting-left-handed').check();
+  await mobilePage.locator('#title-subpanel-back').tap();
+  await mobilePage.locator('#title-new-game').tap();
+  await mobilePage.getByRole('button', { name: 'Keep this game' }).tap();
+  assert.equal(
+    await mobilePage
+      .locator('#overlay')
+      .evaluate((node) => node.classList.contains('is-start-menu')),
+    true,
+  );
+  await mobilePage.locator('[data-shortcut="controls"]').tap();
+  assert.equal(await mobilePage.locator('#title-subpanel').isVisible(), true);
+  await mobilePage.locator('#title-subpanel-back').tap();
+  console.log('PASS compact phone title touch, settings, new-game confirmation and menu shortcuts');
+  await phone.close();
 } finally {
   await browser.close();
 }

@@ -1,32 +1,32 @@
 import { isometricVelocity } from '../../shared/isometric';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
 import { arenaMovement } from '../../shared/combatCamera';
-import { locomotionFrame } from '../../shared/locomotion';
+import { GroundGait } from '../../shared/locomotion';
 import Phaser from 'phaser';
 import { CharacterMotion } from '../systems/CharacterMotion';
 import { createPlayerArt } from './playerArt';
-import {
-  analogVelocity,
-  movementVelocity,
-  WALK_SPEED,
-  RUN_SPEED,
-  type DirectionInput,
-} from '../../shared/movement';
+import { analogVelocity, movementVelocity, type DirectionInput } from '../../shared/movement';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   facing: Facing = 1;
   viewAngle = 0;
   private moving = false;
   private running = false;
-  private animationTime = 0;
   private pose = 0;
+  private readonly gait = new GroundGait();
   readonly motion = new CharacterMotion('player');
   private lastGroundPosition: { x: number; y: number };
   get isRunning(): boolean {
-    return this.running;
+    return this.gait.running;
   }
   get gaitFrame(): number {
-    return locomotionFrame(this.animationTime, this.running);
+    return this.gait.frame;
+  }
+  get gaitLean(): number {
+    return this.reducedMotion ? 0 : this.gait.lean(this.visualFacing);
+  }
+  leanForFacing(facing: Facing): number {
+    return this.reducedMotion ? 0 : this.gait.lean(facing);
   }
   get visualFacing(): Facing {
     if (this.reducedMotion || this.motion.state.phase !== 'idle') return this.facing;
@@ -68,19 +68,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.lastGroundPosition.x = this.x;
     this.lastGroundPosition.y = this.y;
     if (paused) return;
-    const body = this.body;
-    const actuallyMoving = this.moving && body && distance > 0.15;
-    let pose = 0;
-    if (actuallyMoving && !this.reducedMotion) {
-      this.animationTime += Math.min(
-        delta,
-        (distance / (this.running ? RUN_SPEED : WALK_SPEED)) * 1000,
-      );
-      pose = 1 + (Math.floor(this.animationTime / (this.running ? 80 : 120)) % 4);
-    } else {
-      this.animationTime = 0;
-      if (this.motion.state.phase === 'stop' && !this.reducedMotion) pose = 1;
-    }
+    this.gait.advance(
+      this.moving && this.body ? distance : 0,
+      delta,
+      this.running,
+      this.reducedMotion,
+    );
+    if (this.moving) this.motion.recordTravel(distance);
+    const pose = this.gait.pose;
     if (pose !== this.pose) {
       this.pose = pose;
       this.setTexture('explorer-' + pose);
@@ -89,8 +84,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   stopMotion(): void {
     this.motion.reset();
+    this.gait.reset();
     this.moving = false;
     this.setVelocity(0);
+    if (this.pose !== 0) {
+      this.pose = 0;
+      this.setTexture('explorer-0');
+    }
   }
 
   private applyMovement(velocity: { x: number; y: number }, deltaMs: number): void {

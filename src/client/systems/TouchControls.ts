@@ -1,4 +1,4 @@
-import { bindButtonPress } from './buttonPress';
+import { bindButtonPress, bindButtonRelease } from './buttonPress';
 import { controlSettings, vibrateTouch } from './ControlSettings';
 
 function required<T extends HTMLElement>(id: string): T {
@@ -85,7 +85,7 @@ export class TouchControls {
         vibrateTouch(ms);
         callback();
       };
-    bindButtonPress(this.interact, withHaptic(onInteract, 12), this.listeners.signal);
+    bindButtonRelease(this.interact, withHaptic(onInteract, 12), this.listeners.signal);
     bindButtonPress(this.attack, withHaptic(onAttack, 14), this.listeners.signal);
     bindButtonPress(this.guard, withHaptic(onGuard, 10), this.listeners.signal);
     bindButtonPress(this.dodge, withHaptic(onDodge, 12), this.listeners.signal);

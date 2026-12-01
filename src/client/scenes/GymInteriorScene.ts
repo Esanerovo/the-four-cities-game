@@ -5,7 +5,7 @@ import { arenaMovement } from '../../shared/combatCamera';
 import { analogVelocity, movementVelocity, type DirectionInput } from '../../shared/movement';
 import { isometricVelocity } from '../../shared/isometric';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
-import { locomotionFrame } from '../../shared/locomotion';
+import { GroundGait } from '../../shared/locomotion';
 import {
   preloadGymOutfitArt,
   setCombatArt,
@@ -17,6 +17,7 @@ import { drawGymEquipment, drawGymFloor, drawGymRope } from '../presentation/gym
 import { bindButtonPress } from '../systems/buttonPress';
 import { GymAudio } from '../systems/GymAudio';
 import { NpcAnimation } from '../systems/NpcAnimation';
+import { CharacterMotion } from '../systems/CharacterMotion';
 import type { TouchControls } from '../systems/TouchControls';
 import type { LifeLocation } from '../systems/LifeSystem';
 import {
@@ -103,6 +104,9 @@ export class GymInteriorScene extends Phaser.Scene {
   private step = 0;
   private facing: Facing = 4;
   private walkTime = 0;
+  private readonly gait = new GroundGait();
+  private readonly motion = new CharacterMotion('player');
+  private readonly lastGroundPosition = { x: 0, y: 0 };
   private lastNight = -1;
   private lastPaused = true;
   private leaving = false;
@@ -116,6 +120,7 @@ export class GymInteriorScene extends Phaser.Scene {
   private coachLabels: Phaser.GameObjects.Text[] = [];
   private residents: GymResident[] = [];
   private residentMotion: NpcAnimation[] = [];
+  private residentLastPosition: { x: number; y: number }[] = [];
   private residentArt: Phaser.GameObjects.Image[] = [];
   private residentEffects: Phaser.GameObjects.Graphics[] = [];
   private residentClock = 0;
@@ -151,6 +156,8 @@ export class GymInteriorScene extends Phaser.Scene {
   init(options: GymSceneOptions): void {
     this.options = options;
     this.angle = this.step = this.walkTime = 0;
+    this.gait.reset();
+    this.motion.reset();
     this.facing = 4;
     this.lastNight = -1;
     this.lastPaused = true;
@@ -169,6 +176,10 @@ export class GymInteriorScene extends Phaser.Scene {
       options.worldMinutes(),
     );
     this.residentMotion = this.residents.map((_, index) => new NpcAnimation(index));
+    this.residentLastPosition = this.residents.map((resident) => ({
+      x: resident.x,
+      y: resident.y,
+    }));
   }
 
   preload(): void {
@@ -207,6 +218,8 @@ export class GymInteriorScene extends Phaser.Scene {
       .setCircle(10, 8, 8)
       .setCollideWorldBounds(true)
       .setVisible(false);
+    this.lastGroundPosition.x = this.avatar.x;
+    this.lastGroundPosition.y = this.avatar.y;
     this.physics.add.collider(this.avatar, solids);
     this.art = this.add.image(0, 0, 'explorer-0');
     this.coachArt = [this.add.image(0, 0, 'explorer-0'), this.add.image(0, 0, 'explorer-0')];
@@ -798,6 +811,7 @@ export class GymInteriorScene extends Phaser.Scene {
       }
     }
     if (!paused && this.session) {
+      this.motion.reset();
       const touch = this.options.touch;
       const dx = touch.active
         ? touch.x
@@ -849,12 +863,25 @@ export class GymInteriorScene extends Phaser.Scene {
         ? analogVelocity(touch.x, touch.y, touch.running)
         : movementVelocity(input, this.keys.shift.isDown || touch.running);
       const move = arenaMovement(isometricVelocity(v), this.angle);
-      this.avatar.setVelocity(move.x, move.y);
-      this.facing = groundFacing(move, this.facing);
-      if (Math.hypot(move.x, move.y) > 1) this.walkTime += dt;
-    } else this.avatar.setVelocity(0);
+      const velocity = this.motion.step(move.x, move.y, dt);
+      this.avatar.setVelocity(velocity.x, velocity.y);
+      this.facing = this.motion.state.facing;
+    } else {
+      this.avatar.setVelocity(0);
+      this.motion.reset();
+    }
     this.shadows.clear();
-    const moving = (this.avatar.body as Phaser.Physics.Arcade.Body).velocity.length() > 1;
+    const distance = Math.hypot(
+      this.avatar.x - this.lastGroundPosition.x,
+      this.avatar.y - this.lastGroundPosition.y,
+    );
+    this.lastGroundPosition.x = this.avatar.x;
+    this.lastGroundPosition.y = this.avatar.y;
+    if (paused || this.session) this.gait.reset();
+    else {
+      this.gait.advance(distance, dt, this.lifeMovement === 'run');
+      this.motion.recordTravel(distance);
+    }
     const at = cityProject(this.avatar, this.angle);
     if (this.session) {
       const fighter = this.session.player;
@@ -876,11 +903,14 @@ export class GymInteriorScene extends Phaser.Scene {
         this.art,
         'tega',
         orbitFacing(this.facing, this.angle),
-        moving ? (Math.floor(this.walkTime / 180) % 2 ? 1 : 2) : 0,
-        locomotionFrame(this.walkTime, this.lifeMovement === 'run'),
-        this.lifeMovement === 'run',
+        this.gait.pose,
+        this.gait.frame,
+        this.gait.running,
       );
-    this.art.setPosition(at.x, at.y).setDepth(at.y);
+    this.art
+      .setPosition(at.x, at.y)
+      .setDepth(at.y)
+      .setRotation(this.session ? 0 : this.gait.lean(orbitFacing(this.facing, this.angle)));
     this.coachArt.forEach((sprite, index) => {
       const inFight =
         this.session &&
@@ -923,6 +953,10 @@ export class GymInteriorScene extends Phaser.Scene {
       const sprite = this.residentArt[index],
         effect = this.residentEffects[index],
         motion = this.residentMotion[index];
+      const previous = this.residentLastPosition[index];
+      const travel = Math.hypot(person.x - previous.x, person.y - previous.y);
+      previous.x = person.x;
+      previous.y = person.y;
       const point = cityProject(person, this.angle);
       const view = this.cameras.main.worldView;
       const visible =
@@ -938,7 +972,7 @@ export class GymInteriorScene extends Phaser.Scene {
         return;
       }
       const moving = person.phase === 'move';
-      if (!paused) motion.step(dt, moving ? 2 : 0, moving ? 'walk' : 'idle');
+      if (!paused) motion.step(dt, travel, moving ? 'walk' : 'idle');
       const pose = moving
         ? motion.pose
         : person.phase === 'train' && person.activity !== 'watch' && person.activity !== 'rest'

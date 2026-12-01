@@ -113,7 +113,17 @@ export function stepMotion(
       state.idleVariation = (state.idleVariation + 1) % 3;
     }
   }
-  state.stepDistance += state.speed * dt;
+  return state;
+}
+
+/** Count audible contacts only after Arcade or route movement has actually resolved. */
+export function recordGroundTravel(
+  state: MotionState,
+  distance: number,
+  tuning: MotionTuning,
+): MotionState {
+  if (!Number.isFinite(distance) || distance <= 0 || distance > 48) return state;
+  state.stepDistance += distance;
   if (state.stepDistance >= tuning.footstepDistance) {
     state.steps += Math.floor(state.stepDistance / tuning.footstepDistance);
     state.stepDistance %= tuning.footstepDistance;

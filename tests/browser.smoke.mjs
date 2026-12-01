@@ -152,7 +152,14 @@ try {
     await travel('d', 'X', 980, 1);
     await groundDown(page, 'Shift');
     await travel('w', 'Y', 827, -1);
-    await hold('w', 400);
+    await groundDown(page, 'w');
+    const blockedFrames = new Set();
+    for (let sample = 0; sample < 3; sample++) {
+      await page.waitForTimeout(130);
+      blockedFrames.add(await page.locator('canvas').getAttribute('data-player-frame'));
+    }
+    await groundUp(page, 'w');
+    assert.deepEqual([...blockedFrames], ['explorer-0'], 'Feet stay idle against a solid wall');
     await groundUp(page, 'Shift');
     after = await position();
     assert.ok(after.y >= 825 && after.y < 835, `Building collision y=${after.y}`);

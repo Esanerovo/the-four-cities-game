@@ -8,15 +8,24 @@
   font-synthesis: none;
   color-scheme: dark;
 }
+html {
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  min-width: 320px;
+  width: 100dvw;
+  min-width: 0;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  touch-action: auto;
+  user-select: none;
+  -webkit-user-select: none;
 }
 button,
 a {
@@ -34,6 +43,45 @@ a:focus-visible,
 }
 [hidden] {
   display: none !important;
+}
+#rotate-device {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 30%, #33515b, #0c1820 72%);
+  color: #f8eac9;
+  text-align: center;
+}
+body[data-landscape='portrait'][data-mobile-landscape='true'] #game canvas {
+  visibility: hidden;
+}
+.rotate-device-card {
+  max-width: 340px;
+  padding: 28px;
+  border: 1px solid #d8bb7899;
+  border-radius: 16px;
+  background: #10252ae8;
+  box-shadow: 0 20px 70px #0008;
+}
+.rotate-device-card span {
+  display: block;
+  margin-bottom: 14px;
+  color: #f3ce78;
+  font-size: 64px;
+  line-height: 1;
+}
+.rotate-device-card strong {
+  display: block;
+  font-size: 22px;
+}
+.rotate-device-card p {
+  margin: 12px 0 0;
+  color: #c7d9d4;
+  line-height: 1.5;
 }
 .masthead {
   height: 76px;
@@ -2536,6 +2584,17 @@ body.left-handed .touch-controls {
 .mobile-hud-top {
   display: none;
 }
+body[data-game-mode='free-roam']:not([data-interior]):not([data-combat='true']) .mobile-hud-top {
+  position: absolute;
+  z-index: 3;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(95px, calc(85px + env(safe-area-inset-right)));
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
 body[data-touch='true'] .mobile-hud-top {
   position: absolute;
   z-index: 3;
@@ -2565,6 +2624,27 @@ body[data-combat='true'] .mobile-hud-top {
   border-radius: 50%;
   background: #24404d;
   box-shadow: 0 3px 12px #0019;
+}
+body[data-game-mode='free-roam'] .mobile-mini-map {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+#mobile-waypoint-arrow {
+  position: absolute;
+  z-index: 5;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #493719;
+  border-radius: 50%;
+  background: #f5cd65;
+  color: #233436;
+  box-shadow: 0 2px 9px #0009;
+  font-size: 19px;
+  translate: -50% -50%;
+  pointer-events: none;
 }
 .mobile-mini-map svg {
   width: 100%;
@@ -2743,6 +2823,69 @@ body[data-combat='true'] .mobile-hud-top {
     font-size: 16px;
   }
 }
+@media (max-height: 360px) and (orientation: landscape) and (pointer: coarse) {
+  #overlay.is-start-menu {
+    grid-template-rows: 26px minmax(0, 1fr) 40px;
+    gap: 4px;
+    padding: 6px;
+  }
+  #overlay.is-start-menu .title-brand {
+    height: 26px;
+    align-items: center;
+  }
+  #overlay.is-start-menu .title-brand span,
+  #overlay.is-start-menu .title-brand small {
+    display: none;
+  }
+  #overlay.is-start-menu .title-brand strong {
+    font-size: 19px;
+    line-height: 1;
+  }
+  #overlay.is-start-menu .modal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(44px, 1fr));
+    gap: 3px;
+    padding: 4px;
+  }
+  #overlay.is-start-menu .modal #continue-button {
+    grid-column: 1 / -1;
+  }
+  #overlay.is-start-menu .modal #menu-audio-toggle {
+    min-height: 44px;
+    margin: 0;
+  }
+  #overlay.is-start-menu .title-shortcuts {
+    height: 40px;
+    padding: 0;
+  }
+  #overlay.is-start-menu .title-shortcuts button {
+    min-height: 40px;
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions {
+    grid-template-columns: 56px 56px 88px;
+    gap: 6px;
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions button {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-run {
+    grid-area: 1 / 1;
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-camera {
+    grid-area: 1 / 2;
+  }
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-interact {
+    grid-area: 1 / 3;
+    width: 88px;
+    height: 56px;
+    min-width: 88px;
+    min-height: 56px;
+    border-radius: 28px;
+  }
+}
 @media (max-width: 600px) and (orientation: portrait) {
   #overlay.is-start-menu {
     display: flex;
@@ -2763,14 +2906,17 @@ body[data-combat='true'] .mobile-hud-top {
     min-height: 44px;
   }
   #overlay.is-start-menu .title-showcase {
-    flex: none;
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-self: stretch;
     padding: 8px;
   }
   .title-showcase h2 {
-    width: 100%;
+    grid-column: 1 / 5;
+  }
+  .title-showcase button {
+    min-width: 0;
+    font-size: 9px;
   }
   .city-thumb {
     width: 48px;
@@ -2806,5 +2952,102 @@ body[data-combat='true'] .mobile-hud-top {
   #overlay.is-start-menu .modal button,
   .city-thumb {
     transition: none;
+  }
+}
+
+/* On touch screens the street fills the usable viewport; controls float over it. */
+@media (pointer: coarse) {
+  html,
+  body {
+    width: 100%;
+    height: 100dvh;
+  }
+  body {
+    min-width: 0;
+  }
+  .masthead {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  main,
+  .viewport {
+    height: 100%;
+  }
+  body[data-game-mode='free-roam']:not([data-interior]):not([data-combat='true']) .mobile-hud-top,
+  body[data-touch='true'] .mobile-hud-top {
+    top: calc(56px + env(safe-area-inset-top) + 8px);
+  }
+  .city-camera-controls {
+    top: calc(56px + env(safe-area-inset-top) + 8px);
+  }
+  body[data-touch='true'] .interaction-prompt {
+    top: calc(56px + env(safe-area-inset-top) + 70px);
+    right: max(10px, env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    max-width: min(360px, 48%);
+    transform: none;
+  }
+  #overlay:not(.is-start-menu),
+  #fight-style-menu {
+    display: flex;
+    align-items: safe center;
+    justify-content: safe center;
+    overflow-y: auto;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  #overlay:not(.is-start-menu) .modal,
+  #fight-style-menu .modal {
+    flex: 0 1 430px;
+    width: min(430px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Keep Pause's return action visible below Safari's landscape browser chrome. */
+@media (max-height: 500px) and (pointer: coarse) {
+  #overlay[data-panel='pause'] .modal {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100% - 12px);
+    padding: 12px;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  #overlay[data-panel='pause'] #modal-kicker {
+    order: -3;
+  }
+  #overlay[data-panel='pause'] #modal-title {
+    order: -2;
+    margin: 6px 0;
+    font-size: 22px;
+  }
+  #overlay[data-panel='pause'] #continue-button {
+    order: -1;
+    flex: none;
+    min-height: 48px;
+    margin: 6px 0 10px;
+  }
+  #overlay[data-panel='pause'] #modal-text {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  #overlay[data-panel='pause'] .modal-controls,
+  #overlay[data-panel='pause'] #modal-footnote {
+    display: none !important;
+  }
+}
+@media (max-height: 300px) and (pointer: coarse) {
+  #overlay[data-panel='pause'] .modal {
+    padding: 8px;
+  }
+  #overlay[data-panel='pause'] #modal-text {
+    display: none;
   }
 }

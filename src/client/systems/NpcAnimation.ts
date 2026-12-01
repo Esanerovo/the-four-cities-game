@@ -9,7 +9,6 @@ export class NpcAnimation {
   sway = 0;
   private travel = 0;
   private idleTime = 0;
-  private stepTime = 0;
   private stopTime = 0;
   private readonly phase: number;
 
@@ -18,19 +17,14 @@ export class NpcAnimation {
   }
 
   step(delta: number, distance: number, requested: NpcAnimationMode, reducedMotion = false): void {
-    const moved = Number.isFinite(distance) && distance > 0.1;
+    const moved = Number.isFinite(distance) && distance > 0.1 && distance <= 48;
     if (moved && (requested === 'walk' || requested === 'run')) {
       this.mode = requested;
       this.idleTime = 0;
       this.stopTime = 0;
       this.travel += distance;
-      this.stepTime += Math.min(delta, 100);
-      // The time floor keeps a clearly changing pose at low walking speeds.
-      const stride = this.mode === 'run' ? 105 : 170;
-      const step = Math.max(
-        Math.floor(this.travel / (this.mode === 'run' ? 6 : 9)),
-        Math.floor(this.stepTime / stride),
-      );
+      // The two painted contact poses advance only when the feet travel on the ground.
+      const step = Math.floor(this.travel / (this.mode === 'run' ? 12 : 9));
       this.pose = reducedMotion ? 0 : step % 2 ? 1 : 2;
       this.sway = 0;
       return;

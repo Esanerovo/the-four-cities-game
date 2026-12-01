@@ -32,6 +32,19 @@ test('a running NPC uses the faster contact cadence before stopping', () => {
   assert.equal(animation.mode, 'stop');
 });
 
+test('slow or blocked NPC travel does not advance poses from elapsed time alone', () => {
+  const slow = new NpcAnimation();
+  slow.step(100, 0.2, 'walk');
+  const first = slow.pose;
+  for (let i = 0; i < 20; i++) slow.step(100, 0.2, 'walk');
+  assert.equal(slow.pose, first);
+  slow.step(16, 0, 'walk');
+  assert.equal(slow.mode, 'stop');
+  assert.equal(slow.pose, 0);
+  slow.step(16, 500, 'run');
+  assert.equal(slow.pose, 0, 'teleport does not play a run contact');
+});
+
 test('idle variation waits, looks briefly, and respects reduced motion', () => {
   const animation = new NpcAnimation();
   for (let i = 0; i < 170; i++) animation.step(16, 0, 'idle');

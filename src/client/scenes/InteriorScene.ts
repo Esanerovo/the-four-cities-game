@@ -12,13 +12,14 @@ import { arenaMovement } from '../../shared/combatCamera';
 import { analogVelocity, movementVelocity, type DirectionInput } from '../../shared/movement';
 import { isometricVelocity } from '../../shared/isometric';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
-import { locomotionFrame } from '../../shared/locomotion';
+import { GroundGait } from '../../shared/locomotion';
 import { lightCharacter, contactShadow } from '../presentation/premiumArt';
 import type { TouchControls } from '../systems/TouchControls';
 import { setDirectionalArt } from '../presentation/directionalArt';
 import { OrbitGeometry } from '../presentation/OrbitGeometry';
 import { drawInteriorProp } from '../presentation/interiorArt';
 import { bindButtonPress } from '../systems/buttonPress';
+import { CharacterMotion } from '../systems/CharacterMotion';
 import type { LifeSystem, LifeLocation } from '../systems/LifeSystem';
 
 interface InteriorOptions {
@@ -44,6 +45,8 @@ interface IndoorActor {
   route: number;
   wait: number;
   animation: NpcAnimation;
+  lastX: number;
+  lastY: number;
 }
 export class InteriorScene extends Phaser.Scene {
   get lifeLocation(): LifeLocation {
@@ -71,7 +74,9 @@ export class InteriorScene extends Phaser.Scene {
   private angle = 0;
   private step = 0;
   private facing: Facing = 4;
-  private walkTime = 0;
+  private readonly gait = new GroundGait();
+  private readonly motion = new CharacterMotion('player');
+  private readonly lastGroundPosition = { x: 0, y: 0 };
   private actorShadows!: Phaser.GameObjects.Graphics;
   private header: HTMLElement | null = null;
   private message: HTMLElement | null = null;
@@ -86,7 +91,9 @@ export class InteriorScene extends Phaser.Scene {
     const room = options.definition ?? roomFor(options.id);
     if (!room) throw Error('Unknown interior ' + options.id);
     this.room = room;
-    this.angle = this.step = this.walkTime = 0;
+    this.angle = this.step = 0;
+    this.gait.reset();
+    this.motion.reset();
     this.facing = 4;
     this.people = [];
     this.props = [];
@@ -126,6 +133,8 @@ export class InteriorScene extends Phaser.Scene {
       .setCircle(10, 8, 8)
       .setCollideWorldBounds(true)
       .setVisible(false);
+    this.lastGroundPosition.x = this.avatar.x;
+    this.lastGroundPosition.y = this.avatar.y;
     this.physics.add.collider(this.avatar, solids);
     this.art = this.add.image(0, 0, 'explorer-0');
     for (const profile of this.room.people) {
@@ -156,6 +165,8 @@ export class InteriorScene extends Phaser.Scene {
         route: 0,
         wait: 800,
         animation: new NpcAnimation(this.people.length),
+        lastX: body.x,
+        lastY: body.y,
       });
     }
     const keyboard = this.input.keyboard;
@@ -419,10 +430,14 @@ export class InteriorScene extends Phaser.Scene {
           ? analogVelocity(touch.x, touch.y, touch.running)
           : movementVelocity(input, this.keys.shift.isDown || touch.running),
         move = arenaMovement(isometricVelocity(v), this.angle);
-      this.avatar.setVelocity(move.x, move.y);
-      if (this.options.life?.busy) this.avatar.setVelocity(0);
-      this.facing = groundFacing(move, this.facing);
-      if (Math.hypot(move.x, move.y) > 1) this.walkTime += dt;
+      if (this.options.life?.busy) {
+        this.avatar.setVelocity(0);
+        this.motion.reset();
+      } else {
+        const velocity = this.motion.step(move.x, move.y, dt);
+        this.avatar.setVelocity(velocity.x, velocity.y);
+        this.facing = this.motion.state.facing;
+      }
       for (const person of this.people) {
         person.time += dt;
         person.wait = Math.max(0, person.wait - dt);
@@ -443,20 +458,34 @@ export class InteriorScene extends Phaser.Scene {
       }
     } else {
       this.avatar.setVelocity(0);
+      this.motion.reset();
       for (const person of this.people) person.body.setVelocity(0);
     }
     this.actorShadows.clear();
-    const moving = (this.avatar.body as Phaser.Physics.Arcade.Body).velocity.length() > 1,
-      at = cityProject(this.avatar, this.angle);
+    const distance = Math.hypot(
+      this.avatar.x - this.lastGroundPosition.x,
+      this.avatar.y - this.lastGroundPosition.y,
+    );
+    this.lastGroundPosition.x = this.avatar.x;
+    this.lastGroundPosition.y = this.avatar.y;
+    if (paused) this.gait.reset();
+    else {
+      this.gait.advance(distance, dt, this.lifeMovement === 'run');
+      this.motion.recordTravel(distance);
+    }
+    const at = cityProject(this.avatar, this.angle);
     setDirectionalArt(
       this.art,
       'tega',
       orbitFacing(this.facing, this.angle),
-      moving ? (Math.floor(this.walkTime / 180) % 2 ? 1 : 2) : 0,
-      locomotionFrame(this.walkTime, this.lifeMovement === 'run'),
-      this.lifeMovement === 'run',
+      this.gait.pose,
+      this.gait.frame,
+      this.gait.running,
     );
-    this.art.setPosition(at.x, at.y).setDepth(at.y);
+    this.art
+      .setPosition(at.x, at.y)
+      .setDepth(at.y)
+      .setRotation(this.gait.lean(orbitFacing(this.facing, this.angle)));
     contactShadow(this.actorShadows, at.x, at.y);
     lightCharacter(this.art, this.options.night());
     this.props.forEach((graphic, i) => {
@@ -479,9 +508,10 @@ export class InteriorScene extends Phaser.Scene {
     });
     for (const person of this.people) {
       const at = cityProject(person.body, this.angle),
-        moving = (person.body.body as Phaser.Physics.Arcade.Body).velocity.length() > 1;
-      if (!paused)
-        person.animation.step(dt, moving ? (26 * dt) / 1000 : 0, moving ? 'walk' : 'idle');
+        distance = Math.hypot(person.body.x - person.lastX, person.body.y - person.lastY);
+      person.lastX = person.body.x;
+      person.lastY = person.body.y;
+      if (!paused) person.animation.step(dt, distance, distance > 0.1 ? 'walk' : 'idle');
       setDirectionalArt(
         person.art,
         person.profile.design,

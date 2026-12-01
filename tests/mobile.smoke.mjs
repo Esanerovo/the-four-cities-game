@@ -15,6 +15,10 @@ await mkdir('artifacts', { recursive: true });
 
 try {
   for (const size of sizes) {
+    const playSize = {
+      width: Math.max(size.width, size.height),
+      height: Math.min(size.width, size.height),
+    };
     const context = await browser.newContext({
       viewport: size,
       isMobile: true,
@@ -49,6 +53,11 @@ try {
     }
     async function start() {
       await page.goto(url);
+      if (size.height > size.width) {
+        await page.locator('#rotate-device').waitFor({ state: 'visible' });
+        await page.setViewportSize(playSize);
+        await page.locator('#rotate-device').waitFor({ state: 'hidden' });
+      }
       await page.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
       await page.getByRole('button', { name: 'Enter the neighborhood' }).tap();
       await page.locator('#touch-controls').waitFor({ state: 'visible' });
@@ -56,7 +65,7 @@ try {
     }
     async function stick() {
       const box = await page.locator('#thumbstick').boundingBox();
-      assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= size.width + 1);
+      assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= playSize.width + 1);
       const center = { id: 1, x: box.x + box.width / 2, y: box.y + box.height / 2 };
       await send('touchStart', [center]);
       const left = { ...center, x: center.x - box.width * 0.4 };
@@ -162,19 +171,21 @@ try {
           () => Number(document.querySelector('canvas').dataset.velocityX) === 0,
         );
       await stick();
-      await page.setViewportSize({ width: size.height, height: size.width });
+      await page.setViewportSize({ width: playSize.height, height: playSize.width });
+      await page.locator('#rotate-device').waitFor({ state: 'visible' });
       await send('touchEnd', []);
+      await waitForCanvasFit();
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        true,
+      );
+      await page.setViewportSize(playSize);
+      await page.locator('#rotate-device').waitFor({ state: 'hidden' });
       await waitForCanvasFit();
       if (hasTelemetry)
         await page.waitForFunction(
           () => Number(document.querySelector('canvas').dataset.velocityX) === 0,
         );
-      assert.equal(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-        true,
-      );
-      await page.setViewportSize({ width: size.width, height: size.height });
-      await waitForCanvasFit();
       await page.waitForTimeout(150);
       assert.deepEqual(errors, []);
       await page.screenshot({ path: `artifacts/mobile-${size.name}.png`, fullPage: true });

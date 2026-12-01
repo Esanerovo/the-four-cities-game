@@ -379,6 +379,7 @@ const outerDistricts: readonly OuterDistrict[] = [
   'docks',
 ];
 export type WalkRoute = NonNullable<CityPerson['route']>;
+const WALK_ROADS = [...EXPANSION_ROADS, ...LOCAL_STREETS];
 function clearWalkPoint(x: number, y: number): boolean {
   const b = EXPANDED_BOUNDS;
   return (
@@ -386,6 +387,13 @@ function clearWalkPoint(x: number, y: number): boolean {
     x < b.x + b.width - 45 &&
     y > b.y + 45 &&
     y < -330 &&
+    !WALK_ROADS.some(
+      (road) =>
+        x > road.x - 8 &&
+        x < road.x + road.width + 8 &&
+        y > road.y - 8 &&
+        y < road.y + road.height + 8,
+    ) &&
     !EXPANSION_SOLIDS.some(
       (solid) =>
         x > solid.x - 18 &&
@@ -399,17 +407,14 @@ function clearWalkPoint(x: number, y: number): boolean {
 /** Short, clear routes on both sides of every street, grouped by map area. */
 function makeWalkRoutes(): WalkRoute[] {
   const buckets: WalkRoute[][] = Array.from({ length: 15 }, () => []);
-  for (const road of [...EXPANSION_ROADS, ...LOCAL_STREETS]) {
+  for (const road of WALK_ROADS) {
     const horizontal = road.width > road.height;
     const centerX = road.x + road.width / 2;
     const centerY = road.y + road.height / 2;
     const halfWidth = horizontal ? road.height / 2 : road.width / 2;
     for (const side of [-1, 1]) {
-      // Narrow north-south streets also carry walkers along their edge where plots
-      // leave too little clearance for an outer sidewalk.
-      for (const setback of horizontal || road.width > 60
-        ? [halfWidth + 26]
-        : [halfWidth + 26, halfWidth - 12]) {
+      // Every generated route stays beyond the carriageway footprint.
+      for (const setback of [halfWidth + 26]) {
         const offset = side * setback;
         const length = horizontal ? road.width : road.height;
         for (let distance = 70; distance + 145 < length - 50; distance += 205) {
@@ -418,8 +423,11 @@ function makeWalkRoutes(): WalkRoute[] {
             : { x: centerX + offset, y: road.y + distance };
           const to = horizontal ? { x: from.x + 145, y: from.y } : { x: from.x, y: from.y + 145 };
           if (
-            ![from, to, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }].every((at) =>
-              clearWalkPoint(at.x, at.y),
+            !Array.from({ length: 9 }, (_, sample) => sample / 8).every((progress) =>
+              clearWalkPoint(
+                from.x + (to.x - from.x) * progress,
+                from.y + (to.y - from.y) * progress,
+              ),
             )
           )
             continue;
@@ -502,26 +510,60 @@ export const CITY_PEOPLE: readonly CityPerson[] = [
 ];
 
 /** Route travel and endpoint dwell use gameplay time, so pause freezes each walker. */
-export function cityPersonPosition(person: CityPerson, clock: number, threat: boolean) {
-  const route = person.route ?? {
-    from: { x: person.x - 42, y: person.y },
-    to: { x: person.x + 42, y: person.y },
-  };
-  const dx = route.to.x - route.from.x;
-  const dy = route.to.y - route.from.y;
-  const distance = Math.hypot(dx, dy);
-  const routine = pedestrianRoutine(person);
-  const speed = { commuter: 60, shopkeeper: 27, social: 30, waiting: 22, worker: 42 }[routine];
-  const span = { commuter: 1, shopkeeper: 0.48, social: 0.62, waiting: 0.3, worker: 0.78 }[routine];
-  const dwell = { commuter: 300, shopkeeper: 1600, social: 2600, waiting: 4300, worker: 850 }[
-    routine
-  ];
-  const travel = ((distance * span) / speed) * 1000;
-  const cycle = travel * 2 + dwell * 2;
-  const seed = [...person.id].reduce(
-    (value, letter) => (value * 33 + letter.charCodeAt(0)) % 1000003,
-    7,
-  );
+export interface CityPersonPosition {
+  x: number;
+  y: number;
+  headingX: number;
+  headingY: number;
+  walking: boolean;
+}
+const routineCache = new WeakMap<
+  CityPerson,
+  {
+    from: { x: number; y: number };
+    dx: number;
+    dy: number;
+    distance: number;
+    span: number;
+    travel: number;
+    dwell: number;
+    cycle: number;
+    seed: number;
+  }
+>();
+export function cityPersonPosition(
+  person: CityPerson,
+  clock: number,
+  threat: boolean,
+  output: CityPersonPosition = { x: 0, y: 0, headingX: 0, headingY: 0, walking: false },
+): CityPersonPosition {
+  let spec = routineCache.get(person);
+  if (!spec) {
+    const route = person.route ?? {
+      from: { x: person.x - 42, y: person.y },
+      to: { x: person.x + 42, y: person.y },
+    };
+    const dx = route.to.x - route.from.x;
+    const dy = route.to.y - route.from.y;
+    const distance = Math.hypot(dx, dy);
+    const routine = pedestrianRoutine(person);
+    const speed = { commuter: 60, shopkeeper: 27, social: 30, waiting: 22, worker: 42 }[routine];
+    const span = { commuter: 1, shopkeeper: 0.48, social: 0.62, waiting: 0.3, worker: 0.78 }[
+      routine
+    ];
+    const dwell = { commuter: 300, shopkeeper: 1600, social: 2600, waiting: 4300, worker: 850 }[
+      routine
+    ];
+    const travel = ((distance * span) / speed) * 1000;
+    const cycle = travel * 2 + dwell * 2;
+    const seed = [...person.id].reduce(
+      (value, letter) => (value * 33 + letter.charCodeAt(0)) % 1000003,
+      7,
+    );
+    spec = { from: route.from, dx, dy, distance, span, travel, dwell, cycle, seed };
+    routineCache.set(person, spec);
+  }
+  const { from, dx, dy, distance, span, travel, dwell, cycle, seed } = spec;
   const phase = (Math.max(0, clock) + (seed % cycle)) % cycle;
   const forward = phase < travel;
   const backward = phase >= travel + dwell && phase < travel * 2 + dwell;
@@ -533,11 +575,10 @@ export function cityPersonPosition(person: CityPerson, clock: number, threat: bo
         ? 1
         : 0;
   const centered = (1 - span) / 2 + progress * span;
-  return {
-    x: route.from.x + dx * centered,
-    y: route.from.y + dy * centered,
-    headingX: threat ? 0 : forward ? dx / distance : backward ? -dx / distance : 0,
-    headingY: threat ? 0 : forward ? dy / distance : backward ? -dy / distance : 0,
-    walking: !threat && (forward || backward),
-  };
+  output.x = from.x + dx * centered;
+  output.y = from.y + dy * centered;
+  output.headingX = threat ? 0 : forward ? dx / distance : backward ? -dx / distance : 0;
+  output.headingY = threat ? 0 : forward ? dy / distance : backward ? -dy / distance : 0;
+  output.walking = !threat && (forward || backward);
+  return output;
 }

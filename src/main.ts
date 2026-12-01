@@ -5,13 +5,14 @@ import { GymInteriorScene } from './client/scenes/GymInteriorScene';
 import { CityCampaignScene } from './client/scenes/CityCampaignScene';
 import { FreeRoamScene } from './client/scenes/FreeRoamScene';
 import { StartMenuScene } from './client/scenes/StartMenuScene';
-import './style.css';
 import { installMobileLandscape } from './client/systems/mobileLandscape';
+import { installMobileViewport } from './client/systems/mobileViewport';
 import { applyControlSettings } from './client/systems/ControlSettings';
 
+document.documentElement.dataset.gameModuleLoaded = 'true';
 applyControlSettings();
+const disposeViewport = installMobileViewport();
 const disposeLandscape = installMobileLandscape();
-document.getElementById('startup-retry')?.addEventListener('click', () => location.reload());
 const host = document.getElementById('game');
 if (!host) throw new Error('Missing game container.');
 
@@ -22,7 +23,7 @@ const game = new Phaser.Game({
   antialias: true,
   fps: { target: 60, smoothStep: true, forceSetTimeOut: false },
   scale: {
-    mode: Phaser.Scale.FIT,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: Math.max(host.clientWidth, 1),
     height: Math.max(host.clientHeight, 1),
@@ -38,24 +39,37 @@ const game = new Phaser.Game({
     CityCampaignScene,
   ],
 });
+document.body.classList.remove('booting');
+
+const syncLandscape = () => {
+  if (!game.isBooted) return;
+  if (document.body.dataset.landscape === 'portrait') game.loop.sleep();
+  else game.loop.wake();
+};
+document.addEventListener('game-landscape-change', syncLandscape);
+game.events.once(Phaser.Core.Events.READY, syncLandscape);
 
 // Follow the actual container, including phone rotation and browser toolbar changes.
 // This does not depend on a running game frame to notice the new dimensions.
 const sizeObserver = new ResizeObserver(() => {
   if (!game.isBooted || host.clientWidth <= 0 || host.clientHeight <= 0) return;
   if (game.scale.width !== host.clientWidth || game.scale.height !== host.clientHeight) {
-    game.scale.setGameSize(host.clientWidth, host.clientHeight);
+    game.scale.refresh();
   }
 });
 sizeObserver.observe(host);
 game.events.once(Phaser.Core.Events.DESTROY, () => {
   sizeObserver.disconnect();
+  document.removeEventListener('game-landscape-change', syncLandscape);
   disposeLandscape();
+  disposeViewport();
 });
 
 if (import.meta.hot)
   import.meta.hot.dispose(() => {
     disposeLandscape();
+    disposeViewport();
     sizeObserver.disconnect();
+    document.removeEventListener('game-landscape-change', syncLandscape);
     game.destroy(true);
   });

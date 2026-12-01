@@ -11,8 +11,10 @@ import { MAP, NOTICE } from '../world/mapData';
 import { Npc } from '../entities/Npc';
 import { buildingTargets, RESIDENTS } from '../../shared/neighborhoodLife';
 import type { FootprintVehicle } from '../../shared/vehicleFootprint';
+import { PedestrianGrid } from '../../shared/pedestrianSpacing';
 export class StoryWorld {
   readonly npcs: Npc[] = [];
+  private readonly pedestrianGrid = new PedestrianGrid<Npc>();
   readonly targets: InteractionTarget[] = [
     {
       id: 'notice',
@@ -136,8 +138,9 @@ export class StoryWorld {
     vehicles: readonly FootprintVehicle[] = [],
     player: Point | null = null,
   ): void {
+    this.pedestrianGrid.rebuild(this.npcs);
     for (const npc of this.npcs) {
-      npc.tick(delta, paused, reducedMotion, threat, vehicles, this.npcs, player);
+      npc.tick(delta, paused, reducedMotion, threat, vehicles, this.pedestrianGrid, player);
       const target = this.targets.find((t) => t.id === npc.npcId);
       if (target) {
         target.x = npc.x;

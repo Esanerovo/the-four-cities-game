@@ -1,5 +1,67 @@
 # Project status â€” The Four Cities
 
+## GitHub Pages preparation — 2026-12-01
+
+The user selected GitHub Pages. A manual Actions workflow is ready in `.github/workflows/pages.yml`, using GitHub's repository name for the Vite base and publishing the built `dist` folder. A generic repository-path build passed; its asset, worker and fallback paths resolve under the subpath, and the root build was restored for the existing Wi-Fi preview. The already implemented Start menu and gesture-unlocked audio passed their development browser regression. No commit, push, Pages setup or public deployment was made. `MOBILE-HOST-001` remains partial until the HTTPS site and installed iPhone are verified; no gameplay or save data changed.
+
+## iPhone acceptance and PWA build — 2026-12-01
+
+The user confirmed the updated landscape layout is fixed on the physical iPhone. The next brief phase adds `vite-plugin-pwa` to the existing Vite build while retaining the relative manifest, and splits Phaser from game code. Root and `/harborline/` builds succeeded; a production browser test confirmed service-worker registration, cache creation and menu reload. WebKit mobile rotation/Pause, Free Roam save/Story return, 207 unit tests, typecheck and lint passed. The app shell is cached, while large game art still needs the network on first use. A stable HTTPS host is needed to test installation on iPhone; no public site was deployed. The Phaser chunk still raises the build size advisory.
+
+## Approved mobile display Phase 0.5 — 2026-12-01
+
+Touch play now shows the lower Camera action without the duplicate desktop menu. Ordinary dialogs use the phone's measured visible height, rounded safely inside the viewport. In production browser checks, Start, play and Pause fit five short WebKit sizes and three Edge phone layouts; 12 touch groups, five desktop checks, Free Roam save/Story return, 207 unit tests, typecheck, lint and build pass. Screenshots were inspected. The full-screen darkening while paused is intentional, and no blue overlay remained over live play in these checks. This build still needs a real iPhone check, so MOBILE-HOST-001 remains partial. PWA/chunking, new transport, speedometer and CONT-003 were not started.
+
+## New coordinated brief Phase 0 audit — 2026-11-30
+
+The current-source review is at the top of `docs/game-audit.md`. Two separate Camera controls are present on mobile; the supplied iPhone image shows clipped Pause on an earlier build, while the latest real-device result and the brief's claimed giant blue overlay are unverified. Ground-distance animation, soft NPC spacing, separate versioned saves, menu and waypoints already exist. Manifest/base-path preparation exists, but a PWA service worker and chunk split do not. Fresh unit tests passed 207/207 and typecheck passed. No implementation changed under this audit. The new brief explicitly asks to stop for approval before Phase 0.5; MOBILE-HOST-001 remains partial and CONT-003 remains unstarted.
+
+## Mobile interface layout revision — 2026-11-30
+
+The phone UI now uses a dedicated stylesheet and the visible browser height. The title prioritizes Continue and main actions, with scroll access to shortcuts and the city showcase. During play, a compact header, minimap/objective and lower edge controls leave more of the city visible. Pause stays inside the visible area. Existing art, missions, controls and saves were preserved. Locally, 207 unit tests, build/typecheck, lint, format, three Edge phone layouts, five short WebKit layouts, normal WebKit, three menu scenarios and twelve touch groups passed. The physical iPhone result for this revision is pending.
+
+## Mobile loading, landscape and static build — 2026-11-30
+
+The new iPhone screenshot identified the persistent issue as the Pause panel: Safari's bars left its Continue button cut off. The current build puts Continue directly beneath the Pause title and removes repeated instruction text at short heights. In inspected WebKit captures at 844×320 and 667×250, Continue, Free Roam and Sound fit; tapping Continue resumes. The phone has not yet confirmed this updated build.
+
+The user confirmed the game opens on iPhone but the layout/buttons remain cut off. A short Safari-engine viewport reproduced two actual CSS defects: the Camera button ran beyond the screen, and Exit/Sound in the Start menu were clipped at 667×250. The rebuilt preview uses a one-row walking control layout and three-row Start menu for shallow landscape screens, and permits Pause-panel scrolling. Short and normal Safari-engine browser checks, three mobile layouts and twelve touch groups pass; the user has not yet confirmed the updated build on the physical iPhone.
+
+Continuation: the local production preview had stopped, so its phone link could not open. It is now running again at `http://192.168.3.125:4173/?v=20261130c`; the computer received HTTP 200, and a Safari-engine browser check passed portrait rotation, landscape canvas/style, Pause and Continue against this address. The real iPhone still needs to confirm the restarted link and display; this local server is not permanent hosting.
+
+MOBILE-HOST-001 is **partially completed** after the approved audit. The game now has an inline loading/rotate/retry shell that remains styled when the game script or external CSS fails, `Phaser.Scale.RESIZE` with a full touch viewport, and short-landscape HUD/pause positioning. A manifest and configurable Vite base prepare root or repository-path static hosting. Locally, 207 unit tests, build/typecheck, lint, formatting, new bootstrap and layout checks, 12 touch and 10 desktop groups, production Free Roam and the full four-city campaign passed. The user reported the iPhone preview is still not fixed; its current symptom is pending a fresh screenshot. No public site or permanent link exists yet, and existing browser saves were not migrated or altered. Speedometer/custom transport work and CONT-003 have not started.
+
+## iPhone display and static-hosting audit — 2026-11-29
+
+The revised request's mandatory Phase 0 is complete in `docs/game-audit.md`. Two real iPhone Safari captures show a portrait visit with raw HTML and 0% startup, and a styled landscape visit with a clipped pause panel beneath browser chrome. The exact iPhone load failure is unverified; switching Phaser to RESIZE alone would not address it. The current production build passes and a root-host deployment path is described in `docs/deployment-guide.md`, but nothing has been published. Phone-sized Edge layout and landscape/startup tests passed; the iPhone defect remains open. MOBILE-HOST-001 awaits the requested post-audit approval. Existing game, saves, art and earlier uncommitted work remain intact.
+
+## Driving and custom transport audit — 2026-11-29
+
+The revised request's mandatory Phase 0 is complete in `docs/game-audit.md`. Grounded movement, pedestrian spacing, strict touch landscape and dynamic waypoints were already locally verified under MOVE-WAYPOINT-001. Driving currently displays a commanded world-unit speed, and passenger vehicles use fixed district stops; a calibrated km/h display and road-routed custom destinations remain proposed work. Baseline 207 unit tests, typecheck and lint passed. The new attachment asks for an audit review before implementation, so TRANSPORT-HUD-001 has not started. Earlier uncommitted gameplay, assets, saves and checkpoints remain intact.
+
+## Movement, crowds, landscape and waypoints — 2026-11-24
+
+MOVE-WAYPOINT-001 is **verified locally** in the existing Phaser game. Walking and running frames follow real ground travel; named and core pedestrians use a spatial neighbor grid and distinct market, narrow-street, wide-street and residential spacing. Generated sidewalk routes no longer place pedestrians within road surfaces, and all 13 busy-venue visitor slots remain separate. On touch devices, portrait shows a rotation screen and pauses play; starting landscape requests fullscreen and an orientation lock where the browser permits it. The active mission and road-snapped Free Roam destinations show a dashed minimap path, ground distance and an edge arrow. Nearby labels, foot shadows, distant-walker throttling and cached routine data refine presentation and frame work. The 100 named local identities, approved assets, original map, save formats, story checkpoints, transport, combat and mobile controls were preserved. Details: `docs/character-movement-decisions.md`.
+
+Final local results: 207 unit tests, typecheck, lint, format and production build passed. Windows Edge passed ten desktop and twelve touch gameplay groups, three mobile layouts, NPC/Free Roam/landscape/waypoint/city-density/traffic checks, and the complete four-city final decision, Warri return and reload. The production JS is `index-BVncqIRZ.js` (1,687.78 kB, 471.98 kB gzip) with the existing large-chunk advisory. A short browser frame sample does not prove an FPS gain; physical Android/iPhone play, native orientation/fullscreen and sustained device performance remain unverified. The current local test server returned HTTP 200 from this computer at `http://192.168.3.125:5174/`; a phone must share this Wi-Fi and the server must remain running. Work is uncommitted; CONT-003 was not started.
+
+## Grounded character movement — 2026-11-23
+
+Phase 1 of the approved movement upgrade is implemented and locally verified. Tega's walking/running frames now follow the ground distance actually traveled in the neighborhood, later cities and interiors; blocked walls stop leg motion. The run cycle uses longer steps and a small foot-anchored lean, while NPC leg contacts and footstep hooks use resolved movement. Later-city and interior player movement now accelerates and brakes smoothly. A compact-phone Interact tap-through found during checks was fixed. The design is recorded in `docs/character-movement-decisions.md`. 198 unit tests, typecheck, lint, formatting, production build and desktop/touch/Free Roam/gym/interior/full-campaign browser journeys passed locally. One transient compact startup timeout and the diagnosed/fixed interior failures are recorded in TEST_HISTORY.md. Physical Android/iPhone feel and sustained FPS remain unverified. Phases 2-5 are not implemented; story, saves, approved art and routes were preserved.
+
+## Movement and waypoint audit — 2026-11-23
+
+The mandatory Phase 0 audit is documented in `docs/game-audit.md`. It identifies current animation timing, separate NPC movement paths and spacing gaps, road-interior route placement, existing portrait fallback, and the Warri/later-city/Free Roam mission target sources. No implementation code or saves changed. Existing-source baseline: 194/194 unit tests, typecheck and lint passed. Phase 1 awaits the user's approval, as requested in the attached task.
+
+Current local phone link (2026-11-23): `http://192.168.3.125:5173/`. The earlier 5174 server stopped, which caused the reported failure. A background server now listens on port 5173; this computer received HTTP 200 and the portrait, compact and landscape browser-layout checks passed through this address. Phone access is awaiting a real-device check. Keep the computer on and connected to the same router.
+
+Current phone test link (2026-11-23): `http://192.168.3.125:5174/`. The local server is running on all interfaces and the computer received HTTP 200 at that Wi-Fi address. The phone must be on the same router; phone access and touch gameplay on this current link still need a real-device check. Earlier 5173/5175 links below are historical.
+
+## Start-menu polish verified locally — 2026-11-23
+
+The merged title polish adds an interactive four-city showcase, persistent settings readouts and Reset to defaults, keyboard/controller focus handling, touch vibration, a rotating mini-map compass, and a three-button street layout. The compact phone showcase displays all four city thumbnails in one row. Windows Edge passed 194 unit tests, static checks/build, title/controller, three menu sizes, three mobile layouts, 12 touch groups, 10 desktop checks, Free Roam and the complete four-city story through ending and reload. The production JS is `index-BQv8noJX.js` (Vite 1,676.51 kB, 468.22 kB gzip); the existing large-chunk advisory remains. Physical phone and real gamepad hardware are unverified. Local HEAD is `0f77a95`; the compact refinement and records are uncommitted. The older links and status notes below are historical and should not be treated as current phone endpoints.
+
+2026-11-22 continuation: the compact 320Ã—568 title keeps four city thumbnails in one row. A compact touch test covers Settings, left-handed layout, New Game confirmation and the Controls shortcut. The title/controller check and three mobile layout sizes passed; compact menu and landscape gameplay captures were inspected. The implementation is in local Git HEAD `d1bc177`, with this CSS/test refinement uncommitted. Physical phones and real controllers remain unverified; the local test server address must be checked again before sharing a phone link.
+
 Phone test links: `http://192.168.3.125:5173/` (the `dev:mobile` server used for the checks below) and `http://192.168.3.125:5175/` (a second local Vite server). A request from this computer returned HTTP 200 at the Wi-Fi address. Real-phone access and gameplay still need to be checked on the same router while the servers run.
 
 ## Start menu, controller support and phone HUD â€” 2026-11-22

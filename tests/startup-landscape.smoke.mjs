@@ -40,6 +40,8 @@ try {
   await page.screenshot({ path: 'artifacts/reference-mobile-landscape-game.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => document.body.dataset.landscape === 'portrait');
+  assert.equal(await page.locator('#rotate-device').isVisible(), true);
+  assert.equal(await page.locator('#game canvas').isVisible(), false);
   await page.screenshot({ path: 'artifacts/reference-mobile-rotate.png' });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.getByRole('button', { name: 'Pause', exact: false }).tap();
@@ -52,7 +54,7 @@ try {
   assert.equal(await failed.locator('#startup').getAttribute('data-error'), 'true');
   assert.ok(await failed.locator('#startup').isVisible());
   console.log(
-    'PASS mobile loading progress/start menu, Start fullscreen/landscape request, upright portrait fallback, rotation and pause/resume',
+    'PASS mobile loading progress/start menu, Start fullscreen/landscape request, portrait rotation screen, and pause/resume',
   );
 } finally {
   await browser.close();

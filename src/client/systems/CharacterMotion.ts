@@ -2,6 +2,7 @@ import { groundFacing, type Facing } from '../../shared/characterFacing.ts';
 import {
   MOTION,
   newMotionState,
+  recordGroundTravel,
   stepMotion,
   type MotionState,
   type MotionTuning,
@@ -42,6 +43,10 @@ export class CharacterMotion {
   }
 
   /** A footstep audio/material system can consume this without changing gait timing. */
+  recordTravel(distance: number): void {
+    recordGroundTravel(this.state, distance, this.tuning);
+  }
+
   consumeFootsteps(): number {
     const count = this.state.steps - this.lastStep;
     this.lastStep = this.state.steps;

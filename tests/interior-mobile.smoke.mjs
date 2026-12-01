@@ -103,6 +103,9 @@ try {
   await roomMove('w', 'y', 133, -1);
   await roomMove('a', 'x', 122.5, -1);
   await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+  await page.waitForFunction(
+    () => document.querySelector('.interior-message')?.dataset.inspected === 'market-prop-0',
+  );
   assert.equal(
     await page.locator('.interior-message').getAttribute('data-inspected'),
     'market-prop-0',

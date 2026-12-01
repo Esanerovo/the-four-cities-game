@@ -1,10 +1,16 @@
-/** Request native landscape on Start; keep an upright, playable portrait fallback. */
+/** Request native landscape on Start and block play while a touch device is upright. */
 export function installMobileLandscape(): () => void {
   const controller = new AbortController();
   const mobile = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  const overlay = document.getElementById('rotate-device');
+  if (!overlay) throw new Error('Missing mobile rotation screen.');
   let requesting = false;
   const refresh = () => {
-    document.body.dataset.landscape = innerWidth < innerHeight ? 'portrait' : 'landscape';
+    const portrait = mobile && innerWidth < innerHeight;
+    document.body.dataset.mobileLandscape = String(mobile);
+    document.body.dataset.landscape = portrait ? 'portrait' : 'landscape';
+    overlay.hidden = !portrait;
+    document.dispatchEvent(new CustomEvent('game-landscape-change', { detail: { portrait } }));
   };
   const request = async () => {
     if (!mobile || requesting) return;
@@ -74,5 +80,7 @@ export function installMobileLandscape(): () => void {
   return () => {
     controller.abort();
     delete document.body.dataset.landscape;
+    delete document.body.dataset.mobileLandscape;
+    overlay.hidden = true;
   };
 }

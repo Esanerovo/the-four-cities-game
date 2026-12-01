@@ -149,7 +149,7 @@ export class GameUI {
         'TAKE A BREATHER',
         'The city can wait.',
         this.touch
-          ? 'Drag the thumbstick to move, tap Run to switch speed, and Interact to talk or board. At the park boxing marker, Interact starts sparring; Punch attacks and Guard toggles defence. Move away from amber strike warnings.'
+          ? 'Paused. Tap Continue to return to the city. Run changes speed; Interact talks or boards.'
           : 'Move with WASD or arrows, run with Shift, interact with E. At the park boxing marker, E starts sparring; F punches and B toggles guard. Move away from amber strike warnings.',
         'Continue exploring',
       ],
@@ -167,6 +167,7 @@ export class GameUI {
     this.freeRoam.hidden = !this.onFreeRoam || (panel !== 'welcome' && panel !== 'pause');
     this.storyMode.hidden = !this.onStoryMode || panel !== 'pause';
     this.overlay.classList.toggle('is-start-menu', panel === 'welcome');
+    this.overlay.dataset.panel = panel;
     for (const id of ['title-new-game', 'title-settings', 'title-about', 'title-exit'])
       element<HTMLButtonElement>(id).hidden = panel !== 'welcome';
     element('modal-footnote').textContent =
@@ -208,6 +209,7 @@ export class GameUI {
     for (const id of ['title-new-game', 'title-settings', 'title-about', 'title-exit'])
       element<HTMLButtonElement>(id).hidden = true;
     this.overlay.classList.remove('is-start-menu');
+    this.overlay.dataset.panel = 'story';
     this.overlay.hidden = false;
     this.prompt.hidden = true;
     this.action.focus();
@@ -229,6 +231,7 @@ export class GameUI {
     this.panel = null;
     this.overlay.hidden = true;
     this.overlay.classList.remove('is-start-menu');
+    delete this.overlay.dataset.panel;
     element('game').focus();
     this.onChange(false);
     menuAudio.cue(previousPanel === 'story' ? 'back' : 'confirm');
