@@ -5,7 +5,7 @@
 - Private game source branch: `codex/character-stage4-generator`.
 - Private source commit: `7758705d77e033001ac43349dbbe0fad6151f3f2`, pushed on 2026-12-01 after 207 unit tests, typecheck/build, lint, format and browser checks.
 - Public compiled-game repository: `Esanerovo/the-four-cities-game`, commit `04a80442d456e6b2008daafadcfd38a560aeb684`, Pages HTTPS live and browser-tested. It contains built game files only.
-- Recovery boundary: restore source from the private repository, then rebuild for `/the-four-cities-game/` before updating the public game repository. Installed iPhone behavior is still pending.
+- Recovery boundary: restore source from the private repository, then rebuild for `/the-four-cities-game/` before updating the public game repository. The user confirmed iPhone Home Screen landscape reopen and save persistence on 2026-12-01.
 
 ## Historical Stage 4 checkpoint
 

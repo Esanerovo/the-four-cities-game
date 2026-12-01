@@ -5,11 +5,11 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "iPhone landscape display accepted; PWA and menu verified locally; public GitHub Pages build verified in browsers; installed-iPhone acceptance pending",
+  "phase": "MOBILE-HOST-001 verified: public Pages build and user-confirmed iPhone Home Screen landscape/save acceptance",
   "hostingPreparation": {
     "date": "2026-12-01",
     "provider": "GitHub Pages",
-    "status": "PUBLIC_GAME_BUILD_BROWSER_VERIFIED_DEVICE_PENDING",
+    "status": "PUBLIC_GAME_BUILD_AND_IPHONE_VERIFIED",
     "workflow": ".github/workflows/pages.yml",
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
@@ -20,11 +20,13 @@
     "publicBuildCommit": "04a80442d456e6b2008daafadcfd38a560aeb684",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
-    "installedIphoneVerified": false
+    "physicalIphoneLinkReportedWorking": true,
+    "installedIphoneVerified": true,
+    "saveRefreshVerifiedByUser": true
   },
   "phase06": {
     "date": "2026-12-01",
-    "status": "VERIFIED_LOCALLY_AND_HOSTED_BROWSER_DEVICE_PENDING",
+    "status": "VERIFIED_LOCALLY_HOSTED_AND_ON_IPHONE",
     "changedFiles": [
       "vite.config.ts",
       "package.json",
@@ -55,7 +57,7 @@
   },
   "activeTask": {
     "id": "MOBILE-HOST-001",
-    "status": "PARTIALLY_COMPLETED",
+    "status": "VERIFIED",
     "objective": "Repair iPhone startup and landscape presentation and prepare static hosting without changing saves or gameplay",
     "scope": "Inline resilient loading and rotate shell, RESIZE canvas, touch viewport and modal layout, root/subpath production build, manifest, focused regressions and device acceptance",
     "dependencies": ["MOBILE-HOST-AUDIT-001 completed", "User approved implementation"],
@@ -95,7 +97,7 @@
       "Existing movement, controls, story, saves, art and scene transitions keep passing locally",
       "Root and repository-subpath builds resolve CSS, JavaScript, artwork and manifest assets",
       "A physical iPhone loads and plays the updated mobile display; the user confirmed this on 2026-12-01",
-      "Public game-only GitHub Pages hosting is live; installed iPhone and save refresh remain unverified"
+      "Public game-only GitHub Pages hosting is live; the user confirmed iPhone Home Screen landscape reopen and save persistence"
     ],
     "verificationCommands": [
       "npm.cmd test",
@@ -121,11 +123,11 @@
     "id": "7758705d77e033001ac43349dbbe0fad6151f3f2",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-01",
-    "evidence": "Private source commit passed 207 units, typecheck/build, lint, format, local PWA and mobile checks; public compiled Pages commit passed live HTTP, Edge PWA and WebKit mobile checks. Installed iPhone remains unverified."
+    "evidence": "Private source commit passed 207 units, typecheck/build, lint, format, local PWA and mobile checks; public compiled Pages commit passed live HTTP, Edge PWA and WebKit mobile checks. The user confirmed iPhone Home Screen landscape reopen and save persistence."
   },
   "currentImplementation": {
-    "status": "PARTIALLY_COMPLETED",
-    "summary": "MOBILE-HOST-001 includes resilient startup, RESIZE, measured-height phone layout, PWA and split bundles. Physical iPhone landscape display was user-confirmed. Source commit 7758705 is private; a separate game-only build is live on GitHub Pages and passed Edge PWA plus WebKit mobile browser checks. Installed-iPhone play and save refresh remain open.",
+    "status": "VERIFIED",
+    "summary": "MOBILE-HOST-001 includes resilient startup, RESIZE, measured-height phone layout, PWA and split bundles. Source commit 7758705 is private; a separate game-only build is live on GitHub Pages and passed Edge PWA plus WebKit mobile browser checks. The user confirmed public iPhone play, Home Screen landscape reopen and save persistence.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": false,
@@ -183,6 +185,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "MOBILE-HOST-001",
+      "status": "VERIFIED",
+      "summary": "Public game-only GitHub Pages build passed live browser checks; the user confirmed iPhone play, Home Screen landscape reopen and save persistence. Source remains private."
+    },
     {
       "id": "MOBILE-HOST-AUDIT-001",
       "status": "COMPLETED",
@@ -244,12 +251,9 @@
       "summary": "One new approved commuter atlas used by a single anonymous hospital visitor; 24 frames, 70 asset hashes, 170 unit tests and desktop/phone-sized gameplay plus production viewer checks passed; uncommitted."
     }
   ],
-  "inProgressTasks": ["MOBILE-HOST-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
+  "inProgressTasks": ["MOBILE-LAN-001", "CHAR-ASSETS"],
   "pendingTasks": ["TRANSPORT-HUD-001", "CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
   "blockers": [
-    "User reports the 2026-11-30 iPhone preview is not fixed; exact current screen or Safari request error is still needed",
-    "No public static hosting account or site has been selected, so no permanent HTTPS link exists",
-    "Physical phone title, touch camera/HUD, haptics, settings, orientation and save-refresh acceptance has not been reported",
     "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
   ],
   "importantFiles": [
@@ -651,8 +655,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "9bfef0cb8a946ec72a0fce8bedeaeb53aa5925f5",
+    "head": "ae6df48a295553aada8f86144bb59e603181b65b",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-01T06:29:24Z"
+  "lastUpdated": "2026-12-01T06:33:20Z"
 }

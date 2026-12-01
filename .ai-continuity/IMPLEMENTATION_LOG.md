@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-01 — hosted iPhone acceptance
+
+The user confirmed the public game works on iPhone, then confirmed Home Screen reopening in landscape and persistence of a new save across close/reopen. Recorded MOBILE-HOST-001 as verified. This is acceptance evidence only: no source, art, game logic or save format was changed.
+
 ## 2026-12-01 — private source and public game-only Pages deployment
 
 After user approval, committed and pushed the existing verified game source as `7758705` to private `Esanerovo/harborline.`. GitHub Pages creation for the private repository returned HTTP 422 on the current plan. The user chose a separate public repository. Built with `GAME_BASE_PATH=/the-four-cities-game/` into ignored `artifacts/pages-build-7758705`, inspected the 123-file output, added `.nojekyll`, committed the built files only as `04a8044`, pushed public `Esanerovo/the-four-cities-game` and enabled Pages from `main` root. The source repository remained private. No game logic, assets, saved data or checkpoints were changed by the deployment steps. Updated the deployment guide and continuity for the live site.

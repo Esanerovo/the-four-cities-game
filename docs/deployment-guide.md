@@ -2,6 +2,8 @@
 
 ## Live GitHub Pages game (2026-12-01)
 
+The user subsequently confirmed the public game works on iPhone and answered yes to Home Screen landscape reopening and retention of a new save after closing/reopening. This completes the mobile hosting acceptance. Large world art was not verified for offline first use.
+
 **Playable URL:** [https://esanerovo.github.io/the-four-cities-game/](https://esanerovo.github.io/the-four-cities-game/). The source repository `Esanerovo/harborline.` remains **private** at commit `7758705`. GitHub rejected Pages on that private repository with HTTP 422: “Your current plan does not support GitHub Pages for this repository.” With the user's choice to retain private source, a separate **public game-only repository**, [Esanerovo/the-four-cities-game](https://github.com/Esanerovo/the-four-cities-game), contains commit `04a8044`: 123 built files (`index.html`, JavaScript, CSS, images, manifest, worker and `.nojekyll`), with no TypeScript source or development records.
 
 The public build used `GAME_BASE_PATH=/the-four-cities-game/` and was built into the source repository's ignored `artifacts/pages-build-7758705` staging folder. The GitHub Pages source is `main` at `/`, with HTTPS enforced. Live HTTP checks returned 200 for the game, manifest and worker. A production Edge browser check passed worker registration, cache and menu reload; a live WebKit mobile check passed portrait rotation, landscape canvas/style and reachable Pause. The actual iPhone still needs to open this URL, test Start/play/Pause and a saved-game refresh, then use **Share → Add to Home Screen → Open as Web App**. The installed iPhone result has not been observed.

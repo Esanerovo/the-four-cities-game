@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Mobile hosting verified on iPhone — 2026-12-01
+
+The user reports the public game works on their iPhone and confirms the Home Screen app reopens in landscape with a new save intact after closing and reopening. This completes MOBILE-HOST-001 together with the local and live Edge/WebKit checks. The playable link is [https://esanerovo.github.io/the-four-cities-game/](https://esanerovo.github.io/the-four-cities-game/). The source remains private; only the compiled game is public. These are user-reported device results, not a claim that every large asset works offline. No gameplay or save schema changed during acceptance.
+
 ## Live GitHub Pages game — 2026-12-01
 
 The user chose to keep the source private. GitHub rejected Pages on `Esanerovo/harborline.` under the current plan, so the verified source was pushed privately at `7758705` and only the compiled game was published in public `Esanerovo/the-four-cities-game` at `04a8044`. The playable HTTPS link is [https://esanerovo.github.io/the-four-cities-game/](https://esanerovo.github.io/the-four-cities-game/). Live HTML, manifest and worker returned 200; Edge PWA reload and WebKit mobile rotation, landscape and Pause checks passed. The game-only repository has 123 built files and no TypeScript source. Real iPhone Add to Home Screen, touch play and save refresh remain to be checked; MOBILE-HOST-001 is partial. No gameplay or save schema changed during publication.
