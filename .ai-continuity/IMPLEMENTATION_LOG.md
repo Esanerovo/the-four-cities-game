@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-01 — private source and public game-only Pages deployment
+
+After user approval, committed and pushed the existing verified game source as `7758705` to private `Esanerovo/harborline.`. GitHub Pages creation for the private repository returned HTTP 422 on the current plan. The user chose a separate public repository. Built with `GAME_BASE_PATH=/the-four-cities-game/` into ignored `artifacts/pages-build-7758705`, inspected the 123-file output, added `.nojekyll`, committed the built files only as `04a8044`, pushed public `Esanerovo/the-four-cities-game` and enabled Pages from `main` root. The source repository remained private. No game logic, assets, saved data or checkpoints were changed by the deployment steps. Updated the deployment guide and continuity for the live site.
+
 ## 2026-12-01 — GitHub Pages deployment preparation and menu audit
 
 After the user chose GitHub Pages, audited existing Phase 0.7 Start-menu actions, animations and gesture-unlocked audio against current source and browser checks. No new gameplay code was needed. Added `.github/workflows/pages.yml` with only a manual trigger, locked Node/npm install, GitHub repository-name Vite base and Pages artifact deployment. Updated `docs/deployment-guide.md` with the review, publication and iPhone acceptance sequence. A generic subpath build passed; root build restored. This work does not authorize or perform a commit, push, Pages configuration change or deployment.

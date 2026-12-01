@@ -1,6 +1,16 @@
 # Deploying The Four Cities without a local game server
 
-## Selected host: GitHub Pages (2026-12-01)
+## Live GitHub Pages game (2026-12-01)
+
+**Playable URL:** [https://esanerovo.github.io/the-four-cities-game/](https://esanerovo.github.io/the-four-cities-game/). The source repository `Esanerovo/harborline.` remains **private** at commit `7758705`. GitHub rejected Pages on that private repository with HTTP 422: “Your current plan does not support GitHub Pages for this repository.” With the user's choice to retain private source, a separate **public game-only repository**, [Esanerovo/the-four-cities-game](https://github.com/Esanerovo/the-four-cities-game), contains commit `04a8044`: 123 built files (`index.html`, JavaScript, CSS, images, manifest, worker and `.nojekyll`), with no TypeScript source or development records.
+
+The public build used `GAME_BASE_PATH=/the-four-cities-game/` and was built into the source repository's ignored `artifacts/pages-build-7758705` staging folder. The GitHub Pages source is `main` at `/`, with HTTPS enforced. Live HTTP checks returned 200 for the game, manifest and worker. A production Edge browser check passed worker registration, cache and menu reload; a live WebKit mobile check passed portrait rotation, landscape canvas/style and reachable Pause. The actual iPhone still needs to open this URL, test Start/play/Pause and a saved-game refresh, then use **Share → Add to Home Screen → Open as Web App**. The installed iPhone result has not been observed.
+
+The `.github/workflows/pages.yml` workflow remains in the private source repository but cannot publish Pages there on the current plan. For later game updates, keep `GAME_BASE_PATH=/the-four-cities-game/`, build into a **fresh** ignored staging folder, check that it contains only public game files, and update the public game repository from that output. Do not run Vite with `--emptyOutDir` inside an existing deployment Git checkout: that would erase its `.git` directory. GitHub's [Pages guide](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) explains private-repository plan eligibility; [Vite's guide](https://vite.dev/guide/static-deploy.html) explains the repository base path.
+
+## Initial GitHub Pages plan (before account check)
+
+This plan was superseded by the separate public game-only repository above. The private source repository cannot use Pages under the current account plan.
 
 The user selected option 2, GitHub Pages. `.github/workflows/pages.yml` prepares a **manual** Pages deployment from the locked source build. GitHub supplies the actual repository name to `GAME_BASE_PATH`, so Vite prefixes game scripts, styles, art, manifest, and service-worker scope for that repository's Pages URL. The workflow has no scheduled or push trigger. It has not been committed, pushed, or run, and there is no public link yet.
 
@@ -8,7 +18,7 @@ When publication is authorized, first commit and push the reviewed game changes 
 
 GitHub's [Pages source guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) describes the GitHub Actions source setting; [Vite's static deployment guide](https://vite.dev/guide/static-deploy.html) describes the repository base path. GitHub [documents plan and visibility conditions](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for Pages, so check the repository's Pages availability before publication. A GitHub Pages URL is a different browser origin from the local Wi-Fi address: the existing iPhone save stays at the old origin and will not transfer automatically.
 
-## Current build update (2026-12-01)
+## Earlier build update (before public publication, 2026-12-01)
 
 The user confirmed the Phase 0.5 landscape layout works on the real iPhone. The production build now generates `sw.js` and `registerSW.js` alongside the existing manifest, and separates Phaser from the game script. The PWA worker caches the app shell and menu art; large world and character images still need the network on first use. A local browser test confirmed registration, cache creation, and menu reload. The phone's `http://192.168.3.125` LAN address is not a secure origin for service-worker installation. Use a stable HTTPS host for Add to Home Screen and test its installed behavior there. Publishing has not occurred. The old file counts and size below are from the prior build.
 
@@ -35,4 +45,4 @@ The game saves to the browser's `localStorage` for the current site origin. A ne
 
 On iPhone, the browser may keep its address bar and tabs even after the game requests fullscreen. The built game includes an app manifest and Apple standalone display metadata. Apple documents [Add to Home Screen → Open as Web App](https://support.apple.com/en-az/guide/iphone/iphea86e5236/27/ios/27) as an app-like way to open a hosted site. Test it with the final HTTPS address; native iPhone behavior has not yet been observed after the repair.
 
-**Publication requires a chosen hosting account and a final device check.** No deployment, public URL or uptime guarantee is claimed by this guide.
+**Published on GitHub Pages.** The public URL and browser checks above are verified; real iPhone installation and save behavior remain to be tested by the user.

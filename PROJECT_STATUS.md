@@ -1,6 +1,10 @@
 # Project status â€” The Four Cities
 
-## GitHub Pages preparation — 2026-12-01
+## Live GitHub Pages game — 2026-12-01
+
+The user chose to keep the source private. GitHub rejected Pages on `Esanerovo/harborline.` under the current plan, so the verified source was pushed privately at `7758705` and only the compiled game was published in public `Esanerovo/the-four-cities-game` at `04a8044`. The playable HTTPS link is [https://esanerovo.github.io/the-four-cities-game/](https://esanerovo.github.io/the-four-cities-game/). Live HTML, manifest and worker returned 200; Edge PWA reload and WebKit mobile rotation, landscape and Pause checks passed. The game-only repository has 123 built files and no TypeScript source. Real iPhone Add to Home Screen, touch play and save refresh remain to be checked; MOBILE-HOST-001 is partial. No gameplay or save schema changed during publication.
+
+## Earlier GitHub Pages preparation — 2026-12-01
 
 The user selected GitHub Pages. A manual Actions workflow is ready in `.github/workflows/pages.yml`, using GitHub's repository name for the Vite base and publishing the built `dist` folder. A generic repository-path build passed; its asset, worker and fallback paths resolve under the subpath, and the root build was restored for the existing Wi-Fi preview. The already implemented Start menu and gesture-unlocked audio passed their development browser regression. No commit, push, Pages setup or public deployment was made. `MOBILE-HOST-001` remains partial until the HTTPS site and installed iPhone are verified; no gameplay or save data changed.
 

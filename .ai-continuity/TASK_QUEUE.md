@@ -1,5 +1,7 @@
 # Prioritized task queue
 
+2026-12-01 MOBILE-HOST-001 live public game-only Pages link: `https://esanerovo.github.io/the-four-cities-game/` passed HTTP, Edge PWA and WebKit mobile checks. Private source repo was pushed at `7758705`; public compiled repository at `04a8044`. Next: real iPhone open/landscape controls/Pause/Add to Home Screen/save-refresh acceptance. Diagnose any exact phone failure before new gameplay. The private-source Pages workflow cannot run on the current plan; use the separate public build repository for later deployments. CONT-003 remains deferred.
+
 2026-12-01 MOBILE-HOST-001 selected GitHub Pages: manual deployment workflow and selected-host instructions prepared; generic repository-path build verified. Before host/device acceptance, obtain commit/push/publish permission, confirm Pages availability and enable GitHub Actions source, run the workflow, then test the HTTPS iPhone home-screen app and saved-game refresh. Existing Wi-Fi preview stays available. Phase 0.7 menu/audio already implemented and development menu regression passed; do not redo it. CONT-003 remains deferred.
 
 2026-12-01 MOBILE-HOST-001: physical iPhone display accepted by user. Phase 0.6 PWA worker and Phaser/game code split verified locally. Next: choose a stable HTTPS host and verify iPhone Add to Home Screen without changing existing LAN save origin; no publication yet. Phase 0.7 menu/audio and later movement/transport work should be audited against already implemented features before changing gameplay.
