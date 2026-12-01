@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "receiving_clerk-0-0": {
+      "frame": {
+        "x": 93,
+        "y": 13,
+        "w": 116,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 4,
+        "w": 116,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-1-0": {
+      "frame": {
+        "x": 320,
+        "y": 13,
+        "w": 115,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 2,
+        "w": 115,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-2-0": {
+      "frame": {
+        "x": 560,
+        "y": 13,
+        "w": 91,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 4,
+        "w": 91,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-3-0": {
+      "frame": {
+        "x": 745,
+        "y": 12,
+        "w": 106,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 3,
+        "w": 106,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-4-0": {
+      "frame": {
+        "x": 958,
+        "y": 12,
+        "w": 111,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 4,
+        "w": 111,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-5-0": {
+      "frame": {
+        "x": 1180,
+        "y": 12,
+        "w": 113,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 4,
+        "w": 113,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-6-0": {
+      "frame": {
+        "x": 1394,
+        "y": 14,
+        "w": 87,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 3,
+        "w": 87,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-7-0": {
+      "frame": {
+        "x": 1592,
+        "y": 13,
+        "w": 115,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 3,
+        "w": 115,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-0-1": {
+      "frame": {
+        "x": 90,
+        "y": 306,
+        "w": 117,
+        "h": 276
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 6,
+        "w": 117,
+        "h": 276
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-1-1": {
+      "frame": {
+        "x": 318,
+        "y": 303,
+        "w": 119,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 4,
+        "w": 119,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-2-1": {
+      "frame": {
+        "x": 530,
+        "y": 302,
+        "w": 121,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 3,
+        "w": 121,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-3-1": {
+      "frame": {
+        "x": 742,
+        "y": 303,
+        "w": 110,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 2,
+        "w": 110,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-4-1": {
+      "frame": {
+        "x": 958,
+        "y": 302,
+        "w": 111,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 2,
+        "w": 111,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-5-1": {
+      "frame": {
+        "x": 1171,
+        "y": 302,
+        "w": 128,
+        "h": 281
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 1,
+        "w": 128,
+        "h": 281
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-6-1": {
+      "frame": {
+        "x": 1382,
+        "y": 306,
+        "w": 124,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 7,
+        "w": 124,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-7-1": {
+      "frame": {
+        "x": 1586,
+        "y": 305,
+        "w": 118,
+        "h": 277
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 5,
+        "w": 118,
+        "h": 277
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-0-2": {
+      "frame": {
+        "x": 93,
+        "y": 591,
+        "w": 115,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 0,
+        "w": 115,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-1-2": {
+      "frame": {
+        "x": 315,
+        "y": 590,
+        "w": 121,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 0,
+        "w": 121,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-2-2": {
+      "frame": {
+        "x": 523,
+        "y": 592,
+        "w": 137,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 8,
+        "w": 137,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-3-2": {
+      "frame": {
+        "x": 749,
+        "y": 592,
+        "w": 108,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 3,
+        "w": 108,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-4-2": {
+      "frame": {
+        "x": 956,
+        "y": 591,
+        "w": 113,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 2,
+        "w": 113,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-5-2": {
+      "frame": {
+        "x": 1171,
+        "y": 592,
+        "w": 122,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 3,
+        "w": 122,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-6-2": {
+      "frame": {
+        "x": 1376,
+        "y": 592,
+        "w": 136,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 3,
+        "w": 136,
+        "h": 279
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    },
+    "receiving_clerk-7-2": {
+      "frame": {
+        "x": 1587,
+        "y": 591,
+        "w": 119,
+        "h": 281
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 1,
+        "w": 119,
+        "h": 281
+      },
+      "sourceSize": {
+        "w": 137,
+        "h": 282
+      }
+    }
+  },
+  "meta": {
+    "image": "receiving_clerk.png",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "scale": "1"
+  }
+}

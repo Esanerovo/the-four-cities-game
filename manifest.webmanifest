@@ -1,0 +1,19 @@
+{
+  "name": "The Four Cities",
+  "short_name": "Four Cities",
+  "description": "Explore The Four Cities in a living Nigerian city story.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b191f",
+  "theme_color": "#111f25",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

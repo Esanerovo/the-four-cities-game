@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "market_worker-0-0": {
+      "frame": {
+        "x": 60,
+        "y": 18,
+        "w": 141,
+        "h": 285
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 2,
+        "w": 141,
+        "h": 285
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-1-0": {
+      "frame": {
+        "x": 310,
+        "y": 18,
+        "w": 125,
+        "h": 287
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 0,
+        "w": 125,
+        "h": 287
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-2-0": {
+      "frame": {
+        "x": 518,
+        "y": 19,
+        "w": 111,
+        "h": 285
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 2,
+        "w": 111,
+        "h": 285
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-3-0": {
+      "frame": {
+        "x": 728,
+        "y": 18,
+        "w": 121,
+        "h": 285
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 2,
+        "w": 121,
+        "h": 285
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-4-0": {
+      "frame": {
+        "x": 937,
+        "y": 19,
+        "w": 141,
+        "h": 286
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 1,
+        "w": 141,
+        "h": 286
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-5-0": {
+      "frame": {
+        "x": 1171,
+        "y": 19,
+        "w": 124,
+        "h": 285
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 2,
+        "w": 124,
+        "h": 285
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-6-0": {
+      "frame": {
+        "x": 1400,
+        "y": 18,
+        "w": 113,
+        "h": 287
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 0,
+        "w": 113,
+        "h": 287
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-7-0": {
+      "frame": {
+        "x": 1602,
+        "y": 18,
+        "w": 128,
+        "h": 287
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 0,
+        "w": 128,
+        "h": 287
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-0-1": {
+      "frame": {
+        "x": 51,
+        "y": 317,
+        "w": 148,
+        "h": 272
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 148,
+        "h": 272
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-1-1": {
+      "frame": {
+        "x": 284,
+        "y": 317,
+        "w": 157,
+        "h": 269
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 157,
+        "h": 269
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-2-1": {
+      "frame": {
+        "x": 506,
+        "y": 318,
+        "w": 138,
+        "h": 267
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 20,
+        "w": 138,
+        "h": 267
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-3-1": {
+      "frame": {
+        "x": 715,
+        "y": 318,
+        "w": 154,
+        "h": 269
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 18,
+        "w": 154,
+        "h": 269
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-4-1": {
+      "frame": {
+        "x": 934,
+        "y": 318,
+        "w": 144,
+        "h": 269
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 18,
+        "w": 144,
+        "h": 269
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-5-1": {
+      "frame": {
+        "x": 1148,
+        "y": 318,
+        "w": 154,
+        "h": 269
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 18,
+        "w": 154,
+        "h": 269
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-6-1": {
+      "frame": {
+        "x": 1386,
+        "y": 318,
+        "w": 141,
+        "h": 266
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 21,
+        "w": 141,
+        "h": 266
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-7-1": {
+      "frame": {
+        "x": 1592,
+        "y": 318,
+        "w": 148,
+        "h": 271
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 16,
+        "w": 148,
+        "h": 271
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-0-2": {
+      "frame": {
+        "x": 50,
+        "y": 600,
+        "w": 151,
+        "h": 273
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 14,
+        "w": 151,
+        "h": 273
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-1-2": {
+      "frame": {
+        "x": 284,
+        "y": 599,
+        "w": 156,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 13,
+        "w": 156,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-2-2": {
+      "frame": {
+        "x": 498,
+        "y": 600,
+        "w": 153,
+        "h": 264
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 23,
+        "w": 153,
+        "h": 264
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-3-2": {
+      "frame": {
+        "x": 718,
+        "y": 598,
+        "w": 150,
+        "h": 270
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 17,
+        "w": 150,
+        "h": 270
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-4-2": {
+      "frame": {
+        "x": 930,
+        "y": 599,
+        "w": 146,
+        "h": 277
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 146,
+        "h": 277
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-5-2": {
+      "frame": {
+        "x": 1143,
+        "y": 600,
+        "w": 154,
+        "h": 264
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 23,
+        "w": 154,
+        "h": 264
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-6-2": {
+      "frame": {
+        "x": 1385,
+        "y": 600,
+        "w": 143,
+        "h": 267
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 20,
+        "w": 143,
+        "h": 267
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    },
+    "market_worker-7-2": {
+      "frame": {
+        "x": 1588,
+        "y": 599,
+        "w": 151,
+        "h": 273
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 14,
+        "w": 151,
+        "h": 273
+      },
+      "sourceSize": {
+        "w": 157,
+        "h": 287
+      }
+    }
+  },
+  "meta": {
+    "image": "market_worker.png",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "scale": "1"
+  }
+}

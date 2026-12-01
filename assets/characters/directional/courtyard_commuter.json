@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "courtyard_commuter-0-0": {
+      "frame": {
+        "x": 122,
+        "y": 3,
+        "w": 89,
+        "h": 246
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 1,
+        "w": 89,
+        "h": 246
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-1-0": {
+      "frame": {
+        "x": 391,
+        "y": 3,
+        "w": 80,
+        "h": 247
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 0,
+        "w": 80,
+        "h": 247
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-2-0": {
+      "frame": {
+        "x": 655,
+        "y": 4,
+        "w": 61,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 3,
+        "w": 61,
+        "h": 244
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-3-0": {
+      "frame": {
+        "x": 901,
+        "y": 3,
+        "w": 69,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 2,
+        "w": 69,
+        "h": 245
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-4-0": {
+      "frame": {
+        "x": 1145,
+        "y": 3,
+        "w": 89,
+        "h": 246
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 1,
+        "w": 89,
+        "h": 246
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-5-0": {
+      "frame": {
+        "x": 1402,
+        "y": 4,
+        "w": 76,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 2,
+        "w": 76,
+        "h": 245
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-6-0": {
+      "frame": {
+        "x": 1662,
+        "y": 4,
+        "w": 62,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 3,
+        "w": 62,
+        "h": 244
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-7-0": {
+      "frame": {
+        "x": 1895,
+        "y": 4,
+        "w": 80,
+        "h": 246
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 1,
+        "w": 80,
+        "h": 246
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-0-1": {
+      "frame": {
+        "x": 124,
+        "y": 263,
+        "w": 91,
+        "h": 242
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 5,
+        "w": 91,
+        "h": 242
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-1-1": {
+      "frame": {
+        "x": 375,
+        "y": 263,
+        "w": 108,
+        "h": 241
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 6,
+        "w": 108,
+        "h": 241
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-2-1": {
+      "frame": {
+        "x": 619,
+        "y": 263,
+        "w": 130,
+        "h": 236
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 130,
+        "h": 236
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-3-1": {
+      "frame": {
+        "x": 880,
+        "y": 262,
+        "w": 116,
+        "h": 240
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 116,
+        "h": 240
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-4-1": {
+      "frame": {
+        "x": 1139,
+        "y": 262,
+        "w": 103,
+        "h": 243
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 4,
+        "w": 103,
+        "h": 243
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-5-1": {
+      "frame": {
+        "x": 1384,
+        "y": 262,
+        "w": 108,
+        "h": 241
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 6,
+        "w": 108,
+        "h": 241
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-6-1": {
+      "frame": {
+        "x": 1624,
+        "y": 262,
+        "w": 130,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 130,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-7-1": {
+      "frame": {
+        "x": 1876,
+        "y": 265,
+        "w": 117,
+        "h": 240
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 117,
+        "h": 240
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-0-2": {
+      "frame": {
+        "x": 115,
+        "y": 519,
+        "w": 100,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 2,
+        "w": 100,
+        "h": 245
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-1-2": {
+      "frame": {
+        "x": 371,
+        "y": 519,
+        "w": 119,
+        "h": 243
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 119,
+        "h": 243
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-2-2": {
+      "frame": {
+        "x": 620,
+        "y": 520,
+        "w": 131,
+        "h": 241
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 6,
+        "w": 131,
+        "h": 241
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-3-2": {
+      "frame": {
+        "x": 879,
+        "y": 519,
+        "w": 119,
+        "h": 243
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 119,
+        "h": 243
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-4-2": {
+      "frame": {
+        "x": 1141,
+        "y": 519,
+        "w": 93,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 3,
+        "w": 93,
+        "h": 244
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-5-2": {
+      "frame": {
+        "x": 1386,
+        "y": 519,
+        "w": 105,
+        "h": 243
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 4,
+        "w": 105,
+        "h": 243
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-6-2": {
+      "frame": {
+        "x": 1619,
+        "y": 519,
+        "w": 131,
+        "h": 242
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 5,
+        "w": 131,
+        "h": 242
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    },
+    "courtyard_commuter-7-2": {
+      "frame": {
+        "x": 1873,
+        "y": 521,
+        "w": 120,
+        "h": 242
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 120,
+        "h": 242
+      },
+      "sourceSize": {
+        "w": 131,
+        "h": 247
+      }
+    }
+  },
+  "meta": {
+    "image": "courtyard_commuter.png",
+    "size": {
+      "w": 2048,
+      "h": 768
+    },
+    "scale": "1"
+  }
+}

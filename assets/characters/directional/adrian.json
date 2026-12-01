@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "adrian-0-0": {
+      "frame": {
+        "x": 117,
+        "y": 10,
+        "w": 120,
+        "h": 262
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 1,
+        "w": 120,
+        "h": 262
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-1-0": {
+      "frame": {
+        "x": 367,
+        "y": 11,
+        "w": 113,
+        "h": 261
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 2,
+        "w": 113,
+        "h": 261
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-2-0": {
+      "frame": {
+        "x": 630,
+        "y": 12,
+        "w": 79,
+        "h": 260
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 3,
+        "w": 79,
+        "h": 260
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-3-0": {
+      "frame": {
+        "x": 849,
+        "y": 10,
+        "w": 110,
+        "h": 262
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 1,
+        "w": 110,
+        "h": 262
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-4-0": {
+      "frame": {
+        "x": 1095,
+        "y": 9,
+        "w": 119,
+        "h": 263
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 0,
+        "w": 119,
+        "h": 263
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-5-0": {
+      "frame": {
+        "x": 1356,
+        "y": 10,
+        "w": 114,
+        "h": 263
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 0,
+        "w": 114,
+        "h": 263
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-6-0": {
+      "frame": {
+        "x": 1629,
+        "y": 12,
+        "w": 77,
+        "h": 260
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 3,
+        "w": 77,
+        "h": 260
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-7-0": {
+      "frame": {
+        "x": 1856,
+        "y": 10,
+        "w": 118,
+        "h": 262
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 1,
+        "w": 118,
+        "h": 262
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-0-1": {
+      "frame": {
+        "x": 110,
+        "y": 276,
+        "w": 125,
+        "h": 239
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 24,
+        "w": 125,
+        "h": 239
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-1-1": {
+      "frame": {
+        "x": 356,
+        "y": 276,
+        "w": 129,
+        "h": 238
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 25,
+        "w": 129,
+        "h": 238
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-2-1": {
+      "frame": {
+        "x": 598,
+        "y": 277,
+        "w": 140,
+        "h": 235
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 28,
+        "w": 140,
+        "h": 235
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-3-1": {
+      "frame": {
+        "x": 845,
+        "y": 278,
+        "w": 114,
+        "h": 236
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 27,
+        "w": 114,
+        "h": 236
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-4-1": {
+      "frame": {
+        "x": 1095,
+        "y": 276,
+        "w": 116,
+        "h": 239
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 24,
+        "w": 116,
+        "h": 239
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-5-1": {
+      "frame": {
+        "x": 1350,
+        "y": 276,
+        "w": 125,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 26,
+        "w": 125,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-6-1": {
+      "frame": {
+        "x": 1594,
+        "y": 278,
+        "w": 136,
+        "h": 233
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 30,
+        "w": 136,
+        "h": 233
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-7-1": {
+      "frame": {
+        "x": 1849,
+        "y": 276,
+        "w": 131,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 26,
+        "w": 131,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-0-2": {
+      "frame": {
+        "x": 110,
+        "y": 517,
+        "w": 127,
+        "h": 247
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 16,
+        "w": 127,
+        "h": 247
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-1-2": {
+      "frame": {
+        "x": 364,
+        "y": 518,
+        "w": 127,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 18,
+        "w": 127,
+        "h": 245
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-2-2": {
+      "frame": {
+        "x": 598,
+        "y": 519,
+        "w": 143,
+        "h": 241
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 22,
+        "w": 143,
+        "h": 241
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-3-2": {
+      "frame": {
+        "x": 843,
+        "y": 519,
+        "w": 120,
+        "h": 243
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 20,
+        "w": 120,
+        "h": 243
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-4-2": {
+      "frame": {
+        "x": 1095,
+        "y": 518,
+        "w": 120,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 18,
+        "w": 120,
+        "h": 245
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-5-2": {
+      "frame": {
+        "x": 1339,
+        "y": 518,
+        "w": 135,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 19,
+        "w": 135,
+        "h": 244
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-6-2": {
+      "frame": {
+        "x": 1587,
+        "y": 519,
+        "w": 154,
+        "h": 240
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 23,
+        "w": 154,
+        "h": 240
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    },
+    "adrian-7-2": {
+      "frame": {
+        "x": 1848,
+        "y": 518,
+        "w": 133,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 19,
+        "w": 133,
+        "h": 244
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 263
+      }
+    }
+  },
+  "meta": {
+    "image": "adrian.png",
+    "size": {
+      "w": 2048,
+      "h": 768
+    },
+    "scale": "1"
+  }
+}

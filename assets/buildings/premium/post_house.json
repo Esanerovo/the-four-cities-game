@@ -1,0 +1,172 @@
+{
+  "frames": {
+    "post_house-0": {
+      "frame": {
+        "x": 21,
+        "y": 50,
+        "w": 414,
+        "h": 355
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 355
+      },
+      "sourceSize": {
+        "w": 414,
+        "h": 355
+      }
+    },
+    "post_house-1": {
+      "frame": {
+        "x": 466,
+        "y": 55,
+        "w": 412,
+        "h": 320
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 412,
+        "h": 320
+      },
+      "sourceSize": {
+        "w": 412,
+        "h": 320
+      }
+    },
+    "post_house-2": {
+      "frame": {
+        "x": 898,
+        "y": 65,
+        "w": 416,
+        "h": 358
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 416,
+        "h": 358
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 358
+      }
+    },
+    "post_house-3": {
+      "frame": {
+        "x": 1406,
+        "y": 58,
+        "w": 346,
+        "h": 355
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 346,
+        "h": 355
+      },
+      "sourceSize": {
+        "w": 346,
+        "h": 355
+      }
+    },
+    "post_house-4": {
+      "frame": {
+        "x": 24,
+        "y": 503,
+        "w": 428,
+        "h": 346
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 428,
+        "h": 346
+      },
+      "sourceSize": {
+        "w": 428,
+        "h": 346
+      }
+    },
+    "post_house-5": {
+      "frame": {
+        "x": 476,
+        "y": 501,
+        "w": 400,
+        "h": 316
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 400,
+        "h": 316
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 316
+      }
+    },
+    "post_house-6": {
+      "frame": {
+        "x": 907,
+        "y": 496,
+        "w": 433,
+        "h": 346
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 433,
+        "h": 346
+      },
+      "sourceSize": {
+        "w": 433,
+        "h": 346
+      }
+    },
+    "post_house-7": {
+      "frame": {
+        "x": 1372,
+        "y": 492,
+        "w": 372,
+        "h": 325
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 372,
+        "h": 325
+      },
+      "sourceSize": {
+        "w": 372,
+        "h": 325
+      }
+    }
+  },
+  "meta": {
+    "image": "post_house.png",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "scale": "1"
+  }
+}

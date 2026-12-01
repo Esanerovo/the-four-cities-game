@@ -1,0 +1,492 @@
+{
+  "frames": {
+    "kemi-0-0": {
+      "frame": {
+        "x": 85,
+        "y": 15,
+        "w": 113,
+        "h": 290
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 1,
+        "w": 113,
+        "h": 290
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-1-0": {
+      "frame": {
+        "x": 321,
+        "y": 15,
+        "w": 112,
+        "h": 290
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 1,
+        "w": 112,
+        "h": 290
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-2-0": {
+      "frame": {
+        "x": 554,
+        "y": 15,
+        "w": 72,
+        "h": 290
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 42,
+        "y": 1,
+        "w": 72,
+        "h": 290
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-3-0": {
+      "frame": {
+        "x": 757,
+        "y": 16,
+        "w": 100,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 2,
+        "w": 100,
+        "h": 289
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-4-0": {
+      "frame": {
+        "x": 951,
+        "y": 15,
+        "w": 111,
+        "h": 290
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 1,
+        "w": 111,
+        "h": 290
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-5-0": {
+      "frame": {
+        "x": 1166,
+        "y": 15,
+        "w": 102,
+        "h": 290
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 1,
+        "w": 102,
+        "h": 290
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-6-0": {
+      "frame": {
+        "x": 1398,
+        "y": 14,
+        "w": 75,
+        "h": 291
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 0,
+        "w": 75,
+        "h": 291
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-7-0": {
+      "frame": {
+        "x": 1595,
+        "y": 15,
+        "w": 109,
+        "h": 291
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 0,
+        "w": 109,
+        "h": 291
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-0-1": {
+      "frame": {
+        "x": 77,
+        "y": 321,
+        "w": 121,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 9,
+        "w": 121,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-1-1": {
+      "frame": {
+        "x": 300,
+        "y": 320,
+        "w": 128,
+        "h": 283
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 8,
+        "w": 128,
+        "h": 283
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-2-1": {
+      "frame": {
+        "x": 517,
+        "y": 321,
+        "w": 138,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 11,
+        "w": 138,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-3-1": {
+      "frame": {
+        "x": 738,
+        "y": 323,
+        "w": 126,
+        "h": 280
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 11,
+        "w": 126,
+        "h": 280
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-4-1": {
+      "frame": {
+        "x": 948,
+        "y": 322,
+        "w": 116,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 9,
+        "w": 116,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-5-1": {
+      "frame": {
+        "x": 1162,
+        "y": 322,
+        "w": 122,
+        "h": 281
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 10,
+        "w": 122,
+        "h": 281
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-6-1": {
+      "frame": {
+        "x": 1364,
+        "y": 321,
+        "w": 137,
+        "h": 282
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 137,
+        "h": 282
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-7-1": {
+      "frame": {
+        "x": 1584,
+        "y": 322,
+        "w": 129,
+        "h": 281
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 10,
+        "w": 129,
+        "h": 281
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-0-2": {
+      "frame": {
+        "x": 73,
+        "y": 615,
+        "w": 128,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 26,
+        "w": 128,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-1-2": {
+      "frame": {
+        "x": 301,
+        "y": 614,
+        "w": 135,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 26,
+        "w": 135,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-2-2": {
+      "frame": {
+        "x": 513,
+        "y": 615,
+        "w": 148,
+        "h": 262
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 29,
+        "w": 148,
+        "h": 262
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-3-2": {
+      "frame": {
+        "x": 740,
+        "y": 614,
+        "w": 129,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 26,
+        "w": 129,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-4-2": {
+      "frame": {
+        "x": 952,
+        "y": 614,
+        "w": 114,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 26,
+        "w": 114,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-5-2": {
+      "frame": {
+        "x": 1150,
+        "y": 614,
+        "w": 131,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 26,
+        "w": 131,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-6-2": {
+      "frame": {
+        "x": 1352,
+        "y": 614,
+        "w": 156,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 26,
+        "w": 156,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    },
+    "kemi-7-2": {
+      "frame": {
+        "x": 1580,
+        "y": 615,
+        "w": 136,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 26,
+        "w": 136,
+        "h": 265
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 291
+      }
+    }
+  },
+  "meta": {
+    "image": "kemi.png",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "scale": "1"
+  }
+}

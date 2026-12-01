@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/the-four-cities-game/sw.js', { scope: '/the-four-cities-game/' })})}

@@ -1,0 +1,172 @@
+{
+  "frames": {
+    "workshop-0": {
+      "frame": {
+        "x": 16,
+        "y": 17,
+        "w": 408,
+        "h": 370
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 408,
+        "h": 370
+      },
+      "sourceSize": {
+        "w": 408,
+        "h": 370
+      }
+    },
+    "workshop-1": {
+      "frame": {
+        "x": 449,
+        "y": 44,
+        "w": 411,
+        "h": 360
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 411,
+        "h": 360
+      },
+      "sourceSize": {
+        "w": 411,
+        "h": 360
+      }
+    },
+    "workshop-2": {
+      "frame": {
+        "x": 893,
+        "y": 59,
+        "w": 426,
+        "h": 351
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 426,
+        "h": 351
+      },
+      "sourceSize": {
+        "w": 426,
+        "h": 351
+      }
+    },
+    "workshop-3": {
+      "frame": {
+        "x": 1360,
+        "y": 50,
+        "w": 392,
+        "h": 335
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 392,
+        "h": 335
+      },
+      "sourceSize": {
+        "w": 392,
+        "h": 335
+      }
+    },
+    "workshop-4": {
+      "frame": {
+        "x": 16,
+        "y": 473,
+        "w": 421,
+        "h": 374
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 421,
+        "h": 374
+      },
+      "sourceSize": {
+        "w": 421,
+        "h": 374
+      }
+    },
+    "workshop-5": {
+      "frame": {
+        "x": 451,
+        "y": 460,
+        "w": 420,
+        "h": 382
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 420,
+        "h": 382
+      },
+      "sourceSize": {
+        "w": 420,
+        "h": 382
+      }
+    },
+    "workshop-6": {
+      "frame": {
+        "x": 901,
+        "y": 463,
+        "w": 415,
+        "h": 362
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 415,
+        "h": 362
+      },
+      "sourceSize": {
+        "w": 415,
+        "h": 362
+      }
+    },
+    "workshop-7": {
+      "frame": {
+        "x": 1350,
+        "y": 458,
+        "w": 407,
+        "h": 350
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 407,
+        "h": 350
+      },
+      "sourceSize": {
+        "w": 407,
+        "h": 350
+      }
+    }
+  },
+  "meta": {
+    "image": "workshop.png",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "scale": "1"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "frames": {
+    "warehouse-0": {
+      "frame": {
+        "x": 63,
+        "y": 116,
+        "w": 331,
+        "h": 285
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 331,
+        "h": 285
+      },
+      "sourceSize": {
+        "w": 331,
+        "h": 285
+      }
+    },
+    "warehouse-1": {
+      "frame": {
+        "x": 507,
+        "y": 142,
+        "w": 335,
+        "h": 266
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 335,
+        "h": 266
+      },
+      "sourceSize": {
+        "w": 335,
+        "h": 266
+      }
+    },
+    "warehouse-2": {
+      "frame": {
+        "x": 940,
+        "y": 123,
+        "w": 343,
+        "h": 291
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 343,
+        "h": 291
+      },
+      "sourceSize": {
+        "w": 343,
+        "h": 291
+      }
+    },
+    "warehouse-3": {
+      "frame": {
+        "x": 1414,
+        "y": 133,
+        "w": 278,
+        "h": 259
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 278,
+        "h": 259
+      },
+      "sourceSize": {
+        "w": 278,
+        "h": 259
+      }
+    },
+    "warehouse-4": {
+      "frame": {
+        "x": 62,
+        "y": 548,
+        "w": 325,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 325,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 325,
+        "h": 274
+      }
+    },
+    "warehouse-5": {
+      "frame": {
+        "x": 501,
+        "y": 554,
+        "w": 330,
+        "h": 267
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 330,
+        "h": 267
+      },
+      "sourceSize": {
+        "w": 330,
+        "h": 267
+      }
+    },
+    "warehouse-6": {
+      "frame": {
+        "x": 954,
+        "y": 534,
+        "w": 336,
+        "h": 276
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 276
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 276
+      }
+    },
+    "warehouse-7": {
+      "frame": {
+        "x": 1414,
+        "y": 532,
+        "w": 290,
+        "h": 261
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 290,
+        "h": 261
+      },
+      "sourceSize": {
+        "w": 290,
+        "h": 261
+      }
+    }
+  },
+  "meta": {
+    "image": "warehouse.png",
+    "size": {
+      "w": 1774,
+      "h": 887
+    },
+    "scale": "1"
+  }
+}
