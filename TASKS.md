@@ -1,5 +1,15 @@
 # Tasks — The Four Cities
 
+## CHAR-AI-WORKFLOW — 2026-12-02 — locally verified
+
+- [x] Accept a local manual or AI-assisted eight-facing, three-pose candidate with a provenance note and no AI service dependency.
+- [x] Reuse the established alpha, frame isolation, figure-scale and foot-baseline inspection; reject opaque/invalid sheets before creating a review package.
+- [x] Create a hash-addressed visual review with all 24 game-size frames, full sheet, provenance and explicit no-new-approval status.
+- [x] Keep runtime assets, approved catalogue, hashes, protected people, saves and scenes untouched; document the later approval and integration path.
+- [x] Verify an accepted existing sheet and a rejected opaque source, test desktop and phone-sized review display, and run project gates.
+
+See [the character review workflow](docs/character-review-workflow.md). No new outfit was approved or integrated by this task.
+
 ## START-MENU-001 — 2026-11-22 — verified locally
 
 - [x] Replace the bare welcome modal with a title menu over original key art: Continue, Free Roam, New Game, Settings, About, Exit, city showcase and shortcut panels.

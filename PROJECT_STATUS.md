@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Character artwork review workflow — 2026-12-02
+
+An offline `character:review` command now prepares a provenance-backed 24-frame review page for a manually drawn or AI-assisted candidate. It reuses the existing PNG/foot-alignment gate and writes only to ignored `artifacts/`. The already-approved commuter provided a passing test sheet; the opaque indigo concept was rejected before output. Desktop and phone-sized Edge displayed the full sheet and 24 game-size poses. This adds no new approved outfit or runtime asset. [Workflow and approval steps](docs/character-review-workflow.md). The transport update's specific physical iPhone check remains pending.
+
 ## Transport HUD and custom rides published — 2026-12-02
 
 The user authorized release. Private source commit `29c862a` and public game-only build commit `4be991b` were pushed; the existing [playable game](https://esanerovo.github.io/the-four-cities-game/) now serves the new transport/HUD build. Live mobile browser checks passed custom taxi/keke hire, fare, pavement exit, route rejoin, Free Roam reload, portrait rotation, landscape Pause and PWA reload. Fresh 213 unit tests, typecheck and both production builds, lint, format and continuity checks passed. The prior stable campaign run covered all four cities. Physical iPhone play of this specific update remains unverified; CONT-003 remains unstarted.

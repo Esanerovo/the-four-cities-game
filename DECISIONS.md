@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-02 — Offline character candidate review gate
+
+Keep optional AI-assisted character design outside the runtime. A local PNG and provenance note enter the same read-only technical and visual review whether drawn manually or generated. The package is keyed by SHA-256 and lives under ignored `artifacts/`; it cannot approve an outfit or update the catalogue, hashes, scene preloads or saves. Human selection of a specific candidate and separate runtime validation remain required for new art.
+
 ## 2026-12-01 — Resolved driving speed and road-only custom hires
 
 Use 40 painted world units per gameplay metre, calibrated to a roughly 72-unit, 1.8-metre standing character. Display km/h from resolved Arcade travel rather than the requested drive speed; this is a game scale, not surveyed geography. Keep scheduled minibus, taxi and keke loops intact. A taxi or keke can make a whole-vehicle trip to the active map waypoint only when the authored road graph connects the boarding stop, waypoint and next service stop and a clear roadside exit exists. Price it using the existing fictional distance brackets, charge after boarding validation, and return the vehicle to its next scheduled stop. A reload during a ride restores the original boarding curb; save versions remain unchanged.

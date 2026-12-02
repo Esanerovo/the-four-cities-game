@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "TRANSPORT-HUD-001 published and browser verified; physical iPhone feature acceptance pending",
+  "phase": "CHAR-AI-WORKFLOW verified locally; physical iPhone transport acceptance pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -69,33 +69,22 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "TRANSPORT-HUD-001",
-    "status": "PARTIALLY_COMPLETED",
-    "objective": "Show truthful driving speed and allow safe road-accessible custom passenger rides",
-    "scope": "Resolved Arcade travel speed, road graph, taxi/keke waypoint hire, fictional fare, pavement exit, fixed-loop rejoin, transient ride save and mobile browser verification",
+    "id": "CHAR-AI-WORKFLOW",
+    "status": "VERIFIED",
+    "objective": "Prepare optional manual or AI-assisted NPC art for human review without auto-approving or loading it",
+    "scope": "Local provenance, technical sheet validation, 24-frame review page and explicit approval boundary",
     "dependencies": [
-      "TRANSPORT-HUD-AUDIT-001 completed",
-      "MOBILE-HOST-001 verified",
-      "User selected next task"
+      "CONT-002 verified",
+      "Approved asset catalogue and existing character pilot inspected",
+      "User requested queued tasks continue while device feedback waits"
     ],
     "affectedFiles": [
-      "src/shared/speedometer.ts",
-      "src/shared/roadNetwork.ts",
-      "src/shared/cityPeople.ts",
-      "src/style.css",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/systems/TransportWorld.ts",
+      "scripts/inspect-character-candidate.mjs",
+      "scripts/prepare-character-review.mjs",
+      "tests/character-review.test.ts",
       "package.json",
-      "tests/speedometer.test.ts",
-      "tests/roadNetwork.test.ts",
-      "tests/connected-city.test.ts",
-      "tests/custom-transport.smoke.mjs",
-      "tests/free-roam.smoke.mjs",
-      "tests/transport.smoke.mjs",
-      "docs/game-audit.md",
+      "docs/character-review-workflow.md",
+      "TASKS.md",
       "DECISIONS.md",
       "TESTING.md",
       "PROJECT_STATUS.md",
@@ -108,63 +97,48 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Blocked and paused driving shows zero km/h from resolved travel",
-      "Taxi and keke reach a map waypoint over connected clear roads and rejoin scheduled stops",
-      "The free scheduled minibus, existing story and save schema remain intact",
-      "Fare is quoted before payment and charged only after safe boarding validation",
-      "Passenger exits on clear pavement outside roads and Free Roam reload restores the boarding curb",
-      "Desktop, phone-sized and production browser checks plus project gates pass",
-      "The public update is live and browser verified; physical iPhone feature acceptance remains pending"
+      "A transparent 24-frame candidate produces a hash-addressed review with full sheet, game-size poses and provenance",
+      "Opaque or incomplete art is rejected before any review output",
+      "No command changes runtime assets, approved catalogue, protected identities, saves or scene loading",
+      "Manual and AI-assisted sources use the same offline path and human review gate",
+      "Focused test, five project checks, and desktop/phone-sized visual review pass"
     ],
     "verificationCommands": [
+      "node --test tests/character-review.test.ts",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "node tests/free-roam.smoke.mjs",
-      "node tests/transport.smoke.mjs",
-      "npm.cmd run test:custom-transport",
       "npm.cmd run continuity:check",
       "git diff --check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "7758705d77e033001ac43349dbbe0fad6151f3f2",
+    "id": "29c862ab068f488c76c291ef94fbafc5d876c54f",
     "branch": "codex/character-stage4-generator",
-    "verifiedAt": "2026-12-01",
-    "evidence": "Private source commit passed 207 units, typecheck/build, lint, format, local PWA and mobile checks; public compiled Pages commit passed live HTTP, Edge PWA and WebKit mobile checks. The user confirmed iPhone Home Screen landscape reopen and save persistence."
+    "verifiedAt": "2026-12-02",
+    "evidence": "Private source game commit passed 213 units, root and Pages builds, lint, format, live Edge custom ride, WebKit mobile and PWA checks; public build 4be991b was live. New workflow is separate and has no runtime game change."
   },
   "currentImplementation": {
-    "status": "PARTIALLY_COMPLETED",
-    "summary": "TRANSPORT-HUD-001 has a resolved-travel driving HUD, connected road waypoint hires for taxi/keke, existing fictional fares, clear pavement exits, regular-loop return and safe passenger reload. Named walkers were moved off the Motor Park bus lane after a browser deadlock was found. Local unit, production mobile and full-campaign verification passed; public publication and physical iPhone acceptance remain pending.",
-    "integratedInGame": true,
-    "verifiedInRunningGame": true,
+    "status": "VERIFIED",
+    "summary": "CHAR-AI-WORKFLOW prepares an offline 24-frame character review with provenance and no runtime integration. The existing transparent pilot passes; an opaque concept fails closed. Transport HUD is published/browser verified and awaits physical iPhone acceptance.",
+    "integratedInGame": false,
+    "verifiedInRunningGame": false,
     "uncommitted": true,
     "changedFiles": [
-      "src/shared/speedometer.ts",
-      "src/shared/roadNetwork.ts",
-      "src/shared/cityPeople.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/systems/TransportWorld.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/style.css",
-      "tests/speedometer.test.ts",
-      "tests/roadNetwork.test.ts",
-      "tests/connected-city.test.ts",
-      "tests/custom-transport.smoke.mjs",
-      "tests/free-roam.smoke.mjs",
-      "tests/transport.smoke.mjs",
+      "scripts/inspect-character-candidate.mjs",
+      "scripts/prepare-character-review.mjs",
+      "tests/character-review.test.ts",
       "package.json",
-      "docs/game-audit.md",
+      "docs/character-review-workflow.md",
+      "TASKS.md",
       "DECISIONS.md",
-      "PROJECT_STATUS.md",
       "TESTING.md",
-      ".ai-continuity/HANDOFF.md",
+      "PROJECT_STATUS.md",
       ".ai-continuity/CURRENT_TASK.md",
+      ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
       ".ai-continuity/PROJECT_STATE.json",
       ".ai-continuity/IMPLEMENTATION_LOG.md",
@@ -173,6 +147,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "CHAR-AI-WORKFLOW",
+      "status": "VERIFIED",
+      "summary": "Offline candidate validation and 24-frame visual review passed; no asset was automatically approved or added to the game."
+    },
     {
       "id": "MOBILE-HOST-001",
       "status": "VERIFIED",
@@ -655,8 +634,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "29c862ab068f488c76c291ef94fbafc5d876c54f",
-    "workingTree": "CLEAN"
+    "head": "be1a3cd92a34ed0cc2014aeb7b753f181c71abbe",
+    "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-02T05:22:11Z"
+  "lastUpdated": "2026-12-02T09:00:31.040Z"
 }

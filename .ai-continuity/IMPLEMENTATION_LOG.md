@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-02 — offline character candidate review
+
+Added `scripts/prepare-character-review.mjs` and a `character:review` command. It accepts a local PNG and provenance note, calls the established transparent 24-cell inspector, then emits a hash-addressed ignored review package with copied image, JSON measurements and an HTML page showing all eight facings and three poses at game scale. The inspector now reports cell rectangles. `tests/character-review.test.ts` covers the accepted existing commuter, catalogue nonmutation and rejection of the opaque concept. `docs/character-review-workflow.md` documents manual and optional AI input, provenance and separate human approval. No AI/network dependency, runtime asset or game change.
+
 ## 2026-12-02 — authorized transport/HUD release
 
 Reviewed and committed the previously verified 27-file game change as private source `29c862a`, then published game-only files as public `4be991b`. The public package has 122 generated files plus `.nojekyll`; no TypeScript, source maps, continuity files or searched private markers. The Pages site serves the new JS/CSS and passed live browser checks. No gameplay code, save version, art or story was changed during release. A documentation handoff commit records the result.

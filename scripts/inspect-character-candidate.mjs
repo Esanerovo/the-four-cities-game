@@ -76,6 +76,7 @@ const report = {
   width: image.width,
   height: image.height,
   frames: boxes.length,
+  cells: boxes.map(({ facing, pose, cell }) => ({ facing, pose, ...cell })),
   sourceWidth: Math.max(...boxes.map(({ box }) => box.w)),
   sourceHeight: height,
   minFigureHeight: Math.min(...heights),

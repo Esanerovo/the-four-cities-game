@@ -1,5 +1,9 @@
 # Testing
 
+## Offline character candidate review
+
+`npm.cmd run character:review -- <candidate.png> --provenance <source-note.txt>` checks a local transparent eight-facing/three-pose candidate and writes an ignored review page. `node --test tests/character-review.test.ts` covers the accepted 24-frame package and rejection of an opaque source. A technical pass never approves or imports art; inspect the generated `review.html` at desktop and landscape-phone sizes before a separate integration task. See `docs/character-review-workflow.md`.
+
 ## Driving HUD and custom passenger trips — 2026-12-01
 
 Run `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run format:check` and `npm.cmd run build`. `tests/speedometer.test.ts` checks the gameplay unit scale, resolved travel, blocked and paused readings; `tests/roadNetwork.test.ts` checks connected and disconnected roads, footprint rejection, authored city connections, road-length fares and safe curb candidates. With a development server, set `GAME_URL` and run `node tests/free-roam.smoke.mjs` plus `node tests/transport.smoke.mjs`. The former checks visible speed while driving, blocked and paused; the latter checks scheduled rides at desktop and two landscape phone sizes. With either the development server or a production preview, run `npm.cmd run test:custom-transport` using `GAME_URL`; it checks touch waypoint selection, hire confirmation, fare, safe drop-off, Free Roam boarding and refresh during a ride. A physical phone performance and touch-feel pass is still separate.

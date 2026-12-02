@@ -30,6 +30,7 @@
     "test:free-roam-production": "node tests/free-roam-production.smoke.mjs",
     "test:custom-transport": "node tests/custom-transport.smoke.mjs",
     "source:reference": "node scripts/source-reference.mjs",
+    "character:review": "node scripts/prepare-character-review.mjs",
     "test:presentation": "node tests/presentation.smoke.mjs",
     "test:chapter": "node tests/chapter.smoke.mjs",
     "test:campaign": "node tests/warriCampaignJourney.smoke.mjs",
