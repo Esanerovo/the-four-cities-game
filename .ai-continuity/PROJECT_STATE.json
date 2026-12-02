@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "LOAD-PROFILE-001 production baseline measured; art-preserving loading change pending",
+  "phase": "CHAR-ASSETS transparent candidate prepared; human selection and runtime integration pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -69,20 +69,21 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "LOAD-PROFILE-001",
-    "status": "COMPLETED",
-    "objective": "Measure production desktop and landscape-phone startup requests before changing active painted art loading",
-    "scope": "Repair production readiness, quantify encoded resources, trace large active materials and document a safe follow-up",
+    "id": "CHAR-ASSETS",
+    "status": "PARTIALLY_COMPLETED",
+    "objective": "Expand reviewed non-story NPC looks without changing protected characters or loading unapproved art",
+    "scope": "Prepare and validate a transparent 24-frame indigo visitor candidate with provenance and desktop/phone visual review",
     "dependencies": [
-      "Version 1 staged plan",
-      "Existing production game build",
-      "User requested independent queued work continue"
+      "Existing approved character atlas contract",
+      "Optional offline review workflow verified",
+      "Human selection required before runtime integration"
     ],
     "affectedFiles": [
-      "scripts/profile-startup-assets.mjs",
-      "docs/version-1-audit.md",
+      "art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png",
+      "art/character-candidates/civic-courtyard-visitor/indigo-v2-source-note.txt",
+      "art/character-candidates/civic-courtyard-visitor/README.md",
+      "ASSETS.md",
       "TASKS.md",
-      "TESTING.md",
       "PROJECT_STATUS.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
@@ -93,14 +94,15 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Production browser profile reaches the title and gameplay on desktop and 844x390 touch landscape",
-      "Reports request count, encoded size, largest assets and gym/building subsets",
-      "Large requested art is traced to actual active render paths before changing preload",
-      "Documents a measured baseline without claiming a runtime improvement or physical-phone result",
-      "Five project checks and continuity records pass"
+      "Candidate has true transparent RGBA, 24 isolated directional poses and consistent figure/foot bounds",
+      "Provenance records source, exact edit instruction, output hash and tool",
+      "Desktop and phone-sized review page renders all poses and transparent gutters",
+      "Candidate remains outside public assets, catalogue, scene preloads and saves",
+      "Human selection and physical-device loading/performance remain explicit later gates"
     ],
     "verificationCommands": [
-      "GAME_URL=http://127.0.0.1:4173/ node scripts/profile-startup-assets.mjs",
+      "node scripts/inspect-character-candidate.mjs art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png",
+      "npm.cmd run character:review -- art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png --provenance art/character-candidates/civic-courtyard-visitor/indigo-v2-source-note.txt",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
@@ -118,16 +120,17 @@
     "evidence": "Private source game commit passed 213 units, root and Pages builds, lint, format, live Edge custom ride, WebKit mobile and PWA checks; public build 4be991b was live. New workflow is separate and has no runtime game change."
   },
   "currentImplementation": {
-    "status": "COMPLETED",
-    "summary": "LOAD-PROFILE-001 repairs the production startup profiler and records a one-run 68.39 MB encoded baseline over 76/77 desktop/landscape-touch requests. No game loader or asset was modified. A later bounded art-preserving optimization remains open.",
+    "status": "PARTIALLY_COMPLETED",
+    "summary": "A transparent indigo-tunic 24-frame candidate is technically validated and reviewed at desktop and phone browser sizes. It is unapproved, outside runtime, and awaits human selection plus later game/device integration.",
     "integratedInGame": false,
     "verifiedInRunningGame": false,
-    "uncommitted": false,
+    "uncommitted": true,
     "changedFiles": [
-      "scripts/profile-startup-assets.mjs",
-      "docs/version-1-audit.md",
+      "art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png",
+      "art/character-candidates/civic-courtyard-visitor/indigo-v2-source-note.txt",
+      "art/character-candidates/civic-courtyard-visitor/README.md",
+      "ASSETS.md",
       "TASKS.md",
-      "TESTING.md",
       "PROJECT_STATUS.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
@@ -250,6 +253,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "node scripts/inspect-character-candidate.mjs; npm.cmd run character:review; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:check; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-12-02T10:17:10Z",
+      "scope": "Transparent indigo 24-frame sheet and provenance passed static review; desktop and 844x390 browser review displayed the full sheet. All 215 unit tests, typecheck, lint, final format, production build, continuity and whitespace checks passed. No runtime art or game build change; human art selection and physical phone checks remain pending."
+    },
     {
       "command": "npm.cmd test; npm.cmd run build; npm.cmd run test:custom-transport; npm.cmd run test:campaign",
       "result": "PASSED",
@@ -631,8 +640,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "021e48816ebd392a270d05a49cdc2950e3b15e6b",
-    "workingTree": "CLEAN"
+    "head": "78db858ee4dbd2cb268104105ce7d36b1b9841c1",
+    "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-02T09:09:44.939Z"
+  "lastUpdated": "2026-12-02T10:09:34.383Z"
 }

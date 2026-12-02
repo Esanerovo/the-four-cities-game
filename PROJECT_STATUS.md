@@ -4,6 +4,8 @@
 
 An offline `character:review` command now prepares a provenance-backed 24-frame review page for a manually drawn or AI-assisted candidate. It reuses the existing PNG/foot-alignment gate and writes only to ignored `artifacts/`. The already-approved commuter provided a passing test sheet; the opaque indigo concept was rejected before output. Desktop and phone-sized Edge displayed the full sheet and 24 game-size poses. This adds no new approved outfit or runtime asset. [Workflow and approval steps](docs/character-review-workflow.md). The transport update's specific physical iPhone check remains pending.
 
+An additional edit of the indigo visitor sheet now passes transparency, 24-frame isolation, figure-scale and foot-baseline checks. The 1360 × 900 and 844 × 390 Edge review pages show all directions and poses over a transparency grid. The [candidate and provenance](art/character-candidates/civic-courtyard-visitor/README.md) remain private, unapproved and outside game assets. No NPC assignment or public game update was made.
+
 ## Version 1 startup measurement — 2026-12-02
 
 The production startup profiler now follows the working Start flow at desktop and landscape-phone sizes. One local Edge run measured 76–77 requests and 68.39 MB encoded before play, including 6.18 MB of painted building materials. The script change did not alter game loading or improve FPS. [Measurements and asset use](docs/version-1-audit.md) guide a later bounded optimization that preserves building and combat art.

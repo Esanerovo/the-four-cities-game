@@ -58,6 +58,8 @@ The experimental venue cache was reverted after unstable FPS measurements. The n
 - [x] Integrate one anonymous hospital visitor, validate atlas/hash and check live desktop/phone-sized loading and walking.
 - [ ] Measure sustained performance and touch feel on physical Android and iPhone devices.
 
+2026-12-02 follow-up: A second indigo-tunic civilian now has a transparent 24-frame candidate with provenance, static inspection and desktop/landscape-phone review. It remains outside the playable game pending explicit selection and later scene-loading/performance checks; see `art/character-candidates/civic-courtyard-visitor/README.md`.
+
 Review files and technical evidence: `art/character-candidates/courtyard-commuter/README.md`. This completes one new-art pilot; a broader varied outfit collection remains future work.
 
 ## Version 1.0 building scale increment — 2026-11-09

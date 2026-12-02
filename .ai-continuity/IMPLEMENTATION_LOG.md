@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-02 — transparent indigo civilian review candidate
+
+Used the built-in image editor on the project's original opaque indigo-tunic 8×3 sheet, with transparent output requested. Copied the byte-identical generated PNG into `art/character-candidates/civic-courtyard-visitor/` and recorded the source/output hashes and exact edit prompt in `indigo-v2-source-note.txt`. The established alpha/foot inspector and new review page passed; desktop and landscape-phone Edge showed 24 isolated poses on checkerboard. Updated the art README and provenance index. No playable asset, catalogue, hash snapshot, scene, save or story change; approval and integration remain separate.
+
 ## 2026-12-02 — Version 1 startup profiling repair
 
 Corrected `scripts/profile-startup-assets.mjs` to wait for production-visible startup and title-overlay states instead of a development-only canvas marker, use an actual landscape phone viewport, and report total/large encoded requests. No runtime or art file changed. The profile found a 68.39 MB one-run opening; active painted building materials and combat scenery account for 8.68 MB, so no untested preload removal was made. `docs/version-1-audit.md` records the measurements and next visual/route acceptance.

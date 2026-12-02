@@ -10,7 +10,9 @@
 
 ## Civic courtyard visitor concept — 2026-11-17
 
-`art/character-candidates/civic-courtyard-visitor/` contains an unapproved indigo-tunic, eight-facing/three-pose visitor concept and its rejected fringed draft. The source is a clean but opaque 2048 × 768 RGB PNG; built-in background-removal attempts did not produce usable alpha. The folder README records prompts, hashes and rejection reasons. Neither image is loaded by the game or included in the approved asset catalogue.
+2026-12-02 candidate update: An additional built-in image edit produced the transparent 2048 × 768, 24-frame `art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png` (SHA-256 `2465BEFAE99E066517739D07BB8C4246DDD17EB60208E099E16B2BAEC1C255DD`). The original white-background source, exact edit prompt, hashes and review evidence are in that folder's README and `indigo-v2-source-note.txt`. Alpha/frame/foot checks and desktop/landscape-phone review passed. This candidate remains **unapproved and outside runtime assets**; approved art and the public game are unchanged.
+
+`art/character-candidates/civic-courtyard-visitor/` contains an unapproved indigo-tunic, eight-facing/three-pose visitor concept and its rejected fringed draft. The original source is a clean but opaque 2048 × 768 RGB PNG; background-removal attempts before 2026-12-02 did not produce usable alpha. The folder README records prompts, hashes and rejection reasons. None of these images is loaded by the game or included in the approved asset catalogue.
 
 ## Courtyard commuter approved pilot
 
