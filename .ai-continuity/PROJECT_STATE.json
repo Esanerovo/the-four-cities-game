@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "CHAR-AI-WORKFLOW verified locally; physical iPhone transport acceptance pending",
+  "phase": "LOAD-PROFILE-001 production baseline measured; art-preserving loading change pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -69,23 +69,19 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "CHAR-AI-WORKFLOW",
-    "status": "VERIFIED",
-    "objective": "Prepare optional manual or AI-assisted NPC art for human review without auto-approving or loading it",
-    "scope": "Local provenance, technical sheet validation, 24-frame review page and explicit approval boundary",
+    "id": "LOAD-PROFILE-001",
+    "status": "COMPLETED",
+    "objective": "Measure production desktop and landscape-phone startup requests before changing active painted art loading",
+    "scope": "Repair production readiness, quantify encoded resources, trace large active materials and document a safe follow-up",
     "dependencies": [
-      "CONT-002 verified",
-      "Approved asset catalogue and existing character pilot inspected",
-      "User requested queued tasks continue while device feedback waits"
+      "Version 1 staged plan",
+      "Existing production game build",
+      "User requested independent queued work continue"
     ],
     "affectedFiles": [
-      "scripts/inspect-character-candidate.mjs",
-      "scripts/prepare-character-review.mjs",
-      "tests/character-review.test.ts",
-      "package.json",
-      "docs/character-review-workflow.md",
+      "scripts/profile-startup-assets.mjs",
+      "docs/version-1-audit.md",
       "TASKS.md",
-      "DECISIONS.md",
       "TESTING.md",
       "PROJECT_STATUS.md",
       ".ai-continuity/CURRENT_TASK.md",
@@ -97,14 +93,14 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "A transparent 24-frame candidate produces a hash-addressed review with full sheet, game-size poses and provenance",
-      "Opaque or incomplete art is rejected before any review output",
-      "No command changes runtime assets, approved catalogue, protected identities, saves or scene loading",
-      "Manual and AI-assisted sources use the same offline path and human review gate",
-      "Focused test, five project checks, and desktop/phone-sized visual review pass"
+      "Production browser profile reaches the title and gameplay on desktop and 844x390 touch landscape",
+      "Reports request count, encoded size, largest assets and gym/building subsets",
+      "Large requested art is traced to actual active render paths before changing preload",
+      "Documents a measured baseline without claiming a runtime improvement or physical-phone result",
+      "Five project checks and continuity records pass"
     ],
     "verificationCommands": [
-      "node --test tests/character-review.test.ts",
+      "GAME_URL=http://127.0.0.1:4173/ node scripts/profile-startup-assets.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
@@ -122,19 +118,15 @@
     "evidence": "Private source game commit passed 213 units, root and Pages builds, lint, format, live Edge custom ride, WebKit mobile and PWA checks; public build 4be991b was live. New workflow is separate and has no runtime game change."
   },
   "currentImplementation": {
-    "status": "VERIFIED",
-    "summary": "CHAR-AI-WORKFLOW prepares an offline 24-frame character review with provenance and no runtime integration. The existing transparent pilot passes; an opaque concept fails closed. Transport HUD is published/browser verified and awaits physical iPhone acceptance.",
+    "status": "COMPLETED",
+    "summary": "LOAD-PROFILE-001 repairs the production startup profiler and records a one-run 68.39 MB encoded baseline over 76/77 desktop/landscape-touch requests. No game loader or asset was modified. A later bounded art-preserving optimization remains open.",
     "integratedInGame": false,
     "verifiedInRunningGame": false,
-    "uncommitted": true,
+    "uncommitted": false,
     "changedFiles": [
-      "scripts/inspect-character-candidate.mjs",
-      "scripts/prepare-character-review.mjs",
-      "tests/character-review.test.ts",
-      "package.json",
-      "docs/character-review-workflow.md",
+      "scripts/profile-startup-assets.mjs",
+      "docs/version-1-audit.md",
       "TASKS.md",
-      "DECISIONS.md",
       "TESTING.md",
       "PROJECT_STATUS.md",
       ".ai-continuity/CURRENT_TASK.md",
@@ -147,6 +139,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "LOAD-PROFILE-001",
+      "status": "COMPLETED",
+      "summary": "Production startup requests measured on desktop and landscape touch; active painted materials identified, no loader change."
+    },
     {
       "id": "CHAR-AI-WORKFLOW",
       "status": "VERIFIED",
@@ -634,8 +631,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "be1a3cd92a34ed0cc2014aeb7b753f181c71abbe",
-    "workingTree": "UNCOMMITTED_CHANGES"
+    "head": "021e48816ebd392a270d05a49cdc2950e3b15e6b",
+    "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-02T09:00:31.040Z"
+  "lastUpdated": "2026-12-02T09:09:44.939Z"
 }

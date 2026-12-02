@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-02 — Version 1 startup profiling repair
+
+Corrected `scripts/profile-startup-assets.mjs` to wait for production-visible startup and title-overlay states instead of a development-only canvas marker, use an actual landscape phone viewport, and report total/large encoded requests. No runtime or art file changed. The profile found a 68.39 MB one-run opening; active painted building materials and combat scenery account for 8.68 MB, so no untested preload removal was made. `docs/version-1-audit.md` records the measurements and next visual/route acceptance.
+
 ## 2026-12-02 — offline character candidate review
 
 Added `scripts/prepare-character-review.mjs` and a `character:review` command. It accepts a local PNG and provenance note, calls the established transparent 24-cell inspector, then emits a hash-addressed ignored review package with copied image, JSON measurements and an HTML page showing all eight facings and three poses at game scale. The inspector now reports cell rectangles. `tests/character-review.test.ts` covers the accepted existing commuter, catalogue nonmutation and rejection of the opaque concept. `docs/character-review-workflow.md` documents manual and optional AI input, provenance and separate human approval. No AI/network dependency, runtime asset or game change.

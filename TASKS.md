@@ -1,5 +1,14 @@
 # Tasks — The Four Cities
 
+## LOAD-PROFILE-001 — 2026-12-02 — production measurement complete
+
+- [x] Repair the startup profiler's stale development-only readiness check and portrait phone size.
+- [x] Measure a production desktop and landscape-touch opening, including encoded bytes and largest requests.
+- [x] Trace the large building materials and combat atlas to active render paths before changing preload behavior.
+- [x] Record the one-run baseline and a later visual/combat acceptance plan without claiming a performance improvement.
+
+The profiler is observational; game loading, images, scenes and saves are unchanged. See [the Version 1 audit](docs/version-1-audit.md).
+
 ## CHAR-AI-WORKFLOW — 2026-12-02 — locally verified
 
 - [x] Accept a local manual or AI-assisted eight-facing, three-pose candidate with a provenance note and no AI service dependency.

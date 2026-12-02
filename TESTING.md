@@ -1,5 +1,9 @@
 # Testing
 
+## Production startup request profile
+
+With a production preview running, set `GAME_URL` to its URL and run `node scripts/profile-startup-assets.mjs`. The script measures one desktop and one 844 × 390 touch/landscape opening through the Start overlay, then reports request counts, encoded bytes, largest assets and menu/game readiness times. Treat timings as local samples; the profile does not establish real-phone loading or FPS. Its current baseline is recorded in `docs/version-1-audit.md`.
+
 ## Offline character candidate review
 
 `npm.cmd run character:review -- <candidate.png> --provenance <source-note.txt>` checks a local transparent eight-facing/three-pose candidate and writes an ignored review page. `node --test tests/character-review.test.ts` covers the accepted 24-frame package and rejection of an opaque source. A technical pass never approves or imports art; inspect the generated `review.html` at desktop and landscape-phone sizes before a separate integration task. See `docs/character-review-workflow.md`.

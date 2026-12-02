@@ -1,5 +1,11 @@
 # Version 1.0 visual and world audit — 2026-11-08
 
+## 2026-12-02 production startup measurement
+
+`scripts/profile-startup-assets.mjs` had used a development-only canvas marker and a portrait phone viewport, so its production run timed out after the Start click. It now waits for the visible startup shell to finish and the title overlay to close, and measures a landscape 844 × 390 touch viewport. It also reports total encoded resource bytes and largest requests. No game asset or loader changed in this audit.
+
+On one local production-preview pass, Edge reported 76 desktop requests / 68.39 MB encoded and 77 landscape-phone requests / 68.39 MB encoded. Menu-to-ready timings were 13.18 / 14.71 seconds desktop and 8.21 / 8.56 seconds phone-sized in this run; these are environment-specific samples, not physical-phone targets or a proven speed difference. Gym assets remained deferred with zero requests. The active two building-material reference PNGs transferred 6.18 MB together; the commercial combat building atlas transferred 2.50 MB. The source confirms that `BuildingView` extracts needed painted material crops from those two references and `CombatCamera` uses the commercial atlas for painted sparring scenery. Removing them from preload without a replacement texture or a tested asynchronous path would degrade those active views. The next loading increment should preserve their visual output and verify a before/after browser request trace plus combat and eight-angle building captures. No runtime optimization is claimed from this profiling-script repair.
+
 ## Protected baseline
 
 The active project is `C:\Users\USER\Documents\ChatGPT\Banking\harborline`, using Phaser 3.90, TypeScript and Vite. The 2026-11-08 campaign checkpoint at `../four-cities-campaign-acceptance-2026-11-08.tar.gz` exists (211,576,185 bytes) and must not be replaced. Git currently reports the project files as untracked, so a new named archive is the safe checkpoint boundary for this work. The active scenes are Neighborhood, Interior, GymInterior and CityCampaign. The historical WarriDistrict scene and Effurun data remain in source but are not registered in `src/main.ts`.
