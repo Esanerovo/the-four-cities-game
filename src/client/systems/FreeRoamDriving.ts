@@ -38,6 +38,7 @@ import type { TouchControls } from './TouchControls';
 import { FreeRoamStore } from './FreeRoamStore';
 import { TrafficRules } from './TrafficRules';
 import { TRAFFIC } from '../../shared/trafficConfig';
+import { drivingGear, drivingSpeedKmh } from '../../shared/speedometer';
 
 interface RoamVehicle {
   id: string;
@@ -92,6 +93,7 @@ export class FreeRoamDriving {
   private lastHintAt = -Infinity;
   private hintUntil = 0;
   private hint = '';
+  private previousDrivePosition: Point | null = null;
 
   constructor(
     private scene: Phaser.Scene,
@@ -100,6 +102,7 @@ export class FreeRoamDriving {
     private transport: TransportWorld,
     private touch: TouchControls,
     obstacles: Phaser.Physics.Arcade.StaticGroup,
+    private passengerBoardingPoint: () => Point | null = () => null,
   ) {
     this.status.hidden = true;
     this.bodies = scene.physics.add.group();
@@ -277,6 +280,7 @@ export class FreeRoamDriving {
       this.view.setDrivingTarget(null);
       this.touch.setDriving(false);
       this.active = null;
+      this.previousDrivePosition = null;
       this.save();
       this.show('Vehicle parked. Walk or enter another vehicle.');
       return true;
@@ -309,6 +313,7 @@ export class FreeRoamDriving {
 
   private enter(item: RoamVehicle): void {
     this.active = this.lastDriven = item;
+    this.previousDrivePosition = { x: item.body.x, y: item.body.y };
     item.body.stop();
     item.body.setImmovable(false);
     this.player.setPosition(item.body.x, item.body.y).setVelocity(0).setAlpha(0);
@@ -339,6 +344,9 @@ export class FreeRoamDriving {
     }
     if (this.active) {
       const body = this.active.body;
+      const speedKmh = drivingSpeedKmh(this.previousDrivePosition, body, delta, paused);
+      this.previousDrivePosition = { x: body.x, y: body.y };
+      const gear = drivingGear(body.speed);
       if (!paused) body.drive(input, delta);
       else body.setVelocity(0, 0);
       this.player.setPosition(body.x, body.y).setVelocity(0);
@@ -352,12 +360,17 @@ export class FreeRoamDriving {
           this.checkPedestrians(districtPedestrians, body.speed);
       }
       const canExit = this.exitPoint() !== null;
-      if (!paused)
-        this.show(
-          this.hintUntil > this.scene.time.now
-            ? this.hint
-            : `${body.kind.toUpperCase()} · ${Math.round(Math.abs(body.speed))} speed · ${canExit ? 'Interact to exit' : 'Stop beside a curb to exit'}`,
-        );
+      this.show(
+        `${body.kind.toUpperCase()} · ${speedKmh} km/h · ${paused ? 'Paused' : gear} · ${
+          paused
+            ? 'Resume to drive'
+            : this.hintUntil > this.scene.time.now
+              ? this.hint
+              : canExit
+                ? 'Interact to exit'
+                : 'Stop beside a curb to exit'
+        }`,
+      );
     }
     for (const item of this.vehicles) {
       if (!item.art) continue;
@@ -410,7 +423,7 @@ export class FreeRoamDriving {
     const vehicle = this.lastDriven?.body;
     const snapshot: FreeRoamSave = {
       version: 1,
-      player: { x: this.player.x, y: this.player.y },
+      player: this.passengerBoardingPoint() ?? { x: this.player.x, y: this.player.y },
       vehicle: vehicle
         ? {
             id: this.lastDriven!.id,

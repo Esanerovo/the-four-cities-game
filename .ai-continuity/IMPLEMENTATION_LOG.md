@@ -1,5 +1,13 @@
 # Implementation log
 
+## 2026-12-02 — pavement-only custom drop-offs
+
+The first route used solid-free exits that could still lie inside painted roads. `safeRoadsideExit` now checks an optional authored-road set and rejects positions within a pedestrian margin of any road rectangle; the district ride passes all core, expanded and local roads. Crossroad waypoints without a safe nearby pavement candidate are unavailable before payment. The mobile browser check now compares its actual saved exit position with those road rectangles. No change to the minibus loop, save schema or story.
+
+## 2026-12-01 — driving HUD and flexible city transport
+
+Added `src/shared/speedometer.ts` and `src/shared/roadNetwork.ts`. Free Roam driving now shows measured km/h and Drive/Reverse/Neutral or Paused. The mobile mini-map exposes a read-only waypoint in Story and Free Roam; district taxi and keke menus offer whole-vehicle waypoint hires only after connected-road, solid-footprint and curb validation. The fare uses the existing fictional brackets and is charged after boarding succeeds. Custom trip state follows road segments, yields to traffic and rejoins the next scheduled stop; scheduled services and the free minibus remain. Passenger reload saves the original curb in both Story and Free Roam. `TransportWorld` now restores shared status text after a district ride. A new browser assertion found Mina's named walking routine crossing the Motor Park bus lane and holding a queue; the middle named-walker offset moved onto the sidewalk and `connected-city.test.ts` guards the walking range. New focused unit and mobile browser tests cover routing, fare, exit, ride, rejoin and reload. No art, save version, campaign or checkpoint change. Work is uncommitted and unpublished.
+
 ## 2026-12-01 — hosted iPhone acceptance
 
 The user confirmed the public game works on iPhone, then confirmed Home Screen reopening in landscape and persistence of a new save across close/reopen. Recorded MOBILE-HOST-001 as verified. This is acceptance evidence only: no source, art, game logic or save format was changed.

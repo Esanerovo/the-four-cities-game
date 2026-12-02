@@ -222,7 +222,8 @@ const entries: Omit<CityPerson, 'x' | 'y' | 'style'>[] = [
   },
 ];
 
-const offsets = [-205, -35, 135] as const;
+// Keep each named resident's short routine beside the vertical bus lane.
+const offsets = [-205, -130, 135] as const;
 const accessories: readonly StyleAccessory[] = ['cap', 'headwrap', 'scarf', 'bag', 'vest'];
 function styleFor(index: number): PersonStyle {
   const hue = (index * 137.508) % 360;

@@ -55,6 +55,7 @@ try {
   const moving = JSON.parse((await data()).driveState);
   assert.ok(moving.x > start.x + 30, JSON.stringify({ start, moving }));
   assert.ok(moving.speed > 50, JSON.stringify(moving));
+  assert.match(await page.locator('#free-roam-status').textContent(), /\d+ km\/h · Drive/);
   await page.waitForTimeout(1300);
   await page.keyboard.press('e');
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'false');
@@ -79,11 +80,19 @@ try {
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'true');
   await page.keyboard.down('w');
   await page.waitForTimeout(1600);
-  await page.keyboard.up('w');
   const blocked = JSON.parse((await data()).driveState);
   assert.ok(blocked.x >= 805 && blocked.x <= 821, JSON.stringify(blocked));
+  await page.waitForFunction(
+    () => document.getElementById('free-roam-status')?.textContent?.includes('0 km/h'),
+    null,
+    { timeout: 5000 },
+  );
+  await page.keyboard.up('w');
   console.log('PASS: Vehicle Arcade body stops at the building footprint');
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() =>
+    document.getElementById('free-roam-status')?.textContent?.includes('0 km/h · Paused'),
+  );
   await page.getByRole('button', { name: /Return to Story/ }).click();
   await page
     .waitForFunction(() => document.body.dataset.gameMode === 'story', null, { timeout: 10000 })

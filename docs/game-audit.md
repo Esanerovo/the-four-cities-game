@@ -1,5 +1,13 @@
 # Game movement, crowd, display and waypoint audit
 
+## Transport proposal implementation (2026-12-01)
+
+The approved TRANSPORT-HUD-001 work described below is now implemented and verified locally. Resolved vehicle travel drives a km/h readout with a documented gameplay scale; connected road graph routes support taxi and keke hires to a map waypoint with a road-length fare, clear curb check and return to the scheduled loop. The blue-white minibus keeps its fixed free loop. The save version is unchanged, and a Free Roam reload during a ride restores the boarding curb. Unit tests, scheduled transport and mobile custom-ride browser checks passed on the local production build. The earlier Phase 0 entries below remain the historical pre-implementation audit; the public Pages build has not been updated with this work and this specific change has not had physical-phone acceptance.
+
+A new browser return-route assertion exposed a pre-existing traffic deadlock: the middle named-resident walking offset crossed the Motor Park vertical bus lane. The leading bus and Mina could each wait for the other, holding following vehicles. Named residents now use sidewalk offsets; a unit invariant checks their short route ranges remain outside the lane. The custom-hire browser check then observed the keke rejoin its next scheduled stop.
+
+The final exit review also found that an obstacle-free point could still be inside painted road space. The selected curb must now be outside all authored road rectangles with a pedestrian margin. Crossroad targets without safe pavement are declined before charging. The final mobile browser test checks the saved exit against those road rectangles; a stable full-campaign rerun passed on 2026-12-02.
+
 ## Physical iPhone and PWA continuation (2026-12-01)
 
 The user confirmed the Phase 0.5 landscape layout is fixed on the physical iPhone. Phase 0.6 added `vite-plugin-pwa@2.0.0` to the existing Vite 8 build, preserved `public/manifest.webmanifest`, generated `sw.js` and `registerSW.js`, and split Phaser from the game script using Rolldown `codeSplitting.groups`. Root and `/harborline/` builds passed. A production browser check confirmed worker registration, cache creation, the existing standalone/landscape manifest and menu after reload; WebKit mobile rotation/Pause, Free Roam save/Story return, 207 unit tests, typecheck and lint passed. Phaser remains a 1.20 MB minified chunk with a build advisory. The worker precaches the app shell and menu art; large city/character images are not guaranteed offline on first use. A stable HTTPS host and installed-iPhone check remain open; the same-router HTTP address cannot establish service-worker behavior on the phone. No publication or save migration occurred.

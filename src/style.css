@@ -2625,7 +2625,8 @@ body[data-combat='true'] .mobile-hud-top {
   background: #24404d;
   box-shadow: 0 3px 12px #0019;
 }
-body[data-game-mode='free-roam'] .mobile-mini-map {
+body[data-game-mode='free-roam'] .mobile-mini-map,
+body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
   pointer-events: auto;
   cursor: crosshair;
   touch-action: none;

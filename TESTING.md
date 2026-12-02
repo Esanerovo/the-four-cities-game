@@ -1,5 +1,11 @@
 # Testing
 
+## Driving HUD and custom passenger trips — 2026-12-01
+
+Run `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run format:check` and `npm.cmd run build`. `tests/speedometer.test.ts` checks the gameplay unit scale, resolved travel, blocked and paused readings; `tests/roadNetwork.test.ts` checks connected and disconnected roads, footprint rejection, authored city connections, road-length fares and safe curb candidates. With a development server, set `GAME_URL` and run `node tests/free-roam.smoke.mjs` plus `node tests/transport.smoke.mjs`. The former checks visible speed while driving, blocked and paused; the latter checks scheduled rides at desktop and two landscape phone sizes. With either the development server or a production preview, run `npm.cmd run test:custom-transport` using `GAME_URL`; it checks touch waypoint selection, hire confirmation, fare, safe drop-off, Free Roam boarding and refresh during a ride. A physical phone performance and touch-feel pass is still separate.
+
+The custom-transport check also compares the saved exit with all authored road rectangles, and the development version confirms the hired keke reaches its next regular stop. Run `npm.cmd run test:campaign` after pedestrian route edits; its stable 2026-12-02 rerun completed the four-city ending and return.
+
 ## Visible-area phone layout — 2026-11-30
 
 After building and starting the production preview, run `npm.cmd run test:mobile-short-viewport` and `npm.cmd run test:mobile-webkit`. The short test covers five WebKit landscape sizes: primary title buttons, scroll access to Controls and Abuja, Settings bounds, thumbstick/action positions, Pause buttons and touch Continue. It checks that the measured height matches `visualViewport`. Run `npm.cmd run test:mobile-layout` for portrait/compact/landscape canvas geometry. The development server is needed for `npm.cmd run test:menu` and `npm.cmd run test:mobile`; the former samples development-only NPC animation diagnostics. Browser tests do not replace an iPhone check.

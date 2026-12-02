@@ -1,5 +1,13 @@
 # Project status â€” The Four Cities
 
+## Transport HUD and custom rides verified locally — 2026-12-01
+
+Final 2026-12-02 check: custom rides now place passengers on clear pavement outside the road paint. A crossroad with no safe pavement declines the hire before charging. The rebuilt production mobile journey and a stable full four-city campaign passed, alongside 213 unit tests, TypeScript/build, lint and formatting checks. A same-Wi-Fi production preview is available at `http://192.168.3.125:4174/` while this computer and server remain running; the iPhone result is pending. The public game still serves the previous version until a release is authorized.
+
+Free Roam now shows a km/h readout based on actual vehicle movement, including zero when blocked or paused. A taxi or keke at a district curb can be hired to a map waypoint if the road route and roadside exit are clear; the blue-white minibus keeps its free scheduled loop. Custom fares use the existing fictional price rule and are charged once at successful boarding. A vehicle returns to its normal loop after the detour, and a Free Roam reload during the ride restores the safe boarding curb. Story and Free Roam mobile browser journeys, scheduled rides at desktop and phone sizes, 213 unit tests, typecheck and production build passed. The new source changes are uncommitted and have not been pushed to the public game; the live Pages link still serves the earlier build. Physical-phone acceptance of this specific transport update is pending. CONT-003 is not started.
+
+During the new return-route check, a named Motor Park walker was found standing in the bus lane; her route and the traffic queue could wait on each other. Named walkers now use sidewalk offsets, with a unit test guarding their full short walking ranges. The development browser check confirmed the hired keke reaches the next scheduled Motor Park stop after this correction.
+
 ## Mobile hosting verified on iPhone — 2026-12-01
 
 The user reports the public game works on their iPhone and confirms the Home Screen app reopens in landscape with a new save intact after closing and reopening. This completes MOBILE-HOST-001 together with the local and live Edge/WebKit checks. The playable link is [https://esanerovo.github.io/the-four-cities-game/](https://esanerovo.github.io/the-four-cities-game/). The source remains private; only the compiled game is public. These are user-reported device results, not a claim that every large asset works offline. No gameplay or save schema changed during acceptance.

@@ -28,6 +28,7 @@
     "test:mobile-short-viewport": "node tests/mobile-short-viewport.smoke.mjs",
     "test:free-roam": "node tests/free-roam.smoke.mjs && node tests/free-roam-carjack.smoke.mjs && node tests/free-roam-mobile.smoke.mjs",
     "test:free-roam-production": "node tests/free-roam-production.smoke.mjs",
+    "test:custom-transport": "node tests/custom-transport.smoke.mjs",
     "source:reference": "node scripts/source-reference.mjs",
     "test:presentation": "node tests/presentation.smoke.mjs",
     "test:chapter": "node tests/chapter.smoke.mjs",

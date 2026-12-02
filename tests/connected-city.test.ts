@@ -11,6 +11,7 @@ import {
 } from '../src/shared/cityPeople.ts';
 import { completeService, freshLife, readLife } from '../src/shared/lifeSim.ts';
 import {
+  district,
   EXPANSION_ROADS,
   EXPANSION_SOLIDS,
   LOCAL_STREETS,
@@ -78,6 +79,13 @@ test('one hundred additional residents stay on clear sidewalks with distinct sty
   );
   assert.ok(occupiedAreas.size >= 12, 'residents must cover city blocks and connecting streets');
   assert.ok(CITY_WALK_ROUTES.length >= 160, 'ambient walkers need separate clear routes');
+  for (const person of ORIGINAL_CITY_PEOPLE) {
+    const centre = district(person.district).x;
+    assert.ok(
+      person.x + 42 < centre - 80 || person.x - 42 > centre + 80,
+      `${person.id} routine must stay outside the district bus lane`,
+    );
+  }
   for (const person of CITY_PEOPLE)
     for (const time of [0, 1000, 3000, 6000, 12000]) {
       const at = cityPersonPosition(person, time, false);

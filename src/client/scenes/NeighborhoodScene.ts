@@ -216,6 +216,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       if (this.freeRoamMode) {
         const target = this.nearestTarget();
         if (this.freeRoamDriving?.interact(target)) return;
+        if (this.expanded.interact(target)) return;
         if (this.transport.interact(target)) return;
         if (target?.id.startsWith('stop:'))
           this.ui.showStory(
@@ -332,6 +333,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.worldClock,
       () => this.enterCity('lagos'),
       this.freeRoamMode,
+      () => this.mobileHUD.waypoint,
+      () => this.storyWorld.npcs,
     );
     if (this.freeRoamMode)
       this.freeRoamDriving = new FreeRoamDriving(
@@ -341,6 +344,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         this.transport,
         this.touch,
         obstacles,
+        () => this.expanded.safeBoardingPoint ?? this.transport.safeBoardingPoint,
       );
     this.storyPanel = new StoryPanel(
       this.ui,
@@ -766,7 +770,11 @@ export class NeighborhoodScene extends Phaser.Scene {
     if (this.freeRoamMode)
       return nearestInteraction(
         this.player,
-        [...(this.freeRoamDriving?.targets() ?? []), ...this.transport.targets()],
+        [
+          ...(this.freeRoamDriving?.targets() ?? []),
+          ...this.expanded.targets().filter((target) => target.id.startsWith('city-stop:')),
+          ...this.transport.targets(),
+        ],
         [...MAP.layers.collisions, ...EXPANSION_SOLIDS],
       );
     const story = this.storyWorld.nearest(this.player);
@@ -1042,12 +1050,16 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.expanded.tick(delta, frozen, this.lighting.state.night, true);
     const target = this.nearestTarget();
     this.ui.setInteraction(
-      this.transport.riding || !!target,
-      this.transport.riding ? this.transport.rideLabel() : target?.label,
+      this.transport.riding || this.expanded.riding || !!target,
+      this.transport.riding
+        ? this.transport.rideLabel()
+        : this.expanded.riding
+          ? this.expanded.rideLabel
+          : target?.label,
     );
-    this.touch.setInteraction(this.transport.riding || !!target);
+    this.touch.setInteraction(this.transport.riding || this.expanded.riding || !!target);
     this.player.viewAngle = this.cityView.angle;
-    if (!frozen && !driving && !this.transport.riding) {
+    if (!frozen && !driving && !this.transport.riding && !this.expanded.riding) {
       if (this.touch.active)
         this.player.moveAnalog(this.touch.x, this.touch.y, this.touch.running, delta);
       else

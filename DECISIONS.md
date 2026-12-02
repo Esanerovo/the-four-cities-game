@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-01 — Resolved driving speed and road-only custom hires
+
+Use 40 painted world units per gameplay metre, calibrated to a roughly 72-unit, 1.8-metre standing character. Display km/h from resolved Arcade travel rather than the requested drive speed; this is a game scale, not surveyed geography. Keep scheduled minibus, taxi and keke loops intact. A taxi or keke can make a whole-vehicle trip to the active map waypoint only when the authored road graph connects the boarding stop, waypoint and next service stop and a clear roadside exit exists. Price it using the existing fictional distance brackets, charge after boarding validation, and return the vehicle to its next scheduled stop. A reload during a ride restores the original boarding curb; save versions remain unchanged.
+
+Named district walkers use sidewalk offsets outside the vertical bus lane. The old middle offset crossed the lane near Motor Park and could hold a bus, taxi and hired keke in a mutual pedestrian/vehicle wait.
+
+Custom passenger exits must also lie outside the painted road rectangles with room for the player's feet. Decline a selected waypoint before payment when the road graph cannot find that pavement; keep the fixed stop as the fallback.
+
 ## 2026-11-30 — Phone layout follows the visible browser area
 
 Use a mobile-only stylesheet after the existing styles. On touch devices, expose `visualViewport.height` as `--mobile-view-height` and update it on resize, scroll, rotation and page restore. The title puts core choices first with scroll access to extras; play uses a compact top HUD and lower edge controls. Phaser's `RESIZE` canvas follows the same body size. Desktop presentation, scene logic and saves remain unchanged. A physical iPhone check is still required.

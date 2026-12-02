@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { groundDown, groundUp } from './isometric-input.mjs';
+const url = process.env.GAME_URL ?? 'http://127.0.0.1:5173/';
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 await mkdir('artifacts', { recursive: true });
 try {
@@ -16,7 +17,12 @@ try {
       errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.clock.setFixedTime(new Date('2026-10-12T12:00:00+01:00'));
-    await page.goto('http://127.0.0.1:5173');
+    await page.goto(url);
+    if (viewport.width < viewport.height) {
+      await page.locator('#rotate-device').waitFor({ state: 'visible' });
+      await page.setViewportSize({ width: viewport.height, height: viewport.width });
+      await page.locator('#rotate-device').waitFor({ state: 'hidden' });
+    }
     await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
     const saved = await page.evaluate(() => window.localStorage.getItem('fourcities.story.v1'));
     const move = async (axis, goal) => {

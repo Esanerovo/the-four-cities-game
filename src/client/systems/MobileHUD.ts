@@ -2,6 +2,7 @@ import { miniMapTransform } from '../../shared/startMenu';
 import { EXPANSION_ROADS, LOCAL_STREETS } from '../../shared/tidewardExpansion';
 import { MAP } from '../world/mapData';
 import type { Point } from '../../shared/interaction';
+import { GAMEPLAY_METRES_PER_UNIT } from '../../shared/speedometer';
 import {
   nearestRoadPoint,
   waypointDistance,
@@ -30,6 +31,10 @@ export class MobileHUD {
   private lastObjective = '';
   private currentPosition: Point = { x: 0, y: 0 };
   private custom: WaypointTarget | null = null;
+
+  get waypoint(): Readonly<WaypointTarget> | null {
+    return this.custom;
+  }
 
   constructor() {
     this.roadsGroup.setAttribute('id', 'mobile-mini-map-roads');
@@ -61,7 +66,11 @@ export class MobileHUD {
     this.map.addEventListener(
       'pointerup',
       (event) => {
-        if (document.body.dataset.gameMode !== 'free-roam') return;
+        if (
+          document.body.dataset.gameMode !== 'free-roam' &&
+          document.body.dataset.gameMode !== 'story'
+        )
+          return;
         const bounds = this.map.getBoundingClientRect();
         const sx = ((event.clientX - bounds.left) / bounds.width - 0.5) * 1440;
         const sy = ((event.clientY - bounds.top) / bounds.height - 0.5) * 1440;
@@ -97,12 +106,10 @@ export class MobileHUD {
     this.currentPosition.x = x;
     this.currentPosition.y = y;
     const freeRoam = document.body.dataset.gameMode === 'free-roam';
-    const target = freeRoam ? this.custom : mission;
+    const target = this.custom ?? mission;
     this.map.setAttribute(
       'aria-label',
-      freeRoam
-        ? 'Nearby roads. Tap to set a waypoint; tap the centre to clear it.'
-        : 'Nearby roads',
+      'Nearby roads. Tap to set a waypoint; tap the centre to clear it.',
     );
     const transform = miniMapTransform(x, y, angleRadians);
     this.svg.setAttribute('viewBox', transform.viewBox);
@@ -137,7 +144,7 @@ export class MobileHUD {
       freeRoam && !target
         ? 'Tap the map to set a destination'
         : target
-          ? `${freeRoam ? target.label : this.source.textContent || target.label || target.name || 'Destination'} · ${waypointDistance(this.currentPosition, target)} m`
+          ? `${this.custom ? target.label : this.source.textContent || target.label || target.name || 'Destination'} · ${Math.round(waypointDistance(this.currentPosition, target) * GAMEPLAY_METRES_PER_UNIT)} m`
           : (this.source.textContent ?? 'Explore Tideward');
     if (next !== this.lastObjective) {
       this.objective.textContent = next;

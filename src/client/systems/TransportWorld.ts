@@ -27,13 +27,21 @@ export class TransportWorld {
   readonly vehicles: VehicleView[] = [];
   private suspendedAmbient = new Set<string>();
   private freeRoamTraffic = false;
-  private rider: { vehicle: VehicleState; requested: boolean; departed: boolean } | null = null;
+  private rider: {
+    vehicle: VehicleState;
+    requested: boolean;
+    departed: boolean;
+    origin: Point;
+  } | null = null;
   private status: HTMLElement;
   private lastStatus = '';
   private readonly trafficRules = new TrafficRules();
   private readonly trafficStates: VehicleState[] = [];
   get riding(): boolean {
     return this.rider !== null;
+  }
+  get safeBoardingPoint(): Point | null {
+    return this.rider?.origin ?? null;
   }
   get rideId(): string {
     return this.rider?.vehicle.id ?? '';
@@ -136,7 +144,12 @@ export class TransportWorld {
     const vehicle = this.vehicles.find(({ state }) => target.id === 'transport:' + state.id)?.state;
     const valid = vehicle && boardingTarget(vehicle);
     if (!valid || !nearestInteraction(this.player, [valid], MAP.layers.collisions)) return false;
-    this.rider = { vehicle, requested: false, departed: false };
+    this.rider = {
+      vehicle,
+      requested: false,
+      departed: false,
+      origin: stoppedAt(vehicle)?.curb ?? { x: this.player.x, y: this.player.y },
+    };
     this.player.setVelocity(0).setAlpha(0);
     if (this.player.body) this.player.body.enable = false;
     this.player.setPosition(vehicle.x, vehicle.y);
@@ -202,7 +215,11 @@ export class TransportWorld {
         ' · ' +
         (vehicle ? vehicle.state.name + ' boarding' : 'Wait here for minibus, taxi or keke');
     }
-    if (status !== this.lastStatus) {
+    if (
+      status !== this.lastStatus ||
+      this.status.textContent !== status ||
+      this.status.hidden !== !status
+    ) {
       this.status.textContent = status;
       this.status.hidden = !status;
       this.lastStatus = status;
