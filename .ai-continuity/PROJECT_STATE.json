@@ -5,10 +5,10 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "TRANSPORT-HUD-001 verified locally; release and physical-phone acceptance pending",
+  "phase": "TRANSPORT-HUD-001 published and browser verified; physical iPhone feature acceptance pending",
   "transportHud": {
-    "date": "2026-12-01",
-    "status": "VERIFIED_LOCALLY_UNPUBLISHED",
+    "date": "2026-12-02",
+    "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
     "worldUnitsPerGameplayMetre": 40,
     "scheduledMinibusPreserved": true,
     "customHireKinds": ["taxi", "keke"],
@@ -16,21 +16,21 @@
     "safePassengerReload": true,
     "motorParkPedestrianDeadlockCorrected": true,
     "saveSchemaChanged": false,
-    "publicGameUpdated": false,
+    "publicGameUpdated": true,
     "physicalIphoneFeatureAcceptance": false
   },
   "hostingPreparation": {
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "provider": "GitHub Pages",
     "status": "PUBLIC_GAME_BUILD_AND_IPHONE_VERIFIED",
     "workflow": ".github/workflows/pages.yml",
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "7758705d77e033001ac43349dbbe0fad6151f3f2",
+    "sourceCommit": "29c862ab068f488c76c291ef94fbafc5d876c54f",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "04a80442d456e6b2008daafadcfd38a560aeb684",
+    "publicBuildCommit": "4be991bd8da7fd301dbcbc67b492c8b35c07da97",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
@@ -114,7 +114,7 @@
       "Fare is quoted before payment and charged only after safe boarding validation",
       "Passenger exits on clear pavement outside roads and Free Roam reload restores the boarding curb",
       "Desktop, phone-sized and production browser checks plus project gates pass",
-      "A public update and physical iPhone acceptance remain pending"
+      "The public update is live and browser verified; physical iPhone feature acceptance remains pending"
     ],
     "verificationCommands": [
       "npm.cmd test",
@@ -655,8 +655,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "702bcd84de31ab2061e6cb85b844cbba1396e977",
-    "workingTree": "UNCOMMITTED_CHANGES"
+    "head": "29c862ab068f488c76c291ef94fbafc5d876c54f",
+    "workingTree": "CLEAN"
   },
   "lastUpdated": "2026-12-02T05:22:11Z"
 }

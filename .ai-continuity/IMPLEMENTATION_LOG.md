@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-02 — authorized transport/HUD release
+
+Reviewed and committed the previously verified 27-file game change as private source `29c862a`, then published game-only files as public `4be991b`. The public package has 122 generated files plus `.nojekyll`; no TypeScript, source maps, continuity files or searched private markers. The Pages site serves the new JS/CSS and passed live browser checks. No gameplay code, save version, art or story was changed during release. A documentation handoff commit records the result.
+
 ## 2026-12-02 — pavement-only custom drop-offs
 
 The first route used solid-free exits that could still lie inside painted roads. `safeRoadsideExit` now checks an optional authored-road set and rejects positions within a pedestrian margin of any road rectangle; the district ride passes all core, expanded and local roads. Crossroad waypoints without a safe nearby pavement candidate are unavailable before payment. The mobile browser check now compares its actual saved exit position with those road rectangles. No change to the minibus loop, save schema or story.

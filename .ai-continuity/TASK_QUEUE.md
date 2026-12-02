@@ -1,5 +1,7 @@
 # Prioritized task queue
 
+2026-12-02 TRANSPORT-HUD-001 published: Private source `29c862a`, public build `4be991b`, live Pages updated and Edge/WebKit/PWA checks passed. Remaining acceptance is a physical iPhone ride, speedometer and save-refresh check on the new version; fix only a reproduced issue. CONT-003 remains unstarted.
+
 2026-12-02 TRANSPORT-HUD-001 final local verification: pavement-only custom exits, final production mobile custom journey, 213 units, production build, stable full campaign, lint, format, continuity and diff checks pass. The LAN production preview at `192.168.3.125:4174` returned HTTP 200; the user has a pending physical iPhone check. Source and public build are unchanged remotely; release requires permission. CONT-003 remains unstarted.
 
 2026-12-01 TRANSPORT-HUD-001 local implementation: resolved-travel km/h, connected road waypoint hire for taxi/keke, quoted fare, safe curb, transient ride save and return to service loop implemented; Motor Park pedestrian lane deadlock corrected. Focused units and browser journeys passed, final full gates/rebuild pending. No commit/push/publication; public Pages game remains on the earlier build. Next: finish verification, review diff and obtain release permission if an updated public build is wanted. CONT-003 remains unstarted.

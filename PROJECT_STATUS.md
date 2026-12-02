@@ -1,6 +1,10 @@
 # Project status â€” The Four Cities
 
-## Transport HUD and custom rides verified locally — 2026-12-01
+## Transport HUD and custom rides published — 2026-12-02
+
+The user authorized release. Private source commit `29c862a` and public game-only build commit `4be991b` were pushed; the existing [playable game](https://esanerovo.github.io/the-four-cities-game/) now serves the new transport/HUD build. Live mobile browser checks passed custom taxi/keke hire, fare, pavement exit, route rejoin, Free Roam reload, portrait rotation, landscape Pause and PWA reload. Fresh 213 unit tests, typecheck and both production builds, lint, format and continuity checks passed. The prior stable campaign run covered all four cities. Physical iPhone play of this specific update remains unverified; CONT-003 remains unstarted.
+
+### Prior local verification
 
 Final 2026-12-02 check: custom rides now place passengers on clear pavement outside the road paint. A crossroad with no safe pavement declines the hire before charging. The rebuilt production mobile journey and a stable full four-city campaign passed, alongside 213 unit tests, TypeScript/build, lint and formatting checks. A same-Wi-Fi production preview is available at `http://192.168.3.125:4174/` while this computer and server remain running; the iPhone result is pending. The public game still serves the previous version until a release is authorized.
 
