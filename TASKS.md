@@ -1,5 +1,13 @@
 # Tasks — The Four Cities
 
+## GYM-LAYOUT-001 — 2026-12-03 — published and browser verified
+
+- [x] Compact the gym header and fight panel on landscape touch without covering the ring.
+- [x] Keep global Pause, Quit, round/health/stamina, stick and combat buttons reachable at 844×390 and 667×375.
+- [x] Pass development touch/desktop and built phone layout browser journeys; inspect both screenshots.
+- [x] Pass 219 units, typecheck, lint, formatting and root/Pages builds; publish game-only files.
+- [x] Pass public live layout, WebKit and PWA; collect physical iPhone feedback later.
+
 ## GYM-CUES-001 — 2026-12-03 — published and browser verified
 
 - [x] Show actual move and defensive state beside each active gym fighter without changing combat rules.

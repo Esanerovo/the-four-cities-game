@@ -1,4 +1,6 @@
-# Current task — GYM-CUES-001 published and browser verified
+# Current task — GYM-LAYOUT-001 published and browser verified
+
+2026-12-03 GYM-LAYOUT-001: Compact the gym fight-only landscape touch header and HUD so they clear the ring and global Pause button. 844×390 and 667×375 development touch journeys and built-game layout checks passed locally and live, including attack, move/guard, Pause and Quit; screenshots inspected. Desktop boxing/MMA gym journey passed. 219 units, five checks, root/Pages builds passed. Private source `e3ca198` and public game-only `da7db82` pushed. Live WebKit rotation/landscape/Pause and PWA cache/reload passed. Next: scope another independent Version 1 task or incorporate physical iPhone feedback. Unapproved indigo art and undefined CONT-003 remain separate.
 
 2026-12-03 GYM-CUES-001: Added labels tied to actual gym fighter states for punches, kicks, clinch/takedown, guard, evade, down and recovery. Desktop development and landscape touch journeys passed, including a visible attack capture, pause/resume, cue cleanup and MMA selection. 219 units and five checks plus root/Pages builds passed. Source `de9bb9e` and game-only public build `6916fbc` pushed; live HTML serves `index-BqZcawm7.js`. Live gym, WebKit rotation/landscape/Pause and PWA cache/reload passed. Next: scope another independent Version 1 task or incorporate device feedback. Do not claim physical iPhone acceptance or a new FPS gain. Unapproved indigo art and undefined CONT-003 remain separate.
 

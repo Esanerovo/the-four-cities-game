@@ -1,5 +1,9 @@
 # Testing
 
+## Landscape gym fight layout — 2026-12-03
+
+With a development server in `GAME_URL`, run `node tests/gym.mobile.smoke.mjs` for 844×390 and 667×375 touch entry, attack, move/guard, Pause/resume and Quit. With a production preview or public Pages in `GAME_URL`, run `node tests/gym-layout.production.smoke.mjs`; it verifies compact gym panel bounds, that the top-bar Pause is the actual pointer target, and Pause/Continue/Quit at both sizes. Inspect `artifacts/gym-layout-production-{landscape,compact}.png`. Run `node tests/gym.smoke.mjs` for desktop boxing/MMA regression and `test:mobile-webkit` for portrait rotation. These are browser emulations; physical iPhone acceptance remains separate.
+
 ## Gym fighter cues — 2026-12-03
 
 Run `node --test tests/gymActionCue.test.ts` for action/state and between-round cleanup. With a development server set in `GAME_URL`, run `node tests/gym.smoke.mjs` for trainer interaction, a visible remapped-jab cue, Pause/resume, cue removal, MMA entry and exit; run `node tests/gym.mobile.smoke.mjs` at 844×390 for touch entry, boxing attacks and simultaneous movement/guard. The mobile smoke uses landscape because the established portrait rotate prompt intercepts portrait gameplay; `test:mobile-webkit` covers portrait rotation. With a production preview, run `node tests/gym.production.smoke.mjs` for built gym entry/exit. These are emulated-browser checks, not physical iPhone acceptance or FPS proof.

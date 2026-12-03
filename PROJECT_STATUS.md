@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Landscape gym fight layout — 2026-12-03
+
+GYM-LAYOUT-001 places compact gym panels below the top bar during landscape touch sparring. The earlier HUD blocked the global Pause button and covered much of the ring; the new view leaves the fighters, Pause, Quit, health/stamina and combat controls visible. Development 844×390 and 667×375 touch journeys and local/live built-game layout tests passed, with screenshots inspected. Desktop gym and 219 units/five checks passed. Source `e3ca198` and public game-only build `da7db82` were pushed; live WebKit rotation/Pause and PWA reload passed. Physical iPhone acceptance is still open. No save, story, combat or art change.
+
 ## Gym fighter cues — 2026-12-03
 
 GYM-CUES-001 is published at the [playable game](https://esanerovo.github.io/the-four-cities-game/). During gym sparring, fighter labels show the real attack or defensive state, including MMA kicks, clinch/takedown and recovery. They clear between rounds and after leaving the session. Desktop and landscape touch journeys, 219 units and five checks passed; captures were inspected. Source `de9bb9e` and game-only build `6916fbc` are pushed. Live gym, WebKit and PWA checks passed; a physical iPhone check and any FPS claim remain open. Combat rules, story, saves and approved art did not change.

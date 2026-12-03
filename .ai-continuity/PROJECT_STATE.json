@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "GYM-CUES-001 published and live-browser verified; physical device feedback pending",
+  "phase": "GYM-LAYOUT-001 published and live-browser verified; physical device feedback pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -27,10 +27,10 @@
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "de9bb9e37cc5218f9e9c9799d4601205e12d51cb",
+    "sourceCommit": "e3ca198f3665caf844bc3c167339fc2a979f8c1c",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "6916fbcfb0874b012c82897bdda727ed8913d014",
+    "publicBuildCommit": "da7db82f3ae22f842a77f7f91d49888af67dcb00",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
@@ -71,21 +71,19 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "GYM-CUES-001",
+    "id": "GYM-LAYOUT-001",
     "status": "VERIFIED",
-    "objective": "Show the actual boxing and MMA moves and defensive states beside gym fighters",
-    "scope": "Add reusable action labels from existing fighter state; preserve combat rules, saves, camera, assets and controls",
+    "objective": "Keep the gym fight panel clear of the ring and global Pause on landscape phones",
+    "scope": "Compact fight-only landscape touch panels while preserving combat controls, desktop layout, saves and art",
     "dependencies": [
-      "Version 1 combat presentation stage",
-      "Existing GymSession fighter states and GymInteriorScene",
+      "GYM-CUES-001 phone capture exposed a crowded sparring layout",
+      "Existing gym HUD and global mobile masthead",
       "User requested the next independent game improvement"
     ],
     "affectedFiles": [
-      "src/shared/gymActionCue.ts",
-      "src/client/scenes/GymInteriorScene.ts",
-      "tests/gymActionCue.test.ts",
-      "tests/gym.smoke.mjs",
+      "src/style.css",
       "tests/gym.mobile.smoke.mjs",
+      "tests/gym-layout.production.smoke.mjs",
       "TESTING.md",
       "PROJECT_STATUS.md",
       "TASKS.md",
@@ -98,22 +96,21 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Attack and defensive cues follow actual fighter state, including kicks and grappling",
-      "Cues clear between rounds and after gym session exit",
-      "Desktop and landscape touch gym gameplay, Pause and MMA choice pass",
-      "Five project checks, published browser checks and clean-tree continuity pass"
+      "Gym header and HUD sit below the global top bar on landscape touch",
+      "Pause, Quit, combat buttons and stick remain reachable at 844x390 and 667x375",
+      "Desktop boxing and MMA gym journeys remain intact",
+      "Five project checks, built phone layout and clean-tree continuity pass"
     ],
     "verificationCommands": [
-      "node --test tests/gymActionCue.test.ts",
       "GAME_URL=http://127.0.0.1:4181/ node tests/gym.smoke.mjs",
       "GAME_URL=http://127.0.0.1:4181/ node tests/gym.mobile.smoke.mjs",
-      "GAME_URL=http://127.0.0.1:4180/ node tests/gym.production.smoke.mjs",
+      "GAME_URL=http://127.0.0.1:4180/ node tests/gym-layout.production.smoke.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/gym.production.smoke.mjs",
+      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/gym-layout.production.smoke.mjs",
       "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/mobile-webkit.smoke.mjs",
       "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/pwa-production.smoke.mjs",
       "npm.cmd run continuity:check",
@@ -122,10 +119,10 @@
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "de9bb9e37cc5218f9e9c9799d4601205e12d51cb",
+    "id": "e3ca198f3665caf844bc3c167339fc2a979f8c1c",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-03",
-    "evidence": "219 units, five checks, desktop and landscape-touch development gym journeys, local production gym entry/exit and live gym entry/exit passed. Physical iPhone result pending."
+    "evidence": "219 units, five checks, desktop gym and two phone-size touch/local/live built layout journeys, live WebKit and PWA passed. Physical iPhone result pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
@@ -276,6 +273,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; GAME_URL=local node tests/gym.smoke.mjs; GAME_URL=local node tests/gym.mobile.smoke.mjs; GAME_URL=local node tests/gym-layout.production.smoke.mjs; repository-path build",
+      "result": "PASSED",
+      "observedAt": "2026-12-03T15:55:00Z",
+      "scope": "GYM-LAYOUT-001: 219/219 units, five checks, desktop gym boxing/MMA, 844x390 and 667x375 touch attack/move/guard/Pause/Quit, and local/live compiled layout/Pause-hit tests passed. Screenshots inspected. Source e3ca198 and game-only build da7db82 pushed; live WebKit rotation/Pause and PWA cache/reload passed. First expanded touch run found HUD intercepted Pause; CSS correction and rerun passed. Physical iPhone pending."
+    },
     {
       "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; GAME_URL=local node tests/gym.smoke.mjs; GAME_URL=local node tests/gym.mobile.smoke.mjs; GAME_URL=local and live node tests/gym.production.smoke.mjs; repository-path build",
       "result": "PASSED",
@@ -705,8 +708,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "de9bb9e37cc5218f9e9c9799d4601205e12d51cb",
+    "head": "e3ca198f3665caf844bc3c167339fc2a979f8c1c",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-03T14:37:48Z"
+  "lastUpdated": "2026-12-03T15:55:00Z"
 }

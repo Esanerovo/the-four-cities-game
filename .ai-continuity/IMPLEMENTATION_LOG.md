@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-03 — compact landscape gym fight layout
+
+Read the previous gym release and inspected its 844×390 fight capture. The fixed header and HUD visually covered the ring. Added fight-only landscape coarse-pointer CSS to reduce those surfaces, hide duplicate round tips, and move them below the global masthead. A new production browser test checks both 844×390 and 667×375 layouts, including a hit-test of the Pause button; the expanded development touch test exercises attack, simultaneous move/guard, Pause/resume and Quit at both sizes. The first new test found that the HUD intercepted Pause; the panel position was corrected before the successful rerun. No Phaser, combat, save or asset source changed. Source `e3ca198` and public game-only `da7db82` pushed.
+
 ## 2026-12-03 — gym fighter action cues
 
 Added a pure cue mapping from the existing `Fighter` state and move. Gym scene creates two reusable text objects, positions them beside projected fighters and hides them outside active rounds or after the session ends. The development gym telemetry exposes their actual visible text for browser regression. Enlarged the cue after inspecting an 844×390 capture. Updated the old gym touch smoke to test landscape gameplay because the established portrait rotation notice correctly blocks portrait taps; separate mobile tests cover rotation. Added cue-state unit tests and a desktop browser assertion/capture for a remapped jab. No move timing, damage, camera, save, art or campaign code changed. Source `de9bb9e` and public game-only build `6916fbc` pushed.
