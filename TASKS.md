@@ -1,5 +1,15 @@
 # Tasks — The Four Cities
 
+## CONT-HEAD-001 — 2026-12-03 — verified
+
+- [x] Diagnose the false Git HEAD warning after a documentation-only handoff commit.
+- [x] Accept only an ancestor-to-descendant advance containing approved documentation paths; reject source changes and divergence.
+- [x] Cover those cases with a temporary Git repository test.
+- [x] Pass 217 unit tests, typecheck, lint, formatting, build and continuity handoff simulation.
+- [ ] Confirm the final committed clean tree reports zero continuity warnings.
+
+This task changes developer continuity checks only. The public game build and saved games are unchanged.
+
 ## LOAD-MATERIAL-001 — 2026-12-03 — verified locally
 
 - [x] Replace only the two large startup material reference downloads with a compact lossless atlas of the ten swatches actually read by `BuildingView`.

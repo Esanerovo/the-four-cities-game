@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "LOAD-MATERIAL-001 published and live-browser verified; physical device feedback pending",
+  "phase": "CONT-HEAD-001 verified; LOAD-MATERIAL-001 remains published; physical device feedback pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -71,28 +71,20 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "LOAD-MATERIAL-001",
+    "id": "CONT-HEAD-001",
     "status": "VERIFIED",
-    "objective": "Reduce building material startup downloads while preserving exact painted swatches",
-    "scope": "Replace two full source-board requests with a compact lossless atlas of ten active crops and source edge pixels",
+    "objective": "Remove the false Git HEAD continuity warning after a documentation-only handoff commit",
+    "scope": "Accept only descendant commits whose changed paths are approved project documentation while rejecting source changes and divergent history",
     "dependencies": [
-      "LOAD-PROFILE-001 measured baseline",
-      "Existing BuildingView crop contract",
-      "User requested independent Version 1 work"
+      "LOAD-MATERIAL-001 published release",
+      "Existing continuity Git state checks",
+      "User requested independent work"
     ],
     "affectedFiles": [
-      "art/building-materials/active-materials.json",
-      "art/building-materials/active-materials.png",
-      "scripts/build-active-material-atlas.ps1",
-      "src/client/presentation/BuildingView.ts",
-      "src/client/presentation/activeSceneryArt.ts",
-      "scripts/profile-startup-assets.mjs",
-      "tests/active-materials.test.ts",
-      "tests/combat-production.smoke.mjs",
-      "ARCHITECTURE.md",
-      "ASSETS.md",
-      "DECISIONS.md",
-      "docs/version-1-audit.md",
+      "scripts/continuity-check.mjs",
+      "scripts/continuity-head.mjs",
+      "scripts/continuity-head.d.mts",
+      "tests/continuity-head.test.ts",
       "PROJECT_STATUS.md",
       "TASKS.md",
       ".ai-continuity/CURRENT_TASK.md",
@@ -104,53 +96,41 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Every atlas swatch and border pixel equals the original source references",
-      "Build uses the compact atlas without downloading full reference boards",
-      "Desktop and landscape-phone production request profile compares against 68.39 MB baseline",
-      "Eight city angles, two-round combat and mobile layouts visually retain painted art",
-      "Five project checks and continuity records pass before any public update"
+      "Documentation-only descendant commit does not produce a false Git HEAD warning",
+      "Source changes, divergent history and malformed hashes still produce a warning",
+      "Full test, typecheck, lint, format, build and handoff regression gates pass",
+      "Final committed documentation handoff has a clean tree and zero continuity warnings"
     ],
     "verificationCommands": [
-      "./scripts/build-active-material-atlas.ps1",
-      "node --test tests/active-materials.test.ts",
+      "node --test tests/continuity-head.test.ts",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "GAME_URL=http://127.0.0.1:4173/ node scripts/profile-startup-assets.mjs",
-      "node artifacts/verify-active-materials.mjs",
-      "GAME_URL=http://127.0.0.1:4173/ node tests/combat-production.smoke.mjs",
+      "npm.cmd run continuity:handoff-test",
       "npm.cmd run continuity:check",
       "git diff --check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "29c862ab068f488c76c291ef94fbafc5d876c54f",
+    "id": "5f765195ac005366d1f11e80475f83c5c52b82d7",
     "branch": "codex/character-stage4-generator",
-    "verifiedAt": "2026-12-02",
-    "evidence": "Private source game commit passed 213 units, root and Pages builds, lint, format, live Edge custom ride, WebKit mobile and PWA checks; public build 4be991b was live. New workflow is separate and has no runtime game change."
+    "verifiedAt": "2026-12-03",
+    "evidence": "Documentation-only handoff predicate passed its regression and 217 units, typecheck, lint, formatting, build and continuity handoff simulation; no runtime game change."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "A 188,606-byte exact-pixel atlas replaces two full active material references. Final production desktop/landscape-touch startup profiles measured 62.40 MB and 75/76 requests; eight city angles and two-round combat passed. Private source and public game-only builds were pushed; live WebKit, PWA and eight-angle Edge checks passed. Physical-device performance remains open.",
-    "integratedInGame": true,
-    "verifiedInRunningGame": true,
+    "summary": "Continuity now accepts a verified documentation-only descendant commit without a false HEAD warning and still flags source changes or divergence. 217 units and five project checks passed; the game bundle and public build are unchanged.",
+    "integratedInGame": false,
+    "verifiedInRunningGame": false,
     "uncommitted": false,
     "changedFiles": [
-      "art/building-materials/active-materials.json",
-      "art/building-materials/active-materials.png",
-      "scripts/build-active-material-atlas.ps1",
-      "src/client/presentation/BuildingView.ts",
-      "src/client/presentation/activeSceneryArt.ts",
-      "scripts/profile-startup-assets.mjs",
-      "tests/active-materials.test.ts",
-      "tests/combat-production.smoke.mjs",
-      "ARCHITECTURE.md",
-      "ASSETS.md",
-      "DECISIONS.md",
-      "docs/version-1-audit.md",
+      "scripts/continuity-check.mjs",
+      "scripts/continuity-head.mjs",
+      "scripts/continuity-head.d.mts",
+      "tests/continuity-head.test.ts",
       "PROJECT_STATUS.md",
       "TASKS.md",
       ".ai-continuity/CURRENT_TASK.md",
@@ -163,6 +143,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "CONT-HEAD-001",
+      "status": "VERIFIED",
+      "summary": "Documentation-only handoff commits are accepted while source changes and divergent history remain flagged; 217 units and five project gates passed."
+    },
     {
       "id": "LOAD-PROFILE-001",
       "status": "COMPLETED",
@@ -274,6 +259,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "node --test tests/continuity-head.test.ts; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:handoff-test; npm.cmd run continuity:check; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-12-03T07:17:19Z",
+      "scope": "CONT-HEAD-001 focused Git history cases passed, 217/217 units, typecheck, lint, formatting, production build and continuity handoff regression passed; final clean-tree continuity check pending documentation commit. No runtime game files changed."
+    },
     {
       "command": "public game build inspection; live Pages HTML; GAME_URL=public node tests/mobile-webkit.smoke.mjs; GAME_URL=public node tests/pwa-production.smoke.mjs; GAME_URL=public node artifacts/verify-active-materials.mjs",
       "result": "PASSED",
@@ -679,8 +670,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "f06ae33712d9d7de9c528005ddf2d7e7e0b72184",
+    "head": "5f765195ac005366d1f11e80475f83c5c52b82d7",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-03T05:36:50.451Z"
+  "lastUpdated": "2026-12-03T07:17:19Z"
 }

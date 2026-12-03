@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-03 — documentation-only handoff ancestry check
+
+The former strict comparison of recorded Git HEAD with live HEAD produced a false warning after the final continuity documentation commit, which cannot contain its own hash. Added a helper that verifies ancestry and permits only approved documentation paths in the intervening diff. Source edits, malformed hashes and divergent commits still fail the comparison. Added a temporary-repository regression and TypeScript declaration. Committed as `5f76519`; no Phaser, assets, saves or public build changed.
+
 ## 2026-12-03 — compact materials publication
 
 Committed and pushed the verified source as `f06ae33`. Built for the existing Pages subpath into a fresh ignored staging folder; inspected 122 files, 106.89 MB, with no development files or sensitive markers. Replaced only obsolete built files in the separate public build repository and pushed `b141d19`. Live HTML, WebKit mobile layout/Pause, PWA worker/cache/reload and desktop/phone eight-angle city checks passed. Same URL and save origin retained. No new character asset approval or save schema change.

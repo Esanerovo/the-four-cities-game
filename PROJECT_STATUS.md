@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Continuity handoff check — 2026-12-03
+
+CONT-HEAD-001 fixes the false Git HEAD warning caused by a documentation-only handoff commit. The checker requires the recorded commit to be an ancestor and accepts only approved documentation paths after it; gameplay source changes and divergent history still warn. A focused Git regression, 217 unit tests, typecheck, lint, formatting, production build and continuity handoff simulation passed. The game and public Pages build are unchanged. A final clean-tree continuity check follows the documentation commit.
+
 ## Compact building material atlas — 2026-12-02
 
 LOAD-MATERIAL-001 is **verified locally and published**. The two 6.18 MB combined building reference board downloads were replaced by one 188.61 KB atlas containing the exact ten painted swatches used by `BuildingView`, with two-pixel source borders. Originals remain in the private source repository. The independent pixel comparison and 216/216 units passed, alongside typecheck, lint, formatting and production build. The final production preview opened on desktop and 844 × 390 touch Edge, measuring 62.40 MB / 75–76 requests versus the prior 68.39 MB / 76–77. Eight city angles at both sizes, the combat view, and the corrected two-round production combat journeys passed. Representative screenshots were visually inspected. Private source `f06ae33` and separate public game-only build `b141d19` were pushed; the live site serves the new bundle and passed WebKit rotation/landscape/Pause, PWA cache/reload and live eight-angle checks. This is a smaller measured transfer, not a proven FPS or load-time gain on a physical phone. No story, save, physics, camera, controls or approved character art changed. [Measurements and limits](docs/version-1-audit.md).
