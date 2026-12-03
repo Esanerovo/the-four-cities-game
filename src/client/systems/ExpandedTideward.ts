@@ -243,6 +243,9 @@ export class ExpandedTideward {
   private routeRefresh = 0;
   private button: HTMLButtonElement;
   private status = document.getElementById('transport-status')!;
+  private chapterTitle = document.getElementById('chapter-title')!;
+  private chapterObjective = document.getElementById('chapter-objective')!;
+  private chapterNotice = document.getElementById('chapter-notice')!;
   get riding(): boolean {
     return this.ride !== null;
   }
@@ -1398,15 +1401,17 @@ export class ExpandedTideward {
     }
     if (this.unlocked) {
       const next = nextTrailStep(this.state);
-      document.getElementById('chapter-title')!.textContent =
-        'The Meridian Trail' + (next ? '' : ' · Complete');
-      document.getElementById('chapter-objective')!.textContent = next
+      const title = 'The Meridian Trail' + (next ? '' : ' · Complete');
+      const objective = next
         ? TRAIL_RECORDS[next].title +
           ' · ' +
           (next === 'reported' ? recipient(this.store.state) : district(next).name)
         : 'Checked findings delivered. Efe’s case remains open.';
-      document.getElementById('chapter-notice')!.textContent =
-        'City routes · sourced findings & transport';
+      if (this.chapterTitle.textContent !== title) this.chapterTitle.textContent = title;
+      if (this.chapterObjective.textContent !== objective)
+        this.chapterObjective.textContent = objective;
+      const notice = 'City routes · sourced findings & transport';
+      if (this.chapterNotice.textContent !== notice) this.chapterNotice.textContent = notice;
     }
   }
   private redraw(night: number): void {
