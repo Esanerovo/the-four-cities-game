@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GYM, GYM_EQUIPMENT } from '../../shared/gymLayout';
 import { cityAngle, cityProject, orbitFacing } from '../../shared/cityOrbit';
 import { arenaMovement } from '../../shared/combatCamera';
+import { gymActionCue, type GymActionCue } from '../../shared/gymActionCue';
 import { analogVelocity, movementVelocity, type DirectionInput } from '../../shared/movement';
 import { isometricVelocity } from '../../shared/isometric';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
@@ -118,6 +119,7 @@ export class GymInteriorScene extends Phaser.Scene {
   private mobileControls: HTMLElement | null = null;
   private coachArt: Phaser.GameObjects.Image[] = [];
   private coachLabels: Phaser.GameObjects.Text[] = [];
+  private actionLabels: Phaser.GameObjects.Text[] = [];
   private residents: GymResident[] = [];
   private residentMotion: NpcAnimation[] = [];
   private residentLastPosition: { x: number; y: number }[] = [];
@@ -233,6 +235,21 @@ export class GymInteriorScene extends Phaser.Scene {
           padding: { x: 5, y: 3 },
         })
         .setOrigin(0.5, 1),
+    );
+    this.actionLabels = Array.from({ length: 2 }, () =>
+      this.add
+        .text(0, 0, '', {
+          fontFamily: 'Arial',
+          fontSize: '23px',
+          fontStyle: 'bold',
+          color: '#ffd17a',
+          backgroundColor: '#102b31e6',
+          padding: { x: 7, y: 4 },
+          stroke: '#102b31',
+          strokeThickness: 2,
+        })
+        .setOrigin(0.5, 1)
+        .setVisible(false),
     );
     this.residentArt = this.residents.map(() => this.add.image(0, 0, 'explorer-0'));
     this.residentEffects = this.residents.map(() => this.add.graphics());
@@ -785,6 +802,20 @@ export class GymInteriorScene extends Phaser.Scene {
     this.lastNight = night;
   }
 
+  private placeActionLabel(index: number, cue: GymActionCue | null, x: number, y: number): void {
+    const label = this.actionLabels[index];
+    if (!cue) {
+      label.setVisible(false);
+      return;
+    }
+    if (label.text !== cue.text) label.setText(cue.text);
+    if (label.style.color !== cue.color) label.setColor(cue.color);
+    label
+      .setPosition(x + (index === 0 ? -60 : 60), y - 45)
+      .setDepth(y + 1)
+      .setVisible(true);
+  }
+
   update(_time: number, delta: number): void {
     if (!this.avatar) return;
     const paused =
@@ -911,6 +942,12 @@ export class GymInteriorScene extends Phaser.Scene {
       .setPosition(at.x, at.y)
       .setDepth(at.y)
       .setRotation(this.session ? 0 : this.gait.lean(orbitFacing(this.facing, this.angle)));
+    this.placeActionLabel(
+      0,
+      this.session ? gymActionCue(this.session.player, this.session.rounds.phase, true) : null,
+      at.x,
+      at.y,
+    );
     this.coachArt.forEach((sprite, index) => {
       const inFight =
         this.session &&
@@ -946,9 +983,17 @@ export class GymInteriorScene extends Phaser.Scene {
       this.coachLabels[index]
         .setPosition(projected.x, projected.y - 75)
         .setDepth(projected.y + 0.5);
+      if (inFight)
+        this.placeActionLabel(
+          1,
+          gymActionCue(this.session!.coach, this.session!.rounds.phase, false),
+          projected.x,
+          projected.y,
+        );
       lightCharacter(sprite, this.options.night());
       contactShadow(this.shadows, projected.x, projected.y);
     });
+    if (!this.session) this.actionLabels[1].setVisible(false);
     this.residents.forEach((person, index) => {
       const sprite = this.residentArt[index],
         effect = this.residentEffects[index],
@@ -1056,6 +1101,8 @@ export class GymInteriorScene extends Phaser.Scene {
         stamina: this.session?.player.stamina ?? 0,
         cleanHits: this.session?.playerStats.cleanHits ?? 0,
         guarding: this.session?.player.guarding ?? false,
+        playerCue: this.actionLabels[0].visible ? this.actionLabels[0].text : '',
+        coachCue: this.actionLabels[1].visible ? this.actionLabels[1].text : '',
         touchActive: this.options.touch.active,
       });
   }

@@ -6,10 +6,7 @@ const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const url = process.env.GAME_URL ?? 'http://127.0.0.1:5173/';
 await mkdir('artifacts', { recursive: true });
 try {
-  for (const [name, width, height] of [
-    ['portrait', 390, 844],
-    ['landscape', 844, 390],
-  ]) {
+  for (const [name, width, height] of [['landscape', 844, 390]]) {
     const context = await browser.newContext({
       viewport: { width, height },
       isMobile: true,

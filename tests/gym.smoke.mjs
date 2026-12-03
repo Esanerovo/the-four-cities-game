@@ -83,7 +83,15 @@ try {
   await page.waitForFunction(
     () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').phase === 'round',
   );
+  const jabCue = page.waitForFunction(
+    () =>
+      JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').playerCue === 'JAB COMING',
+    undefined,
+    { polling: 'raf' },
+  );
   await page.keyboard.press('f');
+  await jabCue;
+  await page.screenshot({ path: 'artifacts/gym-jab-cue.png' });
   await page.waitForFunction(
     () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').stamina < 100,
   );
@@ -99,9 +107,10 @@ try {
   assert.equal(errors.length, 0, errors.join('; '));
   console.log('PASS: boxing coach dialogue, remapped jab, first-round start and pause/resume');
   await page.getByRole('button', { name: 'Quit session' }).click();
-  await page.waitForFunction(
-    () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').outfit === '',
-  );
+  await page.waitForFunction(() => {
+    const state = JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}');
+    return state.outfit === '' && state.playerCue === '' && state.coachCue === '';
+  });
   await page.keyboard.down('d');
   await page.keyboard.down('s');
   await page.waitForTimeout(400);
