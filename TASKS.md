@@ -1,5 +1,13 @@
 # Tasks — The Four Cities
 
+## GYM-CUES-001 — 2026-12-03 — published and browser verified
+
+- [x] Show actual move and defensive state beside each active gym fighter without changing combat rules.
+- [x] Hide cues during intro/rest/result and after Quit; retain two-round boxing/MMA and saves.
+- [x] Verify desktop jab, Pause/resume, MMA selection, exit and 844×390 touch movement/guard; inspect captures.
+- [x] Pass 219 units, typecheck, lint, formatting and root/Pages builds; publish game-only files.
+- [x] Pass live gym, WebKit and PWA checks; collect physical iPhone feedback later.
+
 ## HUD-MUTATION-001 — 2026-12-03 — published and browser verified
 
 - [x] Measure redundant chapter title, objective and notice writes during active desktop and landscape-touch gameplay.

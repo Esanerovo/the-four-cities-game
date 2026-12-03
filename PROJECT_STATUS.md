@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Gym fighter cues — 2026-12-03
+
+GYM-CUES-001 is published at the [playable game](https://esanerovo.github.io/the-four-cities-game/). During gym sparring, fighter labels show the real attack or defensive state, including MMA kicks, clinch/takedown and recovery. They clear between rounds and after leaving the session. Desktop and landscape touch journeys, 219 units and five checks passed; captures were inspected. Source `de9bb9e` and game-only build `6916fbc` are pushed. Live gym, WebKit and PWA checks passed; a physical iPhone check and any FPS claim remain open. Combat rules, story, saves and approved art did not change.
+
 ## Chapter HUD update — 2026-12-03
 
 HUD-MUTATION-001 is published at the [playable game](https://esanerovo.github.io/the-four-cities-game/). During active city play, the title, objective and notice now update only when their words change. A desktop/landscape-touch production baseline showed 24/27 identical mutations per label in half a second; the final local and live builds showed zero, and all three labels recovered when made stale. Lagos minibus, mobile WebKit rotation/Pause, PWA reload, 217 units and the five project checks passed. Private source `b5c4908` and public game-only build `c986c57` are pushed. This is a DOM-work reduction; physical iPhone FPS and transport acceptance remain open.

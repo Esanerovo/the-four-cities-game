@@ -1,5 +1,9 @@
 # Testing
 
+## Gym fighter cues — 2026-12-03
+
+Run `node --test tests/gymActionCue.test.ts` for action/state and between-round cleanup. With a development server set in `GAME_URL`, run `node tests/gym.smoke.mjs` for trainer interaction, a visible remapped-jab cue, Pause/resume, cue removal, MMA entry and exit; run `node tests/gym.mobile.smoke.mjs` at 844×390 for touch entry, boxing attacks and simultaneous movement/guard. The mobile smoke uses landscape because the established portrait rotate prompt intercepts portrait gameplay; `test:mobile-webkit` covers portrait rotation. With a production preview, run `node tests/gym.production.smoke.mjs` for built gym entry/exit. These are emulated-browser checks, not physical iPhone acceptance or FPS proof.
+
 ## Chapter city HUD production regression
 
 With a production preview running, set `GAME_URL` and run `node tests/chapter-hud-production.smoke.mjs`. It loads a Chapter 1 completed save at desktop and 844 × 390 landscape touch sizes, counts half a second of title/objective/notice mutations during active play, expects zero idle writes, then confirms that all three stale labels recover. `HUD_BASELINE=1` only prints the before-change count and skips the zero assertion. Run the existing `node tests/cityCampaign.production.smoke.mjs` to verify the Lagos district transport journey. Browser checks establish DOM behavior, not a frame-rate improvement or physical iPhone acceptance.

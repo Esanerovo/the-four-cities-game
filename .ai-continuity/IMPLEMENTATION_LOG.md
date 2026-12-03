@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-03 — gym fighter action cues
+
+Added a pure cue mapping from the existing `Fighter` state and move. Gym scene creates two reusable text objects, positions them beside projected fighters and hides them outside active rounds or after the session ends. The development gym telemetry exposes their actual visible text for browser regression. Enlarged the cue after inspecting an 844×390 capture. Updated the old gym touch smoke to test landscape gameplay because the established portrait rotation notice correctly blocks portrait taps; separate mobile tests cover rotation. Added cue-state unit tests and a desktop browser assertion/capture for a remapped jab. No move timing, damage, camera, save, art or campaign code changed. Source `de9bb9e` and public game-only build `6916fbc` pushed.
+
 ## 2026-12-03 — avoid idle chapter HUD rewrites
 
 `ExpandedTideward` retains the three existing DOM nodes and compares each computed mission title, objective and notice with the displayed text before writing. No story rules, save keys, objective selection, layout or transport logic changed. A new production browser smoke captures MutationObserver counts and verifies stale values recover on desktop and landscape touch. Source commit `b5c4908` was built for the same Pages origin and public game-only commit `c986c57` was pushed; only the generated game JS, HTML reference and worker changed publicly.

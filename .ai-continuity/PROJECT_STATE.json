@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "HUD-MUTATION-001 published and live-browser verified; physical device feedback pending",
+  "phase": "GYM-CUES-001 published and live-browser verified; physical device feedback pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -27,10 +27,10 @@
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "b5c49086149a235aa7bfbfc1c7eee8d9e4ca7b19",
+    "sourceCommit": "de9bb9e37cc5218f9e9c9799d4601205e12d51cb",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "c986c5713d920effe0530c49e8cf72597be44076",
+    "publicBuildCommit": "6916fbcfb0874b012c82897bdda727ed8913d014",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
@@ -71,19 +71,21 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "HUD-MUTATION-001",
+    "id": "GYM-CUES-001",
     "status": "VERIFIED",
-    "objective": "Stop redundant chapter mission label writes during city gameplay without delaying story updates",
-    "scope": "Compare the three existing chapter HUD text nodes with their computed text before writing; preserve mobile objective and story flows",
+    "objective": "Show the actual boxing and MMA moves and defensive states beside gym fighters",
+    "scope": "Add reusable action labels from existing fighter state; preserve combat rules, saves, camera, assets and controls",
     "dependencies": [
-      "PERF-PROFILE-001 found repeated frame work",
-      "Existing ExpandedTideward chapter HUD and StoryPanel",
-      "User requested the next bounded runtime change"
+      "Version 1 combat presentation stage",
+      "Existing GymSession fighter states and GymInteriorScene",
+      "User requested the next independent game improvement"
     ],
     "affectedFiles": [
-      "src/client/systems/ExpandedTideward.ts",
-      "tests/chapter-hud-production.smoke.mjs",
-      "docs/version-1-audit.md",
+      "src/shared/gymActionCue.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "tests/gymActionCue.test.ts",
+      "tests/gym.smoke.mjs",
+      "tests/gym.mobile.smoke.mjs",
       "TESTING.md",
       "PROJECT_STATUS.md",
       "TASKS.md",
@@ -96,20 +98,22 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Idle chapter HUD mutation count drops to zero in desktop and landscape-touch gameplay",
-      "All three labels recover when their displayed value is stale",
-      "Production Lagos transport journey, mobile layout and PWA continue to pass",
-      "Five project checks, live browser checks and final clean-tree continuity check pass"
+      "Attack and defensive cues follow actual fighter state, including kicks and grappling",
+      "Cues clear between rounds and after gym session exit",
+      "Desktop and landscape touch gym gameplay, Pause and MMA choice pass",
+      "Five project checks, published browser checks and clean-tree continuity pass"
     ],
     "verificationCommands": [
-      "GAME_URL=http://127.0.0.1:4180/ node tests/chapter-hud-production.smoke.mjs",
-      "GAME_URL=http://127.0.0.1:4180/ node tests/cityCampaign.production.smoke.mjs",
+      "node --test tests/gymActionCue.test.ts",
+      "GAME_URL=http://127.0.0.1:4181/ node tests/gym.smoke.mjs",
+      "GAME_URL=http://127.0.0.1:4181/ node tests/gym.mobile.smoke.mjs",
+      "GAME_URL=http://127.0.0.1:4180/ node tests/gym.production.smoke.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/chapter-hud-production.smoke.mjs",
+      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/gym.production.smoke.mjs",
       "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/mobile-webkit.smoke.mjs",
       "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/pwa-production.smoke.mjs",
       "npm.cmd run continuity:check",
@@ -118,10 +122,10 @@
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "b5c49086149a235aa7bfbfc1c7eee8d9e4ca7b19",
+    "id": "de9bb9e37cc5218f9e9c9799d4601205e12d51cb",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-03",
-    "evidence": "Production desktop and landscape-touch HUD mutation regression and Lagos transport journey passed; 217 units, five checks and live WebKit/PWA/HUD checks passed. No physical iPhone FPS result."
+    "evidence": "219 units, five checks, desktop and landscape-touch development gym journeys, local production gym entry/exit and live gym entry/exit passed. Physical iPhone result pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
@@ -272,6 +276,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; GAME_URL=local node tests/gym.smoke.mjs; GAME_URL=local node tests/gym.mobile.smoke.mjs; GAME_URL=local and live node tests/gym.production.smoke.mjs; repository-path build",
+      "result": "PASSED",
+      "observedAt": "2026-12-03T14:37:48Z",
+      "scope": "GYM-CUES-001: 219/219 units, five project checks, desktop remapped jab cue/pause/MMA/exit, landscape-touch attack and move/guard, visible desktop and phone-sized captures, local/live production gym entry/exit passed. Private source de9bb9e and public build 6916fbc pushed; Pages serves index-BqZcawm7.js. Live WebKit rotation/Pause and PWA cache/reload passed; physical iPhone pending."
+    },
     {
       "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; production chapter-hud and cityCampaign smokes; repository-path build; live chapter-hud, mobile-webkit and PWA smokes",
       "result": "PASSED",
@@ -695,8 +705,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "b5c49086149a235aa7bfbfc1c7eee8d9e4ca7b19",
+    "head": "de9bb9e37cc5218f9e9c9799d4601205e12d51cb",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-03T08:20:19Z"
+  "lastUpdated": "2026-12-03T14:37:48Z"
 }
