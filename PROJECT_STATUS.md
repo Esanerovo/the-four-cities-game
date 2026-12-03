@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## City performance profile — 2026-12-03
+
+PERF-PROFILE-001 makes the local city FPS profiler sample visible gameplay at desktop and landscape-phone sizes. Market and core production Edge samples passed, but the short FPS results varied. A trial shadow renderer showed mixed results and was fully reverted. No game or public build change or physical-phone FPS improvement is claimed. [Measurements and limits](docs/version-1-audit.md).
+
 ## Continuity handoff check — 2026-12-03
 
 CONT-HEAD-001 fixes the false Git HEAD warning caused by a documentation-only handoff commit. The checker requires the recorded commit to be an ancestor and accepts only approved documentation paths after it; gameplay source changes and divergent history still warn. A focused Git regression, 217 unit tests, typecheck, lint, formatting, production build and continuity handoff simulation passed. The committed clean tree passed continuity with zero warnings. The game and public Pages build are unchanged.

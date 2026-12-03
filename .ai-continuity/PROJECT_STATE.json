@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "CONT-HEAD-001 verified; LOAD-MATERIAL-001 remains published; physical device feedback pending",
+  "phase": "PERF-PROFILE-001 verified; LOAD-MATERIAL-001 remains published; physical device feedback pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -71,20 +71,19 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "CONT-HEAD-001",
+    "id": "PERF-PROFILE-001",
     "status": "VERIFIED",
-    "objective": "Remove the false Git HEAD continuity warning after a documentation-only handoff commit",
-    "scope": "Accept only descendant commits whose changed paths are approved project documentation while rejecting source changes and divergent history",
+    "objective": "Measure active city gameplay in the supported landscape phone layout before any further FPS change",
+    "scope": "Repair the production city people profiler readiness and orientation checks; reject hidden or failed gameplay samples",
     "dependencies": [
       "LOAD-MATERIAL-001 published release",
-      "Existing continuity Git state checks",
+      "Existing city people performance profiler",
       "User requested independent work"
     ],
     "affectedFiles": [
-      "scripts/continuity-check.mjs",
-      "scripts/continuity-head.mjs",
-      "scripts/continuity-head.d.mts",
-      "tests/continuity-head.test.ts",
+      "scripts/profile-city-people.mjs",
+      "docs/version-1-audit.md",
+      "TESTING.md",
       "PROJECT_STATUS.md",
       "TASKS.md",
       ".ai-continuity/CURRENT_TASK.md",
@@ -96,41 +95,40 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Documentation-only descendant commit does not produce a false Git HEAD warning",
-      "Source changes, divergent history and malformed hashes still produce a warning",
-      "Full test, typecheck, lint, format, build and handoff regression gates pass",
-      "Final committed documentation handoff has a clean tree and zero continuity warnings"
+      "Phone sized profile uses supported 844 by 390 landscape gameplay",
+      "Profile waits for startup and title overlays, checks visible canvas and no page errors",
+      "Desktop and phone sized market samples complete against the production preview",
+      "Unproven renderer experiment is fully reverted and no FPS gain is claimed",
+      "Five project checks and final clean-tree continuity check pass"
     ],
     "verificationCommands": [
-      "node --test tests/continuity-head.test.ts",
+      "GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "npm.cmd run continuity:handoff-test",
       "npm.cmd run continuity:check",
       "git diff --check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "5f765195ac005366d1f11e80475f83c5c52b82d7",
+    "id": "0d3a375ed18fe41ec2d494f4de76ca16fc2de874",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-03",
-    "evidence": "Documentation-only handoff predicate passed its regression and 217 units, typecheck, lint, formatting, build and continuity handoff simulation; no runtime game change."
+    "evidence": "Active landscape production market profiling completed at desktop and phone sized view; 217 units and five project checks passed, with no runtime game change."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "Continuity now accepts a verified documentation-only descendant commit without a false HEAD warning and still flags source changes or divergence. 217 units and five project checks passed; the game bundle and public build are unchanged.",
+    "summary": "The city performance profiler now samples visible landscape gameplay, checks page errors and prints full results. Desktop and phone sized market samples completed; an unproven shadow renderer experiment was reverted. No FPS gain or public game change is claimed.",
     "integratedInGame": false,
     "verifiedInRunningGame": false,
     "uncommitted": false,
     "changedFiles": [
-      "scripts/continuity-check.mjs",
-      "scripts/continuity-head.mjs",
-      "scripts/continuity-head.d.mts",
-      "tests/continuity-head.test.ts",
+      "scripts/profile-city-people.mjs",
+      "docs/version-1-audit.md",
+      "TESTING.md",
       "PROJECT_STATUS.md",
       "TASKS.md",
       ".ai-continuity/CURRENT_TASK.md",
@@ -143,6 +141,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "PERF-PROFILE-001",
+      "status": "VERIFIED",
+      "summary": "Production desktop and landscape-phone city FPS profiler samples active gameplay; no renderer or public game change and no verified FPS gain."
+    },
     {
       "id": "CONT-HEAD-001",
       "status": "VERIFIED",
@@ -259,6 +262,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; PROFILE_CORE=1 GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:check",
+      "result": "PASSED",
+      "observedAt": "2026-12-03T07:47:40Z",
+      "scope": "Active desktop and 844x390 landscape-touch production market/core profiles passed. Short FPS values varied and a mixed-result shadow renderer trial was fully reverted. Final source 217 units, typecheck, lint, formatting and build passed. Final clean-tree continuity check pending documentation commit; no physical phone test."
+    },
     {
       "command": "node --test tests/continuity-head.test.ts; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:handoff-test; npm.cmd run continuity:check; git diff --check",
       "result": "PASSED",
@@ -670,8 +679,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "5f765195ac005366d1f11e80475f83c5c52b82d7",
+    "head": "0d3a375ed18fe41ec2d494f4de76ca16fc2de874",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-03T07:17:19Z"
+  "lastUpdated": "2026-12-03T07:47:40Z"
 }

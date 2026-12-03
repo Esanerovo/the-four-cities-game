@@ -1,5 +1,16 @@
 # Tasks — The Four Cities
 
+## PERF-PROFILE-001 — 2026-12-03 — verified
+
+- [x] Repair city FPS profiling for the playable 844 × 390 landscape phone layout and visible gameplay.
+- [x] Reject hidden/failed gameplay samples and show complete CPU sample output.
+- [x] Measure market and core production scenes at desktop and phone-sized Edge viewports.
+- [x] Revert the shadow-rendering trial after mixed FPS results; preserve the existing game renderer.
+- [x] Run 217 unit tests, typecheck, lint, formatting and the production build.
+- [ ] Confirm the final committed clean tree reports zero continuity warnings.
+
+The observed short FPS samples vary. This task improves measurement and does not change the playable game.
+
 ## CONT-HEAD-001 — 2026-12-03 — verified
 
 - [x] Diagnose the false Git HEAD warning after a documentation-only handoff commit.

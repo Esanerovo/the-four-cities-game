@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-03 — landscape city frame measurement
+
+Updated `scripts/profile-city-people.mjs` to use the playable 844×390 landscape phone emulation, wait for both startup and title overlays, require a visible canvas and hidden rotate notice, reject JavaScript errors and sparse frame samples, and print the full CPU sample output. Changed its default production preview port to 4173. A temporary `CityOrbitView` shared-shadow-texture trial was removed after mixed frame results; the committed renderer equals the prior source. No game, asset or save change.
+
 ## 2026-12-03 — documentation-only handoff ancestry check
 
 The former strict comparison of recorded Git HEAD with live HEAD produced a false warning after the final continuity documentation commit, which cannot contain its own hash. Added a helper that verifies ancestry and permits only approved documentation paths in the intervening diff. Source edits, malformed hashes and divergent commits still fail the comparison. Added a temporary-repository regression and TypeScript declaration. Committed as `5f76519`; no Phaser, assets, saves or public build changed.

@@ -1,5 +1,9 @@
 # Testing
 
+## Active city frame profile
+
+With a production preview running, set `GAME_URL` to its URL and run `node scripts/profile-city-people.mjs`. The script samples desktop and 844 × 390 landscape touch gameplay for four seconds after the startup and title overlays close. It checks that the rotation notice is hidden, a canvas is visible, more than 100 frames were sampled and no page error occurred. Set `PROFILE_CORE=1` for the core district instead of the market spawn. Results are written under ignored `artifacts/city-people-performance-{market,core}.json`. Short emulated samples vary; compare repeated runs and verify any proposed visual optimization in the browser and on a physical phone before claiming an FPS gain.
+
 ## Production startup request profile
 
 With a production preview running, set `GAME_URL` to its URL and run `node scripts/profile-startup-assets.mjs`. The script measures one desktop and one 844 × 390 touch/landscape opening through the Start overlay, then reports request counts, encoded bytes, largest assets and menu/game readiness times. Treat timings as local samples; the profile does not establish real-phone loading or FPS. Its current baseline is recorded in `docs/version-1-audit.md`.

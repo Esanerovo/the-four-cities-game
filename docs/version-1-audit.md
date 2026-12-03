@@ -1,5 +1,11 @@
 # Version 1.0 visual and world audit — 2026-11-08
 
+## 2026-12-03 active landscape city frame profile
+
+`PERF-PROFILE-001` corrected the old portrait phone sample, which could measure a rotation notice instead of play. The profiler now uses 844 × 390 landscape touch, waits for the game startup and title overlays to close, checks a visible canvas and no rotation notice or page errors, and prints the full CPU sample names. Against a local production preview, two unchanged market runs measured 57.5/49.2 and 49.2/55.0 FPS on desktop/phone-sized Edge; one core run measured 51.8/59.8 FPS. These four-second measurements vary and are not a physical-phone benchmark.
+
+A trial replacing moving vector shadows with a shared texture measured 45.2/60.0 FPS in one market run. The desktop result worsened while the phone-sized result improved, so the renderer trial was fully reverted. The final source and public game have no visual or physics change. CPU samples still show vector path work, but the minified trace does not prove a particular game source is the bottleneck. The next FPS change needs a more reproducible comparison and in-game visual checks before it is kept.
+
 ## 2026-12-03 compact building material atlas — local verification
 
 The active legacy `BuildingView` used only ten small paint swatches from the 3.05 MB `homes-civic.png` and 3.13 MB `market-freight.png` reference boards. `LOAD-MATERIAL-001` keeps those originals in source and packs the exact source pixels plus two neighbouring edge pixels into `art/building-materials/active-materials.png`. Its 500 × 200 RGBA atlas is 188,606 bytes. The renderer still scales each original crop to the same 64 × 64 repeating pattern; the extra border preserves the source pixels used by interpolation at crop edges. The commercial combat atlas and vehicle art are unchanged.
