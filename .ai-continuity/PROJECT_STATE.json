@@ -276,7 +276,7 @@
       "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; production chapter-hud and cityCampaign smokes; repository-path build; live chapter-hud, mobile-webkit and PWA smokes",
       "result": "PASSED",
       "observedAt": "2026-12-03T08:20:19Z",
-      "scope": "HUD-MUTATION-001: 217/217 units, five checks and both root and Pages builds passed. Production idle HUD mutations changed from 24/27 to zero per label in desktop/landscape touch; stale labels restore. Lagos transport journey passed at both sizes. Private source b5c4908 and public game-only c986c57 pushed; live page served index-D95ptjZD.js and passed HUD, WebKit and PWA checks. Physical iPhone and FPS gain not tested."
+      "scope": "HUD-MUTATION-001: 217/217 units, five checks and both root and Pages builds passed. Production idle HUD mutations changed from 24/27 to zero per label in desktop/landscape touch; stale labels restore. Lagos transport journey passed at both sizes. Private source b5c4908 and public game-only c986c57 pushed; live page served index-D95ptjZD.js and passed HUD, WebKit and PWA checks. Committed clean-tree continuity check passed with zero warnings. Physical iPhone and FPS gain not tested."
     },
     {
       "command": "GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; PROFILE_CORE=1 GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:check",

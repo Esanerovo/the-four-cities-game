@@ -6,7 +6,7 @@
 - [x] Update these three labels only when their displayed values change; preserve story and mobile objective behavior.
 - [x] Pass production desktop/touch idle-mutation and stale-value recovery checks plus the Lagos minibus story journey.
 - [x] Pass 217 unit tests, typecheck, lint, formatting, root/Pages builds and live HUD, WebKit and PWA checks.
-- [ ] Confirm final committed clean-tree continuity check.
+- [x] Confirm the committed clean tree passes continuity with zero warnings.
 - [ ] Collect current-build physical iPhone gameplay/performance feedback when available.
 
 The measured result is less repeated DOM work, not a demonstrated FPS improvement.
