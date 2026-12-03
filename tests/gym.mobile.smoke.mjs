@@ -6,7 +6,10 @@ const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const url = process.env.GAME_URL ?? 'http://127.0.0.1:5173/';
 await mkdir('artifacts', { recursive: true });
 try {
-  for (const [name, width, height] of [['landscape', 844, 390]]) {
+  for (const [name, width, height] of [
+    ['landscape', 844, 390],
+    ['compact', 667, 375],
+  ]) {
     const context = await browser.newContext({
       viewport: { width, height },
       isMobile: true,
@@ -66,6 +69,48 @@ try {
     await page.waitForFunction(
       () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').phase === 'round',
     );
+    const layout = await page.evaluate(() => {
+      const masthead = document.querySelector('.masthead').getBoundingClientRect();
+      const pause = document.querySelector('#pause-button').getBoundingClientRect();
+      const header = document.querySelector('.interior-header').getBoundingClientRect();
+      const hud = document.querySelector('.gym-fight-hud').getBoundingClientRect();
+      const controls = [...document.querySelectorAll('.gym-mobile-controls button')].map((button) =>
+        button.getBoundingClientRect(),
+      );
+      return {
+        mastheadBottom: masthead.bottom,
+        pauseAccessible:
+          document
+            .elementFromPoint(pause.left + pause.width / 2, pause.top + pause.height / 2)
+            ?.closest('#pause-button') !== null,
+        header: { top: header.top, right: header.right, height: header.height },
+        hud: { top: hud.top, left: hud.left, bottom: hud.bottom, height: hud.height },
+        controls: controls.map((box) => ({
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          bottom: box.bottom,
+        })),
+        width: window.innerWidth,
+        height: window.innerHeight,
+      };
+    });
+    assert.ok(layout.header.height <= 40, JSON.stringify(layout));
+    assert.ok(layout.hud.height <= 100, JSON.stringify(layout));
+    assert.ok(layout.pauseAccessible, JSON.stringify(layout));
+    assert.ok(layout.header.top >= layout.mastheadBottom, JSON.stringify(layout));
+    assert.ok(layout.hud.top >= layout.mastheadBottom, JSON.stringify(layout));
+    assert.ok(layout.header.right + 4 <= layout.hud.left, JSON.stringify(layout));
+    assert.ok(
+      layout.controls.every(
+        (box) =>
+          box.left >= 0 &&
+          box.right <= layout.width &&
+          box.top >= layout.hud.bottom &&
+          box.bottom <= layout.height,
+      ),
+      JSON.stringify(layout),
+    );
     await page.locator('.gym-mobile-controls button', { hasText: 'Jab' }).tap();
     await page.waitForFunction(
       () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').stamina < 100,
@@ -91,23 +136,22 @@ try {
     );
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [move] });
     await page.screenshot({ path: `artifacts/gym-boxing-${name}.png` });
-    const fps = await page.evaluate(
+    await page.getByRole('button', { name: 'Pause' }).tap();
+    await page.waitForFunction(
+      () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').paused === true,
+    );
+    await page.getByRole('button', { name: 'Continue exploring' }).tap();
+    await page.waitForFunction(
+      () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').paused === false,
+    );
+    await page.getByRole('button', { name: 'Quit session' }).tap();
+    await page.waitForFunction(
       () =>
-        new Promise((resolve) => {
-          let frames = 0;
-          const start = window.performance.now();
-          const next = (now) => {
-            frames++;
-            if (now - start >= 2500) resolve(Math.round((frames * 1000) / (now - start)));
-            else window.requestAnimationFrame(next);
-          };
-          window.requestAnimationFrame(next);
-        }),
+        document.body.dataset.gymFighting === undefined &&
+        document.querySelector('.gym-fight-hud').hidden,
     );
     assert.equal(errors.length, 0, errors.join('; '));
-    console.log(
-      `PASS ${name}: boxing touch attack and simultaneous move/guard/release; emulated browser ${fps} FPS`,
-    );
+    console.log(`PASS ${name}: compact fight panel, touch attack, move/guard, Pause and Quit`);
     await context.close();
   }
 } finally {

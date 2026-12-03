@@ -3052,3 +3052,56 @@ body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
     display: none;
   }
 }
+
+/* Keep the sparring ring visible between the two touch-control zones. */
+@media (max-height: 500px) and (pointer: coarse) and (orientation: landscape) {
+  body[data-touch='true'][data-gym-fighting='true'] .interior-header {
+    top: calc(50px + env(safe-area-inset-top));
+    left: max(4px, env(safe-area-inset-left));
+    right: auto;
+    width: 182px;
+    max-width: calc(100% - 220px);
+    box-sizing: border-box;
+    padding: 5px 7px;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .interior-header strong {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .interior-header small,
+  body[data-touch='true'][data-gym-fighting='true'] .interior-header button {
+    display: none;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .gym-fight-hud {
+    top: calc(50px + env(safe-area-inset-top));
+    right: max(4px, env(safe-area-inset-right));
+    width: min(300px, calc(100% - 205px));
+    max-height: calc(100% - 8px);
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .gym-fight-hud strong {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .gym-bars {
+    gap: 6px;
+    margin: 3px 0 4px;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .gym-bars span {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .gym-bars progress {
+    height: 5px;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .gym-fight-hud[data-phase='intro'] p,
+  body[data-touch='true'][data-gym-fighting='true'] .gym-fight-hud[data-phase='round'] p {
+    display: none;
+  }
+  body[data-touch='true'][data-gym-fighting='true'] .gym-fight-actions button {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+}
