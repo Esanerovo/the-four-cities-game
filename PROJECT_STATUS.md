@@ -2,7 +2,7 @@
 
 ## Continuity handoff check — 2026-12-03
 
-CONT-HEAD-001 fixes the false Git HEAD warning caused by a documentation-only handoff commit. The checker requires the recorded commit to be an ancestor and accepts only approved documentation paths after it; gameplay source changes and divergent history still warn. A focused Git regression, 217 unit tests, typecheck, lint, formatting, production build and continuity handoff simulation passed. The game and public Pages build are unchanged. A final clean-tree continuity check follows the documentation commit.
+CONT-HEAD-001 fixes the false Git HEAD warning caused by a documentation-only handoff commit. The checker requires the recorded commit to be an ancestor and accepts only approved documentation paths after it; gameplay source changes and divergent history still warn. A focused Git regression, 217 unit tests, typecheck, lint, formatting, production build and continuity handoff simulation passed. The committed clean tree passed continuity with zero warnings. The game and public Pages build are unchanged.
 
 ## Compact building material atlas — 2026-12-02
 

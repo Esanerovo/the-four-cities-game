@@ -6,7 +6,7 @@
 - [x] Accept only an ancestor-to-descendant advance containing approved documentation paths; reject source changes and divergence.
 - [x] Cover those cases with a temporary Git repository test.
 - [x] Pass 217 unit tests, typecheck, lint, formatting, build and continuity handoff simulation.
-- [ ] Confirm the final committed clean tree reports zero continuity warnings.
+- [x] Confirm the committed clean tree reports zero continuity warnings.
 
 This task changes developer continuity checks only. The public game build and saved games are unchanged.
 

@@ -263,7 +263,7 @@
       "command": "node --test tests/continuity-head.test.ts; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:handoff-test; npm.cmd run continuity:check; git diff --check",
       "result": "PASSED",
       "observedAt": "2026-12-03T07:17:19Z",
-      "scope": "CONT-HEAD-001 focused Git history cases passed, 217/217 units, typecheck, lint, formatting, production build and continuity handoff regression passed; final clean-tree continuity check pending documentation commit. No runtime game files changed."
+      "scope": "CONT-HEAD-001 focused Git history cases passed, 217/217 units, typecheck, lint, formatting, production build and continuity handoff regression passed; committed clean-tree continuity check passed with zero warnings. No runtime game files changed."
     },
     {
       "command": "public game build inspection; live Pages HTML; GAME_URL=public node tests/mobile-webkit.smoke.mjs; GAME_URL=public node tests/pwa-production.smoke.mjs; GAME_URL=public node artifacts/verify-active-materials.mjs",
