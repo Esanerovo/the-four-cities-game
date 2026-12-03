@@ -1,5 +1,15 @@
 # Version 1.0 visual and world audit — 2026-11-08
 
+## 2026-12-03 compact building material atlas — local verification
+
+The active legacy `BuildingView` used only ten small paint swatches from the 3.05 MB `homes-civic.png` and 3.13 MB `market-freight.png` reference boards. `LOAD-MATERIAL-001` keeps those originals in source and packs the exact source pixels plus two neighbouring edge pixels into `art/building-materials/active-materials.png`. Its 500 × 200 RGBA atlas is 188,606 bytes. The renderer still scales each original crop to the same 64 × 64 repeating pattern; the extra border preserves the source pixels used by interpolation at crop edges. The commercial combat atlas and vehicle art are unchanged.
+
+The generator verified every copied pixel, and `tests/active-materials.test.ts` independently decoded both RGB originals and the RGBA atlas to compare each swatch and its padding. The settled full suite passed 216/216, typecheck, lint, formatting and the production build passed. The originals remain available for regeneration and historical references. No physics, story, save, map or camera code was changed.
+
+The final padded production preview opened on desktop and 844 × 390 touch Edge and measured 75/76 requests and 62.40 MB encoded, versus the earlier 76/77 requests and 68.39 MB. The building material requests fell from two/6.18 MB to one/0.19 MB. The browser check passed all eight city camera angles at both sizes, requested the compact atlas rather than either original board, retained the commercial combat atlas, and reported no page errors. Representative desktop and phone screenshots were visually inspected. The corrected production combat journey passed two trainer rounds, victory, replay, Pause and unchanged save on desktop and landscape touch. This proves a smaller requested transfer in these runs; it does not prove faster startup, higher FPS, or a physical-phone result.
+
+Intermediate checks were not counted as final passes: the first visual script combined a clock override with a Performance resource assertion and saw an empty list. Automatic approval review then hit a temporary usage limit; after it became available, the corrected browser check passed. A concurrent combat/profile attempt timed out loading the local page; both checks passed when run one at a time. The older combat smoke also expected an immediate victory and started touch play in portrait, while the current game requires a second-round style selection and landscape; its corrected desktop and phone runs passed. Public deployment and physical-device feedback are separate later steps.
+
 ## 2026-12-02 production startup measurement
 
 `scripts/profile-startup-assets.mjs` had used a development-only canvas marker and a portrait phone viewport, so its production run timed out after the Start click. It now waits for the visible startup shell to finish and the title overlay to close, and measures a landscape 844 × 390 touch viewport. It also reports total encoded resource bytes and largest requests. No game asset or loader changed in this audit.

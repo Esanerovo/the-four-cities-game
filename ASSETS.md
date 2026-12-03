@@ -1,5 +1,9 @@
 # Assets and provenance
 
+## Active building material atlas — 2026-12-02
+
+`art/building-materials/active-materials.png` is a lossless technical packing of ten swatches from the original `art/building-references/homes-civic.png` and `market-freight.png`. The originals remain unchanged in source. `active-materials.json` records exact source rectangles and atlas positions; `scripts/build-active-material-atlas.ps1` copies source pixels plus a two-pixel sampling border without repainting or rescaling. The final 500 × 200 atlas is 188,606 bytes. `tests/active-materials.test.ts` checks every swatch and border pixel against the originals. The production browser's eight-angle city and combat views passed on desktop and landscape touch; physical-device performance remains unmeasured.
+
 ## Title menu key art — 2026-11-22
 
 `public/assets/menu/title-city-sunset.png` (1672 × 941, 2,094,306 bytes, SHA-256 `C19A6D4854CDE21F86281B2050AB857AE8094ADDD5583DFB8E7B3E0BC4A59C26`) is the start-menu backdrop. `public/assets/menu/city-showcase.png` (2172 × 724, 3,217,227 bytes, SHA-256 `D0030A352D9D25DA0291E5257F2E34209A39F5E513831F9935A36F8551B12228`) is a four-panel strip cropped by CSS into the Warri, Lagos, Port Harcourt and Abuja showcase thumbnails. Both are original runtime key art for this menu increment, referenced only by `src/style.css`; they show fictional people, streets and skyline rather than copied franchise artwork, photographs or identifiable real people. The generating session ended before an exact prompt or original output path was written to the project, so the images cannot be reproduced byte-for-byte from this record; the hashes above identify the delivered files. Combined transfer is 5,311,533 bytes, with an RGBA base of about 12.6 MB before texture overhead. No physical-phone cold-load or memory measurement exists yet.

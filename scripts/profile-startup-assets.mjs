@@ -28,7 +28,10 @@ try {
       entry.name.includes('/assets/buildings/premium/'),
     );
     const buildingMaterials = resources.filter(
-      (entry) => entry.name.includes('homes-civic') || entry.name.includes('market-freight'),
+      (entry) =>
+        entry.name.includes('homes-civic') ||
+        entry.name.includes('market-freight') ||
+        entry.name.includes('active-materials'),
     );
     console.log({
       viewport: phone ? '844x390 landscape phone emulation' : '1280x800 desktop',

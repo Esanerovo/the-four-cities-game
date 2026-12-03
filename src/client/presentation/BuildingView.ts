@@ -1,29 +1,13 @@
 import Phaser from 'phaser';
-import homes from '../../../art/building-references/homes-civic.png';
-import freight from '../../../art/building-references/market-freight.png';
+import materialAtlas from '../../../art/building-materials/active-materials.png';
+import materialManifest from '../../../art/building-materials/active-materials.json';
 import { buildingDesign } from '../../shared/buildingDesign';
 import type { MapObject } from '../../shared/map';
 import { project } from '../../shared/isometric';
 import { WORLD } from '../world/mapData';
 
-const MATERIALS: Record<
-  string,
-  { sheet: 'homes' | 'freight'; crop: [number, number, number, number] }
-> = {
-  cream: { sheet: 'homes', crop: [185, 902, 88, 58] },
-  terracotta: { sheet: 'homes', crop: [395, 902, 65, 58] },
-  plum: { sheet: 'homes', crop: [818, 902, 60, 58] },
-  sageRoof: { sheet: 'homes', crop: [1032, 902, 82, 58] },
-  rustRoof: { sheet: 'freight', crop: [680, 552, 82, 82] },
-  silverRoof: { sheet: 'freight', crop: [1158, 552, 82, 82] },
-  ochre: { sheet: 'freight', crop: [60, 552, 82, 82] },
-  sage: { sheet: 'freight', crop: [573, 552, 82, 82] },
-  taupe: { sheet: 'freight', crop: [1050, 552, 82, 82] },
-  timber: { sheet: 'freight', crop: [1274, 552, 82, 82] },
-};
 export function preloadBuildings(scene: Phaser.Scene): void {
-  scene.load.image('building-material-homes', homes);
-  scene.load.image('building-material-freight', freight);
+  scene.load.image('building-material-atlas', materialAtlas);
   for (const id of [
     'residential',
     'commercial',
@@ -60,19 +44,30 @@ export function drawBuilding(scene: Phaser.Scene, building: MapObject): void {
     const ctx = texture.getContext();
     ctx.scale(2, 2);
     const materials = new Map<string, CanvasPattern>();
-    for (const [name, material] of Object.entries(MATERIALS)) {
+    for (const material of materialManifest.swatches) {
       const tile = document.createElement('canvas');
       tile.width = tile.height = 64;
       const tileContext = tile.getContext('2d');
       if (!tileContext) throw new Error('Material canvas is unavailable.');
-      const source = scene.textures.get('building-material-' + material.sheet).getSourceImage();
+      const source = scene.textures.get('building-material-atlas').getSourceImage();
       if (!(source instanceof HTMLImageElement || source instanceof HTMLCanvasElement))
         throw new Error('Building material is not a bitmap.');
-      tileContext.drawImage(source, ...material.crop, 0, 0, 64, 64);
+      tileContext.drawImage(
+        source,
+        material.atlas[0],
+        material.atlas[1],
+        material.crop[2],
+        material.crop[3],
+        0,
+        0,
+        64,
+        64,
+      );
       const pattern = ctx.createPattern(tile, 'repeat');
-      if (!pattern) throw new Error('Cannot create material: ' + name);
-      if (name.endsWith('Roof')) pattern.setTransform(new DOMMatrix([1, 0.5, -1, 0.5, 0, 0]));
-      materials.set(name, pattern);
+      if (!pattern) throw new Error('Cannot create material: ' + material.name);
+      if (material.name.endsWith('Roof'))
+        pattern.setTransform(new DOMMatrix([1, 0.5, -1, 0.5, 0, 0]));
+      materials.set(material.name, pattern);
     }
     const polygon = (points: Vertex[], fill: string | CanvasPattern, shade = 0) => {
       ctx.beginPath();

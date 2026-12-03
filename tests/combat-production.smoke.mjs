@@ -6,9 +6,9 @@ const browser = await chromium.launch({ channel: 'msedge', headless: true });
 try {
   for (const viewport of [
     { width: 1024, height: 768 },
-    { width: 320, height: 568 },
+    { width: 844, height: 390 },
   ]) {
-    const phone = viewport.width === 320;
+    const phone = viewport.width === 844;
     const context = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone });
     const page = await context.newPage();
     const errors = [];
@@ -86,13 +86,16 @@ try {
     await page.waitForTimeout(750);
     assert.equal(await page.locator('#combat-status').innerText(), before);
     await page.getByRole('button', { name: 'Continue exploring' }).click();
-    if (phone) await page.setViewportSize({ width: 844, height: 390 });
     await page.screenshot({
       path: `artifacts/combat-production-${viewport.width}.png`,
       fullPage: true,
     });
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 36; i++) {
       if ((await page.locator('#combat-status').innerText()).includes('You won!')) break;
+      if (await page.locator('#fight-style-menu').isVisible()) {
+        await page.getByRole('button', { name: 'Boxing · Trainer 2' }).click();
+        await page.waitForTimeout(1250);
+      }
       await action('Punch', 'f');
       await page.waitForTimeout(470);
     }

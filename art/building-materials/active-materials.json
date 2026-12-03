@@ -1,0 +1,16 @@
+{
+  "width": 500,
+  "height": 200,
+  "swatches": [
+    { "name": "cream", "source": "homes", "crop": [185, 902, 88, 58], "atlas": [2, 2] },
+    { "name": "terracotta", "source": "homes", "crop": [395, 902, 65, 58], "atlas": [102, 2] },
+    { "name": "plum", "source": "homes", "crop": [818, 902, 60, 58], "atlas": [202, 2] },
+    { "name": "sageRoof", "source": "homes", "crop": [1032, 902, 82, 58], "atlas": [302, 2] },
+    { "name": "rustRoof", "source": "freight", "crop": [680, 552, 82, 82], "atlas": [402, 2] },
+    { "name": "silverRoof", "source": "freight", "crop": [1158, 552, 82, 82], "atlas": [2, 102] },
+    { "name": "ochre", "source": "freight", "crop": [60, 552, 82, 82], "atlas": [102, 102] },
+    { "name": "sage", "source": "freight", "crop": [573, 552, 82, 82], "atlas": [202, 102] },
+    { "name": "taupe", "source": "freight", "crop": [1050, 552, 82, 82], "atlas": [302, 102] },
+    { "name": "timber", "source": "freight", "crop": [1274, 552, 82, 82], "atlas": [402, 102] }
+  ]
+}

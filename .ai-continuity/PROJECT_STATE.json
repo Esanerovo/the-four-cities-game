@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "CHAR-ASSETS transparent candidate prepared; human selection and runtime integration pending",
+  "phase": "LOAD-MATERIAL-001 locally verified; public game build update pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -69,22 +69,30 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "CHAR-ASSETS",
-    "status": "PARTIALLY_COMPLETED",
-    "objective": "Expand reviewed non-story NPC looks without changing protected characters or loading unapproved art",
-    "scope": "Prepare and validate a transparent 24-frame indigo visitor candidate with provenance and desktop/phone visual review",
+    "id": "LOAD-MATERIAL-001",
+    "status": "VERIFIED",
+    "objective": "Reduce building material startup downloads while preserving exact painted swatches",
+    "scope": "Replace two full source-board requests with a compact lossless atlas of ten active crops and source edge pixels",
     "dependencies": [
-      "Existing approved character atlas contract",
-      "Optional offline review workflow verified",
-      "Human selection required before runtime integration"
+      "LOAD-PROFILE-001 measured baseline",
+      "Existing BuildingView crop contract",
+      "User requested independent Version 1 work"
     ],
     "affectedFiles": [
-      "art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png",
-      "art/character-candidates/civic-courtyard-visitor/indigo-v2-source-note.txt",
-      "art/character-candidates/civic-courtyard-visitor/README.md",
+      "art/building-materials/active-materials.json",
+      "art/building-materials/active-materials.png",
+      "scripts/build-active-material-atlas.ps1",
+      "src/client/presentation/BuildingView.ts",
+      "src/client/presentation/activeSceneryArt.ts",
+      "scripts/profile-startup-assets.mjs",
+      "tests/active-materials.test.ts",
+      "tests/combat-production.smoke.mjs",
+      "ARCHITECTURE.md",
       "ASSETS.md",
-      "TASKS.md",
+      "DECISIONS.md",
+      "docs/version-1-audit.md",
       "PROJECT_STATUS.md",
+      "TASKS.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -94,20 +102,23 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Candidate has true transparent RGBA, 24 isolated directional poses and consistent figure/foot bounds",
-      "Provenance records source, exact edit instruction, output hash and tool",
-      "Desktop and phone-sized review page renders all poses and transparent gutters",
-      "Candidate remains outside public assets, catalogue, scene preloads and saves",
-      "Human selection and physical-device loading/performance remain explicit later gates"
+      "Every atlas swatch and border pixel equals the original source references",
+      "Build uses the compact atlas without downloading full reference boards",
+      "Desktop and landscape-phone production request profile compares against 68.39 MB baseline",
+      "Eight city angles, two-round combat and mobile layouts visually retain painted art",
+      "Five project checks and continuity records pass before any public update"
     ],
     "verificationCommands": [
-      "node scripts/inspect-character-candidate.mjs art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png",
-      "npm.cmd run character:review -- art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png --provenance art/character-candidates/civic-courtyard-visitor/indigo-v2-source-note.txt",
+      "./scripts/build-active-material-atlas.ps1",
+      "node --test tests/active-materials.test.ts",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
+      "GAME_URL=http://127.0.0.1:4173/ node scripts/profile-startup-assets.mjs",
+      "node artifacts/verify-active-materials.mjs",
+      "GAME_URL=http://127.0.0.1:4173/ node tests/combat-production.smoke.mjs",
       "npm.cmd run continuity:check",
       "git diff --check"
     ]
@@ -120,18 +131,26 @@
     "evidence": "Private source game commit passed 213 units, root and Pages builds, lint, format, live Edge custom ride, WebKit mobile and PWA checks; public build 4be991b was live. New workflow is separate and has no runtime game change."
   },
   "currentImplementation": {
-    "status": "PARTIALLY_COMPLETED",
-    "summary": "A transparent indigo-tunic 24-frame candidate is technically validated and reviewed at desktop and phone browser sizes. It is unapproved, outside runtime, and awaits human selection plus later game/device integration.",
-    "integratedInGame": false,
-    "verifiedInRunningGame": false,
+    "status": "VERIFIED",
+    "summary": "A 188,606-byte exact-pixel atlas replaces two full active material references. Final production desktop/landscape-touch startup profiles measured 62.40 MB and 75/76 requests; eight city angles and two-round combat passed. Physical-device performance and public update remain open.",
+    "integratedInGame": true,
+    "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "art/character-candidates/civic-courtyard-visitor/civic-courtyard-visitor-transparent-v2.png",
-      "art/character-candidates/civic-courtyard-visitor/indigo-v2-source-note.txt",
-      "art/character-candidates/civic-courtyard-visitor/README.md",
+      "art/building-materials/active-materials.json",
+      "art/building-materials/active-materials.png",
+      "scripts/build-active-material-atlas.ps1",
+      "src/client/presentation/BuildingView.ts",
+      "src/client/presentation/activeSceneryArt.ts",
+      "scripts/profile-startup-assets.mjs",
+      "tests/active-materials.test.ts",
+      "tests/combat-production.smoke.mjs",
+      "ARCHITECTURE.md",
       "ASSETS.md",
-      "TASKS.md",
+      "DECISIONS.md",
+      "docs/version-1-audit.md",
       "PROJECT_STATUS.md",
+      "TASKS.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -253,6 +272,18 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "build-active-material-atlas.ps1; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; production desktop/phone startup profile; eight-angle browser check; combat-production.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-03T05:36:26Z",
+      "scope": "Final padded atlas exact source pixels; 216/216 units, typecheck, lint, format and production build; final 62.40 MB/75–76 request desktop/landscape-touch profile; eight city angles at both sizes and corrected two-round combat passed. Physical phone and public release pending."
+    },
+    {
+      "command": "build-active-material-atlas.ps1; node --test tests/active-materials.test.ts; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; production desktop/phone startup profile",
+      "result": "BLOCKED",
+      "observedAt": "2026-12-02T15:19:50Z",
+      "scope": "Final padded atlas: exact source pixels, 216/216 units, typecheck, lint, format and production build passed. Earlier unpadded production profile: 62.38 MB and 75/76 requests versus 68.39 MB and 76/77 baseline. Final padded browser visual/profile run not executed after automatic approval review usage limit; public build unchanged."
+    },
     {
       "command": "node scripts/inspect-character-candidate.mjs; npm.cmd run character:review; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:check; git diff --check",
       "result": "PASSED",
@@ -640,8 +671,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "78db858ee4dbd2cb268104105ce7d36b1b9841c1",
+    "head": "ef3ab03348e5148d5ed8e28c0d861d18e3e8cde6",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-02T10:09:34.383Z"
+  "lastUpdated": "2026-12-03T05:36:50.451Z"
 }

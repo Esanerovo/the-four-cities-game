@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Compact building material atlas — 2026-12-02
+
+LOAD-MATERIAL-001 is **verified locally**. The two 6.18 MB combined building reference board downloads were replaced in source by one 188.61 KB atlas containing the exact ten painted swatches used by `BuildingView`, with two-pixel source borders. Originals remain in the repository. The independent pixel comparison and 216/216 units passed, alongside typecheck, lint, formatting and production build. The final production preview opened on desktop and 844 × 390 touch Edge, measuring 62.40 MB / 75–76 requests versus the prior 68.39 MB / 76–77. Eight city angles at both sizes, the combat view, and the corrected two-round production combat journeys passed. Representative screenshots were visually inspected. This is a smaller measured transfer, not a proven FPS or load-time gain on a physical phone. The public game has not yet been updated. No story, save, physics, camera, controls or approved character art changed. [Measurements and limits](docs/version-1-audit.md).
+
 ## Character artwork review workflow — 2026-12-02
 
 An offline `character:review` command now prepares a provenance-backed 24-frame review page for a manually drawn or AI-assisted candidate. It reuses the existing PNG/foot-alignment gate and writes only to ignored `artifacts/`. The already-approved commuter provided a passing test sheet; the opaque indigo concept was rejected before output. Desktop and phone-sized Edge displayed the full sheet and 24 game-size poses. This adds no new approved outfit or runtime asset. [Workflow and approval steps](docs/character-review-workflow.md). The transport update's specific physical iPhone check remains pending.

@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-02 — Pack only active building material swatches
+
+Preserve the two original painted reference boards under `art/building-references/`, but load a small atlas containing the ten crops actually read by `BuildingView`. The atlas includes two exact neighbour pixels around each crop so Canvas scaling can sample the same edge colours. Keep the original source coordinates and atlas coordinates in `art/building-materials/active-materials.json`; use the same manifest for generation and rendering. Keep the combat and vehicle atlases untouched. Human/device visual acceptance and final production request measurements remain a separate gate before publication.
+
 ## 2026-12-02 — Offline character candidate review gate
 
 Keep optional AI-assisted character design outside the runtime. A local PNG and provenance note enter the same read-only technical and visual review whether drawn manually or generated. The package is keyed by SHA-256 and lives under ignored `artifacts/`; it cannot approve an outfit or update the catalogue, hashes, scene preloads or saves. Human selection of a specific candidate and separate runtime validation remain required for new art.

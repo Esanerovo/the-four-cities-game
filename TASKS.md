@@ -1,5 +1,16 @@
 # Tasks — The Four Cities
 
+## LOAD-MATERIAL-001 — 2026-12-03 — verified locally
+
+- [x] Replace only the two large startup material reference downloads with a compact lossless atlas of the ten swatches actually read by `BuildingView`.
+- [x] Keep the original painted reference images in source and prove that every atlas swatch and its two-pixel edge padding has identical pixels to the source.
+- [x] Inspect the final padded atlas in the production game at eight city angles, in combat, and at desktop and landscape-phone sizes.
+- [x] Repeat the production desktop/phone request profile on the final build.
+- [ ] Obtain physical-device performance feedback after the new build is published.
+- [x] Run the focused pixel test, complete unit suite, typecheck, lint, formatting and production build.
+
+The final 188.61 KB atlas opened in production Edge at both sizes and measured 62.40 MB over 75/76 requests, versus 68.39 MB over 76/77 requests before the change. Eight camera angles, the combat scene and the corrected two-round desktop/landscape-phone combat regression passed. This establishes a smaller download and working browser presentation, not faster loading or FPS on a physical phone. See [the Version 1 audit](docs/version-1-audit.md).
+
 ## LOAD-PROFILE-001 — 2026-12-02 — production measurement complete
 
 - [x] Repair the startup profiler's stale development-only readiness check and portrait phone size.
