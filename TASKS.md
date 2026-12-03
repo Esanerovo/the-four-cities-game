@@ -1,5 +1,16 @@
 # Tasks — The Four Cities
 
+## HUD-MUTATION-001 — 2026-12-03 — published and browser verified
+
+- [x] Measure redundant chapter title, objective and notice writes during active desktop and landscape-touch gameplay.
+- [x] Update these three labels only when their displayed values change; preserve story and mobile objective behavior.
+- [x] Pass production desktop/touch idle-mutation and stale-value recovery checks plus the Lagos minibus story journey.
+- [x] Pass 217 unit tests, typecheck, lint, formatting, root/Pages builds and live HUD, WebKit and PWA checks.
+- [ ] Confirm final committed clean-tree continuity check.
+- [ ] Collect current-build physical iPhone gameplay/performance feedback when available.
+
+The measured result is less repeated DOM work, not a demonstrated FPS improvement.
+
 ## PERF-PROFILE-001 — 2026-12-03 — verified
 
 - [x] Repair city FPS profiling for the playable 844 × 390 landscape phone layout and visible gameplay.

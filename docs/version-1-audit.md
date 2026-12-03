@@ -1,5 +1,9 @@
 # Version 1.0 visual and world audit — 2026-11-08
 
+## 2026-12-03 chapter HUD mutation reduction
+
+`ExpandedTideward` had written the same Chapter 1 mission title, objective and notice to three DOM nodes every frame. In a production desktop/844 × 390 touch baseline, a 500 ms active-play MutationObserver window counted 24/27 writes per label. The verified build compares each computed string with its displayed value before writing; the same check counted zero idle mutations per label and confirmed that intentionally stale labels recover. The existing production Lagos minibus journey passed both sizes. This removes redundant DOM work without changing story, assets, saves or controls. It is not a measured FPS improvement. Private source `b5c4908` and public game-only `c986c57` were pushed; live HUD, WebKit and PWA checks passed. Physical iPhone performance remains unmeasured.
+
 ## 2026-12-03 active landscape city frame profile
 
 `PERF-PROFILE-001` corrected the old portrait phone sample, which could measure a rotation notice instead of play. The profiler now uses 844 × 390 landscape touch, waits for the game startup and title overlays to close, checks a visible canvas and no rotation notice or page errors, and prints the full CPU sample names. Against a local production preview, two unchanged market runs measured 57.5/49.2 and 49.2/55.0 FPS on desktop/phone-sized Edge; one core run measured 51.8/59.8 FPS. These four-second measurements vary and are not a physical-phone benchmark.

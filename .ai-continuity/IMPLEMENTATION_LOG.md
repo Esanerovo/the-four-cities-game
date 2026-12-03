@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-03 — avoid idle chapter HUD rewrites
+
+`ExpandedTideward` retains the three existing DOM nodes and compares each computed mission title, objective and notice with the displayed text before writing. No story rules, save keys, objective selection, layout or transport logic changed. A new production browser smoke captures MutationObserver counts and verifies stale values recover on desktop and landscape touch. Source commit `b5c4908` was built for the same Pages origin and public game-only commit `c986c57` was pushed; only the generated game JS, HTML reference and worker changed publicly.
+
 ## 2026-12-03 — landscape city frame measurement
 
 Updated `scripts/profile-city-people.mjs` to use the playable 844×390 landscape phone emulation, wait for both startup and title overlays, require a visible canvas and hidden rotate notice, reject JavaScript errors and sparse frame samples, and print the full CPU sample output. Changed its default production preview port to 4173. A temporary `CityOrbitView` shared-shadow-texture trial was removed after mixed frame results; the committed renderer equals the prior source. No game, asset or save change.

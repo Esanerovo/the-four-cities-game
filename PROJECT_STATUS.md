@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Chapter HUD update — 2026-12-03
+
+HUD-MUTATION-001 is published at the [playable game](https://esanerovo.github.io/the-four-cities-game/). During active city play, the title, objective and notice now update only when their words change. A desktop/landscape-touch production baseline showed 24/27 identical mutations per label in half a second; the final local and live builds showed zero, and all three labels recovered when made stale. Lagos minibus, mobile WebKit rotation/Pause, PWA reload, 217 units and the five project checks passed. Private source `b5c4908` and public game-only build `c986c57` are pushed. This is a DOM-work reduction; physical iPhone FPS and transport acceptance remain open.
+
 ## City performance profile — 2026-12-03
 
 PERF-PROFILE-001 makes the local city FPS profiler sample visible gameplay at desktop and landscape-phone sizes. Market and core production Edge samples passed, but the short FPS results varied. A trial shadow renderer showed mixed results and was fully reverted. No game or public build change or physical-phone FPS improvement is claimed. [Measurements and limits](docs/version-1-audit.md).

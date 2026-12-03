@@ -2,6 +2,8 @@
 
 ## Live GitHub Pages game (2026-12-01)
 
+**2026-12-03 chapter HUD update:** Private source `b5c4908` and public game-only build `c986c57` were pushed to the same playable URL. The live page serves `index-D95ptjZD.js`; local and live desktop/landscape-touch chapter HUD checks passed zero idle rewrites and stale-value recovery. The built Lagos transport journey, live WebKit phone layout/Pause and PWA reload passed. This does not establish a physical iPhone FPS improvement; current-build device feedback remains open.
+
 **2026-12-03 material download update:** Private source commit `f06ae33` and public build-only commit `b141d19` now serve the compact building material atlas at the same playable URL. The built package has 122 game-only files, 106.89 MB total, and no TypeScript, maps, scripts or continuity records. Live HTML serves `index-7TKgKYdL.js`; the old two material board files are gone. Live WebKit passed portrait rotation, landscape play and Pause; the PWA worker, cache and menu reload passed; live Edge passed eight camera angles on desktop and landscape-phone sizes with the compact atlas and no page errors. Existing iPhone Home Screen/save confirmation was for a prior build. Current physical-phone loading, FPS and transport feature acceptance remain open.
 
 **2026-12-02 game update:** The user authorized a transport/HUD release. Private source `29c862a` and separate game-only public build `4be991b` were pushed. The live URL below now serves `index-B12JmhVp.js`; live Edge custom ride, WebKit phone layout/Pause, and PWA worker/reload checks passed. The new transport feature has not yet been tried on the user's physical iPhone. The earlier iPhone Home Screen and save acceptance applies to the preceding build.

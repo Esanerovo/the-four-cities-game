@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "PERF-PROFILE-001 verified; LOAD-MATERIAL-001 remains published; physical device feedback pending",
+  "phase": "HUD-MUTATION-001 published and live-browser verified; physical device feedback pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -27,10 +27,10 @@
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "f06ae33712d9d7de9c528005ddf2d7e7e0b72184",
+    "sourceCommit": "b5c49086149a235aa7bfbfc1c7eee8d9e4ca7b19",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "b141d19d6ee3d6b8e6321dffd4c4ac58c331d2a5",
+    "publicBuildCommit": "c986c5713d920effe0530c49e8cf72597be44076",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
@@ -71,17 +71,18 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "PERF-PROFILE-001",
+    "id": "HUD-MUTATION-001",
     "status": "VERIFIED",
-    "objective": "Measure active city gameplay in the supported landscape phone layout before any further FPS change",
-    "scope": "Repair the production city people profiler readiness and orientation checks; reject hidden or failed gameplay samples",
+    "objective": "Stop redundant chapter mission label writes during city gameplay without delaying story updates",
+    "scope": "Compare the three existing chapter HUD text nodes with their computed text before writing; preserve mobile objective and story flows",
     "dependencies": [
-      "LOAD-MATERIAL-001 published release",
-      "Existing city people performance profiler",
-      "User requested independent work"
+      "PERF-PROFILE-001 found repeated frame work",
+      "Existing ExpandedTideward chapter HUD and StoryPanel",
+      "User requested the next bounded runtime change"
     ],
     "affectedFiles": [
-      "scripts/profile-city-people.mjs",
+      "src/client/systems/ExpandedTideward.ts",
+      "tests/chapter-hud-production.smoke.mjs",
       "docs/version-1-audit.md",
       "TESTING.md",
       "PROJECT_STATUS.md",
@@ -95,38 +96,42 @@
       ".ai-continuity/TASK_QUEUE.md"
     ],
     "acceptanceCriteria": [
-      "Phone sized profile uses supported 844 by 390 landscape gameplay",
-      "Profile waits for startup and title overlays, checks visible canvas and no page errors",
-      "Desktop and phone sized market samples complete against the production preview",
-      "Unproven renderer experiment is fully reverted and no FPS gain is claimed",
-      "Five project checks and final clean-tree continuity check pass"
+      "Idle chapter HUD mutation count drops to zero in desktop and landscape-touch gameplay",
+      "All three labels recover when their displayed value is stale",
+      "Production Lagos transport journey, mobile layout and PWA continue to pass",
+      "Five project checks, live browser checks and final clean-tree continuity check pass"
     ],
     "verificationCommands": [
-      "GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs",
+      "GAME_URL=http://127.0.0.1:4180/ node tests/chapter-hud-production.smoke.mjs",
+      "GAME_URL=http://127.0.0.1:4180/ node tests/cityCampaign.production.smoke.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
+      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/chapter-hud-production.smoke.mjs",
+      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/mobile-webkit.smoke.mjs",
+      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/pwa-production.smoke.mjs",
       "npm.cmd run continuity:check",
       "git diff --check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "0d3a375ed18fe41ec2d494f4de76ca16fc2de874",
+    "id": "b5c49086149a235aa7bfbfc1c7eee8d9e4ca7b19",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-03",
-    "evidence": "Active landscape production market profiling completed at desktop and phone sized view; 217 units and five project checks passed, with no runtime game change."
+    "evidence": "Production desktop and landscape-touch HUD mutation regression and Lagos transport journey passed; 217 units, five checks and live WebKit/PWA/HUD checks passed. No physical iPhone FPS result."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "The city performance profiler now samples visible landscape gameplay, checks page errors and prints full results. Desktop and phone sized market samples completed; an unproven shadow renderer experiment was reverted. No FPS gain or public game change is claimed.",
-    "integratedInGame": false,
-    "verifiedInRunningGame": false,
+    "summary": "The published city HUD writes chapter title, objective and notice only when their values change. Idle half-second browser windows dropped from 24/27 mutations per label to zero at desktop/landscape touch. Story journey, WebKit and PWA checks passed. No FPS improvement or current-build physical iPhone result is claimed.",
+    "integratedInGame": true,
+    "verifiedInRunningGame": true,
     "uncommitted": false,
     "changedFiles": [
-      "scripts/profile-city-people.mjs",
+      "src/client/systems/ExpandedTideward.ts",
+      "tests/chapter-hud-production.smoke.mjs",
       "docs/version-1-audit.md",
       "TESTING.md",
       "PROJECT_STATUS.md",
@@ -141,6 +146,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "HUD-MUTATION-001",
+      "status": "VERIFIED",
+      "summary": "Published chapter HUD update avoids redundant idle DOM writes, restores changed values, and passed desktop/landscape-touch, story, WebKit and PWA checks."
+    },
     {
       "id": "PERF-PROFILE-001",
       "status": "VERIFIED",
@@ -262,6 +272,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; production chapter-hud and cityCampaign smokes; repository-path build; live chapter-hud, mobile-webkit and PWA smokes",
+      "result": "PASSED",
+      "observedAt": "2026-12-03T08:20:19Z",
+      "scope": "HUD-MUTATION-001: 217/217 units, five checks and both root and Pages builds passed. Production idle HUD mutations changed from 24/27 to zero per label in desktop/landscape touch; stale labels restore. Lagos transport journey passed at both sizes. Private source b5c4908 and public game-only c986c57 pushed; live page served index-D95ptjZD.js and passed HUD, WebKit and PWA checks. Physical iPhone and FPS gain not tested."
+    },
     {
       "command": "GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; PROFILE_CORE=1 GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:check",
       "result": "PASSED",
@@ -679,8 +695,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "0d3a375ed18fe41ec2d494f4de76ca16fc2de874",
+    "head": "b5c49086149a235aa7bfbfc1c7eee8d9e4ca7b19",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-03T07:47:40Z"
+  "lastUpdated": "2026-12-03T08:20:19Z"
 }

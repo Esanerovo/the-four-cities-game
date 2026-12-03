@@ -1,5 +1,9 @@
 # Testing
 
+## Chapter city HUD production regression
+
+With a production preview running, set `GAME_URL` and run `node tests/chapter-hud-production.smoke.mjs`. It loads a Chapter 1 completed save at desktop and 844 × 390 landscape touch sizes, counts half a second of title/objective/notice mutations during active play, expects zero idle writes, then confirms that all three stale labels recover. `HUD_BASELINE=1` only prints the before-change count and skips the zero assertion. Run the existing `node tests/cityCampaign.production.smoke.mjs` to verify the Lagos district transport journey. Browser checks establish DOM behavior, not a frame-rate improvement or physical iPhone acceptance.
+
 ## Active city frame profile
 
 With a production preview running, set `GAME_URL` to its URL and run `node scripts/profile-city-people.mjs`. The script samples desktop and 844 × 390 landscape touch gameplay for four seconds after the startup and title overlays close. It checks that the rotation notice is hidden, a canvas is visible, more than 100 frames were sampled and no page error occurred. Set `PROFILE_CORE=1` for the core district instead of the market spawn. Results are written under ignored `artifacts/city-people-performance-{market,core}.json`. Short emulated samples vary; compare repeated runs and verify any proposed visual optimization in the browser and on a physical phone before claiming an FPS gain.
