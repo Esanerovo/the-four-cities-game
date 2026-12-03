@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
+import { isDocumentedHandoffAdvance } from './continuity-head.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const required = [
@@ -185,7 +186,7 @@ if (errors.length) {
       const liveStatus = git('status', '--short', '--untracked-files=all');
       if (liveHead === null || liveStatus === null) warn('Git state could not be inspected');
       else {
-        if (state.git.head !== liveHead)
+        if (!isDocumentedHandoffAdvance(state.git.head, liveHead, git))
           warn('Recorded Git HEAD differs from actual HEAD; reconstruct handoff before editing');
         if (state.git.branch !== liveBranch) warn('Recorded Git branch differs from actual branch');
         if (state.git.workingTree === 'CLEAN' && liveStatus)
