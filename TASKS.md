@@ -7,7 +7,7 @@
 - [x] Measure market and core production scenes at desktop and phone-sized Edge viewports.
 - [x] Revert the shadow-rendering trial after mixed FPS results; preserve the existing game renderer.
 - [x] Run 217 unit tests, typecheck, lint, formatting and the production build.
-- [ ] Confirm the final committed clean tree reports zero continuity warnings.
+- [x] Confirm the committed clean tree reports zero continuity warnings.
 
 The observed short FPS samples vary. This task improves measurement and does not change the playable game.
 

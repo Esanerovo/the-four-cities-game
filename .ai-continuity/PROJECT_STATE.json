@@ -266,7 +266,7 @@
       "command": "GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; PROFILE_CORE=1 GAME_URL=http://127.0.0.1:4180/ node scripts/profile-city-people.mjs; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:check",
       "result": "PASSED",
       "observedAt": "2026-12-03T07:47:40Z",
-      "scope": "Active desktop and 844x390 landscape-touch production market/core profiles passed. Short FPS values varied and a mixed-result shadow renderer trial was fully reverted. Final source 217 units, typecheck, lint, formatting and build passed. Final clean-tree continuity check pending documentation commit; no physical phone test."
+      "scope": "Active desktop and 844x390 landscape-touch production market/core profiles passed. Short FPS values varied and a mixed-result shadow renderer trial was fully reverted. Final source 217 units, typecheck, lint, formatting and build passed. Committed clean-tree continuity check passed with zero warnings; no physical phone test."
     },
     {
       "command": "node --test tests/continuity-head.test.ts; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; npm.cmd run continuity:handoff-test; npm.cmd run continuity:check; git diff --check",
