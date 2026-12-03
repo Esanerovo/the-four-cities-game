@@ -1,5 +1,9 @@
 # Implementation log
 
+## 2026-12-03 — compact materials publication
+
+Committed and pushed the verified source as `f06ae33`. Built for the existing Pages subpath into a fresh ignored staging folder; inspected 122 files, 106.89 MB, with no development files or sensitive markers. Replaced only obsolete built files in the separate public build repository and pushed `b141d19`. Live HTML, WebKit mobile layout/Pause, PWA worker/cache/reload and desktop/phone eight-angle city checks passed. Same URL and save origin retained. No new character asset approval or save schema change.
+
 ## 2026-12-03 — final atlas browser and combat verification
 
 The final padded build passed production desktop and landscape-touch request profiles at 62.40 MB, 75/76 requests. A browser script displayed all eight city views at both sizes, confirmed the compact material request and absence of source-board requests, and produced inspected screenshots without page errors. The existing production combat smoke was updated to select Boxing for the already implemented second trainer and to use a landscape phone viewport. Both desktop and touch runs then passed victory, replay, Pause and unchanged save. No combat rule, camera, map or art source was changed by that test repair. Physical-phone performance remains unverified.

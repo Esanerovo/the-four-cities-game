@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "LOAD-MATERIAL-001 locally verified; public game build update pending",
+  "phase": "LOAD-MATERIAL-001 published and live-browser verified; physical device feedback pending",
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -22,20 +22,22 @@
   "hostingPreparation": {
     "date": "2026-12-02",
     "provider": "GitHub Pages",
-    "status": "PUBLIC_GAME_BUILD_AND_IPHONE_VERIFIED",
+    "status": "PUBLIC_BUILD_BROWSER_VERIFIED_CURRENT_DEVICE_PENDING",
     "workflow": ".github/workflows/pages.yml",
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "29c862ab068f488c76c291ef94fbafc5d876c54f",
+    "sourceCommit": "f06ae33712d9d7de9c528005ddf2d7e7e0b72184",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "4be991bd8da7fd301dbcbc67b492c8b35c07da97",
+    "publicBuildCommit": "b141d19d6ee3d6b8e6321dffd4c4ac58c331d2a5",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
     "installedIphoneVerified": true,
-    "saveRefreshVerifiedByUser": true
+    "saveRefreshVerifiedByUser": true,
+    "currentBuildPhysicalIphoneVerified": false,
+    "currentBuildLiveBrowserVerified": true
   },
   "phase06": {
     "date": "2026-12-01",
@@ -132,10 +134,10 @@
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "A 188,606-byte exact-pixel atlas replaces two full active material references. Final production desktop/landscape-touch startup profiles measured 62.40 MB and 75/76 requests; eight city angles and two-round combat passed. Physical-device performance and public update remain open.",
+    "summary": "A 188,606-byte exact-pixel atlas replaces two full active material references. Final production desktop/landscape-touch startup profiles measured 62.40 MB and 75/76 requests; eight city angles and two-round combat passed. Private source and public game-only builds were pushed; live WebKit, PWA and eight-angle Edge checks passed. Physical-device performance remains open.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
-    "uncommitted": true,
+    "uncommitted": false,
     "changedFiles": [
       "art/building-materials/active-materials.json",
       "art/building-materials/active-materials.png",
@@ -272,6 +274,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "public game build inspection; live Pages HTML; GAME_URL=public node tests/mobile-webkit.smoke.mjs; GAME_URL=public node tests/pwa-production.smoke.mjs; GAME_URL=public node artifacts/verify-active-materials.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-03T07:08:34Z",
+      "scope": "Source f06ae33 and game-only b141d19 pushed. Public package 122 files, 106.89 MB, zero development files; live Pages serves index-7TKgKYdL.js. Live WebKit rotation/landscape/Pause, PWA worker/cache/reload and desktop/landscape-phone eight-angle compact-material views passed. Physical iPhone not checked."
+    },
     {
       "command": "build-active-material-atlas.ps1; npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; production desktop/phone startup profile; eight-angle browser check; combat-production.smoke.mjs",
       "result": "PASSED",
@@ -671,8 +679,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "ef3ab03348e5148d5ed8e28c0d861d18e3e8cde6",
-    "workingTree": "UNCOMMITTED_CHANGES"
+    "head": "f06ae33712d9d7de9c528005ddf2d7e7e0b72184",
+    "workingTree": "CLEAN"
   },
   "lastUpdated": "2026-12-03T05:36:50.451Z"
 }

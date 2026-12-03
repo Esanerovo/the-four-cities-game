@@ -1,5 +1,7 @@
 # Prioritized task queue
 
+2026-12-03 LOAD-MATERIAL-001 is PUBLISHED and browser verified: private source `f06ae33`, separate public build `b141d19`, stable HTTPS game URL. Live mobile WebKit, PWA and desktop/landscape-touch eight-angle checks pass. Transfer reduction is measured; physical iPhone FPS and transport feature acceptance remain open. CHAR-ASSETS is still awaiting human review, CONT-003 unstarted.
+
 2026-12-03 LOAD-MATERIAL-001 VERIFIED LOCALLY: final compact atlas request/profile, eight-angle desktop/landscape-touch city views and two-round production combat pass. Final transfer is 62.40 MB versus 68.39 MB baseline; no physical-phone speed result is claimed. Run final gates, review and publish to the existing game-only site under the user's standing authorization. CHAR-ASSETS and transport iPhone feedback remain separate partial tasks; CONT-003 remains unstarted.
 
 2026-12-02 LOAD-MATERIAL-001 is PARTIALLY_COMPLETED: a 188,606-byte exact-pixel atlas now replaces two 6.18 MB startup material references in source. The first 170.75 KB preview measured 62.38 MB and 75/76 requests; the final padded atlas passed 216 units, typecheck, lint, format and build but still needs the final production browser angle/combat/profile check. Automatic approval review hit its usage limit before that check, so no public update was made. CHAR-ASSETS remains partial and the transport iPhone check remains deferred.
