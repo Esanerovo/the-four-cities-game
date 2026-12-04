@@ -222,10 +222,6 @@ export class IsometricView {
     for (const bench of MAP.layers.benches)
       this.block(bench.x - 24, bench.y - 3, 48, 12, 9, 0x9e8055);
     this.block(NOTICE.x - 24, NOTICE.y - 22, 48, 36, 28, 0xe4bd67);
-    const slip = MAP.layers.story_objects.find((point) => point.name === 'vehicle_note');
-    if (slip) this.block(slip.x - 22, slip.y + 20, 44, 22, 20, 0x829b92);
-    for (const target of MAP.layers.story_objects.filter((point) => point.name !== 'vehicle_note'))
-      this.block(target.x - 12, target.y - 9, 24, 18, 12, 0xb3a67c);
     this.label({ x: 1180, y: 1132 }, 'WARRI CREEK EDGE');
     this.label({ x: 321, y: 890 }, 'QUAYSIDE PARK');
     this.label({ x: 1220, y: 463 }, 'TRANSPORT AVENUE', 0, 10);

@@ -7,6 +7,7 @@ export const STORY_FLAGS = [
   'heard_questions',
   'found_vehicle_note',
   'found_delivery_record',
+  'checked_motor_shift',
   'checked_market_notice',
   'checked_freight_duplicate',
   'checked_dock_route',
@@ -14,6 +15,7 @@ export const STORY_FLAGS = [
   'earned_ifeoma_trust',
   'withheld_from_ifeoma',
   'discovered_meridian_reference',
+  'checked_northbank_account',
   'shared_evidence_with_amara',
   'shared_evidence_with_kemi',
   'asked_boma_for_help',
@@ -50,6 +52,7 @@ export type TrustId = (typeof TRUST_IDS)[number];
 export type Recipient = 'amara' | 'kemi' | 'boma';
 export interface StoryState {
   version: 1;
+  chapterGeography: 2;
   city: 'warri';
   flags: StoryFlag[];
   evidence: EvidenceId[];
@@ -63,12 +66,14 @@ export type StoryEvent =
   | 'ask_malik_questions'
   | 'take_vehicle_note'
   | 'take_delivery_record'
+  | 'check_motor_shift'
   | 'check_market_notice'
   | 'check_freight_duplicate'
   | 'check_dock_route'
   | 'witness_open'
   | 'witness_guarded'
   | 'inspect_meridian'
+  | 'check_northbank_account'
   | 'share_amara'
   | 'share_kemi'
   | 'ask_boma'

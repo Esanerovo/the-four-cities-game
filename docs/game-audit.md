@@ -1,5 +1,25 @@
 # Game movement, crowd, display and waypoint audit
 
+## Warri Chapter 1 district distribution (2026-12-04)
+
+The former core-only story markers made a short Chapter 1 possible without using the expanded map. The active marker positions now resolve from `chapterGeography.ts` at exterior ground doors; the original Tiled map, painted buildings and collision footprints remain intact. Chapter 1 visits Tideward plus all six outer districts. The W-17 public notice and Freight duplicate remain separate checks, and the Motor shift board and Northbank account are new short required steps.
+
+| Chapter lead                               | District         | Active target               |
+| ------------------------------------------ | ---------------- | --------------------------- |
+| Malik and workshop                         | Tideward         | Workshop exterior           |
+| Recovery slip and later route sheet        | Creekside Docks  | Dockside door and counter   |
+| W-17 dispatch record and duplicate         | Freight District | Freight door and counter    |
+| W-17 shift board                           | Motor Park       | Motor Park counter          |
+| Public notice and Ifeoma's account         | Market Extension | Market counter and resident |
+| PM-04 public file                          | Civic Quarter    | Civic door and counter      |
+| Consented account and final contact choice | Northbank Homes  | Northbank counter           |
+
+For distant leads the mission route computes a clear pedestrian path to the nearest hub served by a vehicle reaching the target district. The map dashed path, arrow and text guide show that walking leg. The player boards the stopped public service and can choose “Take me to my waypoint”; after the ride the guide points to the building door. Existing scheduled rides and Free Roam waypoints remain available. If no clear walking route exists, mission guidance hides instead of drawing a line through a solid building.
+
+Mission exteriors use generated Phaser door lamps with `Light2D`, district-specific signs, ground glow and small workshop/dock smoke emitters. These are culled when distant or in overview and reduced for motion preference. Ground-floor solid rectangles and roof artwork remain separate; expanded roofs sort by projected ground corner so actors can pass visually behind upper floors. The added effects do not alter combat hitboxes or painted source art.
+
+Old story save key `fourcities.story.v1` is retained. New saves carry `chapterGeography: 2`; records without that marker are migrated once and written back only after successful validation. Completed old stages keep their flags and evidence. New saves do not skip the Northbank step. An unreadable or unwritable original is preserved with session-only play. Free Roam and expansion save keys are unchanged.
+
 ## Transport proposal implementation (2026-12-01)
 
 The approved TRANSPORT-HUD-001 work described below is now implemented and verified locally. Resolved vehicle travel drives a km/h readout with a documented gameplay scale; connected road graph routes support taxi and keke hires to a map waypoint with a road-length fare, clear curb check and return to the scheduled loop. The blue-white minibus keeps its fixed free loop. The save version is unchanged, and a Free Roam reload during a ride restores the boarding curb. Unit tests, scheduled transport and mobile custom-ride browser checks passed on the local production build. The earlier Phase 0 entries below remain the historical pre-implementation audit; the public Pages build has not been updated with this work and this specific change has not had physical-phone acceptance.

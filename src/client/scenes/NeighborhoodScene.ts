@@ -402,9 +402,18 @@ export class NeighborhoodScene extends Phaser.Scene {
       });
     const updateStory = () => {
       const state = this.store.state;
-      this.storyWorld.setEligible('vehicle_note', has(state, 'learned_about_efes_vehicle'));
-      this.storyWorld.setEligible('delivery_record', has(state, 'found_vehicle_note'));
-      this.storyWorld.setEligible('meridian_record', has(state, 'spoke_to_witness'));
+      this.storyWorld.setEligible(
+        'vehicle_note',
+        has(state, 'learned_about_efes_vehicle') && !has(state, 'found_vehicle_note'),
+      );
+      this.storyWorld.setEligible(
+        'delivery_record',
+        has(state, 'found_vehicle_note') && !has(state, 'found_delivery_record'),
+      );
+      this.storyWorld.setEligible(
+        'meridian_record',
+        has(state, 'spoke_to_witness') && !has(state, 'discovered_meridian_reference'),
+      );
     };
     updateStory();
     this.unsubscribeStory = this.store.subscribe(updateStory);
@@ -806,7 +815,14 @@ export class NeighborhoodScene extends Phaser.Scene {
       ? (this.storyWorld.targets.find((target) => target.id === waypointObjective.target) ??
         locationById(waypointObjective.target))
       : null;
-    this.mobileHUD.update(time, this.player.x, this.player.y, this.cityView.angle, waypointTarget);
+    this.mobileHUD.update(
+      time,
+      this.player.x,
+      this.player.y,
+      this.cityView.angle,
+      waypointTarget,
+      waypointObjective?.target ?? '',
+    );
     if (this.freeRoamMode) {
       this.updateFreeRoam(time, delta);
       return;
@@ -936,12 +952,18 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.player.setDepth(20 + this.player.y / 10000);
     if (time - this.lastTelemetry > 100) {
       const objective = currentObjective(this.store.state);
+      const target =
+        this.storyWorld.targets.find((item) => item.id === objective?.target) ??
+        (objective ? locationById(objective.target) : null) ??
+        null;
+      const route =
+        target && objective ? this.mobileHUD.missionGuidance(objective.target, target) : null;
       this.storyPanel.guide(
         this.player,
-        this.storyWorld.targets.find((target) => target.id === objective?.target) ??
-          (objective ? locationById(objective.target) : null) ??
-          null,
+        route?.points[1] ?? null,
         this.cityView.angle,
+        route?.points.at(-1) ?? null,
+        route?.phase === 'transport',
       );
     }
     if (time - this.lastTelemetry > 100 && !import.meta.env.DEV) this.lastTelemetry = time;

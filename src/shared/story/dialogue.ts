@@ -40,7 +40,7 @@ export const DIALOGUE: Record<string, DialogueNode> = {
   malik_slip: node(
     'malik_slip',
     'malik',
-    'Beside the van, just outside. The reference is W-17. Small job, big silence. Check the warehouse dispatch page before you decide what it means.',
+    'The inspection slip was sent to Creekside Docks with the van. The reference is W-17. Check that dockside clue, then compare the Freight District dispatch page before you decide what it means.',
     [
       choice('go', 'I’ll inspect the slip.', null),
       choice(
@@ -70,7 +70,7 @@ export const DIALOGUE: Record<string, DialogueNode> = {
   malik_return: node(
     'malik_return',
     'malik',
-    'W-17 is on the recovery slip beside the van. The dispatch desk outside the warehouse holds the cargo log. A changed registration can be an ordinary correction; compare the paperwork.',
+    'W-17 is on the recovery slip at Creekside Docks. The Freight District dispatch desk holds the cargo log. A changed registration can be an ordinary correction; compare the paperwork.',
     [
       choice(
         'questions',
@@ -100,14 +100,14 @@ export const DIALOGUE: Record<string, DialogueNode> = {
   vehicle_note: node(
     'vehicle_note',
     'tega',
-    'Recovery slip: W-17. Efe’s name is on the inspection request. The registration correction is unsigned. Malik’s van is a clue, not a vehicle to take. The warehouse dispatch desk is south, beyond the main avenue.',
+    'Dockside recovery slip: W-17. Efe’s name is on the inspection request. The registration correction is unsigned. This vehicle record is a clue, not proof of wrongdoing. Compare the Freight District dispatch record.',
     [choice('copy', 'Copy the recovery reference.', 'vehicle_review', ['take_vehicle_note'])],
   ),
   vehicle_review: node(
     'vehicle_review',
     'tega',
-    'The recovery slip is in the journal. W-17 points to the dispatch clipboard outside the warehouse. The original stays here.',
-    [choice('leave', 'Continue to the warehouse.', null)],
+    'The recovery slip is in the journal. W-17 points to the Freight District dispatch clipboard. The original stays here.',
+    [choice('leave', 'Continue to Freight District.', null)],
   ),
   delivery_record: node(
     'delivery_record',
@@ -122,8 +122,8 @@ export const DIALOGUE: Record<string, DialogueNode> = {
   delivery_review: node(
     'delivery_review',
     'tega',
-    'The cargo page is in the journal. Efe accepted an advance, but apparently left some with a driver. Compare the public W-17 window at Market Extension, the Freight receiving copy, and the Creekside route sheet before asking Ifeoma.',
-    [choice('leave', 'Travel to Market Extension.', null)],
+    'The cargo page is in the journal. Efe accepted an advance, but apparently left some with a driver. Verify the loading shift at Motor Park, then compare the Market notice, Freight receiving copy and Creekside route sheet before asking Ifeoma.',
+    [choice('leave', 'Travel to Motor Park.', null)],
   ),
   ifeoma_early: node(
     'ifeoma_early',
@@ -181,7 +181,13 @@ export const DIALOGUE: Record<string, DialogueNode> = {
     'meridian_record',
     'tega',
     'PM-04 belongs to Project Meridian. Adrian’s letter promises jobs and better loading access; a residents’ note disputes the relocation terms. An attached callback transcript names Emeka in Abuja, asking for the manifest at a contracts meeting. None of this proves why Efe disappeared.',
-    [choice('compare', 'Compare PM-04 with W-17.', 'meridian_choice', ['inspect_meridian'])],
+    [choice('compare', 'Compare PM-04 with W-17.', 'meridian_pending', ['inspect_meridian'])],
+  ),
+  meridian_pending: node(
+    'meridian_pending',
+    'tega',
+    'The public file links PM-04 to W-17. Before sharing the copies, visit the Northbank Homes host for a consented account. Keep the original file at the Civic counter.',
+    [choice('leave', 'Check Northbank Homes.', null)],
   ),
   meridian_choice: node(
     'meridian_choice',
@@ -306,11 +312,13 @@ export function dialogueRoot(target: string, state: StoryState): string {
     return has(state, 'chapter_completed')
       ? 'chapter_end'
       : has(state, 'discovered_meridian_reference')
-        ? 'meridian_choice'
+        ? has(state, 'checked_northbank_account')
+          ? 'meridian_choice'
+          : 'meridian_pending'
         : 'meridian_record';
   if (target === 'amara' || target === 'kemi' || target === 'boma') {
     if (state.trust[target] >= 1) return target + '_ally';
-    return has(state, 'discovered_meridian_reference') && !has(state, 'chapter_completed')
+    return has(state, 'checked_northbank_account') && !has(state, 'chapter_completed')
       ? target + '_offer'
       : target + '_intro';
   }

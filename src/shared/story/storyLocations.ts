@@ -1,6 +1,7 @@
 import { GYM } from '../gymLayout.ts';
 import { DISTRICTS, venueDoor } from '../tidewardExpansion.ts';
 import { MISSIONS } from './missions.ts';
+import { CHAPTER_GROUND_TARGETS } from './chapterGeography.ts';
 import type { StoryFlag, StoryState } from './types.ts';
 
 export type StoryCity = 'warri' | 'lagos' | 'port_harcourt' | 'abuja';
@@ -67,12 +68,11 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
   },
   {
     id: 'recovery_vehicle',
-    name: 'Recovery Slip',
+    name: 'Creekside Recovery Slip',
     city: 'warri',
-    district: 'Tideward',
-    x: 1640,
-    y: 380,
-    description: 'A vehicle clue beside the workshop.',
+    district: 'Creekside Docks',
+    ...CHAPTER_GROUND_TARGETS.vehicle_note,
+    description: 'The vehicle clue is at the dockside inspection point.',
     kind: 'investigation',
     missionIds: ['warri_last_delivery'],
     characters: ['efe'],
@@ -81,11 +81,10 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
   },
   {
     id: 'dispatch_desk',
-    name: 'Warehouse Dispatch Desk',
+    name: 'Freight Dispatch Desk',
     city: 'warri',
-    district: 'Tideward',
-    x: 1680,
-    y: 880,
+    district: 'Freight District',
+    ...CHAPTER_GROUND_TARGETS.delivery_record,
     description: 'The W-17 delivery record can be checked here.',
     kind: 'investigation',
     missionIds: ['warri_last_delivery'],
@@ -95,11 +94,10 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
   },
   {
     id: 'ifeoma_meeting',
-    name: 'Ifeoma’s Meeting Point',
+    name: 'Ifeoma’s Market Meeting Point',
     city: 'warri',
-    district: 'Tideward',
-    x: 1120,
-    y: 890,
+    district: 'Market Extension',
+    ...CHAPTER_GROUND_TARGETS.ifeoma,
     description: 'Ifeoma can speak about the late pickup.',
     kind: 'contact',
     missionIds: ['warri_last_delivery'],
@@ -109,11 +107,10 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
   },
   {
     id: 'contractor_file',
-    name: 'Public Contractor File',
+    name: 'Civic Public Contractor File',
     city: 'warri',
-    district: 'Tideward',
-    x: 1800,
-    y: 890,
+    district: 'Civic Quarter',
+    ...CHAPTER_GROUND_TARGETS.meridian_record,
     description: 'A public PM-04 reference helps compare the records.',
     kind: 'investigation',
     missionIds: ['warri_last_delivery'],
@@ -188,7 +185,15 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
       ...venueDoor(district.id),
       description: description[district.id],
       kind,
-      missionIds: ['warri_meridian_trail'],
+      missionIds:
+        district.id === 'motor' ||
+        district.id === 'market' ||
+        district.id === 'freight' ||
+        district.id === 'docks' ||
+        district.id === 'homes' ||
+        district.id === 'civic'
+          ? ['warri_last_delivery', 'warri_meridian_trail']
+          : ['warri_meridian_trail'],
       characters: [],
       access: 'interaction',
     };

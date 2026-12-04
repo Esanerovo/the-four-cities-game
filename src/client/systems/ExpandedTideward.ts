@@ -50,6 +50,7 @@ import {
 import { nearestInteraction, routeIsClear, type InteractionTarget } from '../../shared/interaction';
 import { has, recipient } from '../../shared/story/state';
 import { currentObjective } from '../../shared/story/missions';
+import { CHAPTER_GROUND_TARGETS, chapterTargetDistrict } from '../../shared/story/chapterGeography';
 import type { StoryEvent } from '../../shared/story/types';
 import {
   CHAPTER_DISTRICT_LEADS,
@@ -75,6 +76,7 @@ import { OrbitGeometry } from '../presentation/OrbitGeometry';
 import { drawCityVenue } from '../presentation/cityVenueArt';
 import { drawCityBlock } from '../presentation/cityBlockArt';
 import { drawDiverseBuilding } from '../presentation/diverseBuildingArt';
+import { MissionBuildingEffects } from '../presentation/MissionBuildingEffects';
 import { lightCharacter, drawPremiumTree, contactShadow } from '../presentation/premiumArt';
 import { setDirectionalArt } from '../presentation/directionalArt';
 import type { CityOrbitView } from '../presentation/CityOrbitView';
@@ -169,6 +171,7 @@ export class ExpandedTideward {
   private roadArt: { road: RoadSegment; graphic: Phaser.GameObjects.Graphics }[];
   private parcelArt: (Phaser.GameObjects.Graphics | null)[];
   private districtArt: { id: OuterId; graphic: Phaser.GameObjects.Graphics }[];
+  private missionEffects: MissionBuildingEffects;
   private buildingArt: Phaser.GameObjects.Graphics[];
   private buildingSnapshots: (Phaser.GameObjects.RenderTexture | null)[] = [];
   private buildingSnapshotVersion: number[] = [];
@@ -378,6 +381,11 @@ export class ExpandedTideward {
     this.buildingArt = EXPANSION_BUILDINGS.map(() => view.keep(scene.add.graphics()));
     this.buildingSnapshots = EXPANSION_BUILDINGS.map(() => null);
     this.buildingSnapshotVersion = EXPANSION_BUILDINGS.map(() => -1);
+    this.missionEffects = new MissionBuildingEffects(
+      scene,
+      view,
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
     scene.game.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
     this.vehicleArt = this.vehicles.map(() =>
       view.keep(scene.add.image(0, 0, 'explorer-0').setOrigin(0.5, 1)),
@@ -385,8 +393,6 @@ export class ExpandedTideward {
     this.activityArt = ACTIVITY_VENUES.map(() => view.keep(scene.add.graphics()));
     for (const d of DISTRICTS) {
       this.addLabel(curb(d.id), 'TRANSIT · ' + d.name);
-      if (d.id === 'core') continue;
-      this.addLabel(venueDoor(d.id), d.name + ' · ' + d.role + ' · Interact');
     }
     CITY_WALK_ROUTES.slice(100).forEach((route, index) =>
       this.crowd.push({
@@ -815,7 +821,7 @@ export class ExpandedTideward {
               : next === id
                 ? 'Staff are ready at the street-facing counter to review this lead.'
                 : 'You can visit now. For the next record, follow the lead shown in City routes & investigation.')
-        : 'Visitors are welcome at the street-facing counter. Market, Freight and Creekside staff can help compare W-17 during The Last Delivery; later Meridian records unlock after the chapter.',
+        : 'Visitors are welcome at the street-facing counter. Chapter 1 leads span Motor Park, Market, Freight, Creekside and Northbank; later Meridian records unlock after the chapter.',
     );
     this.action('Enter building', () => {
       this.ui.close();
@@ -879,7 +885,7 @@ export class ExpandedTideward {
         ? record.text
         : eligible
           ? record.text
-          : 'This record needs the previous lead. Check City routes & investigation; the original Chapter 1 clues remain in Tideward.',
+          : 'This record needs the previous lead. Check City routes & investigation for the current district objective.',
     );
     if (eligible)
       this.action(
@@ -1004,9 +1010,29 @@ export class ExpandedTideward {
   }
   private renderBoarding(id: DistrictId): void {
     document.getElementById('story-content')!.replaceChildren();
+    const objectiveDistrict = this.passive
+      ? null
+      : chapterTargetDistrict(currentObjective(this.store.state)?.target ?? '');
     for (const vehicle of this.vehicles) {
       if (!(vehicle.service.stops as readonly string[]).includes(id)) continue;
       const stopped = this.stoppedAt(vehicle, id);
+      if (
+        objectiveDistrict &&
+        objectiveDistrict !== id &&
+        (vehicle.service.stops as readonly string[]).includes(objectiveDistrict)
+      ) {
+        const originIndex = stopped
+          ? vehicle.index
+          : (vehicle.service.stops as readonly DistrictId[]).indexOf(id);
+        const quote = quoteCityJourney(vehicle.service, originIndex, objectiveDistrict);
+        if (quote)
+          this.action(
+            `Take me to my waypoint · ${district(objectiveDistrict).name} · ${quote.fare ? '₦' + quote.fare : 'FREE'}` +
+              (stopped ? ' · SELECT' : ' · approaching'),
+            () => this.confirmWaypointJourney(vehicle, id, objectiveDistrict),
+            !stopped,
+          );
+      }
       for (const destination of [...new Set(vehicle.service.stops)])
         if (destination !== id) {
           const originIndex = stopped
@@ -1093,6 +1119,28 @@ export class ExpandedTideward {
     this.action('Confirm ' + (quote.fare ? '₦' + quote.fare : 'free') + ' journey', () =>
       this.board(vehicle, origin, destination, wholeVehicle),
     );
+    this.action('Cancel journey', () => this.ui.close());
+  }
+  private confirmWaypointJourney(
+    vehicle: CityVehicle,
+    origin: DistrictId,
+    destination: DistrictId,
+  ): void {
+    if (chapterTargetDistrict(currentObjective(this.store.state)?.target ?? '') !== destination)
+      return;
+    const quote = quoteCityJourney(vehicle.service, vehicle.index, destination);
+    if (!quote || !this.stoppedAt(vehicle, origin)) return;
+    this.show(
+      'Take me to my waypoint · ' + district(destination).name,
+      `${vehicle.service.name} · ${quote.fare ? '₦' + quote.fare : 'FREE'} · ` +
+        'skip the ride to the destination curb, then walk to the marked building door. ' +
+        'Payment is taken only after boarding succeeds.',
+    );
+    this.action('Board and travel', () => {
+      this.board(vehicle, origin, destination, false);
+      if (this.ride?.vehicle === vehicle && this.ride.destination === destination)
+        this.leaveRide(destination);
+    });
     this.action('Cancel journey', () => this.ui.close());
   }
   private board(
@@ -1394,6 +1442,7 @@ export class ExpandedTideward {
       this.lastNight = roundedNight;
     }
     this.drawActors(night, frozen ? 0 : delta);
+    this.missionEffects.update(this.view.angle, night, delta, frozen);
     this.routeRefresh += delta;
     if (this.routeMenu && this.routeRefresh > 700) {
       this.routeRefresh = 0;
@@ -1517,7 +1566,11 @@ export class ExpandedTideward {
           this.buildingSnapshots[i] = snapshot;
         } else if (snapshot.width !== width || snapshot.height !== height)
           snapshot.resize(width, height, false);
-        snapshot.setPosition(left, top).setDepth(art.depth).clear().draw(art, -left, -top);
+        snapshot
+          .setPosition(left, top)
+          .setDepth(Math.max(...corners.map((corner) => corner.y)))
+          .clear()
+          .draw(art, -left, -top);
         art.clear();
         this.buildingSnapshotVersion[i] = this.sceneryVersion;
       }
@@ -1536,7 +1589,10 @@ export class ExpandedTideward {
         : objective
           ? venueDoor(objective)
           : !this.unlocked
-            ? locationById(currentObjective(this.store.state)?.target ?? '')
+            ? (CHAPTER_GROUND_TARGETS[
+                (currentObjective(this.store.state)?.target ??
+                  '') as keyof typeof CHAPTER_GROUND_TARGETS
+              ] ?? locationById(currentObjective(this.store.state)?.target ?? ''))
             : null;
     if (destination) {
       const at = cityProject(destination, this.view.angle, 98);
@@ -1725,6 +1781,7 @@ export class ExpandedTideward {
     });
   }
   destroy(): void {
+    this.missionEffects.destroy();
     this.scene.game.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
     this.menu.abort();
     this.listeners.abort();

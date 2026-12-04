@@ -1,15 +1,21 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { groundDown, groundUp } from './isometric-input.mjs';
+import { SPARRING } from '../src/shared/combat.ts';
+import { freshTrail } from '../src/shared/tidewardExpansion.ts';
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 try {
   for (const viewport of [
     { width: 1024, height: 768 },
     { width: 844, height: 390 },
-  ]) {
+  ].filter((viewport) => !process.env.COMBAT_PHONE_ONLY || viewport.width === 844)) {
     const phone = viewport.width === 844;
     const context = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone });
+    await context.addInitScript(
+      (trail) =>
+        globalThis.localStorage.setItem('fourcities.tideward.expansion.v1', JSON.stringify(trail)),
+      { ...freshTrail(), position: SPARRING },
+    );
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -18,42 +24,7 @@ try {
     await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
     await page.waitForTimeout(350);
     const save = await page.evaluate(() => window.localStorage.getItem('fourcities.story.v1'));
-    async function move(key, duration, dx, dy) {
-      if (phone) {
-        const cdp = await context.newCDPSession(page);
-        const r = await page.locator('#thumbstick').boundingBox();
-        assert.ok(r);
-        await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchStart',
-          touchPoints: [{ id: 1, x: r.x + r.width / 2, y: r.y + r.height / 2 }],
-        });
-        await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [
-            { id: 1, x: r.x + r.width / 2 + dx * r.width, y: r.y + r.height / 2 + dy * r.height },
-          ],
-        });
-        await page.waitForTimeout(duration);
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        await cdp.detach();
-      } else {
-        await groundDown(page, key);
-        await page.waitForTimeout(duration);
-        await groundUp(page, key);
-      }
-    }
-    await move('a', 400, -0.3, -0.3);
-    await move('w', 950, 0.3, -0.3);
-    // Finish the approach in short steps using the visible prompt, not fixed frame-rate assumptions.
-    for (let step = 0; step < 10; step++) {
-      await page.waitForTimeout(120);
-      if (
-        (await page.locator('#interaction-prompt').isVisible()) &&
-        (await page.locator('#interaction-prompt').innerText()).includes('Start park sparring')
-      )
-        break;
-      await move('w', 120, 0.3, -0.3);
-    }
+    // Start beside the marker; navigation is covered by the chapter route regression.
     await page.screenshot({
       path: `artifacts/combat-production-approach-${viewport.width}.png`,
       fullPage: true,
@@ -96,6 +67,10 @@ try {
         await page.getByRole('button', { name: 'Boxing · Trainer 2' }).click();
         await page.waitForTimeout(1250);
       }
+      if (phone && !(await page.getByRole('button', { name: 'Punch', exact: true }).isVisible()))
+        throw new Error(
+          `Phone punch unavailable: ${await page.locator('#combat-status').innerText()}`,
+        );
       await action('Punch', 'f');
       await page.waitForTimeout(470);
     }
@@ -118,7 +93,7 @@ try {
     );
     assert.deepEqual(errors, []);
     console.log(
-      `PASS production ${viewport.width}: ${phone ? 'real thumbstick/touch, rotation' : 'keyboard'}, guard, pause, victory, unchanged save, no telemetry`,
+      `PASS production ${viewport.width}: ${phone ? 'touch buttons and angle' : 'keyboard'}, guard, pause, victory, unchanged save, no telemetry`,
     );
     await context.close();
   }

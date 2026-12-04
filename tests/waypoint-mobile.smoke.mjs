@@ -15,7 +15,7 @@ try {
   await page.goto(url);
   await page.getByRole('button', { name: 'Enter the neighborhood' }).tap();
   await page.waitForFunction(() => {
-    const line = document.querySelector('#mobile-mini-map-roads line');
+    const line = document.querySelector('#mobile-mini-map-roads polyline');
     return line && line.getAttribute('display') !== 'none';
   });
   assert.match(await page.locator('#mobile-objective-text').textContent(), /\d+ m/);
@@ -34,9 +34,9 @@ try {
   await page.waitForFunction(() =>
     document.querySelector('#mobile-objective-text')?.textContent?.includes('Custom waypoint'),
   );
-  const line = page.locator('#mobile-mini-map-roads line');
+  const line = page.locator('#mobile-mini-map-roads polyline');
   assert.notEqual(await line.getAttribute('display'), 'none');
-  assert.ok(Number.isFinite(Number(await line.getAttribute('x2'))));
+  assert.ok((await line.getAttribute('points'))?.includes(','));
   const arrow = page.locator('#mobile-waypoint-arrow');
   await arrow.waitFor({ state: 'visible' });
   const arrowBox = await arrow.boundingBox();

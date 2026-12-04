@@ -9,7 +9,9 @@ import {
   validateStoryLocations,
 } from '../src/shared/story/storyLocations.ts';
 import { GYM } from '../src/shared/gymLayout.ts';
-import { DISTRICTS, venueDoor } from '../src/shared/tidewardExpansion.ts';
+import { DISTRICTS, EXPANSION_SOLIDS, venueDoor } from '../src/shared/tidewardExpansion.ts';
+import { CHAPTER_GROUND_TARGETS } from '../src/shared/story/chapterGeography.ts';
+import { routeIsClear } from '../src/shared/interaction.ts';
 
 test('playable story locations have stable unique IDs and real exterior anchors', () => {
   validateStoryLocations();
@@ -38,10 +40,6 @@ test('playable story locations have stable unique IDs and real exterior anchors'
     .flatMap((layer) => layer.objects ?? []);
   for (const [locationId, marker] of Object.entries({
     malik_workshop: 'malik',
-    recovery_vehicle: 'vehicle_note',
-    dispatch_desk: 'delivery_record',
-    ifeoma_meeting: 'ifeoma',
-    contractor_file: 'meridian_record',
     amara_contact: 'amara',
     kemi_contact: 'kemi',
     boma_contact: 'boma',
@@ -50,6 +48,20 @@ test('playable story locations have stable unique IDs and real exterior anchors'
     const point = mapped.find((object) => object.name === marker);
     assert.ok(location && point);
     assert.deepEqual([location.x, location.y], [point.x, point.y]);
+  }
+  for (const [locationId, targetId] of [
+    ['recovery_vehicle', 'vehicle_note'],
+    ['dispatch_desk', 'delivery_record'],
+    ['ifeoma_meeting', 'ifeoma'],
+    ['contractor_file', 'meridian_record'],
+  ] as const) {
+    const point = locationById(locationId);
+    assert.ok(point);
+    assert.deepEqual(
+      [point.x, point.y],
+      [CHAPTER_GROUND_TARGETS[targetId].x, CHAPTER_GROUND_TARGETS[targetId].y],
+    );
+    assert.ok(routeIsClear([point], EXPANSION_SOLIDS, 18));
   }
 });
 

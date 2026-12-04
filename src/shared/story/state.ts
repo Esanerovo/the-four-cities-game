@@ -54,8 +54,13 @@ export const STORY_RULES: Record<StoryEvent, Rule> = {
     flags: ['found_delivery_record'],
     evidence: ['delivery_record'],
   },
-  check_market_notice: {
+  check_motor_shift: {
     condition: { all: ['found_delivery_record'] },
+    flags: ['checked_motor_shift'],
+    evidence: [],
+  },
+  check_market_notice: {
+    condition: { all: ['checked_motor_shift'] },
     flags: ['checked_market_notice'],
     evidence: ['market_notice'],
   },
@@ -84,18 +89,23 @@ export const STORY_RULES: Record<StoryEvent, Rule> = {
     flags: ['discovered_meridian_reference'],
     evidence: ['meridian_file', 'emeka_call', 'meridian_link'],
   },
+  check_northbank_account: {
+    condition: { all: ['discovered_meridian_reference'] },
+    flags: ['checked_northbank_account'],
+    evidence: [],
+  },
   share_amara: {
-    condition: { all: ['discovered_meridian_reference'], none: ['chapter_completed'] },
+    condition: { all: ['checked_northbank_account'], none: ['chapter_completed'] },
     flags: ['shared_evidence_with_amara', 'chapter_completed'],
     evidence: ['amara_lead'],
   },
   share_kemi: {
-    condition: { all: ['discovered_meridian_reference'], none: ['chapter_completed'] },
+    condition: { all: ['checked_northbank_account'], none: ['chapter_completed'] },
     flags: ['shared_evidence_with_kemi', 'chapter_completed'],
     evidence: ['kemi_lead'],
   },
   ask_boma: {
-    condition: { all: ['discovered_meridian_reference'], none: ['chapter_completed'] },
+    condition: { all: ['checked_northbank_account'], none: ['chapter_completed'] },
     flags: ['asked_boma_for_help', 'chapter_completed'],
     evidence: ['boma_lead'],
   },
@@ -117,7 +127,14 @@ function trustFor(flags: StoryFlag[]): Record<TrustId, number> {
   };
 }
 export function freshStory(): StoryState {
-  return { version: 1, city: 'warri', flags: [], evidence: [], trust: trustFor([]) };
+  return {
+    version: 1,
+    chapterGeography: 2,
+    city: 'warri',
+    flags: [],
+    evidence: [],
+    trust: trustFor([]),
+  };
 }
 export function recipient(state: StoryState): Recipient | null {
   return has(state, 'shared_evidence_with_amara')
@@ -147,6 +164,8 @@ export function parseStory(input: unknown): StoryState {
   const saved = object(input);
   if (saved.version !== 1 || saved.city !== 'warri')
     throw new Error('Unsupported story save version or city.');
+  if (saved.chapterGeography !== undefined && saved.chapterGeography !== 2)
+    throw new Error('Unsupported chapter geography version.');
   const isFlag = (value: unknown): value is StoryFlag =>
     typeof value === 'string' && STORY_FLAGS.some((flag) => flag === value);
   const isEvidence = (value: unknown): value is EvidenceId =>
@@ -163,8 +182,22 @@ export function parseStory(input: unknown): StoryState {
     new Set(saved.evidence).size !== saved.evidence.length
   )
     throw new Error('Invalid evidence list.');
-  const flags = saved.flags,
+  // Earlier v1 saves had no Motor/Northbank steps. Preserve their attained stage
+  // without inventing evidence, while unfinished earlier stages visit the new leads.
+  const flags = [...saved.flags],
     evidence = saved.evidence;
+  if (
+    saved.chapterGeography === undefined &&
+    (flags.includes('checked_market_notice') || flags.includes('spoke_to_witness')) &&
+    !flags.includes('checked_motor_shift')
+  )
+    flags.push('checked_motor_shift');
+  if (
+    saved.chapterGeography === undefined &&
+    flags.includes('discovered_meridian_reference') &&
+    !flags.includes('checked_northbank_account')
+  )
+    flags.push('checked_northbank_account');
   const requirements: Partial<Record<StoryFlag, StoryFlag[]>> = {
     met_malik: ['chapter_started'],
     learned_about_efes_vehicle: ['met_malik'],
@@ -172,6 +205,7 @@ export function parseStory(input: unknown): StoryState {
     heard_questions: ['met_malik'],
     found_vehicle_note: ['learned_about_efes_vehicle'],
     found_delivery_record: ['found_vehicle_note'],
+    checked_motor_shift: ['found_delivery_record'],
     checked_market_notice: ['found_delivery_record'],
     checked_freight_duplicate: ['checked_market_notice'],
     checked_dock_route: ['checked_freight_duplicate'],
@@ -179,6 +213,7 @@ export function parseStory(input: unknown): StoryState {
     earned_ifeoma_trust: ['spoke_to_witness'],
     withheld_from_ifeoma: ['spoke_to_witness'],
     discovered_meridian_reference: ['spoke_to_witness'],
+    checked_northbank_account: ['discovered_meridian_reference'],
     shared_evidence_with_amara: ['discovered_meridian_reference', 'chapter_completed'],
     shared_evidence_with_kemi: ['discovered_meridian_reference', 'chapter_completed'],
     asked_boma_for_help: ['discovered_meridian_reference', 'chapter_completed'],
@@ -223,5 +258,12 @@ export function parseStory(input: unknown): StoryState {
     TRUST_IDS.some((id) => incoming[id] !== trust[id])
   )
     throw new Error('Trust state is inconsistent.');
-  return { version: 1, city: 'warri', flags: [...flags], evidence: [...evidence], trust };
+  return {
+    version: 1,
+    chapterGeography: 2,
+    city: 'warri',
+    flags: [...flags],
+    evidence: [...evidence],
+    trust,
+  };
 }

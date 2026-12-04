@@ -41,8 +41,13 @@ try {
         'learn_vehicle',
         'take_vehicle_note',
         'take_delivery_record',
+        'check_motor_shift',
+        'check_market_notice',
+        'check_freight_duplicate',
+        'check_dock_route',
         'witness_open',
         'inspect_meridian',
+        'check_northbank_account',
       ])
         checkpoint = reduceStory(checkpoint, event);
       await page.addInitScript(

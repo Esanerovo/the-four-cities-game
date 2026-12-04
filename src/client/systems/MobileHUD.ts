@@ -1,7 +1,13 @@
 import { miniMapTransform } from '../../shared/startMenu';
-import { EXPANSION_ROADS, LOCAL_STREETS } from '../../shared/tidewardExpansion';
+import {
+  DISTRICTS,
+  EXPANSION_ROADS,
+  EXPANSION_SOLIDS,
+  LOCAL_STREETS,
+} from '../../shared/tidewardExpansion';
 import { MAP } from '../world/mapData';
 import type { Point } from '../../shared/interaction';
+import { routeMission, type MissionRoute } from '../../shared/missionNavigation';
 import { GAMEPLAY_METRES_PER_UNIT } from '../../shared/speedometer';
 import {
   nearestRoadPoint,
@@ -17,7 +23,7 @@ export class MobileHUD {
   private svg = document.querySelector<SVGSVGElement>('#mobile-mini-map-svg')!;
   private roadsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   private roads = [...MAP.layers.roads, ...EXPANSION_ROADS, ...LOCAL_STREETS];
-  private path = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  private path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
   private pin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   private map = document.querySelector<HTMLElement>('.mobile-mini-map')!;
   private viewport = document.querySelector<HTMLElement>('.viewport')!;
@@ -31,9 +37,18 @@ export class MobileHUD {
   private lastObjective = '';
   private currentPosition: Point = { x: 0, y: 0 };
   private custom: WaypointTarget | null = null;
+  private missionRoute: MissionRoute | null = null;
+  private routeOrigin: Point = { x: Infinity, y: Infinity };
+  private routeKey = '';
+  private routeAt = -Infinity;
+  private readonly solids = [...MAP.layers.collisions, ...EXPANSION_SOLIDS];
 
   get waypoint(): Readonly<WaypointTarget> | null {
     return this.custom;
+  }
+
+  missionGuidance(id: string, target: Point): MissionRoute | null {
+    return this.routeKey === `${id}:${target.x}:${target.y}` ? this.missionRoute : null;
   }
 
   constructor() {
@@ -98,6 +113,7 @@ export class MobileHUD {
     y: number,
     angleRadians = 0,
     mission: WaypointTarget | null = null,
+    missionId = '',
   ): void {
     const angleChanged = Math.abs(angleRadians - this.lastAngle) > 0.01;
     if (time - this.lastAt < 160 && !angleChanged) return;
@@ -118,16 +134,35 @@ export class MobileHUD {
       this.compass.style.left = `${transform.compassLeftPercent}%`;
       this.compass.style.top = `${transform.compassTopPercent}%`;
     }
-    if (target) {
-      this.path.setAttribute('x1', String(x));
-      this.path.setAttribute('y1', String(y));
-      this.path.setAttribute('x2', String(target.x));
-      this.path.setAttribute('y2', String(target.y));
-      this.pin.setAttribute('cx', String(target.x));
-      this.pin.setAttribute('cy', String(target.y));
+    const key = mission ? `${missionId}:${mission.x}:${mission.y}` : '';
+    if (
+      mission &&
+      !this.custom &&
+      (key !== this.routeKey ||
+        waypointDistance(this.routeOrigin, this.currentPosition) > 45 ||
+        time - this.routeAt > 850)
+    ) {
+      this.missionRoute = routeMission(this.currentPosition, missionId, mission, this.solids);
+      this.routeOrigin = { ...this.currentPosition };
+      this.routeKey = key;
+      this.routeAt = time;
+    }
+    const route = this.custom ? null : this.missionRoute;
+    const points = target
+      ? route
+        ? [this.currentPosition, ...route.points.slice(1)]
+        : this.custom
+          ? [this.currentPosition, target]
+          : []
+      : [];
+    const next = points[1] ?? null;
+    if (next) {
+      this.path.setAttribute('points', points.map((point) => `${point.x},${point.y}`).join(' '));
+      this.pin.setAttribute('cx', String(points[points.length - 1].x));
+      this.pin.setAttribute('cy', String(points[points.length - 1].y));
       this.path.removeAttribute('display');
       this.pin.removeAttribute('display');
-      const offset = waypointScreenOffset(this.currentPosition, target, angleRadians);
+      const offset = waypointScreenOffset(this.currentPosition, next, angleRadians);
       const edge = waypointEdge(offset, this.viewport.clientWidth, this.viewport.clientHeight);
       this.arrow.hidden = !edge;
       if (edge) {
@@ -140,15 +175,19 @@ export class MobileHUD {
       this.pin.setAttribute('display', 'none');
       this.arrow.hidden = true;
     }
-    const next =
+    const instruction =
+      route?.phase === 'transport'
+        ? `Board at ${DISTRICTS.find((item) => item.id === route.hub)?.name ?? 'the stop'} for ${DISTRICTS.find((item) => item.id === route.destination)?.name ?? 'the next district'}`
+        : null;
+    const nextLabel =
       freeRoam && !target
         ? 'Tap the map to set a destination'
         : target
-          ? `${this.custom ? target.label : this.source.textContent || target.label || target.name || 'Destination'} · ${Math.round(waypointDistance(this.currentPosition, target) * GAMEPLAY_METRES_PER_UNIT)} m`
+          ? `${instruction ?? (this.custom ? target.label : this.source.textContent || target.label || target.name || 'Destination')} · ${Math.round(waypointDistance(this.currentPosition, route?.points.at(-1) ?? target) * GAMEPLAY_METRES_PER_UNIT)} m`
           : (this.source.textContent ?? 'Explore Tideward');
-    if (next !== this.lastObjective) {
-      this.objective.textContent = next;
-      this.lastObjective = next;
+    if (nextLabel !== this.lastObjective) {
+      this.objective.textContent = nextLabel;
+      this.lastObjective = nextLabel;
     }
   }
 

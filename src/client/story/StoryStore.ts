@@ -28,17 +28,27 @@ export class StoryStore {
         'Saving is unavailable. You can play, but this session will not survive a reload.';
       return;
     }
+    let migrated = false;
     try {
       const raw = storage.getItem(SAVE_KEY);
       if (raw) {
         if (raw.length > 32000) throw new Error('Save exceeds size limit.');
-        this.current = parseStory(JSON.parse(raw));
+        const saved = JSON.parse(raw);
+        this.current = parseStory(saved);
+        migrated = saved.chapterGeography !== 2 || this.current.flags.length !== saved.flags.length;
       }
     } catch {
       this.blocked = true;
       this.warning =
         'The saved story could not be read. Playing without saving; use New game to replace it.';
     }
+    if (migrated && !this.blocked)
+      try {
+        storage.setItem(SAVE_KEY, JSON.stringify(this.current));
+      } catch {
+        this.blocked = true;
+        this.warning = 'The old save remains intact. This migrated visit is session-only.';
+      }
   }
   get state(): StoryState {
     return this.current;

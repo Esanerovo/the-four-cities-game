@@ -12,6 +12,8 @@ import { Npc } from '../entities/Npc';
 import { buildingTargets, RESIDENTS } from '../../shared/neighborhoodLife';
 import type { FootprintVehicle } from '../../shared/vehicleFootprint';
 import { PedestrianGrid } from '../../shared/pedestrianSpacing';
+import { EXPANSION_SOLIDS } from '../../shared/tidewardExpansion';
+import { chapterGroundPoint } from '../../shared/story/chapterGeography';
 export class StoryWorld {
   readonly npcs: Npc[] = [];
   private readonly pedestrianGrid = new PedestrianGrid<Npc>();
@@ -36,12 +38,13 @@ export class StoryWorld {
       const character = CHARACTERS[point.name as CharacterId];
       if (!character || character.presence !== 'physical')
         throw new Error('Unknown map NPC: ' + point.name);
-      this.addNpc(point.name, character.name, character.color, point, obstacles);
+      const ground = chapterGroundPoint(point.name, point);
+      this.addNpc(point.name, character.name, character.color, ground, obstacles);
       this.targets.push({
         id: point.name,
         label: 'Talk to ' + character.name,
-        x: point.x,
-        y: point.y,
+        x: ground.x,
+        y: ground.y,
         radius: 88,
         eligible: true,
       });
@@ -65,6 +68,7 @@ export class StoryWorld {
       });
     }
     for (const point of MAP.layers.story_objects ?? []) {
+      const ground = chapterGroundPoint(point.name, point);
       const label = {
         vehicle_note: 'Inspect recovery slip',
         delivery_record: 'Read delivery record',
@@ -75,29 +79,21 @@ export class StoryWorld {
       const text = scene.add
         .text(0, 0, '?', { fontSize: '16px', color: '#233e36', fontFamily: 'Segoe UI' })
         .setOrigin(0.5);
-      const icon = scene.add.container(point.x, point.y, [circle, text]).setDepth(8).setAlpha(0.25);
+      const icon = scene.add
+        .container(ground.x, ground.y, [circle, text])
+        .setDepth(8)
+        .setAlpha(0.25);
       this.icons.set(point.name, icon);
       this.targets.push({
         id: point.name,
         label,
-        x: point.x,
-        y: point.y,
+        x: ground.x,
+        y: ground.y,
         radius: 78,
         eligible: false,
       });
     }
     this.targets.push(...buildingTargets(MAP));
-    // Static recovery vehicle: an investigation prop, not a drivable vehicle.
-    const slip = MAP.layers.story_objects.find((o) => o.name === 'vehicle_note');
-    if (slip) {
-      const vehicle = scene.add.graphics().setDepth(2);
-      vehicle.fillStyle(0x314b48).fillRoundedRect(slip.x - 22, slip.y + 20, 44, 22, 4);
-      vehicle.fillStyle(0x829b92).fillRect(slip.x - 14, slip.y + 23, 10, 14);
-      vehicle
-        .fillStyle(0xc9b886)
-        .fillRect(slip.x + 16, slip.y + 23, 3, 5)
-        .fillRect(slip.x + 16, slip.y + 33, 3, 5);
-    }
   }
   private addNpc(
     id: string,
@@ -107,7 +103,7 @@ export class StoryWorld {
     obstacles: Phaser.Physics.Arcade.StaticGroup,
     route: readonly Point[] = [],
   ): void {
-    if (!routeIsClear([point], MAP.layers.collisions, 9))
+    if (!routeIsClear([point], [...MAP.layers.collisions, ...EXPANSION_SOLIDS], 9))
       throw new Error('NPC spawn inside solid: ' + id);
     const npc = new Npc(this.scene, point.x, point.y, id, name, color, route);
     this.scene.physics.add.collider(npc, obstacles);
@@ -117,7 +113,7 @@ export class StoryWorld {
     return nearestInteraction(
       player,
       this.targets.filter((t) => !this.npcs.some((n) => n.npcId === t.id && n.reaction !== 'calm')),
-      MAP.layers.collisions,
+      [...MAP.layers.collisions, ...EXPANSION_SOLIDS],
     );
   }
   setEligible(id: string, eligible: boolean): void {

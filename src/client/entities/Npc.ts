@@ -4,6 +4,7 @@ import type { Point } from '../../shared/interaction';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
 import { retreatVelocity, REACTION_RADIUS } from '../../shared/civilianReaction';
 import { MAP, WORLD } from '../world/mapData';
+import { EXPANDED_BOUNDS, EXPANSION_SOLIDS } from '../../shared/tidewardExpansion';
 import { planPedestrianPath, vehiclePedestrianObstacle } from '../../shared/pedestrianNavigation';
 import type { FootprintVehicle } from '../../shared/vehicleFootprint';
 import { NpcSteering } from '../systems/NpcSteering';
@@ -99,7 +100,15 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
       const last = this.escapeTrail[this.escapeTrail.length - 1];
       if (Math.hypot(this.x - last.x, this.y - last.y) > 12 && this.escapeTrail.length < 64)
         this.escapeTrail.push({ x: this.x, y: this.y });
-      velocity = retreatVelocity(this, threat, MAP.layers.collisions, WORLD);
+      velocity =
+        this.npcId === 'ifeoma'
+          ? retreatVelocity(
+              this,
+              threat,
+              [...MAP.layers.collisions, ...EXPANSION_SOLIDS],
+              EXPANDED_BOUNDS,
+            )
+          : retreatVelocity(this, threat, MAP.layers.collisions, WORLD);
       // Keep every retreat segment in the bounded return trail, even in a very long encounter.
       if (this.escapeTrail.length >= 64) velocity = { x: 0, y: 0 };
       this.reaction = velocity.x || velocity.y ? 'retreating' : 'alert';

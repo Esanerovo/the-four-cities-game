@@ -203,7 +203,13 @@ export class StoryPanel {
       (state.flags.length ? 'Story saved on this browser' : 'Local saving ready');
     element('chapter-tracker').dataset.status = missionStatus(MISSIONS[completed ? 1 : 0], state);
   }
-  guide(player: Point, target: Point | null, angle = 0): void {
+  guide(
+    player: Point,
+    target: Point | null,
+    angle = 0,
+    destination: Point | null = target,
+    transport = false,
+  ): void {
     if (!target) {
       element('chapter-direction').textContent = 'Journal · Review the next lead';
       return;
@@ -215,9 +221,20 @@ export class StoryPanel {
       screenPlayer = project({ x: 0, y: 0 });
     const dx = screenTarget.x - screenPlayer.x,
       dy = screenTarget.y - screenPlayer.y,
-      distance = Math.hypot(target.x - player.x, target.y - player.y);
+      distance = Math.hypot(
+        (destination ?? target).x - player.x,
+        (destination ?? target).y - player.y,
+      );
     let direction =
-      distance < 88 ? 'Nearby · Use Interact' : Math.abs(dy) > 55 ? (dy < 0 ? 'Up' : 'Down') : '';
+      distance < 88
+        ? transport
+          ? 'Nearby · Board transport'
+          : 'Nearby · Use Interact'
+        : Math.abs(dy) > 55
+          ? dy < 0
+            ? 'Up'
+            : 'Down'
+          : '';
     if (distance >= 88 && Math.abs(dx) > 55)
       direction += (direction ? '-' : '') + (dx < 0 ? 'Left' : 'Right');
     if (direction !== this.directionLabel) {
@@ -238,7 +255,7 @@ export class StoryPanel {
     this.button('New game…', () => this.confirmReset());
     this.button('Character designs', () => this.openDesigns());
     if (
-      has(this.store.state, 'discovered_meridian_reference') &&
+      has(this.store.state, 'checked_northbank_account') &&
       !has(this.store.state, 'chapter_completed')
     )
       this.button('Choose who receives the copies', () => this.open('meridian_record'));

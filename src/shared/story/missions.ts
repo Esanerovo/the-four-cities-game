@@ -18,15 +18,21 @@ export const MISSIONS: MissionDefinition[] = [
       },
       {
         id: 'vehicle',
-        label: 'Inspect the recovery slip beside the van',
+        label: 'Inspect the recovery slip at Creekside Docks',
         completeBy: 'found_vehicle_note',
         target: 'vehicle_note',
       },
       {
         id: 'record',
-        label: 'Find W-17 at the warehouse dispatch desk',
+        label: 'Find W-17 at the Freight District dispatch desk',
         completeBy: 'found_delivery_record',
         target: 'delivery_record',
+      },
+      {
+        id: 'motor_shift',
+        label: 'Check the W-17 shift board at Motor Park',
+        completeBy: 'checked_motor_shift',
+        target: 'motor',
       },
       {
         id: 'market_window',
@@ -54,15 +60,21 @@ export const MISSIONS: MissionDefinition[] = [
       },
       {
         id: 'meridian',
-        label: 'Compare PM-04 with the public contractor file',
+        label: 'Compare PM-04 at the Civic Quarter public counter',
         completeBy: 'discovered_meridian_reference',
         target: 'meridian_record',
+      },
+      {
+        id: 'northbank',
+        label: 'Check the Northbank account before choosing a contact',
+        completeBy: 'checked_northbank_account',
+        target: 'homes',
       },
       {
         id: 'share',
         label: 'Choose Amara, Kemi, or Boma for the next lead',
         completeBy: 'chapter_completed',
-        target: 'meridian_record',
+        target: 'homes',
       },
       {
         id: 'rumor',

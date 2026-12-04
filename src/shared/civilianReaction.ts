@@ -6,7 +6,7 @@ export function retreatVelocity(
   position: Point,
   threat: Point,
   solids: readonly Rectangle[],
-  bounds: { width: number; height: number },
+  bounds: { width: number; height: number; x?: number; y?: number },
 ): Point {
   const dx = position.x - threat.x,
     dy = position.y - threat.y,
@@ -17,7 +17,12 @@ export function retreatVelocity(
     const x = Math.cos(angle + offset),
       y = Math.sin(angle + offset),
       next = { x: position.x + x * 24, y: position.y + y * 24 };
-    if (next.x < 12 || next.y < 12 || next.x > bounds.width - 12 || next.y > bounds.height - 12)
+    if (
+      next.x < (bounds.x ?? 0) + 12 ||
+      next.y < (bounds.y ?? 0) + 12 ||
+      next.x > (bounds.x ?? 0) + bounds.width - 12 ||
+      next.y > (bounds.y ?? 0) + bounds.height - 12
+    )
       continue;
     if (routeIsClear([position, next], solids, 10)) return { x: x * 76, y: y * 76 };
   }

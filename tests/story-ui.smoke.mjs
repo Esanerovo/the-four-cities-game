@@ -15,8 +15,13 @@ const ready = [
   'protect_malik',
   'take_vehicle_note',
   'take_delivery_record',
+  'check_motor_shift',
+  'check_market_notice',
+  'check_freight_duplicate',
+  'check_dock_route',
   'witness_open',
   'inspect_meridian',
+  'check_northbank_account',
 ].reduce(reduceStory, freshStory());
 await mkdir('artifacts', { recursive: true });
 try {

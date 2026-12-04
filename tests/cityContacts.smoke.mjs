@@ -13,11 +13,13 @@ try {
       'protect_malik',
       'take_vehicle_note',
       'take_delivery_record',
+      'check_motor_shift',
       'check_market_notice',
       'check_freight_duplicate',
       'check_dock_route',
       trusted ? 'witness_open' : 'witness_guarded',
       'inspect_meridian',
+      'check_northbank_account',
       'share_amara',
     ])
       story = reduceStory(story, event);
