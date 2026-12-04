@@ -2,6 +2,8 @@
 
 ## Last committed verified state
 
+- 2026-12-04 Warri Chapter 1 release: private source `b42b11c` on `codex/character-stage4-generator` and public compiled-game commit `1296a79` on `main`. The stable Pages URL serves `index-CcBsKzj_.js`; local and live desktop/landscape-touch route, WebKit and PWA checks passed. The source passed 224 units, typecheck, lint and formatting. Physical iPhone review is pending. Restore this source commit and rebuild with `GAME_BASE_PATH=/the-four-cities-game/` to reproduce the public game; the source stays private.
+
 - Private game source branch: `codex/character-stage4-generator`.
 - Private source commit: `7758705d77e033001ac43349dbbe0fad6151f3f2`, pushed on 2026-12-01 after 207 unit tests, typecheck/build, lint, format and browser checks.
 - Public compiled-game repository: `Esanerovo/the-four-cities-game`, commit `04a80442d456e6b2008daafadcfd38a560aeb684`, Pages HTTPS live and browser-tested. It contains built game files only.

@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Warri Chapter 1 district release — 2026-12-04
+
+WARRI-CHAPTER-ROUTE-001 now places the chapter across Tideward and all six outer districts. Old story saves migrate to the new geography, while new saves keep the Northbank lead. The mission map routes to a serviced stop, the ride menu can take the player to the waypoint district, and each mission building has distinct generated signs and lighting. The private source commit is `b42b11c`; the public game-only commit is `1296a79` at the existing Pages address. The local repository-path package passed 224 units, typecheck, lint, format, continuity, desktop/landscape-touch route, WebKit mobile layout and PWA reload. Live Pages now serves the new script and passed the same route, WebKit and PWA checks. Physical iPhone gameplay remains unverified for this build.
+
 ## Landscape gym fight layout — 2026-12-03
 
 GYM-LAYOUT-001 places compact gym panels below the top bar during landscape touch sparring. The earlier HUD blocked the global Pause button and covered much of the ring; the new view leaves the fighters, Pause, Quit, health/stamina and combat controls visible. Development 844×390 and 667×375 touch journeys and local/live built-game layout tests passed, with screenshots inspected. Desktop gym and 219 units/five checks passed. Source `e3ca198` and public game-only build `da7db82` were pushed; live WebKit rotation/Pause and PWA reload passed. Physical iPhone acceptance is still open. No save, story, combat or art change.

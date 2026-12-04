@@ -1,5 +1,15 @@
 # Tasks — The Four Cities
 
+## WARRI-CHAPTER-ROUTE-001 — 2026-12-04 — published and browser verified
+
+- [x] Distribute Chapter 1 across Tideward and all six outer Warri districts without replacing the original painted map.
+- [x] Migrate older story saves safely; new saves retain the Motor and Northbank steps.
+- [x] Route distant mission guidance by clear walking ground to serviced transit, then to the destination door after travel.
+- [x] Give mission buildings distinct Phaser signs, lighting and light props while retaining solid ground footprints.
+- [x] Pass 224 units, typecheck, lint, formatting, continuity and local full Chapter 1/desktop/touch route/combat regressions.
+- [x] Publish the game-only build to the existing Pages URL and pass live desktop/touch route, WebKit and PWA checks.
+- [ ] Collect physical iPhone feedback on this release when the user is available.
+
 ## GYM-LAYOUT-001 — 2026-12-03 — published and browser verified
 
 - [x] Compact the gym header and fight panel on landscape touch without covering the ring.

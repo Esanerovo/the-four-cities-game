@@ -5,7 +5,19 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "GYM-LAYOUT-001 published and live-browser verified; physical device feedback pending",
+  "phase": "WARRI-CHAPTER-ROUTE-001 published and live-browser verified; physical iPhone feedback pending",
+  "warriChapterRoute": {
+    "date": "2026-12-04",
+    "status": "VERIFIED",
+    "districts": ["core", "docks", "freight", "motor", "market", "civic", "homes"],
+    "oldSaveMigrationMarker": "chapterGeography: 2",
+    "unitTestsPassed": 224,
+    "desktopBrowserVerified": true,
+    "landscapeTouchBrowserVerified": true,
+    "liveBrowserVerified": true,
+    "physicalIphoneVerified": false,
+    "publicGameUpdated": true
+  },
   "transportHud": {
     "date": "2026-12-02",
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -27,10 +39,10 @@
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "e3ca198f3665caf844bc3c167339fc2a979f8c1c",
+    "sourceCommit": "b42b11c832503af9b8b6299ed2632bf30674c6af",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "da7db82f3ae22f842a77f7f91d49888af67dcb00",
+    "publicBuildCommit": "1296a793eec85487adaf69895b8e7eb3851a60fd",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
@@ -71,79 +83,106 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "GYM-LAYOUT-001",
+    "id": "WARRI-CHAPTER-ROUTE-001",
     "status": "VERIFIED",
-    "objective": "Keep the gym fight panel clear of the ring and global Pause on landscape phones",
-    "scope": "Compact fight-only landscape touch panels while preserving combat controls, desktop layout, saves and art",
+    "objective": "Distribute Warri Chapter 1 across Tideward and six outer districts with transport-guided routes and distinct mission buildings",
+    "scope": "Core clue coordinates, two short district leads, old save migration, serviced-hub guidance, waypoint ride and Phaser facade effects",
     "dependencies": [
-      "GYM-CUES-001 phone capture exposed a crowded sparring layout",
-      "Existing gym HUD and global mobile masthead",
-      "User requested the next independent game improvement"
+      "Approved map audit",
+      "Existing Chapter 1, transit services and expanded districts"
     ],
     "affectedFiles": [
-      "src/style.css",
-      "tests/gym.mobile.smoke.mjs",
-      "tests/gym-layout.production.smoke.mjs",
-      "TESTING.md",
+      "src/shared/story/chapterGeography.ts",
+      "src/shared/story/state.ts",
+      "src/shared/story/missions.ts",
+      "src/shared/missionNavigation.ts",
+      "src/client/story/StoryWorld.ts",
+      "src/client/story/StoryStore.ts",
+      "src/client/story/StoryPanel.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/presentation/MissionBuildingEffects.ts",
+      "tests/story.test.ts",
+      "tests/missionNavigation.test.ts",
+      "tests/chapter.smoke.mjs",
+      "tests/chapterDistrict.smoke.mjs",
+      "tests/chapter-route.production.smoke.mjs",
+      "docs/game-audit.md",
+      "docs/deployment-guide.md",
       "PROJECT_STATUS.md",
       "TASKS.md",
+      "TESTING.md",
+      ".ai-continuity/CHECKPOINTS.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
       ".ai-continuity/PROJECT_STATE.json",
       ".ai-continuity/IMPLEMENTATION_LOG.md",
-      ".ai-continuity/TEST_HISTORY.md",
-      ".ai-continuity/TASK_QUEUE.md"
+      ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Gym header and HUD sit below the global top bar on landscape touch",
-      "Pause, Quit, combat buttons and stick remain reachable at 844x390 and 667x375",
-      "Desktop boxing and MMA gym journeys remain intact",
-      "Five project checks, built phone layout and clean-tree continuity pass"
+      "Chapter 1 targets cover Tideward and all six outer districts",
+      "Old story saves migrate safely while new saves retain the Northbank step",
+      "Distant objectives route on clear ground to a serviced transport hub, then to the door",
+      "Mission facades have distinct culled Phaser effects and preserve solid footprints",
+      "Unit, typecheck, lint, build, chapter, route, Free Roam and combat regressions pass locally"
     ],
     "verificationCommands": [
-      "GAME_URL=http://127.0.0.1:4181/ node tests/gym.smoke.mjs",
-      "GAME_URL=http://127.0.0.1:4181/ node tests/gym.mobile.smoke.mjs",
-      "GAME_URL=http://127.0.0.1:4180/ node tests/gym-layout.production.smoke.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/gym-layout.production.smoke.mjs",
-      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/mobile-webkit.smoke.mjs",
-      "GAME_URL=https://esanerovo.github.io/the-four-cities-game/ node tests/pwa-production.smoke.mjs",
+      "node tests/chapterDistrict.smoke.mjs",
+      "node tests/chapter-route.production.smoke.mjs",
+      "node tests/chapter.smoke.mjs",
+      "node tests/waypoint-mobile.smoke.mjs",
+      "node tests/combat-production.smoke.mjs",
       "npm.cmd run continuity:check",
       "git diff --check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "e3ca198f3665caf844bc3c167339fc2a979f8c1c",
+    "id": "b42b11c832503af9b8b6299ed2632bf30674c6af",
     "branch": "codex/character-stage4-generator",
-    "verifiedAt": "2026-12-03",
-    "evidence": "219 units, five checks, desktop gym and two phone-size touch/local/live built layout journeys, live WebKit and PWA passed. Physical iPhone result pending."
+    "verifiedAt": "2026-12-04",
+    "evidence": "224 units, typecheck, lint, formatting, full Chapter 1 locally, and repository-path plus live desktop/touch route, WebKit and PWA checks passed. Physical iPhone pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "The published city HUD writes chapter title, objective and notice only when their values change. Idle half-second browser windows dropped from 24/27 mutations per label to zero at desktop/landscape touch. Story journey, WebKit and PWA checks passed. No FPS improvement or current-build physical iPhone result is claimed.",
+    "summary": "Warri Chapter 1 spans seven districts with save migration, serviced-hub guidance, waypoint transport and mission facade effects. Private source and public game-only commits are pushed; live desktop/touch route, WebKit and PWA checks passed. Physical iPhone feedback is pending.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": false,
     "changedFiles": [
+      "src/shared/story/chapterGeography.ts",
+      "src/shared/story/state.ts",
+      "src/shared/story/missions.ts",
+      "src/shared/missionNavigation.ts",
+      "src/client/story/StoryWorld.ts",
+      "src/client/story/StoryStore.ts",
+      "src/client/story/StoryPanel.ts",
+      "src/client/systems/MobileHUD.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "tests/chapter-hud-production.smoke.mjs",
-      "docs/version-1-audit.md",
-      "TESTING.md",
+      "src/client/presentation/MissionBuildingEffects.ts",
+      "tests/story.test.ts",
+      "tests/missionNavigation.test.ts",
+      "tests/chapter.smoke.mjs",
+      "tests/chapterDistrict.smoke.mjs",
+      "tests/chapter-route.production.smoke.mjs",
+      "docs/game-audit.md",
+      "docs/deployment-guide.md",
       "PROJECT_STATUS.md",
       "TASKS.md",
+      "TESTING.md",
+      ".ai-continuity/CHECKPOINTS.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
       ".ai-continuity/PROJECT_STATE.json",
       ".ai-continuity/IMPLEMENTATION_LOG.md",
-      ".ai-continuity/TEST_HISTORY.md",
-      ".ai-continuity/TASK_QUEUE.md"
+      ".ai-continuity/TEST_HISTORY.md"
     ]
   },
   "completedMilestones": [
@@ -273,6 +312,24 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "GAME_BASE_PATH=/the-four-cities-game/ npm run build -- --outDir artifacts/pages-build-warri-chapter-route-001; local and live chapter-route.production.smoke.mjs; mobile-webkit.smoke.mjs; pwa-production.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-04T14:10:00Z",
+      "scope": "Fresh 122-file game-only package, local repository-path and live Pages desktop/landscape-touch route, WebKit and PWA passed; physical iPhone not tested. Private source b42b11c and public game-only 1296a79 pushed."
+    },
+    {
+      "command": "npm test; npm run typecheck; npm run lint; npm run format:check; npm run build; npm run continuity:check; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-12-04T07:25:00Z",
+      "scope": "WARRI-CHAPTER-ROUTE-001: 224/224 units; static, production build, formatting, whitespace and continuity gates passed with zero continuity warnings."
+    },
+    {
+      "command": "node tests/chapterDistrict.smoke.mjs; node tests/chapter-route.production.smoke.mjs; node tests/chapter.smoke.mjs; node tests/waypoint-mobile.smoke.mjs; node tests/combat-production.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-04T07:25:00Z",
+      "scope": "Local Edge district actions, full Chapter 1, desktop/landscape-touch transport route, Free Roam waypoint, and desktop/phone combat passed; one first phone combat run failed before a passing isolated rerun. Physical phone and live Pages not tested."
+    },
     {
       "command": "npm.cmd test; npm.cmd run typecheck; npm.cmd run lint; npm.cmd run format:check; npm.cmd run build; GAME_URL=local node tests/gym.smoke.mjs; GAME_URL=local node tests/gym.mobile.smoke.mjs; GAME_URL=local node tests/gym-layout.production.smoke.mjs; repository-path build",
       "result": "PASSED",
@@ -708,8 +765,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "e3ca198f3665caf844bc3c167339fc2a979f8c1c",
+    "head": "b42b11c832503af9b8b6299ed2632bf30674c6af",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-03T15:55:00Z"
+  "lastUpdated": "2026-12-04T14:10:00Z"
 }
