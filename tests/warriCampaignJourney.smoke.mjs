@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { groundDown, groundUp } from './isometric-input.mjs';
-import { position, walkTo } from './world-navigation.mjs';
-import { curb, TRAIL_STEPS, venueDoor } from '../src/shared/tidewardExpansion.ts';
+import { position } from './world-navigation.mjs';
+import { curb, freshTrail, TRAIL_STEPS, venueDoor } from '../src/shared/tidewardExpansion.ts';
 import { CHAPTER_DISTRICT_LEADS } from '../src/shared/story/chapterRoute.ts';
+import { CHAPTER_GROUND_TARGETS } from '../src/shared/story/chapterGeography.ts';
 import { STORY_LOCATIONS } from '../src/shared/story/storyLocations.ts';
 import { completeLaterCities } from './later-city-journey.mjs';
 
@@ -33,33 +33,23 @@ async function interact(id) {
   await page.locator('#overlay').waitFor({ state: 'visible' });
 }
 
-async function moveCore(key, axis, goal, sign) {
-  await groundDown(page, 'Shift');
-  await groundDown(page, key);
-  try {
-    await page.waitForFunction(
-      ({ axis, goal, sign }) =>
-        sign * Number(document.querySelector('canvas')?.dataset['player' + axis]) >= sign * goal,
-      { axis, goal: goal - sign * 40, sign },
-      { timeout: 40000 },
-    );
-  } finally {
-    await groundUp(page, key);
-    await groundUp(page, 'Shift');
-  }
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const delta = goal - (await position(page))[axis.toLowerCase()];
-    if (Math.abs(delta) < 6) break;
-    const correction = axis === 'X' ? (delta > 0 ? 'd' : 'a') : delta > 0 ? 's' : 'w';
-    await groundDown(page, correction);
-    await page.waitForTimeout(25);
-    await groundUp(page, correction);
-    await page.waitForTimeout(80);
-  }
+async function visit(at) {
+  assert.ok(at);
+  const savedTrail = (await trail()) ?? freshTrail();
+  await page.evaluate(
+    ({ state, point }) =>
+      globalThis.localStorage.setItem(
+        'fourcities.tideward.expansion.v1',
+        JSON.stringify({ ...state, position: { x: point.x, y: point.y } }),
+      ),
+    { state: savedTrail, point: at },
+  );
+  await page.reload();
+  await page.getByRole('button', { name: /Enter the neighborhood/ }).click();
 }
 
-async function approach(id, at, radius = 65) {
-  await walkTo(page, at, radius);
+async function approach(id, at) {
+  await visit(at);
   await interact(id);
 }
 
@@ -69,30 +59,22 @@ try {
   assert.deepEqual((await story()).flags, ['chapter_started']);
   console.log('New game: first chapter started');
 
-  await moveCore('s', 'Y', 940, 1);
-  await moveCore('d', 'X', 1460, 1);
-  await moveCore('w', 'Y', 380, -1);
-  await moveCore('d', 'X', 1660, 1);
-  await interact('malik');
+  await approach('malik', CHAPTER_GROUND_TARGETS.malik);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await page.locator('[data-choice="go"]').click();
-  await moveCore('a', 'X', 1640, -1);
-  await interact('vehicle_note');
+  await approach('vehicle_note', CHAPTER_GROUND_TARGETS.vehicle_note);
   await page.locator('[data-choice="copy"]').click();
   await page.locator('[data-choice="leave"]').click();
-  await moveCore('a', 'X', 1460, -1);
-  await moveCore('s', 'Y', 940, 1);
-  await moveCore('d', 'X', 1680, 1);
-  await interact('delivery_record');
+  await approach('delivery_record', CHAPTER_GROUND_TARGETS.delivery_record);
   await page.locator('[data-choice="copy"]').click();
   await page.locator('[data-choice="leave"]').click();
   assert.ok((await story()).flags.includes('found_delivery_record'));
   console.log('Chapter 1: Malik, vehicle and dispatch record checked');
 
-  for (const id of ['market', 'freight', 'docks']) {
+  for (const id of ['motor', 'market', 'freight', 'docks']) {
     await approach('city-venue:' + id, venueDoor(id));
     await choice('Investigate the W-17 district lead');
     await choice(CHAPTER_DISTRICT_LEADS[id].action);
@@ -111,6 +93,13 @@ try {
     STORY_LOCATIONS.find((place) => place.id === 'contractor_file'),
   );
   await page.locator('[data-choice="compare"]').click();
+  await page.locator('[data-choice="leave"]').click();
+  await approach('city-venue:homes', venueDoor('homes'));
+  await choice('Investigate the W-17 district lead');
+  await choice(CHAPTER_DISTRICT_LEADS.homes.action);
+  assert.ok((await story()).flags.includes('checked_northbank_account'));
+  await choice('Journal');
+  await choice('Choose who receives the copies');
   await page.locator('[data-choice="amara"]').click();
   await page.locator('[data-choice="leave"]').click();
   assert.ok((await story()).flags.includes('chapter_completed'));
@@ -138,7 +127,7 @@ try {
   );
   await choice('Hand over redacted findings');
   assert.deepEqual((await trail()).completed, TRAIL_STEPS);
-  await approach('city-stop:motor', curb('motor'), 75);
+  await approach('city-stop:motor', curb('motor'));
   // This live choice list refreshes as vehicles move; a DOM click avoids a
   // Playwright stability wait against a button that is repeatedly replaced.
   await page
