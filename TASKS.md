@@ -1,5 +1,12 @@
 # Tasks — The Four Cities
 
+## CAMPAIGN-REGRESSION-001 — 2026-12-04 — verified locally
+
+- [x] Update the fresh-save full campaign browser test for the current Warri district doors and Motor/Northbank story steps.
+- [x] Complete Warri, six Meridian Trail counters, 18 later-city leads, final choice, Warri return and reload without browser errors.
+- [x] Pass 224 unit tests, typecheck, lint, format and production build; no runtime bundle change.
+- [ ] Treat continuous Warri travel and physical iPhone play as separate acceptance evidence.
+
 ## WARRI-CHAPTER-ROUTE-001 — 2026-12-04 — published and browser verified
 
 - [x] Distribute Chapter 1 across Tideward and all six outer Warri districts without replacing the original painted map.

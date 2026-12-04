@@ -1,5 +1,9 @@
 # Testing
 
+## Full four-city fresh-save campaign — 2026-12-04
+
+Run a development game server, then `node tests/warriCampaignJourney.smoke.mjs` with `GAME_URL` set to its URL. The smoke starts a new save, visits the current Warri Chapter 1 exterior doors, completes Motor/Northbank and all six Meridian Trail district counters, continues through all 18 later-city leads, makes the final choice, returns to Warri and reloads. It asserts no browser page errors. For Warri it seeds saved exterior checkpoint positions before using the real in-game interaction; it is a story-state and interaction regression, not a continuous walking/transport or physical-phone test. Focused route and device checks remain separate.
+
 ## Landscape gym fight layout — 2026-12-03
 
 With a development server in `GAME_URL`, run `node tests/gym.mobile.smoke.mjs` for 844×390 and 667×375 touch entry, attack, move/guard, Pause/resume and Quit. With a production preview or public Pages in `GAME_URL`, run `node tests/gym-layout.production.smoke.mjs`; it verifies compact gym panel bounds, that the top-bar Pause is the actual pointer target, and Pause/Continue/Quit at both sizes. Inspect `artifacts/gym-layout-production-{landscape,compact}.png`. Run `node tests/gym.smoke.mjs` for desktop boxing/MMA regression and `test:mobile-webkit` for portrait rotation. These are browser emulations; physical iPhone acceptance remains separate.

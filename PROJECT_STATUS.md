@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Full campaign regression — 2026-12-04
+
+CAMPAIGN-REGRESSION-001 repaired the existing four-city fresh-save browser journey for Warri's redistributed objectives and newly required Motor/Northbank steps. The development-browser run completed Warri, Meridian Trail, Lagos, Port Harcourt and Abuja, made the ending choice, returned to Warri and reloaded without page errors. 224 unit tests, typecheck, lint, formatting and build passed. This changed only `tests/warriCampaignJourney.smoke.mjs` in source commit `aa24fef`; the playable game and public site did not change. Warri exterior positions are seeded in the regression, so it does not establish continuous cross-district travel or real iPhone behavior.
+
 ## Warri Chapter 1 district release — 2026-12-04
 
 WARRI-CHAPTER-ROUTE-001 now places the chapter across Tideward and all six outer districts. Old story saves migrate to the new geography, while new saves keep the Northbank lead. The mission map routes to a serviced stop, the ride menu can take the player to the waypoint district, and each mission building has distinct generated signs and lighting. The private source commit is `b42b11c`; the public game-only commit is `1296a79` at the existing Pages address. The local repository-path package passed 224 units, typecheck, lint, format, continuity, desktop/landscape-touch route, WebKit mobile layout and PWA reload. Live Pages now serves the new script and passed the same route, WebKit and PWA checks. Physical iPhone gameplay remains unverified for this build.

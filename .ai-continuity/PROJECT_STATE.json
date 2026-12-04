@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "WARRI-CHAPTER-ROUTE-001 published and live-browser verified; physical iPhone feedback pending",
+  "phase": "CAMPAIGN-REGRESSION-001 verified locally; published Warri game unchanged; physical iPhone feedback pending",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -83,36 +83,17 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "WARRI-CHAPTER-ROUTE-001",
+    "id": "CAMPAIGN-REGRESSION-001",
     "status": "VERIFIED",
-    "objective": "Distribute Warri Chapter 1 across Tideward and six outer districts with transport-guided routes and distinct mission buildings",
-    "scope": "Core clue coordinates, two short district leads, old save migration, serviced-hub guidance, waypoint ride and Phaser facade effects",
-    "dependencies": [
-      "Approved map audit",
-      "Existing Chapter 1, transit services and expanded districts"
-    ],
+    "objective": "Restore and verify the complete fresh-save four-city campaign regression after Warri district redistribution",
+    "scope": "Test harness checkpoints and in-game story interactions only; no runtime or public build change",
+    "dependencies": ["Published Warri Chapter 1 geography", "Existing full campaign browser smoke"],
     "affectedFiles": [
-      "src/shared/story/chapterGeography.ts",
-      "src/shared/story/state.ts",
-      "src/shared/story/missions.ts",
-      "src/shared/missionNavigation.ts",
-      "src/client/story/StoryWorld.ts",
-      "src/client/story/StoryStore.ts",
-      "src/client/story/StoryPanel.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/presentation/MissionBuildingEffects.ts",
-      "tests/story.test.ts",
-      "tests/missionNavigation.test.ts",
-      "tests/chapter.smoke.mjs",
-      "tests/chapterDistrict.smoke.mjs",
-      "tests/chapter-route.production.smoke.mjs",
-      "docs/game-audit.md",
-      "docs/deployment-guide.md",
-      "PROJECT_STATUS.md",
-      "TASKS.md",
+      "tests/warriCampaignJourney.smoke.mjs",
       "TESTING.md",
-      ".ai-continuity/CHECKPOINTS.md",
+      "TASKS.md",
+      "PROJECT_STATUS.md",
+      ".ai-continuity/TASK_QUEUE.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -121,62 +102,40 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Chapter 1 targets cover Tideward and all six outer districts",
-      "Old story saves migrate safely while new saves retain the Northbank step",
-      "Distant objectives route on clear ground to a serviced transport hub, then to the door",
-      "Mission facades have distinct culled Phaser effects and preserve solid footprints",
-      "Unit, typecheck, lint, build, chapter, route, Free Roam and combat regressions pass locally"
+      "Fresh save completes Warri Chapter 1 and Meridian Trail under current geography",
+      "Campaign visits Lagos, Port Harcourt and Abuja, makes ending choice and returns to Warri after reload",
+      "Unit, typecheck, lint, format, build and continuity checks pass"
     ],
     "verificationCommands": [
+      "node tests/warriCampaignJourney.smoke.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
       "npm.cmd run format:check",
       "npm.cmd run build",
-      "node tests/chapterDistrict.smoke.mjs",
-      "node tests/chapter-route.production.smoke.mjs",
-      "node tests/chapter.smoke.mjs",
-      "node tests/waypoint-mobile.smoke.mjs",
-      "node tests/combat-production.smoke.mjs",
       "npm.cmd run continuity:check",
       "git diff --check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "b42b11c832503af9b8b6299ed2632bf30674c6af",
+    "id": "aa24fefa893829a60035b36427b71610d6a75f17",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-04",
-    "evidence": "224 units, typecheck, lint, formatting, full Chapter 1 locally, and repository-path plus live desktop/touch route, WebKit and PWA checks passed. Physical iPhone pending."
+    "evidence": "Fresh-save four-city development-browser campaign, 224 units, typecheck, lint, formatting and production build passed. Test seeds Warri exterior positions; physical iPhone pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "Warri Chapter 1 spans seven districts with save migration, serviced-hub guidance, waypoint transport and mission facade effects. Private source and public game-only commits are pushed; live desktop/touch route, WebKit and PWA checks passed. Physical iPhone feedback is pending.",
-    "integratedInGame": true,
+    "summary": "Existing four-city campaign browser regression matches redistributed Warri objectives, completes the ending and reloads. Only the test harness changed; public game unchanged. Physical iPhone feedback is pending.",
+    "integratedInGame": false,
     "verifiedInRunningGame": true,
     "uncommitted": false,
     "changedFiles": [
-      "src/shared/story/chapterGeography.ts",
-      "src/shared/story/state.ts",
-      "src/shared/story/missions.ts",
-      "src/shared/missionNavigation.ts",
-      "src/client/story/StoryWorld.ts",
-      "src/client/story/StoryStore.ts",
-      "src/client/story/StoryPanel.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/presentation/MissionBuildingEffects.ts",
-      "tests/story.test.ts",
-      "tests/missionNavigation.test.ts",
-      "tests/chapter.smoke.mjs",
-      "tests/chapterDistrict.smoke.mjs",
-      "tests/chapter-route.production.smoke.mjs",
-      "docs/game-audit.md",
-      "docs/deployment-guide.md",
-      "PROJECT_STATUS.md",
-      "TASKS.md",
+      "tests/warriCampaignJourney.smoke.mjs",
       "TESTING.md",
-      ".ai-continuity/CHECKPOINTS.md",
+      "TASKS.md",
+      "PROJECT_STATUS.md",
+      ".ai-continuity/TASK_QUEUE.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -186,6 +145,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "CAMPAIGN-REGRESSION-001",
+      "status": "VERIFIED",
+      "summary": "Fresh-save development-browser story completed all four cities, ending, Warri return and reload after the Warri district changes; test-only source change."
+    },
     {
       "id": "HUD-MUTATION-001",
       "status": "VERIFIED",
@@ -312,6 +276,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "node tests/warriCampaignJourney.smoke.mjs; npm test; npm run typecheck; npm run lint; npm run format:check; npm run build; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-12-04T14:37:00Z",
+      "scope": "Fresh-save four-city development-browser campaign including Warri Motor/Northbank, Meridian Trail, 18 later-city leads, ending, Warri return/reload and no page errors. 224/224 units and static/build gates passed. Warri exterior positions seeded; physical iPhone not run."
+    },
     {
       "command": "GAME_BASE_PATH=/the-four-cities-game/ npm run build -- --outDir artifacts/pages-build-warri-chapter-route-001; local and live chapter-route.production.smoke.mjs; mobile-webkit.smoke.mjs; pwa-production.smoke.mjs",
       "result": "PASSED",
@@ -765,8 +735,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "b42b11c832503af9b8b6299ed2632bf30674c6af",
+    "head": "aa24fefa893829a60035b36427b71610d6a75f17",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-04T14:10:00Z"
+  "lastUpdated": "2026-12-04T14:37:00Z"
 }
