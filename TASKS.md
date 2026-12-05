@@ -1,5 +1,12 @@
 # Tasks — The Four Cities
 
+## CHAPTER-ARRIVAL-WALK-001 — 2026-12-05 — locally verified
+
+- [x] Board a real chapter waypoint ride from the core district to Creekside Docks.
+- [x] Reload at the saved drop-off, walk with movement controls to the mission clue, interact and confirm story progress.
+- [x] Keep the production desktop/landscape-touch route check and public build unchanged.
+- [ ] Verify physical iPhone movement on this release when the user is available.
+
 ## CAMPAIGN-REGRESSION-001 — 2026-12-04 — verified locally
 
 - [x] Update the fresh-save full campaign browser test for the current Warri district doors and Motor/Northbank story steps.

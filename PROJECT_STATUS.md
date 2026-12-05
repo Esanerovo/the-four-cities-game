@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Dockside mission arrival — 2026-12-05
+
+CHAPTER-ARRIVAL-WALK-001 adds a development-browser journey from the core transit stop to the Creekside Docks vehicle clue. It uses the real boarding, arrival, saved reload, keyboard ground movement and in-world clue interaction; the story flag is recorded. The new smoke passed. The existing production desktop/landscape-touch route test passed before this test-only change. Game runtime, art, save format and public site are unchanged. Touch walking and a physical iPhone run remain separate checks.
+
 ## Full campaign regression — 2026-12-04
 
 CAMPAIGN-REGRESSION-001 repaired the existing four-city fresh-save browser journey for Warri's redistributed objectives and newly required Motor/Northbank steps. The development-browser run completed Warri, Meridian Trail, Lagos, Port Harcourt and Abuja, made the ending choice, returned to Warri and reloaded without page errors. 224 unit tests, typecheck, lint, formatting and build passed. This changed only `tests/warriCampaignJourney.smoke.mjs` in source commit `aa24fef`; the playable game and public site did not change. Warri exterior positions are seeded in the regression, so it does not establish continuous cross-district travel or real iPhone behavior.

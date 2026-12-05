@@ -33,6 +33,7 @@
     "character:review": "node scripts/prepare-character-review.mjs",
     "test:presentation": "node tests/presentation.smoke.mjs",
     "test:chapter": "node tests/chapter.smoke.mjs",
+    "test:chapter-arrival-walk": "node tests/chapter-arrival-walk.smoke.mjs",
     "test:campaign": "node tests/warriCampaignJourney.smoke.mjs",
     "test:npc": "node tests/npc.smoke.mjs",
     "test:menu": "node tests/menu-responsive.smoke.mjs",

@@ -1,5 +1,9 @@
 # Testing
 
+## Warri dockside arrival and on-foot clue — 2026-12-05
+
+With a development server in `GAME_URL`, run `npm.cmd run test:chapter-arrival-walk`. The desktop browser boards the chapter waypoint ride from the core transport stop, waits for the Creekside Docks drop-off, reloads the same save, walks on the actual ground route to the vehicle clue and collects it through the in-game interaction. Development player-position telemetry supports the walking helper; the production route test remains separate. This does not establish touch walking or physical iPhone behavior.
+
 ## Full four-city fresh-save campaign — 2026-12-04
 
 Run a development game server, then `node tests/warriCampaignJourney.smoke.mjs` with `GAME_URL` set to its URL. The smoke starts a new save, visits the current Warri Chapter 1 exterior doors, completes Motor/Northbank and all six Meridian Trail district counters, continues through all 18 later-city leads, makes the final choice, returns to Warri and reloads. It asserts no browser page errors. For Warri it seeds saved exterior checkpoint positions before using the real in-game interaction; it is a story-state and interaction regression, not a continuous walking/transport or physical-phone test. Focused route and device checks remain separate.
