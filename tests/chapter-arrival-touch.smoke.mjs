@@ -42,7 +42,7 @@ try {
     .getByRole('button', { name: /Take me to my waypoint · Creekside Docks/ })
     .first()
     .tap();
-  await page.getByRole('button', { name: 'Board and travel' }).tap();
+  await page.getByRole('button', { name: 'Quick trip to curb' }).tap();
   await page.waitForFunction((destination) => {
     const saved = JSON.parse(
       globalThis.localStorage.getItem('fourcities.tideward.expansion.v1') ?? '{}',

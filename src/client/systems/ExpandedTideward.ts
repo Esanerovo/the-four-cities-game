@@ -266,6 +266,12 @@ export class ExpandedTideward {
           (this.ride ? district(this.ride.destination).name : '') +
           ' · Interact for next stop';
   }
+  get rideGuidance(): string | null {
+    if (!this.ride) return null;
+    return this.ride.custom
+      ? 'Riding to your waypoint'
+      : 'Riding to ' + district(this.ride.destination).name;
+  }
   constructor(
     private scene: Phaser.Scene,
     private player: Player,
@@ -1133,14 +1139,15 @@ export class ExpandedTideward {
     this.show(
       'Take me to my waypoint · ' + district(destination).name,
       `${vehicle.service.name} · ${quote.fare ? '₦' + quote.fare : 'FREE'} · ` +
-        'skip the ride to the destination curb, then walk to the marked building door. ' +
-        'Payment is taken only after boarding succeeds.',
+        'Choose a quick trip or stay aboard for the route. Both leave you at the destination curb; ' +
+        'walk to the marked building door from there. Payment is taken only after boarding succeeds.',
     );
-    this.action('Board and travel', () => {
+    this.action('Quick trip to curb', () => {
       this.board(vehicle, origin, destination, false);
       if (this.ride?.vehicle === vehicle && this.ride.destination === destination)
         this.leaveRide(destination);
     });
+    this.action('Ride the route', () => this.board(vehicle, origin, destination, false));
     this.action('Cancel journey', () => this.ui.close());
   }
   private board(

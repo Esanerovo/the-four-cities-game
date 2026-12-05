@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Scenic chapter transport choice — 2026-12-05
+
+SCENIC-ROUTE-001 gives a chapter waypoint passenger two explicit options: reach the district curb immediately or stay aboard while the vehicle follows its city route. Both use the existing boarding and fare checks, then guide the player on foot to the mission door. While aboard, the objective names the current ride destination and the walking arrow is hidden; door guidance resumes on arrival. A built-game browser journey completed the full scenic ride to Creekside Docks on desktop and 667×375 landscape touch; the existing quick trip passed desktop and 844×390 touch, followed by desktop/touch clue collection in development. Screenshots of the ride and arrival were inspected. 224 unit tests, lint, formatting and production build passed. Physical iPhone acceptance and publication are separate checks.
+
 ## Dockside mission touch journey — 2026-12-05
 
 DOCK-TOUCH-001 closes the phone-sized browser gap after the waypoint ride. At 844×390 and 667×375 landscape sizes, touch input boarded transport, reloaded at the saved Creekside Docks drop-off, steered the character along clear ground to the vehicle clue, and tapped Interact to collect it. Both browser journeys passed without page errors. This adds test coverage only; the playable game and public site remain unchanged. A real iPhone run is still needed before claiming device acceptance.

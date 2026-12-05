@@ -55,7 +55,7 @@ try {
     assert.equal(await shortcut.isDisabled(), false);
     if (phone) await shortcut.tap();
     else await shortcut.click();
-    const confirm = page.getByRole('button', { name: 'Board and travel' });
+    const confirm = page.getByRole('button', { name: 'Quick trip to curb' });
     if (phone) await confirm.tap();
     else await confirm.click();
     await page.waitForFunction((destination) => {

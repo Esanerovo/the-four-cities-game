@@ -1,5 +1,14 @@
 # Tasks — The Four Cities
 
+## SCENIC-ROUTE-001 — 2026-12-05 — locally verified
+
+- [x] Offer both a quick curb arrival and an optional on-vehicle ride when a chapter waypoint is in a serviced district.
+- [x] Keep fare validation, saved boarding curb, automatic destination drop-off and on-foot door guidance.
+- [x] Verify the full scenic ride on desktop and 667×375 landscape touch, and the quick route on desktop and 844×390 touch.
+- [x] Show the current ride destination and hide walking directions while aboard; restore door guidance on arrival.
+- [x] Pass the existing desktop/touch clue journeys, 224 unit tests and project checks.
+- [ ] Verify the new choice on a physical iPhone after release.
+
 ## DOCK-TOUCH-001 — 2026-12-05 — locally verified
 
 - [x] Board the Chapter 1 waypoint ride with touch controls and reload at Creekside Docks.

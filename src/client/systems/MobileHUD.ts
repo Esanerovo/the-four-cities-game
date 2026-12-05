@@ -114,6 +114,7 @@ export class MobileHUD {
     angleRadians = 0,
     mission: WaypointTarget | null = null,
     missionId = '',
+    rideGuidance: string | null = null,
   ): void {
     const angleChanged = Math.abs(angleRadians - this.lastAngle) > 0.01;
     if (time - this.lastAt < 160 && !angleChanged) return;
@@ -138,6 +139,7 @@ export class MobileHUD {
     if (
       mission &&
       !this.custom &&
+      !rideGuidance &&
       (key !== this.routeKey ||
         waypointDistance(this.routeOrigin, this.currentPosition) > 45 ||
         time - this.routeAt > 850)
@@ -148,13 +150,15 @@ export class MobileHUD {
       this.routeAt = time;
     }
     const route = this.custom ? null : this.missionRoute;
-    const points = target
-      ? route
-        ? [this.currentPosition, ...route.points.slice(1)]
-        : this.custom
-          ? [this.currentPosition, target]
-          : []
-      : [];
+    const points = rideGuidance
+      ? []
+      : target
+        ? route
+          ? [this.currentPosition, ...route.points.slice(1)]
+          : this.custom
+            ? [this.currentPosition, target]
+            : []
+        : [];
     const next = points[1] ?? null;
     if (next) {
       this.path.setAttribute('points', points.map((point) => `${point.x},${point.y}`).join(' '));
@@ -180,11 +184,12 @@ export class MobileHUD {
         ? `Board at ${DISTRICTS.find((item) => item.id === route.hub)?.name ?? 'the stop'} for ${DISTRICTS.find((item) => item.id === route.destination)?.name ?? 'the next district'}`
         : null;
     const nextLabel =
-      freeRoam && !target
+      rideGuidance ??
+      (freeRoam && !target
         ? 'Tap the map to set a destination'
         : target
           ? `${instruction ?? (this.custom ? target.label : this.source.textContent || target.label || target.name || 'Destination')} · ${Math.round(waypointDistance(this.currentPosition, route?.points.at(-1) ?? target) * GAMEPLAY_METRES_PER_UNIT)} m`
-          : (this.source.textContent ?? 'Explore Tideward');
+          : (this.source.textContent ?? 'Explore Tideward'));
     if (nextLabel !== this.lastObjective) {
       this.objective.textContent = nextLabel;
       this.lastObjective = nextLabel;

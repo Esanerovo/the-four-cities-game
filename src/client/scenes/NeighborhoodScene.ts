@@ -822,6 +822,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.cityView.angle,
       waypointTarget,
       waypointObjective?.target ?? '',
+      this.expanded.rideGuidance,
     );
     if (this.freeRoamMode) {
       this.updateFreeRoam(time, delta);
@@ -957,7 +958,9 @@ export class NeighborhoodScene extends Phaser.Scene {
         (objective ? locationById(objective.target) : null) ??
         null;
       const route =
-        target && objective ? this.mobileHUD.missionGuidance(objective.target, target) : null;
+        !this.expanded.riding && target && objective
+          ? this.mobileHUD.missionGuidance(objective.target, target)
+          : null;
       this.storyPanel.guide(
         this.player,
         route?.points[1] ?? null,

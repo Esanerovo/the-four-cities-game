@@ -1,5 +1,9 @@
 # Testing
 
+## Scenic chapter waypoint ride — 2026-12-05
+
+With a production preview in `GAME_URL`, run `npm.cmd run test:chapter-scenic-route`. It selects **Ride the route** from a Chapter 1 waypoint stop, verifies the boarding curb remains saved during the ride, checks that ride guidance replaces the stale boarding objective and walking arrow, then waits for automatic Creekside Docks arrival and door guidance at desktop and 667×375 touch sizes. Inspect `artifacts/chapter-scenic-{ride,arrival}-{desktop,touch}.png`. Run `node tests/chapter-route.production.smoke.mjs` for the retained **Quick trip to curb** choice at desktop and 844×390 touch sizes. With a development server, run `npm.cmd run test:chapter-arrival-walk` and `npm.cmd run test:chapter-arrival-touch` to verify quick-trip clue collection. These browser checks do not establish physical iPhone behavior.
+
 ## Dockside chapter arrival by touch — 2026-12-05
 
 With a development server in `GAME_URL`, run `npm.cmd run test:chapter-arrival-touch` for the 844×390 landscape touch journey. Set `PHONE_WIDTH=667` and `PHONE_HEIGHT=375` for the short landscape variant. Both use CDP touch events on the actual thumbstick and buttons to board at the core stop, reload at the Creekside Docks drop-off, walk a collision-aware ground route to the vehicle clue, tap Interact and collect the note. The test requires development-only player-position telemetry for its route feedback. It does not prove physical iPhone behavior; production desktop/touch boarding and door guidance remain covered by `chapter-route.production.smoke.mjs`.
