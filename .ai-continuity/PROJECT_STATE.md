@@ -1,4 +1,6 @@
-# Project state — 2026-12-04
+# Project state — 2026-12-05
+
+CHAPTER-ARRIVAL-WALK-001 is locally verified. The new development-browser test covers chapter waypoint boarding, actual dockside arrival and saved reload, on-foot ground movement to the vehicle clue, interaction and story flag. The existing production desktop/landscape-touch route test passed unchanged. Only the new test, package script and documentation changed in source `249264d`; the game JS hash remains unchanged and no public release is needed. 224 unit tests, lint, typecheck and build passed. Physical phone/touch walking is unverified; the published Warri release remains as before.
 
 CAMPAIGN-REGRESSION-001 is verified locally. The full fresh-save four-city development-browser regression now matches the published Warri district objective doors and covers the Motor and Northbank steps, Meridian Trail, three later cities, ending choice, return and reload. It passed with no page errors; 224 units and the typecheck, lint, format and build gates passed. Only the test harness changed in source commit `aa24fef`; the playable bundle is unchanged. Warri exterior checkpoints are seeded for this test, so actual cross-district walking and physical iPhone behavior remain separate evidence. Published Warri release and its pending device review are unchanged.
 

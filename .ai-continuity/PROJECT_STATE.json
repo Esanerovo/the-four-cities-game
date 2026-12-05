@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "CAMPAIGN-REGRESSION-001 verified locally; published Warri game unchanged; physical iPhone feedback pending",
+  "phase": "CHAPTER-ARRIVAL-WALK-001 verified locally; published Warri game unchanged; physical iPhone feedback pending",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -83,13 +83,17 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "CAMPAIGN-REGRESSION-001",
+    "id": "CHAPTER-ARRIVAL-WALK-001",
     "status": "VERIFIED",
-    "objective": "Restore and verify the complete fresh-save four-city campaign regression after Warri district redistribution",
-    "scope": "Test harness checkpoints and in-game story interactions only; no runtime or public build change",
-    "dependencies": ["Published Warri Chapter 1 geography", "Existing full campaign browser smoke"],
+    "objective": "Verify actual on-foot movement and clue interaction after the Warri chapter waypoint ride",
+    "scope": "Development browser regression only; preserve the production route test and game runtime",
+    "dependencies": [
+      "Published Warri Chapter 1 geography",
+      "Existing waypoint ride and ground navigation helper"
+    ],
     "affectedFiles": [
-      "tests/warriCampaignJourney.smoke.mjs",
+      "tests/chapter-arrival-walk.smoke.mjs",
+      "package.json",
       "TESTING.md",
       "TASKS.md",
       "PROJECT_STATUS.md",
@@ -102,12 +106,13 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Fresh save completes Warri Chapter 1 and Meridian Trail under current geography",
-      "Campaign visits Lagos, Port Harcourt and Abuja, makes ending choice and returns to Warri after reload",
-      "Unit, typecheck, lint, format, build and continuity checks pass"
+      "Waypoint transit arrives at the correct dockside saved position and survives reload",
+      "Real keyboard movement reaches the clue and an in-game interaction records the story flag",
+      "Existing production desktop/touch route, 224 units and static/build checks pass"
     ],
     "verificationCommands": [
-      "node tests/warriCampaignJourney.smoke.mjs",
+      "npm.cmd run test:chapter-arrival-walk",
+      "node tests/chapter-route.production.smoke.mjs",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
@@ -119,19 +124,20 @@
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "aa24fefa893829a60035b36427b71610d6a75f17",
+    "id": "249264da84d28dcd981a625eeb0982641aa3e70d",
     "branch": "codex/character-stage4-generator",
-    "verifiedAt": "2026-12-04",
-    "evidence": "Fresh-save four-city development-browser campaign, 224 units, typecheck, lint, formatting and production build passed. Test seeds Warri exterior positions; physical iPhone pending."
+    "verifiedAt": "2026-12-05",
+    "evidence": "Development browser rode to docks, reloaded, walked to clue and collected it; production desktop/touch route, 224 units, lint, typecheck and unchanged build passed. Physical iPhone pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "Existing four-city campaign browser regression matches redistributed Warri objectives, completes the ending and reloads. Only the test harness changed; public game unchanged. Physical iPhone feedback is pending.",
+    "summary": "New development browser regression walks from a real saved dockside transit arrival to the chapter vehicle clue and collects it. Test/script/docs only; public game unchanged. Physical iPhone feedback is pending.",
     "integratedInGame": false,
     "verifiedInRunningGame": true,
     "uncommitted": false,
     "changedFiles": [
-      "tests/warriCampaignJourney.smoke.mjs",
+      "tests/chapter-arrival-walk.smoke.mjs",
+      "package.json",
       "TESTING.md",
       "TASKS.md",
       "PROJECT_STATUS.md",
@@ -145,6 +151,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "CHAPTER-ARRIVAL-WALK-001",
+      "status": "VERIFIED",
+      "summary": "Development-browser chapter waypoint ride, saved dockside reload, actual keyboard walk and clue interaction passed; no runtime or public build change."
+    },
     {
       "id": "CAMPAIGN-REGRESSION-001",
       "status": "VERIFIED",
@@ -276,6 +287,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "GAME_URL=http://127.0.0.1:5180/ npm run test:chapter-arrival-walk; local production chapter-route.production.smoke.mjs; npm test; npm run lint; npm run build",
+      "result": "PASSED",
+      "observedAt": "2026-12-05T04:25:00Z",
+      "scope": "Real desktop ride, saved dockside reload, on-foot clue interaction; production desktop/landscape-touch route; 224/224 units, lint and typecheck/build passed. Physical iPhone not run; game bundle unchanged."
+    },
     {
       "command": "node tests/warriCampaignJourney.smoke.mjs; npm test; npm run typecheck; npm run lint; npm run format:check; npm run build; git diff --check",
       "result": "PASSED",
@@ -735,8 +752,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "aa24fefa893829a60035b36427b71610d6a75f17",
+    "head": "249264da84d28dcd981a625eeb0982641aa3e70d",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-04T14:37:00Z"
+  "lastUpdated": "2026-12-05T04:25:00Z"
 }
