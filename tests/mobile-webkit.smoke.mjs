@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { webkit } from 'playwright';
 
+const startupTimeout = Number(process.env.GAME_STARTUP_TIMEOUT_MS ?? 60000);
 const browser = await webkit.launch({ headless: true });
 try {
   const context = await browser.newContext({
@@ -22,7 +23,7 @@ try {
       ) <= 1,
   );
   await page.locator('#rotate-device').waitFor({ state: 'hidden' });
-  await page.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
+  await page.locator('#startup').waitFor({ state: 'hidden', timeout: startupTimeout });
   await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
   await page.locator('#overlay').waitFor({ state: 'hidden' });
   const canvas = await page.evaluate(() => {

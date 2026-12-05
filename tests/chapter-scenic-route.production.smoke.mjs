@@ -34,6 +34,7 @@ try {
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(url);
+      await page.locator('#startup').waitFor({ state: 'hidden', timeout: 150000 });
       const start = page.getByRole('button', { name: 'Enter the neighborhood' });
       if (phone) await start.tap();
       else await start.click();
