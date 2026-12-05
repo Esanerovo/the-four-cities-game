@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Dockside mission touch journey — 2026-12-05
+
+DOCK-TOUCH-001 closes the phone-sized browser gap after the waypoint ride. At 844×390 and 667×375 landscape sizes, touch input boarded transport, reloaded at the saved Creekside Docks drop-off, steered the character along clear ground to the vehicle clue, and tapped Interact to collect it. Both browser journeys passed without page errors. This adds test coverage only; the playable game and public site remain unchanged. A real iPhone run is still needed before claiming device acceptance.
+
 ## Dockside mission arrival — 2026-12-05
 
 CHAPTER-ARRIVAL-WALK-001 adds a development-browser journey from the core transit stop to the Creekside Docks vehicle clue. It uses the real boarding, arrival, saved reload, keyboard ground movement and in-world clue interaction; the story flag is recorded. The new smoke passed. The existing production desktop/landscape-touch route test passed before this test-only change. Game runtime, art, save format and public site are unchanged. Touch walking and a physical iPhone run remain separate checks.

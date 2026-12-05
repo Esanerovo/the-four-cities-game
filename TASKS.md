@@ -1,5 +1,12 @@
 # Tasks — The Four Cities
 
+## DOCK-TOUCH-001 — 2026-12-05 — locally verified
+
+- [x] Board the Chapter 1 waypoint ride with touch controls and reload at Creekside Docks.
+- [x] Use the real landscape thumbstick and Interact button to walk to and collect the vehicle clue at 844×390 and 667×375.
+- [x] Keep the game runtime, saves, map, combat and published build unchanged.
+- [ ] Check the same journey on a physical iPhone when device feedback is available.
+
 ## CHAPTER-ARRIVAL-WALK-001 — 2026-12-05 — locally verified
 
 - [x] Board a real chapter waypoint ride from the core district to Creekside Docks.

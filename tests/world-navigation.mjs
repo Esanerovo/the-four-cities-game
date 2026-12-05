@@ -67,7 +67,7 @@ function closestCell(point, range, connection) {
   return best;
 }
 
-function gridRoute(from, target, radius) {
+export function gridRoute(from, target, radius) {
   const start = closestCell(from, 160, true);
   const goal = closestCell(target, radius, false);
   const previous = new Int32Array(blocked.length).fill(-1);

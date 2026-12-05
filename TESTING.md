@@ -1,5 +1,9 @@
 # Testing
 
+## Dockside chapter arrival by touch — 2026-12-05
+
+With a development server in `GAME_URL`, run `npm.cmd run test:chapter-arrival-touch` for the 844×390 landscape touch journey. Set `PHONE_WIDTH=667` and `PHONE_HEIGHT=375` for the short landscape variant. Both use CDP touch events on the actual thumbstick and buttons to board at the core stop, reload at the Creekside Docks drop-off, walk a collision-aware ground route to the vehicle clue, tap Interact and collect the note. The test requires development-only player-position telemetry for its route feedback. It does not prove physical iPhone behavior; production desktop/touch boarding and door guidance remain covered by `chapter-route.production.smoke.mjs`.
+
 ## Warri dockside arrival and on-foot clue — 2026-12-05
 
 With a development server in `GAME_URL`, run `npm.cmd run test:chapter-arrival-walk`. The desktop browser boards the chapter waypoint ride from the core transport stop, waits for the Creekside Docks drop-off, reloads the same save, walks on the actual ground route to the vehicle clue and collects it through the in-game interaction. Development player-position telemetry supports the walking helper; the production route test remains separate. This does not establish touch walking or physical iPhone behavior.
