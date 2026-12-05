@@ -1,5 +1,38 @@
 # Game movement, crowd, display and waypoint audit
 
+## Coordinated brief Phase 0 — current source reconciliation (2026-12-05)
+
+This is a documentation-only audit of the newly attached six-phase brief against the current `codex/character-stage4-generator` source. Its **207-test** baseline predates the current build; a fresh unit run is recorded in `.ai-continuity/TEST_HISTORY.md`. The dated sections below describe earlier builds and decisions, including bugs since repaired. They are retained as history, not current instructions or proof of a present defect. No implementation code was changed for this brief.
+
+### Mobile UI: overlay, duplicate buttons and clipping
+
+The page uses HTML overlays for loading, rotation, menus and Pause around a Phaser canvas. A large blue element has **not** been reproduced in the current build or identified from a current capture, so its owner and cause remain unverified. Hiding an unknown element would risk hiding an intentional screen. `index.html` still declares both desktop `#city-camera-controls` and touch `#touch-camera`; `src/mobile-layout.css` hides the desktop menu under `body[data-touch='true']`, leaving one touch Camera action. Earlier duplicate-button reports therefore describe the pre-repair state. `installMobileViewport()` measures the smaller visible Safari viewport height and window height, floors it, and exposes `--mobile-view-height`. The phone stylesheet applies that height, scrolling and safe-area padding to Start and Pause surfaces. Browser chrome, short landscape viewports and changing visual viewport height explain the historical clipping; Phaser canvas resizing alone cannot position these HTML controls. The user previously confirmed the layout repair on an iPhone, and live WebKit landscape/Pause checks passed for the latest release. A **physical iPhone check of the latest build** has not been recorded. Portrait uses a rotate notice; Safari may reject its fullscreen/orientation request. `vite-plugin-pwa` is active in `vite.config.ts`.
+
+### Walking speed and animation
+
+`Player.move()` and `moveAnalog()` request normalized ground velocity through `CharacterMotion`, then Arcade Physics resolves movement. `Player.animate()` measures actual position change each frame. `GroundGait` in `src/shared/locomotion.ts` advances its cycle by that resolved distance, with eight walk phases, six run phases, smoothed run blending and a short stop pose. When a wall blocks travel, distance goes to zero and the feet stop cycling. Eight-direction facing follows movement. `NpcAnimation` likewise advances its painted poses by measured travel rather than input time. This is already implemented; perceived slide or gait quality still needs a concrete capture and real-device review before changing art or timings. Boxing/MMA rules and hitboxes are separate.
+
+### NPC overlap and road appearance
+
+The Tideward crowd is driven by authored sidewalk routes, a `PedestrianGrid`, `NpcSteering` separation, vehicle look-ahead and building probes. `TrafficRules` gives junction priority, following distance and pedestrian slowing/stops. Those are **soft**, local decisions, not a hard separation constraint between every NPC. Dense crossings can still show brief overlap, and activity visitors use their own deterministic sidewalk loops rather than the same neighbor grid. Painted road edges and the angled projection can also make feet on a sidewalk look road-bound. A specific position, time and screenshot are required to diagnose any remaining bad route; the current code does not support a blanket claim that all NPCs walk through traffic or buildings. The Motor Park pedestrian/bus deadlock was separately corrected in the 2026-12-01 work recorded below.
+
+### Save structure and migration
+
+Browser `localStorage` uses distinct versioned records: Warri story `fourcities.story.v1`, Free Roam, later-city campaign, Tideward expansion, control settings, life and world-clock state. `StoryStore` parses and validates story data; `src/shared/story/state.ts` marks current geography with `chapterGeography: 2` and migrates valid older Warri saves. Failed reads/writes leave the original record intact and allow session-only play. `FreeRoamStore` separately validates its record. The chapter waypoint and scenic ride use existing progression/transport state; they did not introduce a new save schema. New work must test old, mid-mission, invalid and unwritable saves without resetting progress.
+
+### Later-phase status for planning
+
+| Brief phase             | Current evidence and remaining boundary                                                                                                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — UI/PWA/menu         | Touch Camera deduplication, measured phone height, rotate notice, PWA and original menu cues exist. The claimed giant blue overlay is unverified; the latest build still needs direct physical iPhone inspection.                                                |
+| 2 — movement/traffic    | Ground-distance gait, soft crowd spacing, junction yield and pedestrian slowing exist. Any remaining visible crowd/route defect needs a reproducible location.                                                                                                   |
+| 3 — camera              | HUD is upright HTML, and eight-step ground-view rotation exists. Current main-camera follow uses 0.12 lerp (0.15 in `CityOrbitView`), not the brief's 0.08; no `setDeadzone` or movement look-ahead was found. A camera overhaul would be a new behavior change. |
+| 4 — geography/buildings | Chapter 1 now visits Tideward and all six outer districts. Save migration, exterior signs, Light2D lamps, smoke, ground-footprint collisions and roof depth ordering are implemented and browser checked.                                                        |
+| 5 — waypoints/transport | Long mission routes lead along clear ground to a serviced hub, then the target door. Quick and scenic rides, custom taxi/keke road trips, safe curbs and a resolved-speed km/h HUD exist.                                                                        |
+| 6 — QA                  | Unit, browser, WebKit and PWA coverage exceeds the brief's old 207 baseline. A dedicated scene/asset lifetime audit and physical-device verification are not established by those passes.                                                                        |
+
+**Phase 0 decision gate:** The attached brief explicitly says to present this audit and stop before further implementation. Any new camera, scene-lifetime or reproduced UI/crowd defect work should be scoped from current evidence; already verified phases should not be repeated.
+
 ## Warri Chapter 1 district distribution (2026-12-04)
 
 The former core-only story markers made a short Chapter 1 possible without using the expanded map. The active marker positions now resolve from `chapterGeography.ts` at exterior ground doors; the original Tiled map, painted buildings and collision footprints remain intact. Chapter 1 visits Tideward plus all six outer districts. The W-17 public notice and Freight duplicate remain separate checks, and the Motor shift board and Northbank account are new short required steps.

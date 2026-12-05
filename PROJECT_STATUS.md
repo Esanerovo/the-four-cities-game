@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Coordinated brief Phase 0 audit — 2026-12-05
+
+`GAME-AUDIT-002` reconciles the attached six-phase request with current source in `docs/game-audit.md`. The brief's 207-test baseline is old; a fresh 224/224 unit run passed. The historical mobile Camera duplicate is hidden for touch, the responsive phone shell and PWA exist, gait follows actual travel, crowd/traffic steering exists, Warri Chapter 1 spans seven districts, and mission transit/save migration already exist. A current giant blue overlay is unverified; the latest release has no physical iPhone result. The requested camera deadzone/look-ahead and a dedicated scene/asset lifetime audit remain new work. This audit changes no game code, assets or saves. The brief explicitly stops after Phase 0 for review.
+
 ## Scenic chapter transport choice — 2026-12-05
 
 SCENIC-ROUTE-001 gives a chapter waypoint passenger two explicit options: reach the district curb immediately or stay aboard while the vehicle follows its city route. Both use the existing boarding and fare checks, then guide the player on foot to the mission door. While aboard, the objective names the current ride destination and the walking arrow is hidden; door guidance resumes on arrival. The published game-only package is `47cfc2d` at the existing Pages URL; private game source is `85bbe7a`. Local and live desktop/667×375 touch scenic rides passed; the quick trip passed locally at desktop/844×390 touch, followed by desktop/touch clue collection in development. Ride and arrival screenshots were inspected. Live WebKit rotation, layout and Pause plus PWA cache/reload passed after allowing the cold game download enough time. 224 unit tests, lint, formatting and production build passed. Physical iPhone acceptance remains separate.

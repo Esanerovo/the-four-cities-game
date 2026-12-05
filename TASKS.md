@@ -1,5 +1,13 @@
 # Tasks — The Four Cities
 
+## GAME-AUDIT-002 — 2026-12-05 — Phase 0 source reconciliation
+
+- [x] Compare the attached six-phase brief with the current build, rather than its older 207-test baseline.
+- [x] Record current mobile overlay/Camera/clipping evidence, movement and NPC traffic behavior, and save migration in `docs/game-audit.md`.
+- [x] Distinguish completed phases from unverified or genuinely new work.
+- [x] Run the existing unit baseline and documentation checks.
+- [ ] Obtain the brief's requested approval before beginning new implementation work.
+
 ## SCENIC-ROUTE-001 — 2026-12-05 — published and browser verified
 
 - [x] Offer both a quick curb arrival and an optional on-vehicle ride when a chapter waypoint is in a serviced district.

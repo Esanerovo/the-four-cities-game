@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "SCENIC-ROUTE-001 published and browser verified; physical iPhone feedback pending",
+  "phase": "GAME-AUDIT-002 Phase 0 documented; attached brief requests review before new implementation. Scenic release remains live and browser verified",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -75,36 +75,25 @@
     "physicalIphoneVerified": true
   },
   "latestAudit": {
-    "date": "2026-11-30",
+    "date": "2026-12-05",
     "document": "docs/game-audit.md",
     "status": "COMPLETED_DOCUMENTATION_ONLY",
-    "findings": "Duplicate mobile Camera controls confirmed; latest physical Safari clipping unresolved; giant blue overlay not reproduced; movement, NPC spacing and versioned saves reconciled",
+    "findings": "New brief's 207-test baseline is stale (fresh 224 passed); touch Camera duplicate already hidden, blue overlay unverified, latest physical iPhone check pending; resolved-distance gait, soft NPC spacing and versioned save migration exist. Camera deadzone/look-ahead and scene lifetime audit remain separate scope.",
     "implementationStarted": false,
-    "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
+    "nextGate": "Present current-source Phase 0 reconciliation and wait for approval as the attached brief explicitly requests before new implementation"
   },
   "activeTask": {
-    "id": "SCENIC-ROUTE-001",
-    "status": "VERIFIED",
-    "objective": "Offer a scenic vehicle ride for distant chapter waypoints while retaining fast travel",
-    "scope": "Chapter waypoint boarding choice and aboard guidance; existing fare, service, save and door routes preserved",
+    "id": "GAME-AUDIT-002",
+    "status": "COMPLETED",
+    "objective": "Reconcile the newly attached six-phase brief with current source and present Phase 0 findings",
+    "scope": "Documentation-only audit; stop before new implementation as the brief requests",
     "dependencies": [
-      "Published Warri Chapter 1 geography",
-      "Existing expanded district vehicle route, save and waypoint systems"
+      "Published scenic route and earlier completed mobile, movement, geography and transport tasks"
     ],
     "affectedFiles": [
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "tests/chapter-scenic-route.production.smoke.mjs",
-      "tests/chapter-arrival-touch.smoke.mjs",
-      "tests/chapter-arrival-walk.smoke.mjs",
-      "tests/chapter-route.production.smoke.mjs",
-      "tests/mobile-webkit.smoke.mjs",
-      "package.json",
-      "TESTING.md",
+      "docs/game-audit.md",
       "TASKS.md",
       "PROJECT_STATUS.md",
-      "docs/deployment-guide.md",
       ".ai-continuity/TASK_QUEUE.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
@@ -114,22 +103,14 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Chapter waypoint riders can choose quick curb arrival or the existing route vehicle",
-      "While riding, destination guidance replaces stale boarding directions and walking arrows hide",
-      "Both choices and automatic destination arrival pass desktop and landscape-touch browser checks",
-      "224 units, typecheck, lint, formatting, build, live WebKit/PWA and continuity checks pass"
+      "Audit current mobile UI causes and verification limits, movement sync, NPC spacing/roads and save structure",
+      "Reconcile later-phase requirements with existing implementation and identify remaining work without repeating completed phases",
+      "Run a fresh baseline and documentation checks; present findings and stop before new gameplay code"
     ],
     "verificationCommands": [
-      "npm.cmd run test:chapter-scenic-route",
-      "node tests/chapter-route.production.smoke.mjs",
-      "npm.cmd run test:chapter-arrival-walk",
-      "npm.cmd run test:chapter-arrival-touch",
-      "npm.cmd test",
-      "npm.cmd run typecheck",
-      "npm.cmd run lint",
-      "npm.cmd run format:check",
-      "npm.cmd run build",
-      "npm.cmd run continuity:check",
+      "npm test",
+      "npm run format:check",
+      "npm run continuity:check",
       "git diff --check"
     ]
   },
@@ -170,6 +151,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "GAME-AUDIT-002",
+      "status": "COMPLETED",
+      "summary": "Documentation-only Phase 0 reconciliation of the newly attached brief with current source and fresh 224/224 unit baseline; no game changes."
+    },
     {
       "id": "SCENIC-ROUTE-001",
       "status": "VERIFIED",
@@ -316,6 +302,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm test; npm run format:check; npm run continuity:check; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-12-05T12:05:00Z",
+      "scope": "GAME-AUDIT-002: fresh 224/224 units; documentation formatting, continuity and whitespace checks; no new browser or physical iPhone run and no gameplay change."
+    },
     {
       "command": "local and live chapter-scenic-route.production.smoke.mjs; local chapter-route.production.smoke.mjs; development chapter-arrival-walk and chapter-arrival-touch; live mobile-webkit.smoke.mjs and pwa-production.smoke.mjs; npm test; npm run build; npm run lint; npm run format:check; git diff --check",
       "result": "PASSED",
@@ -793,8 +785,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "71066ce30d7d5f225f8c282dafa441763ac9560e",
+    "head": "834a99defe88e2c380c94674d6c3e9a3c01f4351",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-05T06:02:00Z"
+  "lastUpdated": "2026-12-05T12:05:00Z"
 }
