@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "DOCK-TOUCH-001 verified locally; published Warri game unchanged; physical iPhone feedback pending",
+  "phase": "SCENIC-ROUTE-001 published and browser verified; physical iPhone feedback pending",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -39,10 +39,10 @@
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "b42b11c832503af9b8b6299ed2632bf30674c6af",
+    "sourceCommit": "85bbe7a58c7fea9f946e7cb17f1dae8d43bfcbc9",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "1296a793eec85487adaf69895b8e7eb3851a60fd",
+    "publicBuildCommit": "47cfc2d9db70068380448b20cd403eb4aab5ca50",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
@@ -83,21 +83,28 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "DOCK-TOUCH-001",
+    "id": "SCENIC-ROUTE-001",
     "status": "VERIFIED",
-    "objective": "Verify phone-sized thumbstick movement and clue interaction after the Warri chapter waypoint ride",
-    "scope": "Development Edge touch regression at two landscape sizes; no game runtime or public build change",
+    "objective": "Offer a scenic vehicle ride for distant chapter waypoints while retaining fast travel",
+    "scope": "Chapter waypoint boarding choice and aboard guidance; existing fare, service, save and door routes preserved",
     "dependencies": [
       "Published Warri Chapter 1 geography",
-      "Existing waypoint ride and desktop arrival walk"
+      "Existing expanded district vehicle route, save and waypoint systems"
     ],
     "affectedFiles": [
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "tests/chapter-scenic-route.production.smoke.mjs",
       "tests/chapter-arrival-touch.smoke.mjs",
-      "tests/world-navigation.mjs",
+      "tests/chapter-arrival-walk.smoke.mjs",
+      "tests/chapter-route.production.smoke.mjs",
+      "tests/mobile-webkit.smoke.mjs",
       "package.json",
       "TESTING.md",
       "TASKS.md",
       "PROJECT_STATUS.md",
+      "docs/deployment-guide.md",
       ".ai-continuity/TASK_QUEUE.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
@@ -107,13 +114,16 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Touch waypoint transit arrives at the correct dockside saved position and survives reload",
-      "Thumbstick movement reaches the clue and touch interaction records the story flag at 844x390 and 667x375",
-      "224 units and lint, typecheck, format, build and continuity checks pass"
+      "Chapter waypoint riders can choose quick curb arrival or the existing route vehicle",
+      "While riding, destination guidance replaces stale boarding directions and walking arrows hide",
+      "Both choices and automatic destination arrival pass desktop and landscape-touch browser checks",
+      "224 units, typecheck, lint, formatting, build, live WebKit/PWA and continuity checks pass"
     ],
     "verificationCommands": [
+      "npm.cmd run test:chapter-scenic-route",
+      "node tests/chapter-route.production.smoke.mjs",
+      "npm.cmd run test:chapter-arrival-walk",
       "npm.cmd run test:chapter-arrival-touch",
-      "PHONE_WIDTH=667 PHONE_HEIGHT=375 npm.cmd run test:chapter-arrival-touch",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
@@ -125,24 +135,31 @@
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "5afcdf01d1c5aad4fa4c74ce8da027cb820af489",
+    "id": "71066ce30d7d5f225f8c282dafa441763ac9560e",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-05",
-    "evidence": "Two landscape Edge touch journeys rode to docks, reloaded, walked by thumbstick and collected the clue; 224 units, lint, typecheck, format and unchanged build passed. Physical iPhone pending."
+    "evidence": "Local and live scenic route desktop/touch, local quick route and clue collection, 224 units, static/build, live WebKit and PWA passed. Public game-only 47cfc2d. Physical iPhone pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "Two development Edge touch regressions walk from a saved dockside transit arrival to the chapter vehicle clue and collect it. Test/script/docs only; public game unchanged. Physical iPhone feedback is pending.",
-    "integratedInGame": false,
+    "summary": "Chapter waypoint riders choose immediate curb arrival or an existing scheduled vehicle ride. Aboard guidance is corrected; private source and public game-only build are pushed and live browser verified. Physical iPhone feedback is pending.",
+    "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": false,
     "changedFiles": [
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "tests/chapter-scenic-route.production.smoke.mjs",
       "tests/chapter-arrival-touch.smoke.mjs",
-      "tests/world-navigation.mjs",
+      "tests/chapter-arrival-walk.smoke.mjs",
+      "tests/chapter-route.production.smoke.mjs",
+      "tests/mobile-webkit.smoke.mjs",
       "package.json",
       "TESTING.md",
       "TASKS.md",
       "PROJECT_STATUS.md",
+      "docs/deployment-guide.md",
       ".ai-continuity/TASK_QUEUE.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
@@ -153,6 +170,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "SCENIC-ROUTE-001",
+      "status": "VERIFIED",
+      "summary": "Published quick/scenic chapter transit choice and correct aboard HUD guidance; live desktop/touch ride, WebKit and PWA passed."
+    },
     {
       "id": "DOCK-TOUCH-001",
       "status": "VERIFIED",
@@ -294,6 +316,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "local and live chapter-scenic-route.production.smoke.mjs; local chapter-route.production.smoke.mjs; development chapter-arrival-walk and chapter-arrival-touch; live mobile-webkit.smoke.mjs and pwa-production.smoke.mjs; npm test; npm run build; npm run lint; npm run format:check; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-12-05T06:02:00Z",
+      "scope": "Local/live desktop and 667x375 touch scenic ride and dockside arrival; local desktop/844x390 quick route; desktop/touch clue collection; live WebKit and PWA; 224/224 units and static/build gates. Cold live load required a longer WebKit startup wait. Physical iPhone not run."
+    },
     {
       "command": "GAME_URL=http://127.0.0.1:5180/ node tests/chapter-arrival-touch.smoke.mjs; PHONE_WIDTH=667 PHONE_HEIGHT=375 npm run test:chapter-arrival-touch; npm test; npm run lint; npm run build; npm run format:check; git diff --check",
       "result": "PASSED",
@@ -765,8 +793,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "5afcdf01d1c5aad4fa4c74ce8da027cb820af489",
+    "head": "71066ce30d7d5f225f8c282dafa441763ac9560e",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-05T05:16:00Z"
+  "lastUpdated": "2026-12-05T06:02:00Z"
 }
