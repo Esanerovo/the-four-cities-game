@@ -29,13 +29,13 @@ export function drawBuilding(scene: Phaser.Scene, building: MapObject): void {
   const design = buildingDesign(building),
     w = building.width,
     h = building.height;
-  const padding = 32,
+  const padding = 64,
     roofTop = design.height + design.pitch;
   const width = Math.ceil((w + h) * 0.8 + padding * 2);
   const height = Math.ceil((w + h) * 0.4 + roofTop + padding * 2);
   const p = (x: number, y: number, z = 0): Vertex => ({
     x: (x - y) * 0.8 + h * 0.8 + padding,
-    y: (x + y) * 0.4 + roofTop + padding - z,
+    y: (x + y) * 0.4 + roofTop + padding - z * WORLD_UNIT_SCALE,
   });
   const key = 'building-' + design.id;
   if (!scene.textures.exists(key)) {
@@ -150,24 +150,24 @@ export function drawBuilding(scene: Phaser.Scene, building: MapObject): void {
           b = w * (left + ((right - left) * (i + 1)) / count);
         polygon(
           [
-            p(a, h, elevation + 6),
-            p(b, h, elevation + 6),
-            p(b, h + 18, elevation),
-            p(a, h + 18, elevation),
+            p(a, h, elevation + 12),
+            p(b, h, elevation + 12),
+            p(b, h + 36, elevation),
+            p(a, h + 36, elevation),
           ],
           striped && i % 2 ? '#ddc89c' : color,
         );
       }
-      line(p(w * left, h + 18, elevation), p(w * right, h + 18, elevation), '#554e3c', 2);
+      line(p(w * left, h + 36, elevation), p(w * right, h + 36, elevation), '#554e3c', 2);
     };
     const pot = (u: number, v: number) => {
       const at = p(u, v);
       ctx.fillStyle = '#916849';
-      ctx.fillRect(at.x - 5, at.y - 9, 10, 9);
+      ctx.fillRect(at.x - 10, at.y - 18, 20, 18);
       for (const [dx, dy, radius, color] of [
-        [0, -15, 8, '#456644'],
-        [-5, -20, 6, '#5c814d'],
-        [5, -22, 5, '#719053'],
+        [0, -30, 16, '#456644'],
+        [-10, -40, 12, '#5c814d'],
+        [10, -44, 10, '#719053'],
       ] as const) {
         ctx.beginPath();
         ctx.ellipse(at.x + dx, at.y + dy, radius, radius * 0.7, -0.5, 0, Math.PI * 2);
@@ -175,18 +175,18 @@ export function drawBuilding(scene: Phaser.Scene, building: MapObject): void {
         ctx.fill();
       }
     };
-    const crate = (u: number, v: number, size = 17) => {
-      polygon([p(u, v), p(u + size, v), p(u + size, v, 14), p(u, v, 14)], material('timber'), 0.15);
+    const crate = (u: number, v: number, size = 34) => {
+      polygon([p(u, v), p(u + size, v), p(u + size, v, 28), p(u, v, 28)], material('timber'), 0.15);
       polygon(
-        [p(u + size, v), p(u + size, v + size), p(u + size, v + size, 14), p(u + size, v, 14)],
+        [p(u + size, v), p(u + size, v + size), p(u + size, v + size, 28), p(u + size, v, 28)],
         material('timber'),
         0.3,
       );
       polygon(
-        [p(u, v, 14), p(u + size, v, 14), p(u + size, v + size, 14), p(u, v + size, 14)],
+        [p(u, v, 28), p(u + size, v, 28), p(u + size, v + size, 28), p(u, v + size, 28)],
         '#aa906b',
       );
-      line(p(u, v, 2), p(u + size, v, 12), '#66533c');
+      line(p(u, v, 4), p(u + size, v, 24), '#66533c');
     };
     // Keep every facade on its original collision footprint; detail is decorative.
     polygon(

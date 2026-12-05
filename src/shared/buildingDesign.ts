@@ -1,6 +1,7 @@
 import type { MapObject } from './map.ts';
 import type { Point } from './interaction.ts';
-import { project } from './isometric.ts';
+import { project, WORLD_HEIGHT_UNITS } from './isometric.ts';
+import { scaleDistance, WORLD_UNIT_SCALE } from './worldScale.ts';
 import { PLACES } from './neighborhoodLife.ts';
 export interface BuildingWindow {
   left: number;
@@ -19,10 +20,13 @@ export interface BuildingDesign {
   roof: 'hip' | 'gable' | 'flat';
   windows: readonly BuildingWindow[];
 }
+/** Pre-overhaul vertical spans, doubled with the world units below. */
 const lowerWindows: readonly BuildingWindow[] = [
-  { left: 0.12, right: 0.29, bottom: 14, top: 39 },
-  { left: 0.73, right: 0.9, bottom: 14, top: 39 },
+  { left: 0.12, right: 0.29, bottom: 28, top: 78 },
+  { left: 0.73, right: 0.9, bottom: 28, top: 78 },
 ];
+/** Vertical art dimensions are doubled alongside the footprint. */
+const z = (value: number) => value * WORLD_UNIT_SCALE;
 export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
   quay_house: {
     id: 'quay_house',
@@ -30,13 +34,13 @@ export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
     roofMaterial: 'sageRoof',
     trim: '#d8ccb0',
     accent: '#536b5e',
-    height: 98,
-    pitch: 25,
+    height: z(98),
+    pitch: z(25),
     roof: 'hip',
     windows: [
       ...lowerWindows,
-      { left: 0.12, right: 0.29, bottom: 63, top: 86 },
-      { left: 0.73, right: 0.9, bottom: 63, top: 86 },
+      { left: 0.12, right: 0.29, bottom: 126, top: 172 },
+      { left: 0.73, right: 0.9, bottom: 126, top: 172 },
     ],
   },
   studio: {
@@ -45,8 +49,8 @@ export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
     roofMaterial: 'rustRoof',
     trim: '#d6b99a',
     accent: '#304e63',
-    height: 73,
-    pitch: 26,
+    height: z(73),
+    pitch: z(26),
     roof: 'gable',
     windows: lowerWindows,
   },
@@ -56,8 +60,8 @@ export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
     roofMaterial: 'silverRoof',
     trim: '#d7cfb5',
     accent: '#41687b',
-    height: 69,
-    pitch: 25,
+    height: z(69),
+    pitch: z(25),
     roof: 'hip',
     windows: lowerWindows,
   },
@@ -67,8 +71,8 @@ export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
     roofMaterial: 'rustRoof',
     trim: '#cea75c',
     accent: '#cea75c',
-    height: 70,
-    pitch: 14,
+    height: z(70),
+    pitch: z(14),
     roof: 'flat',
     windows: lowerWindows,
   },
@@ -78,8 +82,8 @@ export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
     roofMaterial: 'rustRoof',
     trim: '#d9ad64',
     accent: '#996348',
-    height: 68,
-    pitch: 35,
+    height: z(68),
+    pitch: z(35),
     roof: 'gable',
     windows: lowerWindows,
   },
@@ -89,8 +93,8 @@ export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
     roofMaterial: 'rustRoof',
     trim: '#a4ab91',
     accent: '#40544f',
-    height: 70,
-    pitch: 28,
+    height: z(70),
+    pitch: z(28),
     roof: 'gable',
     windows: lowerWindows,
   },
@@ -100,12 +104,12 @@ export const BUILDING_DESIGNS: Record<string, BuildingDesign> = {
     roofMaterial: 'silverRoof',
     trim: '#bdb29b',
     accent: '#635e50',
-    height: 95,
-    pitch: 25,
+    height: z(95),
+    pitch: z(25),
     roof: 'gable',
     windows: [
-      { left: 0.12, right: 0.27, bottom: 17, top: 38 },
-      { left: 0.76, right: 0.93, bottom: 22, top: 43 },
+      { left: 0.12, right: 0.27, bottom: 34, top: 76 },
+      { left: 0.76, right: 0.93, bottom: 44, top: 86 },
     ],
   },
 };
@@ -118,13 +122,13 @@ export function buildingDesign(building: MapObject): BuildingDesign {
 export function windowPoints(
   building: MapObject,
   window: BuildingWindow,
-  worldHeight = 1440,
+  worldHeight = WORLD_HEIGHT_UNITS,
 ): Point[] {
-  const front = (t: number, z: number) =>
+  const front = (t: number, zHeight: number) =>
     project(
       { x: building.x + building.width * t, y: building.y + building.height },
       worldHeight,
-      z,
+      zHeight,
     );
   return [
     front(window.left, window.bottom),
@@ -137,7 +141,7 @@ export function windowPoints(
 export function buildingActorDepth(
   point: Point,
   buildings: readonly MapObject[],
-  worldHeight = 1440,
+  worldHeight = WORLD_HEIGHT_UNITS,
 ): number {
   let depth = project(point, worldHeight).y;
   for (const building of buildings) {
@@ -145,14 +149,14 @@ export function buildingActorDepth(
       front = building.y + building.height;
     const besideFront =
       point.y >= front &&
-      point.y < front + 120 &&
-      point.x >= building.x - 25 &&
-      point.x <= right + 25;
+      point.y < front + scaleDistance(120) &&
+      point.x >= building.x - scaleDistance(25) &&
+      point.x <= right + scaleDistance(25);
     const besideRight =
       point.x >= right &&
-      point.x < right + 120 &&
-      point.y >= building.y - 25 &&
-      point.y <= front + 25;
+      point.x < right + scaleDistance(120) &&
+      point.y >= building.y - scaleDistance(25) &&
+      point.y <= front + scaleDistance(25);
     if (besideFront || besideRight)
       depth = Math.max(
         depth,

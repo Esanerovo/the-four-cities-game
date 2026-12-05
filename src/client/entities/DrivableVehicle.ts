@@ -55,7 +55,7 @@ export class DrivableVehicle extends Phaser.Physics.Arcade.Sprite {
 
   impact(): void {
     this.speed *= 0.08;
-    if (Math.abs(this.speed) < 2) this.speed = 0;
+    if (Math.abs(this.speed) < 4) this.speed = 0;
     this.setVelocity(0, 0);
   }
 

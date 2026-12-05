@@ -7,8 +7,8 @@ export function cityAngle(step: number): number {
   return ((((step % 8) + 8) % 8) * Math.PI) / 4;
 }
 export function cityProject(p: Point, angle: number, height = 0): Point {
-  const r = arenaProject(p, { x: 960, y: 720 }, angle, height);
-  return { x: r.x + 2600, y: r.y + 1800 };
+  const r = arenaProject(p, { x: 1920, y: 1440 }, angle, height);
+  return { x: r.x + 5200, y: r.y + 3600 };
 }
 export function orbitFacing(facing: Facing, angle: number): Facing {
   const r = (facing * Math.PI) / 4;

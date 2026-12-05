@@ -41,7 +41,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     this.lastGroundPosition = { x, y };
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setCircle(9, 9, 9).setCollideWorldBounds(true).setTint(color).setDepth(20);
+    this.setCircle(18, 0, 0).setCollideWorldBounds(true).setTint(color).setDepth(20);
     this.label = scene.add
       .text(x, y - 30, name, {
         fontFamily: 'Segoe UI, Arial',
@@ -98,7 +98,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     if (near) {
       if (!this.escapeTrail.length) this.escapeTrail.push({ x: this.x, y: this.y });
       const last = this.escapeTrail[this.escapeTrail.length - 1];
-      if (Math.hypot(this.x - last.x, this.y - last.y) > 12 && this.escapeTrail.length < 64)
+      if (Math.hypot(this.x - last.x, this.y - last.y) > 24 && this.escapeTrail.length < 64)
         this.escapeTrail.push({ x: this.x, y: this.y });
       velocity =
         this.npcId === 'ifeoma'
@@ -121,9 +121,9 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
           dx = goal.x - this.x,
           dy = goal.y - this.y,
           d = Math.hypot(dx, dy);
-        if (d < 5) this.escapeTrail.pop();
+        if (d < 10) this.escapeTrail.pop();
         else {
-          velocity = { x: (dx / d) * 48, y: (dy / d) * 48 };
+          velocity = { x: (dx / d) * 96, y: (dy / d) * 96 };
           this.facing = groundFacing(velocity, this.facing);
         }
         this.reaction = this.escapeTrail.length ? 'returning' : 'calm';
@@ -177,7 +177,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
           dx = goal.x - this.x,
           dy = goal.y - this.y,
           distance = Math.hypot(dx, dy);
-        if (distance < 7) {
+        if (distance < 14) {
           if (this.detour.length) this.detour.shift();
           else {
             this.target = (this.target + 1) % this.route.length;
@@ -190,8 +190,8 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
           this.facing = groundFacing({ x: dx, y: dy }, this.facing);
           const velocity = this.steering.step(
             this,
-            (dx / distance) * 48,
-            (dy / distance) * 48,
+            (dx / distance) * 96,
+            (dy / distance) * 96,
             delta,
             vehicles,
             peers,
@@ -217,9 +217,9 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
                 ...MAP.layers.collisions,
                 ...vehicles.map((vehicle) => vehiclePedestrianObstacle(vehicle)),
               ],
-              8,
+              16,
               { x: 0, y: 0, width: WORLD.width, height: WORLD.height },
-              52,
+              104,
             );
             this.detour = path ?? [];
             // An unreachable or occupied destination waits and retries; it never cuts through a wall.

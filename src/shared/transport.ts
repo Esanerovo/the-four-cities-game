@@ -1,4 +1,5 @@
 import type { Point, InteractionTarget } from './interaction.ts';
+import { scalePoint } from './worldScale.ts';
 export type VehicleKind = 'minibus' | 'taxi' | 'keke' | 'car' | 'van';
 export interface TransportStop {
   id: string;
@@ -6,7 +7,8 @@ export interface TransportStop {
   index: number;
   curb: Point;
 }
-export const TRANSIT_ROUTE: readonly Point[] = [
+/** Pre-overhaul authored points, converted to current world units below. */
+const TRANSIT_ROUTE_SOURCE: readonly Point[] = [
   { x: 735, y: 985 },
   { x: 1050, y: 985 },
   { x: 1485, y: 985 },
@@ -15,12 +17,23 @@ export const TRANSIT_ROUTE: readonly Point[] = [
   { x: 1050, y: 485 },
   { x: 735, y: 485 },
 ];
-export const TRANSPORT_STOPS: readonly TransportStop[] = [
-  { id: 'quay', name: 'Quayside', index: 0, curb: { x: 685, y: 922 } },
-  { id: 'market', name: 'Market', index: 1, curb: { x: 1050, y: 922 } },
-  { id: 'freight', name: 'Freight Yard', index: 3, curb: { x: 1548, y: 750 } },
-  { id: 'post', name: 'Post House', index: 5, curb: { x: 1050, y: 548 } },
+export const TRANSIT_ROUTE: readonly Point[] = TRANSIT_ROUTE_SOURCE.map(scalePoint);
+const TRANSPORT_STOPS_SOURCE: readonly Omit<TransportStop, 'curb'>[] = [
+  { id: 'quay', name: 'Quayside', index: 0 },
+  { id: 'market', name: 'Market', index: 1 },
+  { id: 'freight', name: 'Freight Yard', index: 3 },
+  { id: 'post', name: 'Post House', index: 5 },
 ];
+const STOP_CURBS_SOURCE: Record<string, { x: number; y: number }> = {
+  quay: { x: 685, y: 922 },
+  market: { x: 1050, y: 922 },
+  freight: { x: 1548, y: 750 },
+  post: { x: 1050, y: 548 },
+};
+export const TRANSPORT_STOPS: readonly TransportStop[] = TRANSPORT_STOPS_SOURCE.map((stop) => ({
+  ...stop,
+  curb: scalePoint(STOP_CURBS_SOURCE[stop.id]!),
+}));
 export const STOP_DWELL_MS = 12000;
 export interface VehicleState extends Point {
   id: string;
@@ -39,13 +52,13 @@ export function createTransport(): VehicleState[] {
     { x: 785, y: 435 },
     { x: 1435, y: 435 },
     { x: 1435, y: 1035 },
-  ];
+  ].map(scalePoint);
   const specs: [string, VehicleKind, string, number, number, boolean][] = [
-    ['minibus', 'minibus', 'Tideward Minibus', 140, 0, true],
-    ['keke', 'keke', 'Keke Shuttle', 120, 1, true],
-    ['taxi', 'taxi', 'Shared Taxi', 155, 5, true],
-    ['car', 'car', 'City Car', 125, 1, false],
-    ['van', 'van', 'Delivery Van', 110, 2, false],
+    ['minibus', 'minibus', 'Tideward Minibus', 280, 0, true],
+    ['keke', 'keke', 'Keke Shuttle', 240, 1, true],
+    ['taxi', 'taxi', 'Shared Taxi', 310, 5, true],
+    ['car', 'car', 'City Car', 250, 1, false],
+    ['van', 'van', 'Delivery Van', 220, 2, false],
   ];
   return specs.map(([id, kind, name, speed, index, isPublic]) => {
     const route = isPublic ? TRANSIT_ROUTE : trafficRoute;
@@ -116,17 +129,17 @@ export function boardingTarget(vehicle: VehicleState): InteractionTarget | null 
         id: 'transport:' + vehicle.id,
         label: 'Board ' + vehicle.name + ' · ' + stop.name,
         ...stop.curb,
-        radius: 48,
+        radius: 96,
         eligible: true,
       }
     : null;
 }
-export function vehicleYields(vehicle: VehicleState, pedestrian: Point, range = 68): boolean {
+export function vehicleYields(vehicle: VehicleState, pedestrian: Point, range = 136): boolean {
   const dx = pedestrian.x - vehicle.x,
     dy = pedestrian.y - vehicle.y;
   const forward = dx * vehicle.heading.x + dy * vehicle.heading.y;
   const lateral = Math.abs(dx * vehicle.heading.y - dy * vehicle.heading.x);
-  return forward >= 0 && forward < range && lateral < 25;
+  return forward >= 0 && forward < range && lateral < 50;
 }
 export function nextStop(vehicle: VehicleState): TransportStop {
   for (let step = 1; step <= vehicle.route.length; step++) {

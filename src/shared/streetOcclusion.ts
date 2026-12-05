@@ -1,5 +1,6 @@
 import { cityProject } from './cityOrbit.ts';
 import type { Point, Rectangle } from './interaction.ts';
+import { scaleDistance } from './worldScale.ts';
 
 /**
  * A building is drawn as one angled graphic at its furthest ground corner. Its
@@ -15,7 +16,7 @@ export function streetActorDepth(
 ): number {
   let closest: Rectangle | null = null;
   let boundary: Point = point;
-  let distanceSquared = 65 * 65;
+  let distanceSquared = scaleDistance(65) ** 2;
   for (const building of buildings) {
     const x = Math.max(building.x, Math.min(building.x + building.width, point.x));
     const y = Math.max(building.y, Math.min(building.y + building.height, point.y));

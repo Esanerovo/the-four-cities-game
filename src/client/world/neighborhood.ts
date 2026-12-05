@@ -34,34 +34,40 @@ export function createNeighborhood(scene: Phaser.Scene): Phaser.Physics.Arcade.S
   ground.fillStyle(0xbcc5ad).fillRect(0, 0, WORLD.width, WORLD.height);
   // Quiet paving grid gives movement and camera tracking a visible reference.
   ground.lineStyle(1, 0xa7b39e, 0.45);
-  for (let x = 0; x < WORLD.width; x += 40) ground.lineBetween(x, 0, x, 1200);
-  for (let y = 0; y < 1200; y += 40) ground.lineBetween(0, y, WORLD.width, y);
+  for (let x = 0; x < WORLD.width; x += 80) ground.lineBetween(x, 0, x, 2400);
+  for (let y = 0; y < 2400; y += 80) ground.lineBetween(0, y, WORLD.width, y);
 
   const roads = MAP.layers.roads.map((o) => ({ x: o.x, y: o.y, w: o.width, h: o.height }));
   for (const road of roads) {
-    ground.fillStyle(0xe1dec4).fillRect(road.x - 7, road.y - 7, road.w + 14, road.h + 14);
+    ground.fillStyle(0xe1dec4).fillRect(road.x - 14, road.y - 14, road.w + 28, road.h + 28);
     ground.fillStyle(0x374348).fillRect(road.x, road.y, road.w, road.h);
   }
-  // Paint lane dashes without placing them across an intersection.
+  // Paint two lane lines per road (three lanes) without crossing intersections.
   ground.fillStyle(0xc0b988, 0.8);
-  for (const y of [460, 1000]) {
-    for (let x = 25; x < 1920; x += 64) {
-      if (!(x > 660 && x < 825) && !(x > 1360 && x < 1525)) ground.fillRect(x, y - 2, 26, 4);
+  for (const center of [920, 2000]) {
+    for (const lane of [center - 60, center + 60]) {
+      for (let x = 50; x < 3840; x += 128) {
+        if (!(x > 1320 && x < 1650) && !(x > 2720 && x < 3050))
+          ground.fillRect(x, lane - 4, 52, 8);
+      }
     }
   }
-  for (const x of [760, 1460]) {
-    for (let y = 24; y < 1175; y += 64) {
-      if (!(y > 355 && y < 535) && !(y > 895 && y < 1075)) ground.fillRect(x - 2, y, 4, 26);
+  for (const center of [1520, 2920]) {
+    for (const lane of [center - 60, center + 60]) {
+      for (let y = 48; y < 2350; y += 128) {
+        if (!(y > 710 && y < 1070) && !(y > 1790 && y < 2150))
+          ground.fillRect(lane - 4, y, 8, 52);
+      }
     }
   }
-  for (const x of [700, 1400]) {
-    for (const y of [400, 940]) {
+  for (const x of [1400, 2800]) {
+    for (const y of [800, 1880]) {
       ground.fillStyle(0xe2dfc4, 0.9);
       for (let i = 0; i < 6; i++) {
-        ground.fillRect(x + 7 + i * 18, y - 34, 10, 23);
-        ground.fillRect(x + 7 + i * 18, y + 131, 10, 23);
-        ground.fillRect(x - 34, y + 7 + i * 18, 23, 10);
-        ground.fillRect(x + 131, y + 7 + i * 18, 23, 10);
+        ground.fillRect(x + 14 + i * 36, y - 68, 20, 46);
+        ground.fillRect(x + 14 + i * 36, y + 262, 20, 46);
+        ground.fillRect(x - 68, y + 14 + i * 36, 46, 20);
+        ground.fillRect(x + 262, y + 14 + i * 36, 46, 20);
       }
     }
   }

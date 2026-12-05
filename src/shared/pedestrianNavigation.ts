@@ -1,5 +1,6 @@
 import { routeIsClear, type Point, type Rectangle } from './interaction.ts';
 import { VEHICLE_FOOTPRINT, type FootprintVehicle } from './vehicleFootprint.ts';
+import { scaleDistance } from './worldScale.ts';
 
 /** Bounded visibility routing for one short sidewalk leg. Never runs each frame. */
 export function planPedestrianPath(
@@ -29,10 +30,10 @@ export function planPedestrianPath(
   const nearby = solids
     .filter(
       (solid) =>
-        solid.x < Math.max(start.x, destination.x) + 100 &&
-        solid.x + solid.width > Math.min(start.x, destination.x) - 100 &&
-        solid.y < Math.max(start.y, destination.y) + 100 &&
-        solid.y + solid.height > Math.min(start.y, destination.y) - 100,
+        solid.x < Math.max(start.x, destination.x) + scaleDistance(100) &&
+        solid.x + solid.width > Math.min(start.x, destination.x) - scaleDistance(100) &&
+        solid.y < Math.max(start.y, destination.y) + scaleDistance(100) &&
+        solid.y + solid.height > Math.min(start.y, destination.y) - scaleDistance(100),
     )
     .slice(0, 20);
   const nodes: Point[] = [start, destination];
@@ -72,7 +73,10 @@ export function planPedestrianPath(
 }
 
 /** Conservative world-axis bounds for a rotated vehicle, used for pedestrian planning. */
-export function vehiclePedestrianObstacle(vehicle: FootprintVehicle, margin = 12): Rectangle {
+export function vehiclePedestrianObstacle(
+  vehicle: FootprintVehicle,
+  margin = scaleDistance(12),
+): Rectangle {
   const shape = VEHICLE_FOOTPRINT[vehicle.kind];
   const halfX =
     (Math.abs(vehicle.heading.x) * shape.length + Math.abs(vehicle.heading.y) * shape.width) / 2 +

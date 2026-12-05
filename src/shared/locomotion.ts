@@ -34,7 +34,7 @@ export class GroundGait {
   advance(distance: number, deltaMs: number, requestRun: boolean, reducedMotion = false): void {
     const dt = Number.isFinite(deltaMs) ? Math.min(Math.max(deltaMs, 0), 100) : 0;
     // Scene transfers and rides set position directly; do not play a full gait for a teleport.
-    if (!Number.isFinite(distance) || distance < 0 || distance > 48) {
+    if (!Number.isFinite(distance) || distance < 0 || distance > 96) {
       this.reset();
       return;
     }

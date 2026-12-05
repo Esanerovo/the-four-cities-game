@@ -1,4 +1,5 @@
 import { routeIsClear, type Point, type Rectangle } from './interaction.ts';
+import { scaleDistance } from './worldScale.ts';
 import type { VehicleKind } from './transport.ts';
 import { vehicleRouteClearsSolids } from './vehicleFootprint.ts';
 
@@ -23,11 +24,16 @@ const onRoad = (point: Point, road: Rectangle) =>
 function safeLeg(from: Point, to: Point, solids: readonly Rectangle[], kind: VehicleKind): boolean {
   const length = distance(from, to);
   if (length < 0.01) return true;
-  const shift = { x: ((to.y - from.y) / length) * 18, y: ((from.x - to.x) / length) * 18 };
-  const minX = Math.min(from.x, to.x) - 140;
-  const maxX = Math.max(from.x, to.x) + 140;
-  const minY = Math.min(from.y, to.y) - 140;
-  const maxY = Math.max(from.y, to.y) + 140;
+  const laneShift = scaleDistance(18);
+  const shift = {
+    x: ((to.y - from.y) / length) * laneShift,
+    y: ((from.x - to.x) / length) * laneShift,
+  };
+  const margin = scaleDistance(140);
+  const minX = Math.min(from.x, to.x) - margin;
+  const maxX = Math.max(from.x, to.x) + margin;
+  const minY = Math.min(from.y, to.y) - margin;
+  const maxY = Math.max(from.y, to.y) + margin;
   const nearby = solids.filter(
     (solid) =>
       solid.x <= maxX &&
@@ -155,9 +161,9 @@ export function roadRoute(network: RoadNetwork, origin: Point, destination: Poin
         ),
       );
       const projected = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-      if (distance(point, projected) > 70) continue;
+      if (distance(point, projected) > scaleDistance(70)) continue;
       // The selected map point may be within the road paint but off its centreline.
-      if (!routeIsClear([point, projected], network.solids, 20)) continue;
+      if (!routeIsClear([point, projected], network.solids, scaleDistance(20))) continue;
       const projectionId = nodes.length;
       nodes.push(projected);
       links.push([]);
@@ -214,27 +220,29 @@ export function safeRoadsideExit(
   const length = distance(route[before], end);
   if (length < 1) return null;
   const side = { x: -(end.y - route[before].y) / length, y: (end.x - route[before].x) / length };
-  for (const offset of [90, -90, 120, -120, 155, -155, 185, -185, 220, -220, 260, -260]) {
+  for (const offset of [90, -90, 120, -120, 155, -155, 185, -185, 220, -220, 260, -260].map(
+    scaleDistance,
+  )) {
     const at = { x: end.x + side.x * offset, y: end.y + side.y * offset };
     if (
-      at.x < bounds.x + 20 ||
-      at.x > bounds.x + bounds.width - 20 ||
-      at.y < bounds.y + 20 ||
-      at.y > bounds.y + bounds.height - 20
+      at.x < bounds.x + scaleDistance(20) ||
+      at.x > bounds.x + bounds.width - scaleDistance(20) ||
+      at.y < bounds.y + scaleDistance(20) ||
+      at.y > bounds.y + bounds.height - scaleDistance(20)
     )
       continue;
     if (
       roads.some(
         (road) =>
-          at.x >= road.x - 18 &&
-          at.x <= road.x + road.width + 18 &&
-          at.y >= road.y - 18 &&
-          at.y <= road.y + road.height + 18,
+          at.x >= road.x - scaleDistance(18) &&
+          at.x <= road.x + road.width + scaleDistance(18) &&
+          at.y >= road.y - scaleDistance(18) &&
+          at.y <= road.y + road.height + scaleDistance(18),
       )
     )
       continue;
-    if (!routeIsClear([end, at], solids, 18)) continue;
-    if (occupied.some((point) => distance(point, at) < 55)) continue;
+    if (!routeIsClear([end, at], solids, scaleDistance(18))) continue;
+    if (occupied.some((point) => distance(point, at) < scaleDistance(55))) continue;
     return at;
   }
   return null;
@@ -247,8 +255,9 @@ export function customHireFare(
   perKilounit: number,
   hireMultiplier: number,
 ): number {
+  const bracket = scaleDistance(1000);
   return (
-    (baseFare + Math.max(0, Math.ceil((distanceUnits - 1000) / 1000)) * perKilounit) *
+    (baseFare + Math.max(0, Math.ceil((distanceUnits - bracket) / bracket)) * perKilounit) *
     hireMultiplier
   );
 }

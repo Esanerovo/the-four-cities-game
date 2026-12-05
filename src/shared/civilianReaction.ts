@@ -1,6 +1,7 @@
 import { routeIsClear, type Point, type Rectangle } from './interaction.ts';
+import { scaleDistance } from './worldScale.ts';
 
-export const REACTION_RADIUS = 360;
+export const REACTION_RADIUS = scaleDistance(360);
 /** Short collision-checked retreat steps. Civilians never become combat targets. */
 export function retreatVelocity(
   position: Point,
@@ -13,18 +14,23 @@ export function retreatVelocity(
     distance = Math.hypot(dx, dy);
   if (!Number.isFinite(distance) || distance >= REACTION_RADIUS) return { x: 0, y: 0 };
   const angle = distance < 1 ? Math.PI : Math.atan2(dy, dx);
+  const inset = scaleDistance(12);
   for (const offset of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2]) {
     const x = Math.cos(angle + offset),
       y = Math.sin(angle + offset),
-      next = { x: position.x + x * 24, y: position.y + y * 24 };
+      next = {
+        x: position.x + x * scaleDistance(24),
+        y: position.y + y * scaleDistance(24),
+      };
     if (
-      next.x < (bounds.x ?? 0) + 12 ||
-      next.y < (bounds.y ?? 0) + 12 ||
-      next.x > (bounds.x ?? 0) + bounds.width - 12 ||
-      next.y > (bounds.y ?? 0) + bounds.height - 12
+      next.x < (bounds.x ?? 0) + inset ||
+      next.y < (bounds.y ?? 0) + inset ||
+      next.x > (bounds.x ?? 0) + bounds.width - inset ||
+      next.y > (bounds.y ?? 0) + bounds.height - inset
     )
       continue;
-    if (routeIsClear([position, next], solids, 10)) return { x: x * 76, y: y * 76 };
+    if (routeIsClear([position, next], solids, scaleDistance(10)))
+      return { x: x * scaleDistance(76), y: y * scaleDistance(76) };
   }
   return { x: 0, y: 0 };
 }

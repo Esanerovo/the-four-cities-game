@@ -2,15 +2,17 @@ import type { Point, Rectangle } from './interaction.ts';
 import { routeIsClear } from './interaction.ts';
 import type { VehicleKind, VehicleState } from './transport.ts';
 import { VEHICLE_FOOTPRINT } from './vehicleFootprint.ts';
+import { scaleDistance } from './worldScale.ts';
 
 export const FREE_ROAM_SAVE_KEY = 'fourcities.freeRoam.v1';
-export const DRIVE_ACCELERATION = 310;
-export const DRIVE_FRICTION = 230;
-export const DRIVE_MAX_SPEED = 230;
-export const DRIVE_REVERSE_MAX_SPEED = 85;
+/** Units per second, doubled with the World Scale Overhaul. */
+export const DRIVE_ACCELERATION = scaleDistance(310);
+export const DRIVE_FRICTION = scaleDistance(230);
+export const DRIVE_MAX_SPEED = scaleDistance(230);
+export const DRIVE_REVERSE_MAX_SPEED = scaleDistance(85);
 export const DRIVE_TURN_RATE = 2.5;
-export const EXIT_SPEED_LIMIT = 12;
-export const CARJACK_SPEED_LIMIT = 28;
+export const EXIT_SPEED_LIMIT = scaleDistance(12);
+export const CARJACK_SPEED_LIMIT = scaleDistance(28);
 
 export interface DriveState {
   heading: number;
@@ -45,7 +47,7 @@ export function driveStep(state: DriveState, input: DriveInput, elapsedMs: numbe
     speed = Math.abs(speed) <= drag ? 0 : speed - Math.sign(speed) * drag;
   }
   speed = clamp(speed, -DRIVE_REVERSE_MAX_SPEED, DRIVE_MAX_SPEED);
-  const turnStrength = Math.min(1, Math.abs(speed) / 80);
+  const turnStrength = Math.min(1, Math.abs(speed) / scaleDistance(80));
   const heading = state.heading + steer * DRIVE_TURN_RATE * turnStrength * Math.sign(speed) * dt;
   return { heading, speed };
 }
@@ -79,11 +81,12 @@ export function canCarjack(vehicle: Pick<VehicleState, 'kind' | 'public'>, speed
 }
 
 function curbDistance(point: Point, road: Rectangle): number {
+  const margin = scaleDistance(24);
   if (
-    point.x < road.x - 24 ||
-    point.x > road.x + road.width + 24 ||
-    point.y < road.y - 24 ||
-    point.y > road.y + road.height + 24
+    point.x < road.x - margin ||
+    point.x > road.x + road.width + margin ||
+    point.y < road.y - margin ||
+    point.y > road.y + road.height + margin
   )
     return Infinity;
   return Math.min(
@@ -104,22 +107,25 @@ export function vehicleExitPoint(
   bounds: Rectangle,
 ): Point | null {
   if (Math.abs(speed) > EXIT_SPEED_LIMIT) return null;
-  const sideDistance = VEHICLE_FOOTPRINT[vehicle.kind].width / 2 + 28;
+  const sideDistance = VEHICLE_FOOTPRINT[vehicle.kind].width / 2 + scaleDistance(28);
   for (const side of [-1, 1]) {
     const point = {
       x: vehicle.x - Math.sin(vehicle.heading) * sideDistance * side,
       y: vehicle.y + Math.cos(vehicle.heading) * sideDistance * side,
     };
+    const inset = scaleDistance(14);
     if (
-      point.x < bounds.x + 14 ||
-      point.x > bounds.x + bounds.width - 14 ||
-      point.y < bounds.y + 14 ||
-      point.y > bounds.y + bounds.height - 14 ||
-      !routeIsClear([point], solids, 12)
+      point.x < bounds.x + inset ||
+      point.x > bounds.x + bounds.width - inset ||
+      point.y < bounds.y + inset ||
+      point.y > bounds.y + bounds.height - inset ||
+      !routeIsClear([point], solids, scaleDistance(12))
     )
       continue;
-    const nearCurb = roads.some((road) => curbDistance(point, road) <= 28);
-    const nearDoor = doors.some((door) => Math.hypot(point.x - door.x, point.y - door.y) <= 70);
+    const nearCurb = roads.some((road) => curbDistance(point, road) <= scaleDistance(28));
+    const nearDoor = doors.some(
+      (door) => Math.hypot(point.x - door.x, point.y - door.y) <= scaleDistance(70),
+    );
     if (nearCurb || nearDoor) return point;
   }
   return null;
@@ -154,9 +160,9 @@ function safePoint(value: unknown, bounds: Rectangle): value is Point {
     typeof point.y === 'number' &&
     Number.isFinite(point.x) &&
     Number.isFinite(point.y) &&
-    point.x >= bounds.x + 12 &&
-    point.y >= bounds.y + 12 &&
-    point.x <= bounds.x + bounds.width - 12 &&
-    point.y <= bounds.y + bounds.height - 12
+    point.x >= bounds.x + scaleDistance(12) &&
+    point.y >= bounds.y + scaleDistance(12) &&
+    point.x <= bounds.x + bounds.width - scaleDistance(12) &&
+    point.y <= bounds.y + bounds.height - scaleDistance(12)
   );
 }

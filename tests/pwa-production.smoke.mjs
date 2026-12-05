@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const url = process.env.GAME_URL ?? 'http://127.0.0.1:4173/';
+const startupTimeout = Number(process.env.GAME_STARTUP_TIMEOUT_MS ?? 60000);
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 try {
   const context = await browser.newContext();
@@ -9,7 +10,7 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(url);
-  await page.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
+  await page.locator('#startup').waitFor({ state: 'hidden', timeout: startupTimeout });
   const pwa = await page.evaluate(async () => {
     const registration = await window.navigator.serviceWorker.ready;
     const manifestUrl = document.querySelector('link[rel="manifest"]')?.href;
@@ -31,7 +32,7 @@ try {
   assert.equal(pwa.orientation, 'landscape');
   assert.ok(pwa.cache.length > 0, 'app shell has a cache');
   await page.reload();
-  await page.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
+  await page.locator('#startup').waitFor({ state: 'hidden', timeout: startupTimeout });
   assert.equal(await page.locator('#continue-button').isVisible(), true);
   assert.deepEqual(errors, []);
   console.log('PASS PWA worker, manifest, cached shell and menu after reload');

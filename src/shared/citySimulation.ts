@@ -1,14 +1,15 @@
 import type { Point, Rectangle } from './interaction.ts';
+import { scaleDistance, scalePoint } from './worldScale.ts';
 import type { LifeService } from './lifeSim.ts';
 import type { InteriorProp } from './interiors.ts';
 
+/** Pre-overhaul venue positions, doubled with the World Scale Overhaul. */
 export const ACTIVITY_VENUES = [
   {
     id: 'church',
     name: 'Northbank Community Church',
     district: 'homes',
-    x: 1580,
-    y: -2530,
+    ...scalePoint({ x: 1580, y: -2530 }),
     color: 0xdac49a,
     roof: 0x67767d,
     room: 'post_house',
@@ -22,8 +23,7 @@ export const ACTIVITY_VENUES = [
     id: 'mosque',
     name: 'Civic Quarter Mosque',
     district: 'civic',
-    x: -1580,
-    y: -2530,
+    ...scalePoint({ x: -1580, y: -2530 }),
     color: 0xd9cfaa,
     roof: 0x538377,
     room: 'post_house',
@@ -37,8 +37,7 @@ export const ACTIVITY_VENUES = [
     id: 'hospital',
     name: 'Motor Park Hospital',
     district: 'motor',
-    x: 1580,
-    y: -730,
+    ...scalePoint({ x: 1580, y: -730 }),
     color: 0xe3e6db,
     roof: 0x668c9b,
     room: 'post_house',
@@ -52,8 +51,7 @@ export const ACTIVITY_VENUES = [
     id: 'club',
     name: 'Market Extension Club',
     district: 'market',
-    x: -1580,
-    y: -730,
+    ...scalePoint({ x: -1580, y: -730 }),
     color: 0x5a426d,
     roof: 0x253c51,
     room: 'arcade',
@@ -67,8 +65,7 @@ export const ACTIVITY_VENUES = [
     id: 'police',
     name: 'Freight Public Safety Station',
     district: 'freight',
-    x: 4820,
-    y: -730,
+    ...scalePoint({ x: 4820, y: -730 }),
     color: 0xa8bfca,
     roof: 0x415d79,
     room: 'post_house',
@@ -82,8 +79,7 @@ export const ACTIVITY_VENUES = [
     id: 'airport',
     name: 'Creekside Regional Airport',
     district: 'docks',
-    x: 4820,
-    y: -2530,
+    ...scalePoint({ x: 4820, y: -2530 }),
     color: 0xc3d1d0,
     roof: 0x527488,
     room: 'post_house',
@@ -112,13 +108,13 @@ export const activityVenue = (id: ActivityVenueId) => ACTIVITY_VENUES.find((v) =
 export const ACTIVITY_FOOTPRINTS: readonly Rectangle[] = ACTIVITY_VENUES.map((v) => ({
   x: v.x,
   y: v.y,
-  width: 360,
-  height: 240,
+  width: scaleDistance(360),
+  height: scaleDistance(240),
   name: 'activity-' + v.id,
 }));
 export const activityDoor = (id: ActivityVenueId): Point => {
   const v = activityVenue(id);
-  return { x: v.x + 180, y: v.y + 275 };
+  return { x: v.x + scaleDistance(180), y: v.y + scaleDistance(275) };
 };
 
 /** Bounded visitor count by Nigerian local hour. Required staff remain available. */
@@ -138,14 +134,15 @@ export function activityWalkerPosition(
 ): Point {
   const venue = activityVenue(id);
   const path: readonly Point[] = [
-    { x: venue.x - 60, y: venue.y + 275 },
-    { x: venue.x + 420, y: venue.y + 275 },
-    { x: venue.x + 420, y: venue.y - 25 },
-    { x: venue.x - 60, y: venue.y - 25 },
+    { x: venue.x - scaleDistance(60), y: venue.y + scaleDistance(275) },
+    { x: venue.x + scaleDistance(420), y: venue.y + scaleDistance(275) },
+    { x: venue.x + scaleDistance(420), y: venue.y - scaleDistance(25) },
+    { x: venue.x - scaleDistance(60), y: venue.y - scaleDistance(25) },
   ];
-  const cycle = 1560;
-  // Thirteen visitor slots must not wrap back onto one another along this 1560-unit loop.
-  let travel = (((Math.max(0, elapsedMs) / 10 + index * 115) % cycle) + cycle) % cycle;
+  const cycle = scaleDistance(1560);
+  // Thirteen visitor slots must not wrap back onto one another along this loop.
+  let travel =
+    (((Math.max(0, elapsedMs) / 10 + index * 115) % cycle) + cycle) % cycle;
   for (let segment = 0; segment < path.length; segment++) {
     const from = path[segment],
       to = path[(segment + 1) % path.length];

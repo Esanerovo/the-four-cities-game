@@ -1,6 +1,7 @@
-/** World units per second; a street-block-width walk takes roughly two seconds. */
-export const WALK_SPEED = 120;
-export const RUN_SPEED = 200;
+/** World units per second; a street-block-width walk takes roughly two seconds.
+ * Doubled with the World Scale Overhaul so perceived pace is unchanged. */
+export const WALK_SPEED = 240;
+export const RUN_SPEED = 400;
 export const STICK_DEAD_ZONE = 0.15;
 
 export type DirectionInput = {

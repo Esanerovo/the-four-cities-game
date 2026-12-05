@@ -2,19 +2,20 @@ import type { Point } from './interaction';
 
 export type PedestrianZone = 'narrow' | 'wide' | 'market' | 'residential';
 
-/** Ground-plane spacing; markets stay busy while homes have more breathing room. */
+/** Ground-plane spacing; markets stay busy while homes have more breathing room.
+ * Doubled with the World Scale Overhaul. */
 export const PEDESTRIAN_SPACE: Readonly<Record<PedestrianZone, number>> = {
-  narrow: 19,
-  wide: 24,
-  market: 17,
-  residential: 28,
+  narrow: 38,
+  wide: 48,
+  market: 34,
+  residential: 56,
 };
 
 /** Rebuilt once per simulation frame, queried into caller-owned arrays. */
 export class PedestrianGrid<T extends Point> {
   private readonly cells = new Map<number, T[]>();
   private readonly cellSize: number;
-  constructor(cellSize = 64) {
+  constructor(cellSize = 128) {
     this.cellSize = cellSize;
   }
 

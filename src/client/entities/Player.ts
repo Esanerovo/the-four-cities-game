@@ -46,7 +46,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, 'explorer-0');
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setCircle(10, 8, 8).setCollideWorldBounds(true).setDepth(20);
+    this.setCircle(20, -2, -2).setCollideWorldBounds(true).setDepth(20);
     this.lastGroundPosition = { x, y };
   }
 

@@ -2,6 +2,8 @@
 
 ## City camera follow and scene lifetime — 2026-12-05
 
+The `CAMERA-FOLLOW-001` build is published at the existing Pages URL. Private game source `527e22c` and public game-only `169a905` keep the save origin stable; the live page serves `index-BN05r0TL.js`. The fresh 122-file, 106.9 MB package passed repository-path desktop/844×390 city-camera journeys, WebKit rotation/landscape/Pause and PWA cache/reload. Live desktop/844×390 city-camera and WebKit phone-layout journeys also passed. A physical iPhone check, cold-cache live PWA reload and long-session memory measurement remain open.
+
 `CAMERA-FOLLOW-001` implements the remaining camera behavior from the coordinated brief without changing world geometry, HUD, saves or combat rules. The active city view uses a 0.08 lerp, a 25% playable-area deadzone and a smoothed 72-pixel lead from actual projected travel; it returns to center when stopped, resets at view/mode changes and freezes on Pause. Free Roam driving uses 0.8 zoom. Combat still fits both fighters and caps zoom at 1.1. Development desktop/844×390 camera, eight-angle city and combat journeys passed. Free Roam driving/collision/save passed, as did production desktop/844×390 city rotation/New Game, five short WebKit menu/Pause layouts and three repeated Story/Free Roam scene switches with stable cameras, textures, renderer listeners and save. 226/226 unit tests passed. Physical iPhone and long-session memory measurement remain open.
 
 ## Coordinated brief Phase 0 audit — 2026-12-05

@@ -13,28 +13,29 @@ export interface MotionTuning {
   idleLookMs: number;
   footstepDistance: number;
 }
+/** Doubled with the World Scale Overhaul so animation pace tracks the larger units. */
 export const MOTION: Readonly<{ player: MotionTuning; npc: MotionTuning }> = {
   player: {
     walkSpeed: WALK_SPEED,
     runSpeed: RUN_SPEED,
-    acceleration: 760,
-    braking: 1000,
+    acceleration: 1520,
+    braking: 2000,
     turnIntervalMs: 42,
     turnThresholdSteps: 2,
     recoveryMs: 150,
     idleLookMs: 4300,
-    footstepDistance: 22,
+    footstepDistance: 44,
   },
   npc: {
-    walkSpeed: 48,
-    runSpeed: 72,
-    acceleration: 320,
-    braking: 460,
+    walkSpeed: 96,
+    runSpeed: 144,
+    acceleration: 640,
+    braking: 920,
     turnIntervalMs: 70,
     turnThresholdSteps: 2,
     recoveryMs: 100,
     idleLookMs: 5700,
-    footstepDistance: 17,
+    footstepDistance: 34,
   },
 };
 
@@ -122,7 +123,7 @@ export function recordGroundTravel(
   distance: number,
   tuning: MotionTuning,
 ): MotionState {
-  if (!Number.isFinite(distance) || distance <= 0 || distance > 48) return state;
+  if (!Number.isFinite(distance) || distance <= 0 || distance > 96) return state;
   state.stepDistance += distance;
   if (state.stepDistance >= tuning.footstepDistance) {
     state.steps += Math.floor(state.stepDistance / tuning.footstepDistance);

@@ -1,6 +1,7 @@
 import { has } from './story/state.ts';
 import type { StoryState } from './story/types.ts';
 import { readWarri, type WarriMap } from './warriWorld.ts';
+import { scaleDistance } from './worldScale.ts';
 
 export interface EffurunVenue {
   id: string;
@@ -92,11 +93,12 @@ export const VENUE_ART = [
   null,
 ] as const;
 export type TravelMode = 'walk' | 'minibus' | 'keke' | 'taxi';
+/** Speeds in world units per second, doubled with the World Scale Overhaul. */
 export const TRAVEL = {
-  walk: { fare: 0, speed: 210, name: 'Walking' },
-  minibus: { fare: 0, speed: 820, name: 'Blue-white minibus' },
-  keke: { fare: 15, speed: 1050, name: 'Keke' },
-  taxi: { fare: 35, speed: 1450, name: 'Shared taxi' },
+  walk: { fare: 0, speed: scaleDistance(210), name: 'Walking' },
+  minibus: { fare: 0, speed: scaleDistance(820), name: 'Blue-white minibus' },
+  keke: { fare: 15, speed: scaleDistance(1050), name: 'Keke' },
+  taxi: { fare: 35, speed: scaleDistance(1450), name: 'Shared taxi' },
 } as const;
 /** Photo-informed relative activity, authored for play; never a live population estimate. */
 export function crowdArea(index: number): number {

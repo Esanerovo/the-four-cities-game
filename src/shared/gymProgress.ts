@@ -1,5 +1,6 @@
 import type { GymMode } from './gymCombat.ts';
 import type { Point } from './interaction.ts';
+import { scalePoint } from './worldScale.ts';
 
 export const GYM_SAVE_KEY = 'fourcities.gym.v1';
 export interface GymProgress {
@@ -21,7 +22,7 @@ export function freshGymProgress(): GymProgress {
     completed: { boxing: 0, mma: 0 },
     best: { boxing: '', mma: '' },
     rewardClaimed: { boxing: false, mma: false },
-    exterior: { x: 390, y: 1041, facing: 4 },
+    exterior: { ...scalePoint({ x: 390, y: 1041 }), facing: 4 },
     populationSeed: 0,
     gymMinutes: 17 * 60,
   };

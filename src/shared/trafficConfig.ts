@@ -1,5 +1,5 @@
 import type { Point } from './interaction.ts';
-
+import { scaleDistance, scalePoint } from './worldScale.ts';
 export interface Junction extends Point {
   id: string;
   approachRadius: number;
@@ -11,49 +11,50 @@ export interface Crossing extends Point {
   radius: number;
   waitingRadius: number;
 }
-/** Core Tideward route intersections and marked pedestrian approaches, in ground units. */
+/** Core Tideward route intersections and marked pedestrian approaches.
+ * Authored pre-overhaul points and radii are converted to the doubled world
+ * units through the shared scale helpers. */
+const JUNCTIONS_SOURCE: readonly { id: string; x: number; y: number; mainAxis: 'x' | 'y' }[] = [
+  { id: 'quay-south', x: 785, y: 985, mainAxis: 'x' },
+  { id: 'quay-north', x: 785, y: 485, mainAxis: 'x' },
+  { id: 'market-south', x: 1435, y: 985, mainAxis: 'x' },
+  { id: 'market-north', x: 1435, y: 485, mainAxis: 'x' },
+  ...[-2400, 760, 4000].flatMap((x) =>
+    [-2700, -900].map((y) => ({ id: `outer-${x}-${y}`, x, y, mainAxis: 'x' as const })),
+  ),
+];
+const CROSSINGS_SOURCE: readonly { id: string; x: number; y: number }[] = [
+  { id: 'quayside-curb', x: 735, y: 985 },
+  { id: 'market-curb', x: 1050, y: 985 },
+  { id: 'freight-curb', x: 1485, y: 750 },
+  { id: 'post-curb', x: 1050, y: 485 },
+  ...[-2300, 860, 4100].flatMap((x) =>
+    [-2605, -805].map((y) => ({ id: `district-${x}-${y}`, x, y })),
+  ),
+];
 export const TRAFFIC = {
-  junctions: [
-    { id: 'quay-south', x: 785, y: 985, approachRadius: 90, conflictRadius: 48, mainAxis: 'x' },
-    { id: 'quay-north', x: 785, y: 485, approachRadius: 90, conflictRadius: 48, mainAxis: 'x' },
-    { id: 'market-south', x: 1435, y: 985, approachRadius: 90, conflictRadius: 48, mainAxis: 'x' },
-    { id: 'market-north', x: 1435, y: 485, approachRadius: 90, conflictRadius: 48, mainAxis: 'x' },
-    ...[-2400, 760, 4000].flatMap((x) =>
-      [-2700, -900].map((y) => ({
-        id: `outer-${x}-${y}`,
-        x,
-        y,
-        approachRadius: 95,
-        conflictRadius: 55,
-        mainAxis: 'x' as const,
-      })),
-    ),
-  ] satisfies readonly Junction[],
-  crossings: [
-    { id: 'quayside-curb', x: 735, y: 985, radius: 38, waitingRadius: 85 },
-    { id: 'market-curb', x: 1050, y: 985, radius: 38, waitingRadius: 85 },
-    { id: 'freight-curb', x: 1485, y: 750, radius: 38, waitingRadius: 85 },
-    { id: 'post-curb', x: 1050, y: 485, radius: 38, waitingRadius: 85 },
-    ...[-2300, 860, 4100].flatMap((x) =>
-      [-2605, -805].map((y) => ({
-        id: `district-${x}-${y}`,
-        x,
-        y,
-        radius: 42,
-        waitingRadius: 90,
-      })),
-    ),
-  ] satisfies readonly Crossing[],
-  followingDistance: 110,
-  pedestrianLookahead: 105,
-  pedestrianStopDistance: 38,
-  pedestrianLateral: 32,
+  junctions: JUNCTIONS_SOURCE.map((junction) => ({
+    ...scalePoint(junction),
+    id: junction.id,
+    mainAxis: junction.mainAxis,
+    approachRadius: scaleDistance(junction.id.startsWith('outer-') ? 95 : 90),
+    conflictRadius: scaleDistance(junction.id.startsWith('outer-') ? 55 : 48),
+  })),
+  crossings: CROSSINGS_SOURCE.map((crossing) => ({
+    ...scalePoint(crossing),
+    id: crossing.id,
+    radius: scaleDistance(crossing.id.startsWith('district-') ? 42 : 38),
+    waitingRadius: scaleDistance(crossing.id.startsWith('district-') ? 90 : 85),
+  })),
+  followingDistance: scaleDistance(110),
+  pedestrianLookahead: scaleDistance(105),
+  pedestrianStopDistance: scaleDistance(38),
+  pedestrianLateral: scaleDistance(32),
   pedestrianCheckingMs: 420,
-  pedestrianGroupDistance: 30,
-  pedestrianPlayerDistance: 25,
+  pedestrianGroupDistance: scaleDistance(30),
+  pedestrianPlayerDistance: scaleDistance(25),
   driverHintCooldownMs: 3500,
 } as const;
-
 export interface TrafficActor extends Point {
   id: string;
   heading: Point;
@@ -86,7 +87,7 @@ export function junctionYields(
 ): boolean {
   const ownDistance = Math.hypot(vehicle.x - junction.x, vehicle.y - junction.y);
   const otherDistance = Math.hypot(other.x - junction.x, other.y - junction.y);
-  if (ownDistance > junction.approachRadius || otherDistance > junction.conflictRadius + 30)
+  if (ownDistance > junction.approachRadius || otherDistance > junction.conflictRadius + 60)
     return false;
   if (ownDistance < junction.conflictRadius * 0.55) return false;
   const ownMain = Math.abs(vehicle.heading[junction.mainAxis]) > 0.7;
@@ -100,7 +101,7 @@ export function freeRoamHint(
   pedestrian: Point | null,
   speed: number,
 ): string | null {
-  if (!pedestrian || Math.abs(speed) < 45) return null;
+  if (!pedestrian || Math.abs(speed) < 90) return null;
   return vehicleApproaches(
     vehicle,
     pedestrian,

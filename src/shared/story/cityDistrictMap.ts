@@ -1,5 +1,5 @@
 import { CITY_CAMPAIGNS, type LaterCity } from './cityCampaign.ts';
-import { WORLD_SCALE } from '../worldScale.ts';
+import { WORLD_SCALE, scaleDistance, scaleRectangle } from '../worldScale.ts';
 
 export interface CityRect {
   x: number;
@@ -56,65 +56,76 @@ export function cityFacadeUse(city: LaterCity, building: CityBuilding): CityFaca
 export function cityEntranceFacade(building: CityBuilding): CityRect & { side: 'north' | 'south' } {
   const { referenceDoorWidthUnits: width, referenceDoorHeightUnits: height } =
     WORLD_SCALE.architecture;
+  const inset = scaleDistance(8);
   const side = building.door.y < building.y ? 'north' : 'south';
   return {
     side,
     x: Math.max(
-      building.x + 8,
-      Math.min(building.door.x - width / 2, building.x + building.width - width - 8),
+      building.x + inset,
+      Math.min(building.door.x - width / 2, building.x + building.width - width - inset),
     ),
-    y: side === 'north' ? building.y + 8 : building.y + building.height - height - 8,
+    y: side === 'north' ? building.y + inset : building.y + building.height - height - inset,
     width,
     height,
   };
 }
 
-const width = 3600;
-const height = 2400;
-const roadWidth = 160;
+const width = 7200;
+const height = 4800;
+const roadWidth = 320;
+/** Pre-overhaul road placements, converted through the world scale helpers. */
+const primaryX = [600, 1800, 3000].map(scaleDistance);
+const primaryY = [600, 1800].map(scaleDistance);
 
 /** Every district sits on one continuous horizontal/vertical road network. */
 export function cityDistrictMap(city: LaterCity): CityDistrictMap {
   const primaryRoads: CityRect[] = [
-    ...[600, 1800, 3000].map((x) => ({ x: x - roadWidth / 2, y: 0, width: roadWidth, height })),
-    ...[600, 1800].map((y) => ({ x: 0, y: y - roadWidth / 2, width, height: roadWidth })),
+    ...primaryX.map((x) => ({ x: x - roadWidth / 2, y: 0, width: roadWidth, height })),
+    ...primaryY.map((y) => ({ x: 0, y: y - roadWidth / 2, width, height: roadWidth })),
   ];
   const sideRoads: CityRect[] =
     city === 'lagos'
-      ? [{ x: 0, y: 1150, width, height: 100 }]
+      ? [scaleRectangle({ x: 0, y: 1150, width: 3600, height: 100 })]
       : city === 'port_harcourt'
-        ? [1200, 2400].map((x) => ({ x: x - 50, y: 0, width: 100, height }))
+        ? [1200, 2400].map((x) =>
+            scaleRectangle({ x: x - 50, y: 0, width: 100, height: 2400 }),
+          )
         : [
-            { x: 0, y: 1140, width, height: 120 },
-            { x: 1140, y: 0, width: 120, height },
-            { x: 2340, y: 0, width: 120, height },
+            scaleRectangle({ x: 0, y: 1140, width: 3600, height: 120 }),
+            scaleRectangle({ x: 1140, y: 0, width: 120, height: 2400 }),
+            scaleRectangle({ x: 2340, y: 0, width: 120, height: 2400 }),
           ];
   const roads = [...primaryRoads, ...sideRoads];
   const primarySidewalks: CityRect[] = [
-    ...[600, 1800, 3000].flatMap((x) => [
-      { x: x - 112, y: 0, width: 32, height },
-      { x: x + 80, y: 0, width: 32, height },
+    ...primaryX.flatMap((x) => [
+      { x: x - scaleDistance(112), y: 0, width: scaleDistance(32), height },
+      { x: x + scaleDistance(80), y: 0, width: scaleDistance(32), height },
     ]),
-    ...[600, 1800].flatMap((y) => [
-      { x: 0, y: y - 112, width, height: 32 },
-      { x: 0, y: y + 80, width, height: 32 },
+    ...primaryY.flatMap((y) => [
+      { x: 0, y: y - scaleDistance(112), width, height: scaleDistance(32) },
+      { x: 0, y: y + scaleDistance(80), width, height: scaleDistance(32) },
     ]),
   ];
   const sideSidewalks = sideRoads.flatMap((road) =>
     road.width > road.height
       ? [
-          { x: 0, y: road.y - 26, width, height: 26 },
-          { x: 0, y: road.y + road.height, width, height: 26 },
+          { x: 0, y: road.y - scaleDistance(26), width, height: scaleDistance(26) },
+          { x: 0, y: road.y + road.height, width, height: scaleDistance(26) },
         ]
       : [
-          { x: road.x - 26, y: 0, width: 26, height },
-          { x: road.x + road.width, y: 0, width: 26, height },
+          { x: road.x - scaleDistance(26), y: 0, width: scaleDistance(26), height },
+          { x: road.x + road.width, y: 0, width: scaleDistance(26), height },
         ],
   );
   const sidewalks = [...primarySidewalks, ...sideSidewalks];
   const buildings = CITY_CAMPAIGNS[city].flatMap((district, i): CityBuilding[] => {
     const { x, y } = district.center;
-    const landmark = { x: x + 160, y: y - 390, width: 300, height: 240 };
+    const landmark = {
+      x: x + scaleDistance(160),
+      y: y - scaleDistance(390),
+      width: scaleDistance(300),
+      height: scaleDistance(240),
+    };
     return [
       {
         ...landmark,
@@ -122,40 +133,40 @@ export function cityDistrictMap(city: LaterCity): CityDistrictMap {
         district: district.id,
         name: district.landmark,
         kind: 'landmark',
-        door: { x: x + 238, y: y - 128 },
+        door: { x: x + scaleDistance(238), y: y - scaleDistance(128) },
       },
       {
-        x: x - 440,
-        y: y - 355,
-        width: 252,
-        height: 180,
+        x: x - scaleDistance(440),
+        y: y - scaleDistance(355),
+        width: scaleDistance(252),
+        height: scaleDistance(180),
         id: district.id + ':shop',
         district: district.id,
         name: district.role === 'market' ? 'Local market hall' : 'Neighbourhood service',
         kind: 'shop',
-        door: { x: x - 314, y: y - 150 },
+        door: { x: x - scaleDistance(314), y: y - scaleDistance(150) },
       },
       {
-        x: x - 450,
-        y: y + 185,
-        width: 262,
-        height: 205,
+        x: x - scaleDistance(450),
+        y: y + scaleDistance(185),
+        width: scaleDistance(262),
+        height: scaleDistance(205),
         id: district.id + ':home',
         district: district.id,
         name: 'Residential court ' + (i + 1),
         kind: 'residence',
-        door: { x: x - 315, y: y + 160 },
+        door: { x: x - scaleDistance(315), y: y + scaleDistance(160) },
       },
       {
-        x: x + 175,
-        y: y + 185,
-        width: 280,
-        height: 210,
+        x: x + scaleDistance(175),
+        y: y + scaleDistance(185),
+        width: scaleDistance(280),
+        height: scaleDistance(210),
         id: district.id + ':civic',
         district: district.id,
         name: district.role === 'civic' ? 'Community centre' : 'Shared offices',
         kind: 'civic',
-        door: { x: x + 315, y: y + 160 },
+        door: { x: x + scaleDistance(315), y: y + scaleDistance(160) },
       },
     ];
   });
@@ -171,7 +182,7 @@ export function cityRectContains(rect: CityRect, x: number, y: number, margin = 
   );
 }
 
-export function cityWalkable(map: CityDistrictMap, x: number, y: number, radius = 12): boolean {
+export function cityWalkable(map: CityDistrictMap, x: number, y: number, radius = 24): boolean {
   return (
     x >= radius &&
     y >= radius &&

@@ -1,4 +1,5 @@
 import type { Recipient } from './types.ts';
+import { scalePoint } from '../worldScale.ts';
 
 export type LaterCity = 'lagos' | 'port_harcourt' | 'abuja';
 export interface CityDistrictStory {
@@ -20,7 +21,7 @@ const centers = [
   { x: 600, y: 1800 },
   { x: 1800, y: 1800 },
   { x: 3000, y: 1800 },
-] as const;
+].map(scalePoint) as readonly { x: number; y: number }[];
 const lagos = [
   [
     'mainland',

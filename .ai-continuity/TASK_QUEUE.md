@@ -1,5 +1,7 @@
 # Prioritized task queue
 
+2026-12-05 CAMERA-FOLLOW-001 PUBLISHED/browser VERIFIED: private `527e22c`, public game-only `169a905`, live new bundle HTTP 200. Local desktop/landscape-touch camera, combat, Free Roam, five short WebKit sizes, three scene cycles, 226 units and static/build checks passed. Repository-path camera, WebKit and PWA passed. Live desktop/844×390 camera journey passed after correcting the smoke's cold-load and visible-input assumptions. Live WebKit/PWA and physical iPhone feedback remain open. Unrelated world-scale edits untouched; CONT-003 unstarted.
+
 2026-12-05 GAME-AUDIT-002 COMPLETED: The new six-phase brief's Phase 0 was reconciled with current source in `docs/game-audit.md`. Fresh baseline 224/224 units passed. No game code/assets/saves changed. The brief requests review before new implementation; already verified phases should not be repeated. Latest public scenic route remains unchanged; physical iPhone feedback pending.
 
 2026-12-05 SCENIC-ROUTE-001 PUBLISHED/browser VERIFIED: Chapter waypoint riders choose quick curb arrival or full vehicle route; ride objective/arrow now match aboard state. Local and live desktop/landscape-touch scenic, local quick-trip, WebKit and PWA checks passed; 224 units and static/build gates passed. Private game `85bbe7a`, public game-only `47cfc2d`; physical iPhone feedback pending. Next independent Version 1 task or device feedback. Indigo art unapproved; CONT-003 unstarted.

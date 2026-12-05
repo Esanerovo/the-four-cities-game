@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "GAME-AUDIT-002 Phase 0 documented; attached brief requests review before new implementation. Scenic release remains live and browser verified",
+  "phase": "CAMERA-FOLLOW-001 published and locally browser verified; live camera regression and physical iPhone review pending",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -39,17 +39,17 @@
     "trigger": "manual",
     "repositorySubpathBuildVerified": true,
     "sourceRepositoryPrivate": true,
-    "sourceCommit": "85bbe7a58c7fea9f946e7cb17f1dae8d43bfcbc9",
+    "sourceCommit": "527e22ce555b7fecd6cfbfc322ff57f6b186c621",
     "sourcePrivatePagesSupported": false,
     "publicBuildRepository": "Esanerovo/the-four-cities-game",
-    "publicBuildCommit": "47cfc2d9db70068380448b20cd403eb4aab5ca50",
+    "publicBuildCommit": "169a905e7ff9570414bb954a0d8a0731cf028623",
     "publishedUrl": "https://esanerovo.github.io/the-four-cities-game/",
     "publicHostPublished": true,
     "physicalIphoneLinkReportedWorking": true,
     "installedIphoneVerified": true,
     "saveRefreshVerifiedByUser": true,
     "currentBuildPhysicalIphoneVerified": false,
-    "currentBuildLiveBrowserVerified": true
+    "currentBuildLiveBrowserVerified": false
   },
   "phase06": {
     "date": "2026-12-01",
@@ -77,20 +77,26 @@
   "latestAudit": {
     "date": "2026-12-05",
     "document": "docs/game-audit.md",
-    "status": "COMPLETED_DOCUMENTATION_ONLY",
-    "findings": "New brief's 207-test baseline is stale (fresh 224 passed); touch Camera duplicate already hidden, blue overlay unverified, latest physical iPhone check pending; resolved-distance gait, soft NPC spacing and versioned save migration exist. Camera deadzone/look-ahead and scene lifetime audit remain separate scope.",
-    "implementationStarted": false,
-    "nextGate": "Present current-source Phase 0 reconciliation and wait for approval as the attached brief explicitly requests before new implementation"
+    "status": "COMPLETED_AND_APPROVED",
+    "findings": "The older 207-test baseline was stale. Touch Camera duplication, gait, crowd/traffic and save migration already existed. The subsequent CAMERA-FOLLOW-001 task added active camera deadzone/look-ahead and bounded scene lifetime coverage.",
+    "implementationStarted": true,
+    "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "GAME-AUDIT-002",
-    "status": "COMPLETED",
-    "objective": "Reconcile the newly attached six-phase brief with current source and present Phase 0 findings",
-    "scope": "Documentation-only audit; stop before new implementation as the brief requests",
-    "dependencies": [
-      "Published scenic route and earlier completed mobile, movement, geography and transport tasks"
-    ],
+    "id": "CAMERA-FOLLOW-001",
+    "status": "PUBLISHED_LOCAL_BROWSER_VERIFIED_LIVE_REVIEW_PENDING",
+    "objective": "Refine city camera follow and verify scene cleanup without changing world art, gameplay or saves",
+    "scope": "0.08 follow, 25% deadzone, 72-pixel motion lead, 0.8 driving zoom, 1.1 combat ceiling and bounded scene-lifetime regression",
+    "dependencies": ["Approved GAME-AUDIT-002 Phase 0 and published scenic route"],
     "affectedFiles": [
+      "src/shared/cameraFollow.ts",
+      "src/client/presentation/CityOrbitView.ts",
+      "src/client/presentation/CombatCamera.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "tests/camera-follow.test.ts",
+      "tests/camera-follow.smoke.mjs",
+      "tests/scene-lifecycle.smoke.mjs",
+      "tests/city-orbit-production.smoke.mjs",
       "docs/game-audit.md",
       "TASKS.md",
       "PROJECT_STATUS.md",
@@ -103,39 +109,43 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Audit current mobile UI causes and verification limits, movement sync, NPC spacing/roads and save structure",
-      "Reconcile later-phase requirements with existing implementation and identify remaining work without repeating completed phases",
-      "Run a fresh baseline and documentation checks; present findings and stop before new gameplay code"
+      "Camera follows actual projected ground travel smoothly and stops at building boundaries already enforced by physics",
+      "Desktop and landscape-touch camera, combat, driving and scene cleanup checks pass without save changes",
+      "Publish a game-only package at the existing Pages URL and distinguish browser from physical phone results"
     ],
     "verificationCommands": [
       "npm test",
-      "npm run format:check",
-      "npm run continuity:check",
-      "git diff --check"
+      "npm run build",
+      "npm run lint",
+      "npm run test:camera-follow",
+      "npm run test:scene-lifecycle",
+      "node tests/city-orbit-production.smoke.mjs",
+      "node tests/mobile-webkit.smoke.mjs",
+      "node tests/pwa-production.smoke.mjs"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "71066ce30d7d5f225f8c282dafa441763ac9560e",
+    "id": "527e22ce555b7fecd6cfbfc322ff57f6b186c621",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-05",
-    "evidence": "Local and live scenic route desktop/touch, local quick route and clue collection, 224 units, static/build, live WebKit and PWA passed. Public game-only 47cfc2d. Physical iPhone pending."
+    "evidence": "Camera source and game-only public build pushed; local desktop/landscape-touch camera, combat, driving, WebKit and PWA passed. 226 units and build/static checks passed. Live camera and physical iPhone review pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "Chapter waypoint riders choose immediate curb arrival or an existing scheduled vehicle ride. Aboard guidance is corrected; private source and public game-only build are pushed and live browser verified. Physical iPhone feedback is pending.",
+    "summary": "City follow, deadzone, resolved-motion lead and mode zoom are published. Local camera/scene and repository-path mobile/PWA browsers pass; live camera cold-load diagnosis and physical iPhone feedback remain.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": false,
     "changedFiles": [
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/MobileHUD.ts",
+      "src/shared/cameraFollow.ts",
+      "src/client/presentation/CityOrbitView.ts",
+      "src/client/presentation/CombatCamera.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "tests/chapter-scenic-route.production.smoke.mjs",
-      "tests/chapter-arrival-touch.smoke.mjs",
-      "tests/chapter-arrival-walk.smoke.mjs",
-      "tests/chapter-route.production.smoke.mjs",
-      "tests/mobile-webkit.smoke.mjs",
+      "tests/camera-follow.test.ts",
+      "tests/camera-follow.smoke.mjs",
+      "tests/scene-lifecycle.smoke.mjs",
+      "tests/city-orbit-production.smoke.mjs",
       "package.json",
       "TESTING.md",
       "TASKS.md",
@@ -151,6 +161,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "CAMERA-FOLLOW-001",
+      "status": "PUBLISHED_LOCAL_BROWSER_VERIFIED",
+      "summary": "Published city follow/deadzone/lead, driving and combat framing with desktop/landscape-touch, scene-lifetime, WebKit/PWA and 226 unit checks; live camera and physical phone review pending."
+    },
     {
       "id": "GAME-AUDIT-002",
       "status": "COMPLETED",
@@ -302,6 +317,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm test; npm run build; npm run lint; development and built camera, Free Roam, combat, scene-lifetime, WebKit short-layout, repository-path city/WebKit/PWA checks",
+      "result": "PASSED",
+      "observedAt": "2026-12-05T19:00:00Z",
+      "scope": "CAMERA-FOLLOW-001: 226/226 units; local desktop/landscape-touch and five short WebKit sizes; three Story/Free Roam cycles; 122-file game-only Pages package. Live HTML/bundle HTTP 200, live camera journey still being diagnosed; physical iPhone not run."
+    },
     {
       "command": "npm test; npm run format:check; npm run continuity:check; git diff --check",
       "result": "PASSED",
@@ -785,8 +806,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "834a99defe88e2c380c94674d6c3e9a3c01f4351",
-    "workingTree": "CLEAN"
+    "head": "527e22ce555b7fecd6cfbfc322ff57f6b186c621",
+    "workingTree": "CAMERA_HANDOFF_AND_UNRELATED_WORLD_SCALE_CHANGES_UNCOMMITTED"
   },
   "lastUpdated": "2026-12-05T12:05:00Z"
 }

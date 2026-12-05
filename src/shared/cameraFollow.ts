@@ -2,9 +2,9 @@ import type { Point } from './interaction.ts';
 
 export const CITY_FOLLOW_LERP = 0.08;
 export const CITY_DEADZONE_FRACTION = 0.25;
-export const CITY_LOOK_AHEAD_PIXELS = 72;
-export const CITY_DRIVING_ZOOM = 0.8;
-export const CITY_COMBAT_ZOOM_CEILING = 1.1;
+export const CITY_LOOK_AHEAD_PIXELS = 144;
+export const CITY_DRIVING_ZOOM = 0.4;
+export const CITY_COMBAT_ZOOM_CEILING = 0.7;
 
 /** A lead from resolved ground travel, not requested input or a vehicle's heading at rest. */
 export class CameraLead {

@@ -1,12 +1,14 @@
 import type { Point, Rectangle } from './interaction.ts';
 import { routeIsClear } from './interaction.ts';
 import { vehicleOccupiesPoint, type FootprintVehicle } from './vehicleFootprint.ts';
+import { scalePoint, scaleRectangle } from './worldScale.ts';
 
+/** Exterior geometry uses doubled world units; interior layout stays in its own room scale. */
 export const GYM = {
   id: 'iron_quay_gym',
   name: 'IRON QUAY BOXING GYM',
-  exterior: { x: 285, y: 1075, width: 210, height: 100 },
-  door: { x: 390, y: 1065 },
+  exterior: scaleRectangle({ x: 285, y: 1075, width: 210, height: 100 }),
+  door: scalePoint({ x: 390, y: 1065 }),
   inside: { width: 920, height: 660 },
   entrance: { x: 460, y: 608 },
   exit: { x: 460, y: 634 },

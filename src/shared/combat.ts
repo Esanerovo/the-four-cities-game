@@ -1,7 +1,7 @@
 import { nearestInteraction, type Point, type Rectangle } from './interaction.ts';
 
 export const COMBAT = {
-  range: 64,
+  range: 128,
   playerDamage: 20,
   enemyDamage: 12,
   playerCooldown: 420,
@@ -12,14 +12,14 @@ export const COMBAT = {
   enemyHealth: 60,
   dodgeDuration: 240,
   dodgeCooldown: 950,
-  dodgeSpeed: 340,
+  dodgeSpeed: 680,
   counterWindow: 700,
   counterDamage: 30,
 } as const;
-export const SPARRING = { x: 560, y: 735, radius: 48 };
+export const SPARRING = { x: 1120, y: 1470, radius: 96 };
 export const PARTNERS = [
-  { x: 540, y: 700 },
-  { x: 600, y: 650 },
+  { x: 1080, y: 1400 },
+  { x: 1200, y: 1300 },
 ];
 export interface Fighter extends Point {
   id: string;

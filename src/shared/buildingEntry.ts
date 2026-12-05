@@ -6,6 +6,7 @@ import { activityRoom, expansionRoom } from './tidewardRooms.ts';
 import type { InteractionTarget, Point, Rectangle } from './interaction.ts';
 import { routeIsClear } from './interaction.ts';
 import { vehicleOccupiesPoint, type FootprintVehicle } from './vehicleFootprint.ts';
+import { scaleDistance } from './worldScale.ts';
 
 export interface BuildingEntry {
   id: string;
@@ -55,7 +56,7 @@ export function safeExteriorSpawn(
   vehicles: readonly FootprintVehicle[],
   people: readonly Point[] = [],
 ): Point | null {
-  for (const offset of [
+  const offsets = [
     { x: 0, y: 20 },
     { x: -24, y: 22 },
     { x: 24, y: 22 },
@@ -68,16 +69,23 @@ export function safeExteriorSpawn(
     { x: 0, y: 100 },
     { x: -72, y: 64 },
     { x: 72, y: 64 },
-  ]) {
-    const point = { x: door.x + offset.x, y: door.y + offset.y };
+  ];
+  for (const offset of offsets) {
+    const point = {
+      x: door.x + scaleDistance(offset.x),
+      y: door.y + scaleDistance(offset.y),
+    };
     if (
-      point.x < EXPANDED_BOUNDS.x + 14 ||
-      point.x > EXPANDED_BOUNDS.x + EXPANDED_BOUNDS.width - 14 ||
-      point.y < EXPANDED_BOUNDS.y + 14 ||
-      point.y > EXPANDED_BOUNDS.y + EXPANDED_BOUNDS.height - 14 ||
-      !routeIsClear([point], solids, 12) ||
-      vehicles.some((vehicle) => vehicleOccupiesPoint(point, vehicle, 14)) ||
-      people.some((person) => Math.hypot(point.x - person.x, point.y - person.y) < 28)
+      point.x < EXPANDED_BOUNDS.x + scaleDistance(14) ||
+      point.x > EXPANDED_BOUNDS.x + EXPANDED_BOUNDS.width - scaleDistance(14) ||
+      point.y < EXPANDED_BOUNDS.y + scaleDistance(14) ||
+      point.y > EXPANDED_BOUNDS.y + EXPANDED_BOUNDS.height - scaleDistance(14) ||
+      !routeIsClear([point], solids, scaleDistance(12)) ||
+      vehicles.some((vehicle) => vehicleOccupiesPoint(point, vehicle, scaleDistance(14))) ||
+      people.some(
+        (person) =>
+          Math.hypot(point.x - person.x, point.y - person.y) < scaleDistance(28),
+      )
     )
       continue;
     return point;

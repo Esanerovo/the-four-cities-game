@@ -10,9 +10,10 @@ export function nearestRoadPoint(target: Point, roads: readonly Rectangle[]): Po
   let bestX = target.x;
   let bestY = target.y;
   let bestDistance = Infinity;
+  const clamp = 16;
   for (const road of roads) {
-    const x = Math.max(road.x + 8, Math.min(road.x + road.width - 8, target.x));
-    const y = Math.max(road.y + 8, Math.min(road.y + road.height - 8, target.y));
+    const x = Math.max(road.x + clamp, Math.min(road.x + road.width - clamp, target.x));
+    const y = Math.max(road.y + clamp, Math.min(road.y + road.height - clamp, target.y));
     const distance = (x - target.x) ** 2 + (y - target.y) ** 2;
     if (distance < bestDistance) {
       bestX = x;

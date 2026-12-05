@@ -1,13 +1,14 @@
 import { routeIsClear, segmentHitsRectangle, type Point, type Rectangle } from './interaction.ts';
 import type { VehicleKind } from './transport.ts';
 
-/** Road-plane dimensions; artwork height and screen scale never change these. */
+/** Road-plane dimensions; artwork height and screen scale never change these.
+ * Doubled with the World Scale Overhaul alongside the 240-unit carriageways. */
 export const VEHICLE_FOOTPRINT: Readonly<Record<VehicleKind, { length: number; width: number }>> = {
-  car: { length: 190, width: 52 },
-  taxi: { length: 190, width: 52 },
-  van: { length: 190, width: 54 },
-  minibus: { length: 210, width: 58 },
-  keke: { length: 120, width: 40 },
+  car: { length: 380, width: 104 },
+  taxi: { length: 380, width: 104 },
+  van: { length: 380, width: 108 },
+  minibus: { length: 420, width: 116 },
+  keke: { length: 240, width: 80 },
 };
 
 export interface FootprintVehicle extends Point {

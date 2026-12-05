@@ -1,16 +1,26 @@
 import type { Point, Rectangle } from './interaction.ts';
+import { scaleDistance, scalePoint, scaleRectangle, WORLD_UNIT_SCALE } from './worldScale.ts';
 import { GYM } from './gymLayout.ts';
 import type { Recipient } from './story/types.ts';
 import { ACTIVITY_FOOTPRINTS } from './citySimulation.ts';
 import { VEHICLE_FOOTPRINT, vehicleRouteClearsSolids } from './vehicleFootprint.ts';
 
-export const EXPANDED_BOUNDS = { x: -3400, y: -3500, width: 8800, height: 4940 };
+/** Pre-overhaul authored geometry, converted to the doubled world units at load. */
+export const EXPANDED_BOUNDS = scaleRectangle({ x: -3400, y: -3500, width: 8800, height: 4940 });
+const DISTRICT_POINTS = {
+  core: { x: 760, y: 60 },
+  motor: { x: 760, y: -900 },
+  freight: { x: 4000, y: -900 },
+  market: { x: -2400, y: -900 },
+  civic: { x: -2400, y: -2700 },
+  homes: { x: 760, y: -2700 },
+  docks: { x: 4000, y: -2700 },
+} as const;
 export const DISTRICTS = [
   {
     id: 'core',
     name: 'Original Tideward',
-    x: 760,
-    y: 60,
+    ...scalePoint(DISTRICT_POINTS.core),
     room: 'quay_house',
     kit: 'residential',
     role: 'Neighbourhood guide',
@@ -19,8 +29,7 @@ export const DISTRICTS = [
   {
     id: 'motor',
     name: 'Motor Park',
-    x: 760,
-    y: -900,
+    ...scalePoint(DISTRICT_POINTS.motor),
     room: 'workshop',
     kit: 'workshop',
     role: 'Shift dispatcher',
@@ -29,8 +38,7 @@ export const DISTRICTS = [
   {
     id: 'freight',
     name: 'Freight District',
-    x: 4000,
-    y: -900,
+    ...scalePoint(DISTRICT_POINTS.freight),
     room: 'warehouse',
     kit: 'warehouse',
     role: 'Receiving clerk',
@@ -39,8 +47,7 @@ export const DISTRICTS = [
   {
     id: 'market',
     name: 'Market Extension',
-    x: -2400,
-    y: -900,
+    ...scalePoint(DISTRICT_POINTS.market),
     room: 'market',
     kit: 'commercial',
     role: 'Traders’ representative',
@@ -49,8 +56,7 @@ export const DISTRICTS = [
   {
     id: 'civic',
     name: 'Civic Quarter',
-    x: -2400,
-    y: -2700,
+    ...scalePoint(DISTRICT_POINTS.civic),
     room: 'post_house',
     kit: 'post_house',
     role: 'Public records clerk',
@@ -59,8 +65,7 @@ export const DISTRICTS = [
   {
     id: 'homes',
     name: 'Northbank Homes',
-    x: 760,
-    y: -2700,
+    ...scalePoint(DISTRICT_POINTS.homes),
     room: 'quay_house',
     kit: 'residential',
     role: 'Resident host',
@@ -69,8 +74,7 @@ export const DISTRICTS = [
   {
     id: 'docks',
     name: 'Creekside Docks',
-    x: 4000,
-    y: -2700,
+    ...scalePoint(DISTRICT_POINTS.docks),
     room: 'warehouse',
     kit: 'warehouse',
     role: 'Driver liaison',
@@ -80,60 +84,62 @@ export const DISTRICTS = [
 export type DistrictId = (typeof DISTRICTS)[number]['id'];
 export const district = (id: DistrictId) => DISTRICTS.find((d) => d.id === id)!;
 export const curb = (id: DistrictId): Point => ({
-  x: district(id).x + 100,
-  y: district(id).y + 95,
+  x: district(id).x + scaleDistance(100),
+  y: district(id).y + scaleDistance(95),
 });
 export const venueDoor = (id: DistrictId): Point => ({
-  x: district(id).x + 380,
-  y: district(id).y + 440,
+  x: district(id).x + scaleDistance(380),
+  y: district(id).y + scaleDistance(440),
 });
 export const EXPANSION_ROADS: Rectangle[] = [
-  ...[-2700, -900].map((y) => ({ x: -3000, y: y - 70, width: 8000, height: 140 })),
-  ...[-2400, 760, 4000].map((x) => ({
-    x: x - 70,
-    y: -3300,
-    width: 140,
-    height: x === 760 ? 3700 : 3100,
-  })),
+  ...[-2700, -900].map((y) =>
+    scaleRectangle({ x: -3000, y: y - 70, width: 8000, height: 140 }),
+  ),
+  ...[-2400, 760, 4000].map((x) =>
+    scaleRectangle({
+      x: x - 70,
+      y: -3300,
+      width: 140,
+      height: x === 760 ? 3700 : 3100,
+    }),
+  ),
 ];
 /** Narrow public streets through the large blocks. Each horizontal link crosses an arterial. */
 export const LOCAL_STREETS: Rectangle[] = [
-  ...[-2900, -1980, -1640, -280].map((y) => ({
-    x: -3260,
-    y: y - 30,
-    width: 8460,
-    height: 60,
-  })),
-  ...[-2580, -900, -560, -220, 500, 1500, 2160, 2500, 3180, 3860].map((x) => ({
-    x: x - 24,
-    y: -3220,
-    width: 48,
-    height: 2940,
-  })),
+  ...[-2900, -1980, -1640, -280].map((y) =>
+    scaleRectangle({ x: -3260, y: y - 30, width: 8460, height: 60 }),
+  ),
+  ...[-2580, -900, -560, -220, 500, 1500, 2160, 2500, 3180, 3860].map((x) =>
+    scaleRectangle({ x: x - 24, y: -3220, width: 48, height: 2940 }),
+  ),
   // A second clear entrance joins the north local street to the core's eastern road.
-  { x: 1430, y: -280, width: 60, height: 680 },
+  scaleRectangle({ x: 1430, y: -280, width: 60, height: 680 }),
 ];
-const ANCHOR_BUILDINGS = DISTRICTS.filter((d) => d.id !== 'core').flatMap((d) => [
-  { id: d.id, x: d.x + 230, y: d.y + 170, width: 300, height: 240, kit: d.kit, name: d.name },
-  {
-    id: d.id + '-shops',
-    x: d.x - 620,
-    y: d.y + 180,
-    width: 300,
-    height: 210,
-    kit: d.id === 'homes' ? 'residential' : 'commercial',
-    name: d.id === 'homes' ? 'Neighbourhood homes' : 'Shops & services',
-  },
-  {
-    id: d.id + '-store',
-    x: d.x + 280,
-    y: d.y - 540,
-    width: 260,
-    height: 220,
-    kit: d.id === 'freight' || d.id === 'docks' ? 'warehouse' : 'residential',
-    name: d.id === 'freight' || d.id === 'docks' ? 'Loading stores' : 'Courtyard homes',
-  },
-]);
+/** Chapter 1's authored core, doubled with the world. */
+const CORE_EXCLUSION = scaleRectangle({ x: -100, y: -90, width: 2140, height: 1530 });
+const ANCHOR_BUILDINGS = DISTRICTS.filter((d) => d.id !== 'core').flatMap((d) => {
+  const anchor = DISTRICT_POINTS[d.id as keyof typeof DISTRICT_POINTS];
+  return [
+    {
+      id: d.id,
+      ...scaleRectangle({ x: anchor.x + 230, y: anchor.y + 170, width: 300, height: 240 }),
+      kit: d.kit,
+      name: d.name,
+    },
+    {
+      id: d.id + '-shops',
+      ...scaleRectangle({ x: anchor.x - 620, y: anchor.y + 180, width: 300, height: 210 }),
+      kit: d.id === 'homes' ? 'residential' : 'commercial',
+      name: d.id === 'homes' ? 'Neighbourhood homes' : 'Shops & services',
+    },
+    {
+      id: d.id + '-store',
+      ...scaleRectangle({ x: anchor.x + 280, y: anchor.y - 540, width: 260, height: 220 }),
+      kit: d.id === 'freight' || d.id === 'docks' ? 'warehouse' : 'residential',
+      name: d.id === 'freight' || d.id === 'docks' ? 'Loading stores' : 'Courtyard homes',
+    },
+  ];
+});
 type ExpansionBuilding = (typeof ANCHOR_BUILDINGS)[number];
 const BLOCK_KITS: Record<Exclude<DistrictId, 'core'>, readonly string[]> = {
   motor: ['workshop', 'row_shops', 'fuel', 'compound', 'office', 'commercial', 'hotel', 'factory'],
@@ -211,26 +217,34 @@ function intersects(a: Rectangle, b: Rectangle, margin = 0): boolean {
 /** Fixed street-block plots, with open road edges and venue forecourts. */
 function cityInfill(): ExpansionBuilding[] {
   const plots: ExpansionBuilding[] = [];
-  for (let row = 0, gy = -3260; gy <= 980; row++, gy += 340) {
-    for (let column = 0, gx = -3220; gx <= 5060; column++, gx += 340) {
+  for (
+    let row = 0, gy = scaleDistance(-3260);
+    gy <= scaleDistance(980);
+    row++, gy += scaleDistance(340)
+  ) {
+    for (
+      let column = 0, gx = scaleDistance(-3220);
+      gx <= scaleDistance(5060);
+      column++, gx += scaleDistance(340)
+    ) {
       const seed = row * 37 + column * 19;
-      const plot: Rectangle = {
-        x: gx + ((seed * 7) % 39) - 19,
-        y: gy + ((seed * 11) % 33) - 16,
+      const plot: Rectangle = scaleRectangle({
+        x: gx + (seed * 7) % 39 - 19,
+        y: gy + (seed * 11) % 33 - 16,
         width: 214 + (seed % 3) * 17,
         height: 176 + (seed % 4) * 12,
         name: 'infill-' + row + '-' + column,
-      };
+      });
       if (
-        plot.x < EXPANDED_BOUNDS.x + 40 ||
-        plot.y < EXPANDED_BOUNDS.y + 40 ||
-        plot.x + plot.width > EXPANDED_BOUNDS.x + EXPANDED_BOUNDS.width - 40 ||
-        plot.y + plot.height > EXPANDED_BOUNDS.y + EXPANDED_BOUNDS.height - 40 ||
+        plot.x < EXPANDED_BOUNDS.x + scaleDistance(40) ||
+        plot.y < EXPANDED_BOUNDS.y + scaleDistance(40) ||
+        plot.x + plot.width > EXPANDED_BOUNDS.x + EXPANDED_BOUNDS.width - scaleDistance(40) ||
+        plot.y + plot.height > EXPANDED_BOUNDS.y + EXPANDED_BOUNDS.height - scaleDistance(40) ||
         // Chapter 1's authored core must remain untouched.
-        intersects(plot, { x: -100, y: -90, width: 2140, height: 1530, name: 'core' }, 30) ||
-        EXPANSION_ROADS.some((road) => intersects(plot, road, 78)) ||
-        ANCHOR_BUILDINGS.some((building) => intersects(plot, building, 105)) ||
-        ACTIVITY_FOOTPRINTS.some((venue) => intersects(plot, venue, 112))
+        intersects(plot, CORE_EXCLUSION, scaleDistance(30)) ||
+        EXPANSION_ROADS.some((road) => intersects(plot, road, scaleDistance(78))) ||
+        ANCHOR_BUILDINGS.some((building) => intersects(plot, building, scaleDistance(105))) ||
+        ACTIVITY_FOOTPRINTS.some((venue) => intersects(plot, venue, scaleDistance(112)))
       )
         continue;
       const closest = DISTRICTS.filter((district) => district.id !== 'core').reduce((best, d) =>
@@ -264,7 +278,7 @@ export const CITY_SERVICES = [
     id: 'bus',
     name: 'Blue-white district minibus',
     kind: 'minibus',
-    speed: 720,
+    speed: scaleDistance(720),
     fare: 0,
     farePerKilounit: 0,
     capacity: 12,
@@ -275,7 +289,7 @@ export const CITY_SERVICES = [
     id: 'keke',
     name: 'Western keke feeder',
     kind: 'keke',
-    speed: 540,
+    speed: scaleDistance(540),
     fare: 15,
     farePerKilounit: 5,
     capacity: 3,
@@ -286,7 +300,7 @@ export const CITY_SERVICES = [
     id: 'taxi',
     name: 'Eastern shared taxi',
     kind: 'taxi',
-    speed: 900,
+    speed: scaleDistance(900),
     fare: 60,
     farePerKilounit: 15,
     capacity: 3,
@@ -324,7 +338,7 @@ export function quoteCityJourney(
     const to = district(service.stops[(originIndex + step) % service.stops.length]);
     distanceUnits += Math.hypot(to.x - from.x, to.y - from.y);
     if (to.id !== destination) continue;
-    const extra = Math.max(0, Math.ceil((distanceUnits - 1000) / 1000));
+    const extra = Math.max(0, Math.ceil((distanceUnits - 2000) / 2000));
     const passengerFare = service.fare + extra * service.farePerKilounit;
     return {
       destination,
@@ -345,7 +359,7 @@ export interface CityVehicle extends Point {
 }
 /** Nigeria-style left side of each authored two-way road; centreline state remains route data. */
 export function cityVehicleGroundPosition(vehicle: CityVehicle): Point {
-  const laneOffset = 18;
+  const laneOffset = scaleDistance(18);
   return {
     x: vehicle.x + vehicle.heading.y * laneOffset,
     y: vehicle.y - vehicle.heading.x * laneOffset,
@@ -400,8 +414,8 @@ export function cityVehicleFollows(vehicle: CityVehicle, other: CityVehicle): bo
   const aheadShape = VEHICLE_FOOTPRINT[other.service.kind];
   return (
     forward > 0 &&
-    forward < (shape.length + aheadShape.length) / 2 + 26 &&
-    lateral < (shape.width + aheadShape.width) / 2 + 10
+    forward < (shape.length + aheadShape.length) / 2 + scaleDistance(26) &&
+    lateral < (shape.width + aheadShape.width) / 2 + scaleDistance(10)
   );
 }
 /** Spend elapsed time across route corners and dwell periods, never cut across blocks. */
@@ -445,16 +459,16 @@ export const TRAIL_STEPS = [
 ] as const;
 export type TrailStep = (typeof TRAIL_STEPS)[number];
 export interface TrailState {
-  version: 1;
+  version: 2;
   completed: TrailStep[];
   introduction: boolean;
   position: Point;
 }
 export const freshTrail = (): TrailState => ({
-  version: 1,
+  version: 2,
   completed: [],
   introduction: false,
-  position: { x: 935, y: 860 },
+  position: scalePoint({ x: 935, y: 860 }),
 });
 export function nextTrailStep(state: TrailState): TrailStep | null {
   return TRAIL_STEPS.find((s) => !state.completed.includes(s)) ?? null;
@@ -523,27 +537,40 @@ export function allyOpening(ally: Recipient): string {
 }
 export function parseTrail(raw: string): TrailState {
   if (raw.length > 12000) throw new Error('Oversized save');
-  const s = JSON.parse(raw) as TrailState;
+  const s = JSON.parse(raw) as {
+    version?: number;
+    completed?: unknown;
+    introduction?: unknown;
+    position?: { x?: unknown; y?: unknown };
+  };
   if (
-    s.version !== 1 ||
+    (s.version !== 1 && s.version !== 2) ||
     !Array.isArray(s.completed) ||
-    s.completed.length > 7 ||
+    (s.completed as unknown[]).length > 7 ||
     typeof s.introduction !== 'boolean' ||
     !s.position ||
+    typeof s.position.x !== 'number' ||
     !Number.isFinite(s.position.x) ||
+    typeof s.position.y !== 'number' ||
     !Number.isFinite(s.position.y)
   )
     throw new Error('Unsupported expansion save');
-  if (s.completed.some((step, i) => step !== TRAIL_STEPS[i]))
+  if ((s.completed as string[]).some((step, i) => step !== TRAIL_STEPS[i]))
     throw new Error('Invalid evidence order');
-  const p = s.position,
-    b = EXPANDED_BOUNDS;
-  if (p.x < b.x + 20 || p.x > b.x + b.width - 20 || p.y < b.y + 20 || p.y > 1170)
+  // Version 1 saves predate the World Scale Overhaul; their stored position
+  // is converted into the doubled authored units.
+  const position = s.position as { x: number; y: number };
+  const p =
+    s.version === 1
+      ? { x: position.x * WORLD_UNIT_SCALE, y: position.y * WORLD_UNIT_SCALE }
+      : { x: position.x, y: position.y };
+  const b = EXPANDED_BOUNDS;
+  if (p.x < b.x + 20 || p.x > b.x + b.width - 20 || p.y < b.y + 20 || p.y > 2340)
     throw new Error('Unsafe saved position');
   return {
-    version: 1,
-    completed: [...s.completed],
+    version: 2,
+    completed: [...(s.completed as TrailStep[])],
     introduction: s.introduction,
-    position: { x: p.x, y: p.y },
+    position: p,
   };
 }

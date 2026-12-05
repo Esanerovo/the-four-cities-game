@@ -2,6 +2,8 @@
 
 ## Last committed verified state
 
+- 2026-12-05 camera release: private game source `527e22c` and public game-only `169a905` are pushed; the same Pages URL serves `index-BN05r0TL.js`. Local and live desktop/844×390 city-camera journeys, local combat/Free Roam/scene cleanup, repository-path WebKit/PWA and live WebKit passed. The 122-file package contains no source or internal records. A test-only live camera harness follow-up is in private source `8eabeee`; live cold-cache PWA and physical iPhone acceptance remain open. Preserve unrelated uncommitted world-scale edits in the workspace.
+
 - 2026-12-04 Warri Chapter 1 release: private source `b42b11c` on `codex/character-stage4-generator` and public compiled-game commit `1296a79` on `main`. The stable Pages URL serves `index-CcBsKzj_.js`; local and live desktop/landscape-touch route, WebKit and PWA checks passed. The source passed 224 units, typecheck, lint and formatting. Physical iPhone review is pending. Restore this source commit and rebuild with `GAME_BASE_PATH=/the-four-cities-game/` to reproduce the public game; the source stays private.
 
 - Private game source branch: `codex/character-stage4-generator`.

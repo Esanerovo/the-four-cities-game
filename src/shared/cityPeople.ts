@@ -7,6 +7,7 @@ import {
   type DistrictId,
 } from './tidewardExpansion.ts';
 import type { LifeService } from './lifeSim.ts';
+import { scaleDistance } from './worldScale.ts';
 
 type OuterDistrict = Exclude<DistrictId, 'core'>;
 export type StyleAccessory = 'cap' | 'headwrap' | 'scarf' | 'bag' | 'vest';
@@ -223,7 +224,7 @@ const entries: Omit<CityPerson, 'x' | 'y' | 'style'>[] = [
 ];
 
 // Keep each named resident's short routine beside the vertical bus lane.
-const offsets = [-205, -130, 135] as const;
+const offsets = [-205, -130, 135].map(scaleDistance);
 const accessories: readonly StyleAccessory[] = ['cap', 'headwrap', 'scarf', 'bag', 'vest'];
 function styleFor(index: number): PersonStyle {
   const hue = (index * 137.508) % 360;
@@ -256,7 +257,7 @@ export const ORIGINAL_CITY_PEOPLE: readonly CityPerson[] = entries.map((person, 
   routine: pedestrianRoutine(person),
   style: styleFor(index + 100),
   x: district(person.district).x + offsets[index % 3],
-  y: district(person.district).y + 118,
+  y: district(person.district).y + scaleDistance(118),
 }));
 
 const firstNames = [
@@ -383,24 +384,26 @@ export type WalkRoute = NonNullable<CityPerson['route']>;
 const WALK_ROADS = [...EXPANSION_ROADS, ...LOCAL_STREETS];
 function clearWalkPoint(x: number, y: number): boolean {
   const b = EXPANDED_BOUNDS;
+  const roadMargin = scaleDistance(8);
+  const solidMargin = scaleDistance(18);
   return (
-    x > b.x + 45 &&
-    x < b.x + b.width - 45 &&
-    y > b.y + 45 &&
-    y < -330 &&
+    x > b.x + scaleDistance(45) &&
+    x < b.x + b.width - scaleDistance(45) &&
+    y > b.y + scaleDistance(45) &&
+    y < scaleDistance(-330) &&
     !WALK_ROADS.some(
       (road) =>
-        x > road.x - 8 &&
-        x < road.x + road.width + 8 &&
-        y > road.y - 8 &&
-        y < road.y + road.height + 8,
+        x > road.x - roadMargin &&
+        x < road.x + road.width + roadMargin &&
+        y > road.y - roadMargin &&
+        y < road.y + road.height + roadMargin,
     ) &&
     !EXPANSION_SOLIDS.some(
       (solid) =>
-        x > solid.x - 18 &&
-        x < solid.x + solid.width + 18 &&
-        y > solid.y - 18 &&
-        y < solid.y + solid.height + 18,
+        x > solid.x - solidMargin &&
+        x < solid.x + solid.width + solidMargin &&
+        y > solid.y - solidMargin &&
+        y < solid.y + solid.height + solidMargin,
     )
   );
 }
@@ -415,14 +418,20 @@ function makeWalkRoutes(): WalkRoute[] {
     const halfWidth = horizontal ? road.height / 2 : road.width / 2;
     for (const side of [-1, 1]) {
       // Every generated route stays beyond the carriageway footprint.
-      for (const setback of [halfWidth + 26]) {
+      for (const setback of [halfWidth + scaleDistance(26)]) {
         const offset = side * setback;
         const length = horizontal ? road.width : road.height;
-        for (let distance = 70; distance + 145 < length - 50; distance += 205) {
+        for (
+          let distance = scaleDistance(70);
+          distance + scaleDistance(145) < length - scaleDistance(50);
+          distance += scaleDistance(205)
+        ) {
           const from = horizontal
             ? { x: road.x + distance, y: centerY + offset }
             : { x: centerX + offset, y: road.y + distance };
-          const to = horizontal ? { x: from.x + 145, y: from.y } : { x: from.x, y: from.y + 145 };
+          const to = horizontal
+            ? { x: from.x + scaleDistance(145), y: from.y }
+            : { x: from.x, y: from.y + scaleDistance(145) };
           if (
             !Array.from({ length: 9 }, (_, sample) => sample / 8).every((progress) =>
               clearWalkPoint(
@@ -434,8 +443,14 @@ function makeWalkRoutes(): WalkRoute[] {
             continue;
           const midX = (from.x + to.x) / 2;
           const midY = (from.y + to.y) / 2;
-          const col = Math.max(0, Math.min(4, Math.floor(((midX + 3400) / 8800) * 5)));
-          const row = Math.max(0, Math.min(2, Math.floor(((midY + 3500) / 3170) * 3)));
+          const col = Math.max(
+            0,
+            Math.min(4, Math.floor(((midX + scaleDistance(3400)) / scaleDistance(8800)) * 5)),
+          );
+          const row = Math.max(
+            0,
+            Math.min(2, Math.floor(((midY + scaleDistance(3500)) / scaleDistance(3170)) * 3)),
+          );
           buckets[row * 5 + col].push({ from, to });
         }
       }
@@ -459,12 +474,14 @@ function makeWalkRoutes(): WalkRoute[] {
 }
 export const CITY_WALK_ROUTES: readonly WalkRoute[] = makeWalkRoutes();
 /** Clear approaches beside the original neighbourhood's two east-west streets. */
-export const CORE_WALK_ROUTES: readonly WalkRoute[] = [380, 920, 1095].flatMap((y) =>
-  [280, 680, 1080, 1480].map((x) => ({
-    from: { x, y },
-    to: { x: x + 145, y },
-  })),
-);
+export const CORE_WALK_ROUTES: readonly WalkRoute[] = [380, 920, 1095]
+  .map(scaleDistance)
+  .flatMap((y) =>
+    [280, 680, 1080, 1480].map(scaleDistance).map((x) => ({
+      from: { x, y },
+      to: { x: x + scaleDistance(145), y },
+    })),
+  );
 function makeAdditionalPeople(): CityPerson[] {
   const people: CityPerson[] = [];
   for (let index = 0; index < 100; index++) {
@@ -541,14 +558,20 @@ export function cityPersonPosition(
   let spec = routineCache.get(person);
   if (!spec) {
     const route = person.route ?? {
-      from: { x: person.x - 42, y: person.y },
-      to: { x: person.x + 42, y: person.y },
+      from: { x: person.x - scaleDistance(42), y: person.y },
+      to: { x: person.x + scaleDistance(42), y: person.y },
     };
     const dx = route.to.x - route.from.x;
     const dy = route.to.y - route.from.y;
     const distance = Math.hypot(dx, dy);
     const routine = pedestrianRoutine(person);
-    const speed = { commuter: 60, shopkeeper: 27, social: 30, waiting: 22, worker: 42 }[routine];
+    const speed = {
+      commuter: scaleDistance(60),
+      shopkeeper: scaleDistance(27),
+      social: scaleDistance(30),
+      waiting: scaleDistance(22),
+      worker: scaleDistance(42),
+    }[routine];
     const span = { commuter: 1, shopkeeper: 0.48, social: 0.62, waiting: 0.3, worker: 0.78 }[
       routine
     ];

@@ -1,13 +1,14 @@
 # Tasks — The Four Cities
 
-## CAMERA-FOLLOW-001 — 2026-12-05 — locally verified
+## CAMERA-FOLLOW-001 — 2026-12-05 — published, browser verified
 
 - [x] Follow the active projected city target with a 0.08 lerp and a deadzone spanning 25% of the playable view.
 - [x] Ease a 72 screen-pixel lead toward actual walking or driving travel, then return it to zero when movement stops.
 - [x] Use 0.8 street-camera zoom while driving; preserve fit-to-fighters combat framing with a preferred 1.1 zoom ceiling.
 - [x] Keep the DOM HUD upright, eight painted angle presets, overview, Pause, touch and saved journeys intact.
 - [x] Verify camera, combat, Free Roam, scene cleanup and short WebKit layouts in desktop and landscape touch browsers.
-- [ ] Verify the changed camera on a physical iPhone and the new published package after release.
+- [x] Verify the repository-path package on desktop and landscape-touch browsers, including PWA reload and WebKit rotation/Pause; publish at the existing Pages URL.
+- [ ] Verify the changed camera on a physical iPhone.
 
 ## GAME-AUDIT-002 — 2026-12-05 — Phase 0 source reconciliation
 

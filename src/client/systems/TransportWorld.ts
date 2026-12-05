@@ -72,7 +72,9 @@ export class TransportWorld {
     for (const state of createTransport()) {
       if (!vehicleRouteClearsSolids(state.route, MAP.layers.collisions, state.kind))
         throw new Error('Tideward vehicle route crosses a solid object: ' + state.id);
-      const image = scene.add.image(0, 0, vehicleTexture(scene, state)).setOrigin(0.5, 108 / 160);
+      const image = scene.add
+        .image(0, 0, vehicleTexture(scene, state))
+        .setOrigin(0.5, 216 / 320);
       const seat = scene.add.circle(0, 0, 3, 0xe4bd67).setVisible(false);
       this.vehicles.push({
         state,
@@ -121,7 +123,7 @@ export class TransportWorld {
       id: 'stop:' + id,
       label: 'Transit stop · ' + stop.name,
       ...stop.curb,
-      radius: 48,
+      radius: 96,
       eligible: true,
     };
   }
@@ -185,8 +187,8 @@ export class TransportWorld {
       view.seat
         .setVisible(this.rider?.vehicle === state)
         .setPosition(
-          p.x + 8,
-          p.y - (state.kind === 'minibus' ? 42 : state.kind === 'keke' ? 35 : 28),
+          p.x + 16,
+          p.y - (state.kind === 'minibus' ? 84 : state.kind === 'keke' ? 70 : 56),
         )
         .setDepth(p.y + 2);
       this.drawCommuters(view);
@@ -199,7 +201,7 @@ export class TransportWorld {
       else this.player.setPosition(vehicle.x, vehicle.y).setVelocity(0);
     }
     const close = TRANSPORT_STOPS.find(
-      (stop) => Math.hypot(stop.curb.x - this.player.x, stop.curb.y - this.player.y) < 95,
+      (stop) => Math.hypot(stop.curb.x - this.player.x, stop.curb.y - this.player.y) < 190,
     );
     let status = this.rider
       ? this.rider.vehicle.name +
@@ -236,7 +238,7 @@ export class TransportWorld {
       const t =
         i === 0 ? Math.min(1, progress * 2) : Math.max(0, Math.min(1, (progress - 0.35) * 2));
       if (t >= 1) continue;
-      const x = stop.curb.x + (state.x - stop.curb.x) * t + i * 10,
+      const x = stop.curb.x + (state.x - stop.curb.x) * t + i * 20,
         y = stop.curb.y + (state.y - stop.curb.y) * t;
       const p = project({ x, y });
       g.setDepth(Math.max(g.depth, p.y + 3));
@@ -250,7 +252,7 @@ export class TransportWorld {
     if (progress < 0.5) {
       const t = progress * 2,
         p = project({
-          x: state.x + (stop.curb.x - state.x) * t - 10,
+          x: state.x + (stop.curb.x - state.x) * t - 20,
           y: state.y + (stop.curb.y - state.y) * t,
         });
       g.fillStyle(0x34413b)

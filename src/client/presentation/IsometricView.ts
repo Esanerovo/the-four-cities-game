@@ -141,10 +141,10 @@ export class IsometricView {
     for (const t of [0.18, 0.7])
       this.polygon(
         g,
-        [front(t, 9), front(t + 0.12, 9), front(t + 0.12, 29), front(t, 29)],
+        [front(t, 18), front(t + 0.12, 18), front(t + 0.12, 58), front(t, 58)],
         0x486c6a,
       );
-    this.polygon(g, [front(0.44, 0), front(0.57, 0), front(0.57, 28), front(0.44, 28)], 0x253c38);
+    this.polygon(g, [front(0.44, 0), front(0.57, 0), front(0.57, 56), front(0.44, 56)], 0x253c38);
     return g;
   }
   private label(point: Point, text: string, elevation = 0, size = 11, color = '#314a40'): void {
@@ -165,37 +165,40 @@ export class IsometricView {
     const ground = this.scene.add.graphics().setDepth(-1000);
     this.tile(ground, 0, 0, WORLD.width, WORLD.height, 0xbcc5ad);
     ground.lineStyle(1, 0x9dab96, 0.35);
-    for (let x = 0; x <= WORLD.width; x += 80) {
+    for (let x = 0; x <= WORLD.width; x += 160) {
       const a = project({ x, y: 0 }, WORLD.height),
-        b = project({ x, y: 1194 }, WORLD.height);
+        b = project({ x, y: 2388 }, WORLD.height);
       ground.lineBetween(a.x, a.y, b.x, b.y);
     }
-    for (let y = 0; y < 1194; y += 80) {
+    for (let y = 0; y < 2388; y += 160) {
       const a = project({ x: 0, y }, WORLD.height),
         b = project({ x: WORLD.width, y }, WORLD.height);
       ground.lineBetween(a.x, a.y, b.x, b.y);
     }
     const park = namedObject(MAP, 'landmarks', 'park');
     this.tile(ground, park.x, park.y, park.width, park.height, 0x79916a);
-    this.tile(ground, park.x + 205, park.y, 43, park.height, 0xc9c6a6);
-    this.tile(ground, park.x, park.y + 131, park.width, 40, 0xc9c6a6);
+    this.tile(ground, park.x + 410, park.y, 86, park.height, 0xc9c6a6);
+    this.tile(ground, park.x, park.y + 262, park.width, 80, 0xc9c6a6);
     for (const road of MAP.layers.roads) {
-      this.tile(ground, road.x - 7, road.y - 7, road.width + 14, road.height + 14, 0xe1dec4);
+      this.tile(ground, road.x - 14, road.y - 14, road.width + 28, road.height + 28, 0xe1dec4);
       this.tile(ground, road.x, road.y, road.width, road.height, 0x374348);
     }
-    for (const y of [460, 1000])
-      for (let x = 25; x < 1920; x += 64)
-        if (!(x > 660 && x < 825) && !(x > 1360 && x < 1525))
-          this.tile(ground, x, y - 2, 26, 4, 0xc0b988);
-    for (const x of [760, 1460])
-      for (let y = 24; y < 1175; y += 64)
-        if (!(y > 355 && y < 535) && !(y > 895 && y < 1075))
-          this.tile(ground, x - 2, y, 4, 26, 0xc0b988);
+    // Two lane lines per road: three lanes on the doubled carriageways.
+    for (const center of [920, 2000])
+      for (const lane of [center - 60, center + 60])
+        for (let x = 50; x < 3840; x += 128)
+          if (!(x > 1320 && x < 1650) && !(x > 2720 && x < 3050))
+            this.tile(ground, x, lane - 4, 52, 8, 0xc0b988);
+    for (const center of [1520, 2920])
+      for (const lane of [center - 60, center + 60])
+        for (let y = 48; y < 2350; y += 128)
+          if (!(y > 710 && y < 1070) && !(y > 1790 && y < 2150))
+            this.tile(ground, lane - 4, y, 8, 52, 0xc0b988);
     const water = namedObject(MAP, 'landmarks', 'water');
     this.tile(ground, water.x, water.y, water.width, water.height, 0x3c777e);
-    this.tile(ground, water.x, water.y - 16, water.width, 16, 0xd0c8a6);
-    for (let y = 1234; y < 1440; y += 43)
-      for (let x = 25; x < 1920; x += 90) this.tile(ground, x, y, 28, 2, 0x7caca7);
+    this.tile(ground, water.x, water.y - 32, water.width, 32, 0xd0c8a6);
+    for (let y = 2468; y < 2880; y += 86)
+      for (let x = 50; x < 3840; x += 180) this.tile(ground, x, y, 56, 4, 0x7caca7);
     for (const building of MAP.layers.buildings) {
       drawBuilding(this.scene, building);
       const design = buildingDesign(building);
@@ -207,8 +210,8 @@ export class IsometricView {
     }
     const fountain = namedObject(MAP, 'landmarks', 'fountain'),
       f = project(fountain, WORLD.height);
-    this.scene.add.ellipse(f.x, f.y, 72, 36, 0xc6c8af).setStrokeStyle(4, 0x526d5b).setDepth(f.y);
-    this.scene.add.ellipse(f.x, f.y - 3, 52, 26, 0x559395).setDepth(f.y + 1);
+    this.scene.add.ellipse(f.x, f.y, 144, 72, 0xc6c8af).setStrokeStyle(4, 0x526d5b).setDepth(f.y);
+    this.scene.add.ellipse(f.x, f.y - 3, 104, 52, 0x559395).setDepth(f.y + 1);
     for (const tree of MAP.layers.trees) {
       const p = project(tree, WORLD.height),
         r = numericProperty(tree, 'radius');
@@ -220,11 +223,11 @@ export class IsometricView {
       g.fillStyle(0x63895b).fillCircle(p.x - 12, p.y - 50, r * 0.4);
     }
     for (const bench of MAP.layers.benches)
-      this.block(bench.x - 24, bench.y - 3, 48, 12, 9, 0x9e8055);
-    this.block(NOTICE.x - 24, NOTICE.y - 22, 48, 36, 28, 0xe4bd67);
-    this.label({ x: 1180, y: 1132 }, 'WARRI CREEK EDGE');
-    this.label({ x: 321, y: 890 }, 'QUAYSIDE PARK');
-    this.label({ x: 1220, y: 463 }, 'TRANSPORT AVENUE', 0, 10);
+      this.block(bench.x - 48, bench.y - 6, 96, 24, 18, 0x9e8055);
+    this.block(NOTICE.x - 48, NOTICE.y - 44, 96, 72, 56, 0xe4bd67);
+    this.label({ x: 2360, y: 2264 }, 'WARRI CREEK EDGE');
+    this.label({ x: 642, y: 1780 }, 'QUAYSIDE PARK');
+    this.label({ x: 2440, y: 926 }, 'TRANSPORT AVENUE', 0, 10);
   }
   private createArt(): void {
     if (this.scene.textures.exists('iso-person-0')) return;

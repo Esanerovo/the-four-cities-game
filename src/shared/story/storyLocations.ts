@@ -2,6 +2,7 @@ import { GYM } from '../gymLayout.ts';
 import { DISTRICTS, venueDoor } from '../tidewardExpansion.ts';
 import { MISSIONS } from './missions.ts';
 import { CHAPTER_GROUND_TARGETS } from './chapterGeography.ts';
+import { scalePoint } from '../worldScale.ts';
 import type { StoryFlag, StoryState } from './types.ts';
 
 export type StoryCity = 'warri' | 'lagos' | 'port_harcourt' | 'abuja';
@@ -30,8 +31,7 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
     name: 'Tega’s Tideward',
     city: 'warri',
     district: 'Tideward',
-    x: 935,
-    y: 860,
+    ...scalePoint({ x: 935, y: 860 }),
     description: 'The starting streets and Tega’s familiar neighbours.',
     kind: 'home',
     missionIds: ['warri_last_delivery'],
@@ -57,8 +57,7 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
     name: 'Malik’s Workshop',
     city: 'warri',
     district: 'Tideward',
-    x: 1730,
-    y: 370,
+    ...scalePoint({ x: 1730, y: 370 }),
     description: 'Malik can explain what he knows about Efe’s last delivery.',
     kind: 'business',
     missionIds: ['warri_last_delivery'],
@@ -123,8 +122,7 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
     name: 'Amara’s Contact Point',
     city: 'warri',
     district: 'Tideward',
-    x: 510,
-    y: 365,
+    ...scalePoint({ x: 510, y: 365 }),
     description: 'Amara can review checked evidence before publication.',
     kind: 'contact',
     missionIds: ['warri_last_delivery'],
@@ -137,8 +135,7 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
     name: 'Kemi’s Contact Point',
     city: 'warri',
     district: 'Tideward',
-    x: 1160,
-    y: 365,
+    ...scalePoint({ x: 1160, y: 365 }),
     description: 'Kemi can assess a permitted records inquiry.',
     kind: 'contact',
     missionIds: ['warri_last_delivery'],
@@ -151,8 +148,7 @@ export const STORY_LOCATIONS: readonly StoryLocation[] = [
     name: 'Boma’s Contact Point',
     city: 'warri',
     district: 'Tideward',
-    x: 1550,
-    y: 1120,
+    ...scalePoint({ x: 1550, y: 1120 }),
     description: 'Boma can arrange a dock introduction, with obligations attached.',
     kind: 'contact',
     missionIds: ['warri_last_delivery'],

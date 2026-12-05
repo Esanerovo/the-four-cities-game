@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import type { VehicleState, VehicleKind } from '../../shared/transport';
 import { project } from '../../shared/isometric';
+import { WORLD_HEIGHT_UNITS } from '../../shared/isometric';
+import { WORLD_UNIT_SCALE } from '../../shared/worldScale';
 const COLORS: Record<VehicleKind, number> = {
   minibus: 0x245faa,
   taxi: 0x477b75,
@@ -8,7 +10,8 @@ const COLORS: Record<VehicleKind, number> = {
   car: 0x94564f,
   van: 0x98a59c,
 };
-/** Small editable isometric sprites, cached for each cardinal road direction. */
+/** Small editable isometric sprites, cached for each cardinal road direction.
+ * Texture dimensions doubled with the World Scale Overhaul. */
 export function vehicleTexture(scene: Phaser.Scene, vehicle: VehicleState): string {
   const { heading, kind } = vehicle;
   const direction = heading.x
@@ -21,16 +24,20 @@ export function vehicleTexture(scene: Phaser.Scene, vehicle: VehicleState): stri
   const key = 'vehicle-' + kind + '-' + direction;
   if (scene.textures.exists(key)) return key;
   const g = scene.make.graphics({ x: 0, y: 0 });
-  const length = kind === 'minibus' ? 110 : kind === 'van' ? 100 : kind === 'keke' ? 64 : 80;
-  const width = kind === 'minibus' ? 46 : kind === 'van' ? 44 : kind === 'keke' ? 36 : 38;
-  const roofHeight = kind === 'minibus' ? 56 : kind === 'keke' ? 48 : kind === 'van' ? 50 : 38;
+  const length =
+    (kind === 'minibus' ? 110 : kind === 'van' ? 100 : kind === 'keke' ? 64 : 80) *
+    WORLD_UNIT_SCALE;
+  const width =
+    (kind === 'minibus' ? 46 : kind === 'van' ? 44 : kind === 'keke' ? 36 : 38) * WORLD_UNIT_SCALE;
+  const roofHeight =
+    (kind === 'minibus' ? 56 : kind === 'keke' ? 48 : kind === 'van' ? 50 : 38) * WORLD_UNIT_SCALE;
   const cabColor = kind === 'minibus' ? 0xeef3f6 : COLORS[kind];
-  const windowBottom = roofHeight - (kind === 'minibus' ? 20 : kind === 'keke' ? 26 : 17);
+  const windowBottom = roofHeight - (kind === 'minibus' ? 20 : kind === 'keke' ? 26 : 17) * WORLD_UNIT_SCALE;
   const hx = direction === 'east' ? 1 : direction === 'west' ? -1 : 0;
   const hy = direction === 'south' ? 1 : direction === 'north' ? -1 : 0;
   const p = (u: number, v: number, z = 0) => ({
-    x: 90 + (u * hx - v * hy - u * hy - v * hx) * 0.8,
-    y: 108 + (u * hx - v * hy + u * hy + v * hx) * 0.4 - z,
+    x: 90 * WORLD_UNIT_SCALE + (u * hx - v * hy - u * hy - v * hx) * 0.8,
+    y: 108 * WORLD_UNIT_SCALE + (u * hx - v * hy + u * hy + v * hx) * 0.4 - z,
   });
   const poly = (points: { x: number; y: number }[], color: number) =>
     g
@@ -38,7 +45,12 @@ export function vehicleTexture(scene: Phaser.Scene, vehicle: VehicleState): stri
       .fillPoints(points, true)
       .lineStyle(0.8, 0x283b38, 0.6)
       .strokePoints(points, true);
-  g.fillStyle(0x182e2d, 0.2).fillEllipse(90, 110, length * 1.2, width * 1.5);
+  g.fillStyle(0x182e2d, 0.2).fillEllipse(
+    90 * WORLD_UNIT_SCALE,
+    110 * WORLD_UNIT_SCALE,
+    length * 1.2,
+    width * 1.5,
+  );
   const corners = [
     [-length / 2, -width / 2],
     [length / 2, -width / 2],
@@ -159,7 +171,7 @@ export function vehicleTexture(scene: Phaser.Scene, vehicle: VehicleState): stri
     const rear = p(-length / 2, v, 10);
     g.fillStyle(0xbb6250).fillCircle(rear.x, rear.y, 1.8);
   }
-  g.generateTexture(key, 180, 160);
+  g.generateTexture(key, 180 * WORLD_UNIT_SCALE, 160 * WORLD_UNIT_SCALE);
   g.destroy();
   return key;
 }
@@ -173,20 +185,20 @@ export function drawVehicleLights(
 ): void {
   g.clear().setAlpha(night);
   if (night <= 0) return;
+  const frontOffset = (vehicle.kind === 'minibus' ? 55 : 40) * WORLD_UNIT_SCALE;
   const front = project(
     {
-      x: vehicle.x + vehicle.heading.x * (vehicle.kind === 'minibus' ? 55 : 40),
-      y: vehicle.y + vehicle.heading.y * (vehicle.kind === 'minibus' ? 55 : 40),
+      x: vehicle.x + vehicle.heading.x * frontOffset,
+      y: vehicle.y + vehicle.heading.y * frontOffset,
     },
-    1440,
-    10,
-  );
-  g.setDepth(8502);
+    WORLD_HEIGHT_UNITS,
+    10 * WORLD_UNIT_SCALE,
+  );  g.setDepth(8502);
   for (const r of [14, 9, 4])
     g.fillStyle(0xffdd9b, r === 4 ? 0.55 : 0.05).fillEllipse(front.x, front.y, r * 2, r);
   const pool = project({
-    x: vehicle.x + vehicle.heading.x * 65,
-    y: vehicle.y + vehicle.heading.y * 65,
+    x: vehicle.x + vehicle.heading.x * 65 * WORLD_UNIT_SCALE,
+    y: vehicle.y + vehicle.heading.y * 65 * WORLD_UNIT_SCALE,
   });
   for (let i = 0; i < 8; i++)
     g.fillStyle(0xffdba0, 0.015).fillEllipse(pool.x, pool.y, 95 - i * 9, 45 - i * 4);
