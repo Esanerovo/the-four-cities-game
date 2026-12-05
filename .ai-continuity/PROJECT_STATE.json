@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "CHAPTER-ARRIVAL-WALK-001 verified locally; published Warri game unchanged; physical iPhone feedback pending",
+  "phase": "DOCK-TOUCH-001 verified locally; published Warri game unchanged; physical iPhone feedback pending",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -83,16 +83,17 @@
     "nextGate": "Approval for Phase 0.5 was granted; physical iPhone acceptance is the remaining display gate"
   },
   "activeTask": {
-    "id": "CHAPTER-ARRIVAL-WALK-001",
+    "id": "DOCK-TOUCH-001",
     "status": "VERIFIED",
-    "objective": "Verify actual on-foot movement and clue interaction after the Warri chapter waypoint ride",
-    "scope": "Development browser regression only; preserve the production route test and game runtime",
+    "objective": "Verify phone-sized thumbstick movement and clue interaction after the Warri chapter waypoint ride",
+    "scope": "Development Edge touch regression at two landscape sizes; no game runtime or public build change",
     "dependencies": [
       "Published Warri Chapter 1 geography",
-      "Existing waypoint ride and ground navigation helper"
+      "Existing waypoint ride and desktop arrival walk"
     ],
     "affectedFiles": [
-      "tests/chapter-arrival-walk.smoke.mjs",
+      "tests/chapter-arrival-touch.smoke.mjs",
+      "tests/world-navigation.mjs",
       "package.json",
       "TESTING.md",
       "TASKS.md",
@@ -106,13 +107,13 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Waypoint transit arrives at the correct dockside saved position and survives reload",
-      "Real keyboard movement reaches the clue and an in-game interaction records the story flag",
-      "Existing production desktop/touch route, 224 units and static/build checks pass"
+      "Touch waypoint transit arrives at the correct dockside saved position and survives reload",
+      "Thumbstick movement reaches the clue and touch interaction records the story flag at 844x390 and 667x375",
+      "224 units and lint, typecheck, format, build and continuity checks pass"
     ],
     "verificationCommands": [
-      "npm.cmd run test:chapter-arrival-walk",
-      "node tests/chapter-route.production.smoke.mjs",
+      "npm.cmd run test:chapter-arrival-touch",
+      "PHONE_WIDTH=667 PHONE_HEIGHT=375 npm.cmd run test:chapter-arrival-touch",
       "npm.cmd test",
       "npm.cmd run typecheck",
       "npm.cmd run lint",
@@ -124,19 +125,20 @@
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "249264da84d28dcd981a625eeb0982641aa3e70d",
+    "id": "5afcdf01d1c5aad4fa4c74ce8da027cb820af489",
     "branch": "codex/character-stage4-generator",
     "verifiedAt": "2026-12-05",
-    "evidence": "Development browser rode to docks, reloaded, walked to clue and collected it; production desktop/touch route, 224 units, lint, typecheck and unchanged build passed. Physical iPhone pending."
+    "evidence": "Two landscape Edge touch journeys rode to docks, reloaded, walked by thumbstick and collected the clue; 224 units, lint, typecheck, format and unchanged build passed. Physical iPhone pending."
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "New development browser regression walks from a real saved dockside transit arrival to the chapter vehicle clue and collects it. Test/script/docs only; public game unchanged. Physical iPhone feedback is pending.",
+    "summary": "Two development Edge touch regressions walk from a saved dockside transit arrival to the chapter vehicle clue and collect it. Test/script/docs only; public game unchanged. Physical iPhone feedback is pending.",
     "integratedInGame": false,
     "verifiedInRunningGame": true,
     "uncommitted": false,
     "changedFiles": [
-      "tests/chapter-arrival-walk.smoke.mjs",
+      "tests/chapter-arrival-touch.smoke.mjs",
+      "tests/world-navigation.mjs",
       "package.json",
       "TESTING.md",
       "TASKS.md",
@@ -151,6 +153,11 @@
     ]
   },
   "completedMilestones": [
+    {
+      "id": "DOCK-TOUCH-001",
+      "status": "VERIFIED",
+      "summary": "Two landscape Edge touch journeys completed chapter transit, saved dockside reload, real thumbstick walk and clue interaction without game runtime changes."
+    },
     {
       "id": "CHAPTER-ARRIVAL-WALK-001",
       "status": "VERIFIED",
@@ -287,6 +294,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "GAME_URL=http://127.0.0.1:5180/ node tests/chapter-arrival-touch.smoke.mjs; PHONE_WIDTH=667 PHONE_HEIGHT=375 npm run test:chapter-arrival-touch; npm test; npm run lint; npm run build; npm run format:check; git diff --check",
+      "result": "PASSED",
+      "observedAt": "2026-12-05T05:16:00Z",
+      "scope": "844x390 and 667x375 Edge touch transit/reload/ground-walk/clue; 224/224 units and static/build gates. Game bundle unchanged; physical iPhone not run."
+    },
     {
       "command": "GAME_URL=http://127.0.0.1:5180/ npm run test:chapter-arrival-walk; local production chapter-route.production.smoke.mjs; npm test; npm run lint; npm run build",
       "result": "PASSED",
@@ -752,8 +765,8 @@
   ],
   "git": {
     "branch": "codex/character-stage4-generator",
-    "head": "249264da84d28dcd981a625eeb0982641aa3e70d",
+    "head": "5afcdf01d1c5aad4fa4c74ce8da027cb820af489",
     "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-05T04:25:00Z"
+  "lastUpdated": "2026-12-05T05:16:00Z"
 }
