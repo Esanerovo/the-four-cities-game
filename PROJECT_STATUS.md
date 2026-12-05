@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## City camera follow and scene lifetime — 2026-12-05
+
+`CAMERA-FOLLOW-001` implements the remaining camera behavior from the coordinated brief without changing world geometry, HUD, saves or combat rules. The active city view uses a 0.08 lerp, a 25% playable-area deadzone and a smoothed 72-pixel lead from actual projected travel; it returns to center when stopped, resets at view/mode changes and freezes on Pause. Free Roam driving uses 0.8 zoom. Combat still fits both fighters and caps zoom at 1.1. Development desktop/844×390 camera, eight-angle city and combat journeys passed. Free Roam driving/collision/save passed, as did production desktop/844×390 city rotation/New Game, five short WebKit menu/Pause layouts and three repeated Story/Free Roam scene switches with stable cameras, textures, renderer listeners and save. 226/226 unit tests passed. Physical iPhone and long-session memory measurement remain open.
+
 ## Coordinated brief Phase 0 audit — 2026-12-05
 
 `GAME-AUDIT-002` reconciles the attached six-phase request with current source in `docs/game-audit.md`. The brief's 207-test baseline is old; a fresh 224/224 unit run passed. The historical mobile Camera duplicate is hidden for touch, the responsive phone shell and PWA exist, gait follows actual travel, crowd/traffic steering exists, Warri Chapter 1 spans seven districts, and mission transit/save migration already exist. A current giant blue overlay is unverified; the latest release has no physical iPhone result. The requested camera deadzone/look-ahead and a dedicated scene/asset lifetime audit remain new work. This audit changes no game code, assets or saves. The brief explicitly stops after Phase 0 for review.

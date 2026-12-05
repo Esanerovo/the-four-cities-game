@@ -36,6 +36,8 @@
     "test:chapter-arrival-walk": "node tests/chapter-arrival-walk.smoke.mjs",
     "test:chapter-arrival-touch": "node tests/chapter-arrival-touch.smoke.mjs",
     "test:chapter-scenic-route": "node tests/chapter-scenic-route.production.smoke.mjs",
+    "test:camera-follow": "node tests/camera-follow.smoke.mjs",
+    "test:scene-lifecycle": "node tests/scene-lifecycle.smoke.mjs",
     "test:campaign": "node tests/warriCampaignJourney.smoke.mjs",
     "test:npc": "node tests/npc.smoke.mjs",
     "test:menu": "node tests/menu-responsive.smoke.mjs",

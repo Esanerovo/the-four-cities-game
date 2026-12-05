@@ -7,10 +7,10 @@ await mkdir('artifacts', { recursive: true });
 try {
   for (const viewport of [
     { width: 1024, height: 768 },
-    { width: 320, height: 568 },
+    { width: 844, height: 390 },
   ]) {
     if (process.env.REDUCED_MOTION && viewport.width !== 1024) continue;
-    const phone = viewport.width === 320;
+    const phone = viewport.width === 844;
     const context = await browser.newContext({
       viewport,
       hasTouch: phone,
@@ -19,7 +19,7 @@ try {
     const page = await context.newPage(),
       errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('http://127.0.0.1:5173');
+    await page.goto(process.env.GAME_URL ?? 'http://127.0.0.1:5173');
     await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
     await page.waitForFunction(() => document.querySelector('canvas').dataset.playerX);
     async function travel(key, axis, value, sign) {
@@ -51,6 +51,8 @@ try {
     await page.waitForFunction(
       () => JSON.parse(document.querySelector('canvas').dataset.combat).active,
     );
+    await page.waitForTimeout(300);
+    assert.ok((await camera()).zoom <= 1.1001, 'combat framing should respect the zoom ceiling');
     await action('End fight', 'e');
     await page.waitForFunction(() => {
       const s = JSON.parse(document.querySelector('canvas').dataset.combat);

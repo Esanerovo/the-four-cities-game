@@ -1,5 +1,9 @@
 # Game movement, crowd, display and waypoint audit
 
+## Camera and scene-lifetime implementation update (2026-12-05)
+
+After the Phase 0 review, the user said “next.” `CAMERA-FOLLOW-001` now uses 0.08 follow, a 25% playable-area deadzone and a 72-screen-pixel lead derived from resolved projected movement in the active city camera. The lead eases to zero on stopping, resets on view and mode changes, freezes on Pause and is disabled under reduced motion. Driving zoom is 0.8. Combat remains a separate centered, fit-to-fighters view with a 1.1 zoom ceiling, so small phones do not crop fighters to force a fixed size. The HTML HUD remains screen-fixed and the city angle remains one of eight painted presets. Browser journeys passed desktop and 844×390 landscape touch camera/rotation/combat, Free Roam driving and the built city view. Five short WebKit layouts passed. A three-cycle Story/Free Roam test found stable scene camera counts, one canvas, renderer listeners and warmed texture counts; this is a bounded leak regression, not a long-session memory profile. The earlier Phase 0 table below is a dated pre-implementation assessment.
+
 ## Coordinated brief Phase 0 — current source reconciliation (2026-12-05)
 
 This is a documentation-only audit of the newly attached six-phase brief against the current `codex/character-stage4-generator` source. Its **207-test** baseline predates the current build; a fresh unit run is recorded in `.ai-continuity/TEST_HISTORY.md`. The dated sections below describe earlier builds and decisions, including bugs since repaired. They are retained as history, not current instructions or proof of a present defect. No implementation code was changed for this brief.

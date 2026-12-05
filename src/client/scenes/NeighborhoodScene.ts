@@ -47,6 +47,7 @@ import { FreeRoamDriving } from '../systems/FreeRoamDriving';
 import { controlSettings } from '../systems/ControlSettings';
 import { InputManager } from '../systems/InputManager';
 import { MobileHUD } from '../systems/MobileHUD';
+import { CITY_FOLLOW_LERP } from '../../shared/cameraFollow';
 
 type Controls = Record<
   'w' | 'a' | 's' | 'd' | 'up' | 'down' | 'left' | 'right' | 'shift',
@@ -198,7 +199,12 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.combatCamera = new CombatCamera(this, reducedMotion);
     this.cityView.isolate();
     this.combatCamera.bindReplay(this.combat);
-    camera.startFollow(this.view.focus, true, reducedMotion ? 1 : 0.12, reducedMotion ? 1 : 0.12);
+    camera.startFollow(
+      this.view.focus,
+      true,
+      reducedMotion ? 1 : CITY_FOLLOW_LERP,
+      reducedMotion ? 1 : CITY_FOLLOW_LERP,
+    );
     const fitWorld = () =>
       camera.setZoom(
         Math.max(
@@ -946,6 +952,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.view.sync();
     this.combatCamera.update(delta, this.paused, this.combat, this.lighting.state.night);
     this.cityView.update(
+      delta,
       this.paused,
       this.combat.active || this.combatCamera.replaying || this.inside,
       this.lighting.state.night,
@@ -979,6 +986,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       );
       canvas.dataset.combatCamera = this.combatCamera.telemetry;
       canvas.dataset.cityCamera = this.cityView.telemetry;
+      this.recordLifecycle(canvas);
       canvas.dataset.transportRide =
         this.transport.rideId || (this.expanded.riding ? 'expanded' : '');
       canvas.dataset.tidewardExpansion = this.expanded.telemetry;
@@ -1101,7 +1109,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     } else this.player.stopMotion();
     this.player.animate(delta, frozen || driving);
     this.view.sync();
-    this.cityView.update(this.paused, false, this.lighting.state.night);
+    this.cityView.update(delta, this.paused, false, this.lighting.state.night);
     this.player.setDepth(20 + this.player.y / 10000);
     if (import.meta.env.DEV && time - this.lastTelemetry > 100) {
       const canvas = this.game.canvas;
@@ -1113,7 +1121,23 @@ export class NeighborhoodScene extends Phaser.Scene {
       canvas.dataset.interactionTarget = target?.id ?? '';
       canvas.dataset.paused = String(this.paused);
       canvas.dataset.cityCamera = this.cityView.telemetry;
+      this.recordLifecycle(canvas);
       this.lastTelemetry = time;
     }
+  }
+
+  private recordLifecycle(canvas: HTMLCanvasElement): void {
+    const other = this.scene.get(this.freeRoamMode ? 'Neighborhood' : 'FreeRoam');
+    canvas.dataset.lifecycle = JSON.stringify({
+      scene: this.sys.settings.key,
+      cameras: this.cameras.cameras.length,
+      otherCameras: other.cameras.cameras.length,
+      otherChildren: other.children.list.length,
+      textures: this.textures.getTextureKeys().length,
+      rendererRestoreListeners: this.game.renderer.listenerCount(
+        Phaser.Renderer.Events.RESTORE_WEBGL,
+      ),
+      canvases: document.querySelectorAll('#game canvas').length,
+    });
   }
 }

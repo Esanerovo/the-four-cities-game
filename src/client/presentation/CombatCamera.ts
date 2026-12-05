@@ -9,6 +9,7 @@ import { setDirectionalArt, setCombatArt } from './directionalArt';
 import type { CombatSnapshot, CombatWorld } from '../systems/CombatWorld';
 import { bindButtonPress } from '../systems/buttonPress';
 import { drawCombatCourtyard } from './combatCourtyard';
+import { CITY_COMBAT_ZOOM_CEILING } from '../../shared/cameraFollow';
 
 /** Dedicated 2.5D camera: rotate ground geometry, keep eight-facing billboards upright. */
 export class CombatCamera {
@@ -154,7 +155,7 @@ export class CombatCamera {
     };
     const spanX = Math.max(...points.map((p) => p.x)) - Math.min(...points.map((p) => p.x)) + 100;
     const spanY = Math.max(...points.map((p) => p.y)) - Math.min(...points.map((p) => p.y)) + 120;
-    const target = Math.min(1.8, (width - 56) / spanX, room / spanY);
+    const target = Math.min(CITY_COMBAT_ZOOM_CEILING, (width - 56) / spanX, room / spanY);
     if (!paused)
       this.zoom = this.reducedMotion
         ? target

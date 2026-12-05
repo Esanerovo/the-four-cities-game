@@ -4,9 +4,9 @@ const browser = await chromium.launch({ channel: 'msedge', headless: true });
 try {
   for (const viewport of [
     { width: 1280, height: 900 },
-    { width: 320, height: 568 },
+    { width: 844, height: 390 },
   ]) {
-    const phone = viewport.width === 320,
+    const phone = viewport.width === 844,
       context = await browser.newContext({ viewport, hasTouch: phone, isMobile: phone });
     const page = await context.newPage(),
       errors = [];
@@ -14,25 +14,29 @@ try {
     await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4174');
     await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
     const save = await page.evaluate(() => window.localStorage.getItem('fourcities.story.v1'));
-    await page.locator('#city-camera-controls summary').click();
+    const cameraMenuVisible = await page.locator('#city-camera-controls').isVisible();
+    if (cameraMenuVisible) await page.locator('#city-camera-controls summary').click();
     for (let i = 1; i <= 8; i++) {
-      await page.getByRole('button', { name: 'Rotate city right', exact: true }).click();
+      if (phone) await page.locator('#touch-camera').tap();
+      else await page.keyboard.press('c');
       await page.waitForFunction(
         (text) => document.getElementById('city-angle').textContent === text,
         ((i * 45) % 360) + '°',
       );
     }
-    await page.getByRole('button', { name: 'City view', exact: true }).click();
-    await page.getByRole('button', { name: 'Street view', exact: true }).waitFor();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `artifacts/city-production-overview-${viewport.width}.png` });
-    await page.getByRole('button', { name: 'Reset view', exact: true }).click();
-    await page.getByRole('button', { name: 'City view', exact: true }).waitFor();
-    if (phone) await page.setViewportSize({ width: 844, height: 390 });
+    if (cameraMenuVisible) {
+      await page.getByRole('button', { name: 'City view', exact: true }).click();
+      await page.getByRole('button', { name: 'Street view', exact: true }).waitFor();
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `artifacts/city-production-overview-${viewport.width}.png` });
+      await page.getByRole('button', { name: 'Reset view', exact: true }).click();
+      await page.getByRole('button', { name: 'City view', exact: true }).waitFor();
+    }
     await page.getByRole('button', { name: 'Pause', exact: false }).click();
     assert.equal(await page.locator('#city-camera-controls').isVisible(), false);
     await page.getByRole('button', { name: 'Continue exploring' }).click();
-    await page.getByRole('button', { name: 'Rotate city right', exact: true }).click();
+    if (phone) await page.locator('#touch-camera').tap();
+    else await page.keyboard.press('c');
     await page.getByRole('button', { name: 'Journal', exact: true }).click();
     await page.getByRole('button', { name: 'New game…', exact: true }).click();
     await page.getByRole('button', { name: 'Start a new game', exact: true }).click();

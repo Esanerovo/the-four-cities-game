@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-05 — Lead the active city camera from resolved travel
+
+Keep the HUD in its existing upright DOM layer and the painted city at eight discrete 45-degree angles. The active `CityOrbitView` camera follows with a 0.08 lerp and a central deadzone covering 25% of the playable canvas on each axis. A 72 screen-pixel lead derives from observed projected feet or vehicle travel, eases back to zero at rest, and resets on rotation, mode changes and teleports; Pause freezes follow and reduced-motion preference removes lead. Driving uses 0.8 zoom. The separate combat renderer retains fit-to-fighters framing with a 1.1 ceiling rather than cropping fighters to force a fixed zoom. No physics, story, save or artwork change is required.
+
 ## 2026-12-02 — Pack only active building material swatches
 
 Preserve the two original painted reference boards under `art/building-references/`, but load a small atlas containing the ten crops actually read by `BuildingView`. The atlas includes two exact neighbour pixels around each crop so Canvas scaling can sample the same edge colours. Keep the original source coordinates and atlas coordinates in `art/building-materials/active-materials.json`; use the same manifest for generation and rendering. Keep the combat and vehicle atlases untouched. Human/device visual acceptance and final production request measurements remain a separate gate before publication.

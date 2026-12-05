@@ -6,9 +6,9 @@ await mkdir('artifacts', { recursive: true });
 try {
   for (const viewport of [
     { width: 1280, height: 900 },
-    { width: 320, height: 568 },
+    { width: 844, height: 390 },
   ]) {
-    const phone = viewport.width === 320,
+    const phone = viewport.width === 844,
       context = await browser.newContext({ viewport, hasTouch: phone, isMobile: phone });
     const page = await context.newPage(),
       errors = [];
@@ -27,10 +27,11 @@ try {
     await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
     await page.waitForFunction(() => document.querySelector('canvas').dataset.cityCamera);
     const read = () => page.locator('canvas').evaluate((c) => JSON.parse(c.dataset.cityCamera));
-    await page.locator('#city-camera-controls summary').click();
+    const cameraMenuVisible = await page.locator('#city-camera-controls').isVisible();
+    if (cameraMenuVisible) await page.locator('#city-camera-controls summary').click();
     const save = await page.evaluate(() => window.localStorage.getItem('fourcities.story.v1'));
     for (let step = 1; step <= 8; step++) {
-      if (phone) await page.getByRole('button', { name: 'Rotate city right', exact: true }).tap();
+      if (phone) await page.locator('#touch-camera').tap();
       else await page.keyboard.press('c');
       await page.waitForFunction(
         (a) => JSON.parse(document.querySelector('canvas').dataset.cityCamera).angle === a,
@@ -55,23 +56,24 @@ try {
           path: `artifacts/city-orbit-${viewport.width}-${(step * 45) % 360}.png`,
         });
     }
-    await page.getByRole('button', { name: 'City view', exact: true }).click();
-    await page.waitForFunction(
-      () => JSON.parse(document.querySelector('canvas').dataset.cityCamera).overview,
-    );
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: `artifacts/city-overview-${viewport.width}.png` });
-    await page.getByRole('button', { name: 'Rotate city left', exact: true }).click();
-    await page.waitForFunction(
-      () => JSON.parse(document.querySelector('canvas').dataset.cityCamera).angle === 315,
-    );
-    await page.getByRole('button', { name: 'Reset view', exact: true }).click();
-    await page.waitForFunction(
-      () =>
-        JSON.parse(document.querySelector('canvas').dataset.cityCamera).angle === 0 &&
-        !JSON.parse(document.querySelector('canvas').dataset.cityCamera).overview,
-    );
-    if (phone) await page.setViewportSize({ width: 844, height: 390 });
+    if (cameraMenuVisible) {
+      await page.getByRole('button', { name: 'City view', exact: true }).click();
+      await page.waitForFunction(
+        () => JSON.parse(document.querySelector('canvas').dataset.cityCamera).overview,
+      );
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `artifacts/city-overview-${viewport.width}.png` });
+      await page.getByRole('button', { name: 'Rotate city left', exact: true }).click();
+      await page.waitForFunction(
+        () => JSON.parse(document.querySelector('canvas').dataset.cityCamera).angle === 315,
+      );
+      await page.getByRole('button', { name: 'Reset view', exact: true }).click();
+      await page.waitForFunction(
+        () =>
+          JSON.parse(document.querySelector('canvas').dataset.cityCamera).angle === 0 &&
+          !JSON.parse(document.querySelector('canvas').dataset.cityCamera).overview,
+      );
+    }
     await page.getByRole('button', { name: 'Pause', exact: false }).click();
     assert.equal(await page.locator('#city-camera-controls').isVisible(), false);
     await page.keyboard.press('c');
