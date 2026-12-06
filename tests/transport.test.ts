@@ -22,27 +22,27 @@ const map = parseNeighborhoodMap(
   JSON.parse(readFileSync(new URL('../maps/tideward.tmj', import.meta.url), 'utf8')),
 );
 test('every vehicle loop and disembarkation curb avoids authored solids and water', () => {
+  const scaledCollisions = map.layers.collisions.map((s) => ({
+    ...s, x: s.x * 2, y: s.y * 2, width: s.width * 2, height: s.height * 2,
+  }));
   for (const vehicle of createTransport())
     assert.ok(
-      vehicleRouteClearsSolids(vehicle.route, map.layers.collisions, vehicle.kind),
+      vehicleRouteClearsSolids(vehicle.route, scaledCollisions, vehicle.kind),
       vehicle.id,
     );
   for (const stop of TRANSPORT_STOPS) {
     assert.ok(
       !map.layers.roads.some((road) =>
         segmentHitsRectangle(stop.curb, stop.curb, {
-          ...road,
-          x: road.x - 10,
-          y: road.y - 10,
-          width: road.width + 20,
-          height: road.height + 20,
+          x: road.x * 2 - 10, y: road.y * 2 - 10,
+          width: road.width * 2 + 20, height: road.height * 2 + 20,
         }),
       ),
       stop.id + ' must be on a sidewalk',
     );
-    assert.ok(routeIsClear([stop.curb], map.layers.collisions, 10), stop.id);
+    assert.ok(routeIsClear([stop.curb], scaledCollisions, 10), stop.id);
     assert.ok(
-      routeIsClear([stop.curb, TRANSIT_ROUTE[stop.index]], map.layers.collisions, 10),
+      routeIsClear([stop.curb, TRANSIT_ROUTE[stop.index]], scaledCollisions, 10),
       stop.id,
     );
   }
@@ -59,7 +59,7 @@ test('public vehicles dwell, follow multiple corners and are independent of fram
   }
   const bus = createTransport()[0];
   advanceVehicle(bus, 1000);
-  assert.equal(bus.x, 735);
+  assert.equal(bus.x, 1470);
   assert.equal(stoppedAt(bus)?.id, 'quay');
   for (let i = 0; i < 12; i++) advanceVehicle(bus, 1000);
   assert.ok(bus.x > 735);
@@ -98,7 +98,7 @@ test('pedestrian yielding applies ahead of the vehicle, not behind or on the sid
   const bus = createTransport()[0];
   assert.ok(vehicleYields(bus, { x: bus.x + 50, y: bus.y }));
   assert.ok(!vehicleYields(bus, { x: bus.x - 50, y: bus.y }));
-  assert.ok(!vehicleYields(bus, { x: bus.x + 30, y: bus.y + 40 }));
+  assert.ok(!vehicleYields(bus, { x: bus.x + 30, y: bus.y + 100 }));
 });
 test('invalid frame durations fail and background catch-up cannot teleport across the district', () => {
   const bus = createTransport()[0];
@@ -106,6 +106,6 @@ test('invalid frame durations fail and background catch-up cannot teleport acros
   assert.throws(() => advanceVehicle(bus, NaN), /Invalid transport/);
   assert.throws(() => advanceVehicle(bus, -1), /Invalid transport/);
   advanceVehicle(bus, 3600000);
-  assert.equal(bus.x, 875);
-  assert.equal(bus.y, 985);
+  assert.equal(bus.x, 1750);
+  assert.equal(bus.y, 1970);
 });

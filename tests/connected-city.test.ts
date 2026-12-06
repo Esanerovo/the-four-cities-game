@@ -18,6 +18,7 @@ import {
 } from '../src/shared/tidewardExpansion.ts';
 import { parseNeighborhoodMap } from '../src/shared/map.ts';
 import { routeIsClear } from '../src/shared/interaction.ts';
+import { WORLD_UNIT_SCALE } from '../src/shared/worldScale.ts';
 
 const overlaps = (
   a: { x: number; y: number; width: number; height: number },
@@ -46,14 +47,29 @@ test('all local streets join the original arterial network without crossing a bu
     JSON.parse(readFileSync(new URL('../maps/tideward.tmj', import.meta.url), 'utf8')),
   );
   const newEntrance = LOCAL_STREETS.at(-1)!;
-  assert.ok(core.layers.roads.some((road) => overlaps(newEntrance, road)));
+  assert.ok(core.layers.roads.some((road) => overlaps(newEntrance, {
+    x: road.x * WORLD_UNIT_SCALE,
+    y: road.y * WORLD_UNIT_SCALE,
+    width: road.width * WORLD_UNIT_SCALE,
+    height: road.height * WORLD_UNIT_SCALE,
+  })));
   assert.equal(
-    core.layers.collisions.some((solid) => overlaps(newEntrance, solid)),
+    core.layers.collisions.some((solid) => overlaps(newEntrance, {
+      x: solid.x * WORLD_UNIT_SCALE,
+      y: solid.y * WORLD_UNIT_SCALE,
+      width: solid.width * WORLD_UNIT_SCALE,
+      height: solid.height * WORLD_UNIT_SCALE,
+    })),
     false,
   );
   for (const route of CORE_WALK_ROUTES)
     assert.ok(
-      routeIsClear([route.from, route.to], core.layers.collisions, 12),
+      routeIsClear([route.from, route.to], core.layers.collisions.map(s => ({
+        x: s.x * WORLD_UNIT_SCALE,
+        y: s.y * WORLD_UNIT_SCALE,
+        width: s.width * WORLD_UNIT_SCALE,
+        height: s.height * WORLD_UNIT_SCALE,
+      })), 12),
       'core walker crosses a solid tree, prop, or building',
     );
 });

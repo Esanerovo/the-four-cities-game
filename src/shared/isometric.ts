@@ -22,7 +22,7 @@ export function isometricVelocity(velocity: Point): Point {
 }
 export function projectedBounds(width: number, height: number): { width: number; height: number } {
   return {
-    width: (width + height) * ISO_X + 2 * ISO_MARGIN,
+    width: (width + height + WORLD_HEIGHT_UNITS) * ISO_X + 2 * ISO_MARGIN,
     height: (width + height) * ISO_Y + 2 * ISO_MARGIN,
   };
 }

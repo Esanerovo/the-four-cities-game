@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { freshStory, reduceStory } from '../src/shared/story/state.ts';
+import { WORLD_UNIT_SCALE } from '../src/shared/worldScale.ts';
 import {
   knownStoryLocations,
   locationById,
@@ -47,7 +48,7 @@ test('playable story locations have stable unique IDs and real exterior anchors'
     const location = locationById(locationId);
     const point = mapped.find((object) => object.name === marker);
     assert.ok(location && point);
-    assert.deepEqual([location.x, location.y], [point.x, point.y]);
+    assert.deepEqual([location.x, location.y], [point.x * WORLD_UNIT_SCALE, point.y * WORLD_UNIT_SCALE]);
   }
   for (const [locationId, targetId] of [
     ['recovery_vehicle', 'vehicle_note'],

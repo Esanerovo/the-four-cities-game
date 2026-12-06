@@ -10,12 +10,12 @@ import {
 } from '../src/shared/freeRoam.ts';
 
 const bounds = { x: 0, y: 0, width: 1000, height: 1000 };
-const road = { x: 100, y: 400, width: 800, height: 120 };
+const road = { x: 100, y: 400, width: 800, height: 240 };
 
 test('driving accelerates, coasts to rest, reverses and turns in both directions', () => {
   let state = { heading: 0, speed: 0 };
   for (let i = 0; i < 60; i++) state = driveStep(state, { throttle: 1, steer: 0 }, 16);
-  assert.ok(state.speed > 200 && state.speed <= 230);
+  assert.ok(state.speed > 400 && state.speed <= 500);
   state = driveStep(state, { throttle: 0, steer: 1 }, 50);
   assert.ok(state.heading > 0);
   for (let i = 0; i < 80; i++) state = driveStep(state, { throttle: 0, steer: 0 }, 16);
@@ -38,13 +38,13 @@ test('exit requires a slow vehicle and a clear curb-side position', () => {
   assert.equal(vehicleExitPoint(vehicle, 50, [road], [], [], bounds), null);
   const clear = vehicleExitPoint(vehicle, 0, [road], [], [], bounds);
   assert.ok(clear);
-  const solid = { x: clear.x - 20, y: 380, width: 40, height: 160 };
+  const solid = { x: clear.x - 20, y: clear.y - 10, width: 40, height: 160 };
   assert.equal(vehicleExitPoint(vehicle, 0, [road], [], [solid], bounds), null);
 });
 
 test('only stopped ambient car and van can be carjacked', () => {
   assert.equal(canCarjack({ kind: 'car', public: false }, 0), true);
-  assert.equal(canCarjack({ kind: 'van', public: false }, 29), false);
+  assert.equal(canCarjack({ kind: 'van', public: false }, 57), false);
   assert.equal(canCarjack({ kind: 'taxi', public: true }, 0), false);
   assert.equal(canCarjack({ kind: 'minibus', public: true }, 0), false);
 });

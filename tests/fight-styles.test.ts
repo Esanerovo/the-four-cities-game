@@ -4,14 +4,14 @@ import { recoverStamina, STRIKES } from '../src/shared/fightStyles.ts';
 import { meleeTarget } from '../src/shared/combat.ts';
 test('MMA kick has extra reach but still respects walls and dead opponents', () => {
   const player = { x: 0, y: 0 };
-  const fighters = [{ id: 'trainer', x: 78, y: 0, health: 60 }];
+  const fighters = [{ id: 'trainer', x: 135, y: 0, health: 60 }];
   assert.equal(meleeTarget(player, fighters, []), null);
   assert.equal(meleeTarget(player, fighters, [], null, STRIKES.kick.range), 'trainer');
   assert.equal(
     meleeTarget(
       player,
       fighters,
-      [{ x: 70, y: -10, width: 3, height: 20 }],
+      [{ x: 120, y: -10, width: 3, height: 20 }],
       null,
       STRIKES.kick.range,
     ),

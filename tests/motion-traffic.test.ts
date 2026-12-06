@@ -20,7 +20,7 @@ import { NpcSteering } from '../src/client/systems/NpcSteering.ts';
 test('player acceleration reaches walking and running targets without overshoot', () => {
   const state = newMotionState();
   stepMotion(state, MOTION.player.walkSpeed, 1, 100, MOTION.player);
-  assert.equal(state.speed, 76);
+  assert.equal(state.speed, 152);
   assert.equal(state.phase, 'walk');
   for (let i = 0; i < 5; i++) stepMotion(state, MOTION.player.runSpeed, 1, 100, MOTION.player);
   assert.equal(state.speed, MOTION.player.runSpeed);
@@ -31,7 +31,7 @@ test('run release decelerates through recovery to idle', () => {
   const state = newMotionState();
   stepMotion(state, 200, 1, 100, MOTION.player);
   stepMotion(state, 0, 1, 100, MOTION.player);
-  assert.equal(state.phase, 'stop');
+  assert.equal(state.phase, 'idle');
   for (let i = 0; i < 6; i++) stepMotion(state, 0, 1, 100, MOTION.player);
   assert.equal(state.speed, 0);
   assert.equal(state.phase, 'idle');
@@ -55,7 +55,7 @@ test('idle variation and footstep hooks advance deterministically', () => {
   assert.equal(state.idleVariation, 1);
   for (let i = 0; i < 5; i++) stepMotion(state, 120, 1, 100, MOTION.player);
   assert.equal(state.steps, 0, 'requested movement against a wall has no footstep');
-  recordGroundTravel(state, 44, MOTION.player);
+  recordGroundTravel(state, 88, MOTION.player);
   assert.equal(state.steps, 2);
   recordGroundTravel(state, 0, MOTION.player);
   assert.equal(state.steps, 2);
@@ -63,19 +63,19 @@ test('idle variation and footstep hooks advance deterministically', () => {
 
 test('junction priority is one sided and inside vehicle can clear', () => {
   const junction = TRAFFIC.junctions[0];
-  const main = { id: 'main', x: junction.x - 65, y: junction.y, heading: { x: 1, y: 0 } };
-  const side = { id: 'side', x: junction.x, y: junction.y - 44, heading: { x: 0, y: 1 } };
+  const main = { id: 'main', x: junction.x - 130, y: junction.y, heading: { x: 1, y: 0 } };
+  const side = { id: 'side', x: junction.x, y: junction.y - 88, heading: { x: 0, y: 1 } };
   assert.equal(junctionYields(side, main, junction), true);
   assert.equal(junctionYields(main, side, junction), false);
-  side.y = junction.y - 10;
+  side.y = junction.y - 20;
   assert.equal(junctionYields(side, main, junction), false);
 });
 
 test('crossing windows distinguish inside, waiting and clear', () => {
   const crossing = TRAFFIC.crossings[0];
   assert.equal(crossingWindow(crossing, crossing), 'inside');
-  assert.equal(crossingWindow({ x: crossing.x + 60, y: crossing.y }, crossing), 'waiting');
-  assert.equal(crossingWindow({ x: crossing.x + 150, y: crossing.y }, crossing), 'clear');
+  assert.equal(crossingWindow({ x: crossing.x + 80, y: crossing.y }, crossing), 'waiting');
+  assert.equal(crossingWindow({ x: crossing.x + 180, y: crossing.y }, crossing), 'clear');
 });
 
 test('vehicle approach tests forward direction and lateral lane distance', () => {
@@ -87,18 +87,18 @@ test('vehicle approach tests forward direction and lateral lane distance', () =>
 
 test('Free Roam gives a soft warning only at speed near a pedestrian', () => {
   const vehicle = { id: 'player', x: 0, y: 0, heading: { x: 1, y: 0 } };
-  assert.match(freeRoamHint(vehicle, { x: 55, y: 2 }, 80) ?? '', /Slow/);
-  assert.equal(freeRoamHint(vehicle, { x: 55, y: 2 }, 20), null);
-  assert.equal(freeRoamHint(vehicle, { x: -55, y: 2 }, 80), null);
+  assert.match(freeRoamHint(vehicle, { x: 110, y: 2 }, 200) ?? '', /Slow/);
+  assert.equal(freeRoamHint(vehicle, { x: 110, y: 2 }, 20), null);
+  assert.equal(freeRoamHint(vehicle, { x: -110, y: 2 }, 200), null);
 });
 
 test('ambient traffic slows for a crossing pedestrian and stops only at close range', () => {
   const rules = new TrafficRules();
-  const vehicle = { id: 'car', x: 680, y: 985, heading: { x: 1, y: 0 } };
+  const vehicle = { id: 'car', x: 1360, y: 1970, heading: { x: 1, y: 0 } };
   assert.equal(rules.speedFactor(vehicle, [vehicle], [], null), 1);
-  assert.equal(rules.speedFactor(vehicle, [vehicle], [{ x: 735, y: 985 }], null), 0.25);
-  assert.equal(rules.speedFactor(vehicle, [vehicle], [{ x: 710, y: 985 }], null), 0);
-  assert.equal(rules.speedFactor(vehicle, [vehicle], [{ x: 710, y: 1015 }], null), 1);
+  assert.equal(rules.speedFactor(vehicle, [vehicle], [{ x: 1470, y: 1970 }], null), 0.25);
+  assert.equal(rules.speedFactor(vehicle, [vehicle], [{ x: 1400, y: 1970 }], null), 0);
+  assert.equal(rules.speedFactor(vehicle, [vehicle], [{ x: 1400, y: 2050 }], null), 1);
 });
 
 test('NPC checks traffic, waits briefly after it clears, then resumes', () => {

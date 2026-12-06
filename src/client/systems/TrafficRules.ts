@@ -35,7 +35,7 @@ export class TrafficRules {
   }
 
   private pedestrianFactor(vehicle: TrafficActor, point: Point): number {
-    if (!vehicleApproaches(vehicle, point, TRAFFIC.pedestrianLookahead, 20)) return 1;
+    if (!vehicleApproaches(vehicle, point, TRAFFIC.pedestrianLookahead, 40)) return 1;
     const gap = Math.hypot(point.x - vehicle.x, point.y - vehicle.y);
     if (gap < TRAFFIC.pedestrianStopDistance) return 0;
     for (const crossing of TRAFFIC.crossings) {

@@ -43,7 +43,7 @@ export function namedObject(map: NeighborhoodMap, layer: string, name: string): 
   return matches[0];
 }
 /** Deliberately supports the documented finite, unrotated object-map subset. */
-export function parseNeighborhoodMap(input: unknown): NeighborhoodMap {
+export function parseNeighborhoodMap(input: unknown, scale = 1): NeighborhoodMap {
   const source = record(input);
   if (source.type !== 'map' || source.orientation !== 'orthogonal' || source.infinite !== false)
     throw new Error('Map must be finite and orthogonal.');
@@ -150,9 +150,9 @@ export function parseNeighborhoodMap(input: unknown): NeighborhoodMap {
       throw new Error('Tree collision does not match art.');
   }
   for (const o of layers.benches)
-    if (!matchingSolid(o.x - 24, o.y - 3, 48, 20))
+    if (!matchingSolid(o.x - 24 * scale, o.y - 3 * scale, 48 * scale, 20 * scale))
       throw new Error('Bench collision does not match art.');
-  if (!matchingSolid(notice.x - 24, notice.y - 22, 48, 51))
+  if (!matchingSolid(notice.x - 24 * scale, notice.y - 22 * scale, 48 * scale, 51 * scale))
     throw new Error('Notice collision does not match art.');
   const fountain = namedObject(map, 'landmarks', 'fountain');
   const radius = numericProperty(fountain, 'radius');
@@ -162,7 +162,7 @@ export function parseNeighborhoodMap(input: unknown): NeighborhoodMap {
   )
     throw new Error('Fountain collision does not match art.');
   const water = namedObject(map, 'landmarks', 'water');
-  if (!matchingSolid(water.x, water.y - 6, water.width, water.height + 6))
+  if (!matchingSolid(water.x, water.y - 6 * scale, water.width, water.height + 6 * scale))
     throw new Error('Water collision does not match art.');
   return map;
 }

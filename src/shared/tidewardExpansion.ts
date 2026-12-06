@@ -228,13 +228,15 @@ function cityInfill(): ExpansionBuilding[] {
       column++, gx += scaleDistance(340)
     ) {
       const seed = row * 37 + column * 19;
-      const plot: Rectangle = scaleRectangle({
-        x: gx + (seed * 7) % 39 - 19,
-        y: gy + (seed * 11) % 33 - 16,
-        width: 214 + (seed % 3) * 17,
-        height: 176 + (seed % 4) * 12,
+      // gx/gy are already in scaled world units; only the per-plot jitter and
+      // the building dimensions need scaling via scaleDistance, not scaleRectangle.
+      const plot: Rectangle = {
+        x: gx + scaleDistance((seed * 7) % 39 - 19),
+        y: gy + scaleDistance((seed * 11) % 33 - 16),
+        width: scaleDistance(214 + (seed % 3) * 17),
+        height: scaleDistance(176 + (seed % 4) * 12),
         name: 'infill-' + row + '-' + column,
-      });
+      };
       if (
         plot.x < EXPANDED_BOUNDS.x + scaleDistance(40) ||
         plot.y < EXPANDED_BOUNDS.y + scaleDistance(40) ||
@@ -243,6 +245,7 @@ function cityInfill(): ExpansionBuilding[] {
         // Chapter 1's authored core must remain untouched.
         intersects(plot, CORE_EXCLUSION, scaleDistance(30)) ||
         EXPANSION_ROADS.some((road) => intersects(plot, road, scaleDistance(78))) ||
+        LOCAL_STREETS.some((road) => intersects(plot, road, scaleDistance(20))) ||
         ANCHOR_BUILDINGS.some((building) => intersects(plot, building, scaleDistance(105))) ||
         ACTIVITY_FOOTPRINTS.some((venue) => intersects(plot, venue, scaleDistance(112)))
       )

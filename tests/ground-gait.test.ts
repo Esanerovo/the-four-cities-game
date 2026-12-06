@@ -22,7 +22,7 @@ test('run uses a longer painted stride and blends in after actual acceleration',
   const gait = new GroundGait();
   gait.advance(1, 16, true);
   assert.equal(gait.mode, 'walk');
-  for (let i = 0; i < 15; i++) gait.advance(3.2, 16, true);
+  for (let i = 0; i < 15; i++) gait.advance(4.0, 16, true);
   assert.equal(gait.mode, 'run');
   assert.ok(gait.lean(2) > 0);
   assert.ok(gait.lean(6) < 0);

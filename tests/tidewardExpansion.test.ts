@@ -111,9 +111,9 @@ test('vehicles occupy the left side of each road while all shifted routes avoid 
     assert.ok(cityVehicleLaneClearsSolids(service, EXPANSION_SOLIDS), service.id);
   const bus = newCityVehicle(CITY_SERVICES[0]);
   bus.heading = { x: 1, y: 0 };
-  assert.equal(cityVehicleGroundPosition(bus).y, bus.y - 18);
+  assert.equal(cityVehicleGroundPosition(bus).y, bus.y - 36);
   bus.heading = { x: 0, y: -1 };
-  assert.equal(cityVehicleGroundPosition(bus).x, bus.x - 18);
+  assert.equal(cityVehicleGroundPosition(bus).x, bus.x - 36);
 });
 
 test('Meridian Trail records only the next sourced step after Chapter 1 unlock', () => {

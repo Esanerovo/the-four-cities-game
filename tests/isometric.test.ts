@@ -44,7 +44,7 @@ test('all four diamond corners fit projected camera bounds, and height does not 
     assert.ok(p.x >= 0 && p.y >= 0 && p.x <= bounds.width && p.y <= bounds.height);
   }
   const foot = project({ x: 610, y: 922 }),
-    head = project({ x: 610, y: 922 }, 1440, 54);
+    head = project({ x: 610, y: 922 }, 2880, 54);
   assert.equal(head.x, foot.x);
   assert.equal(head.y, foot.y - 54);
 });

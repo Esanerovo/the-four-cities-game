@@ -37,15 +37,15 @@ test('exit selects a clear outward sidewalk point and never places the player in
   const door = { x: 100, y: 100 };
   const vehicle = { x: 100, y: 120, kind: 'car' as const, heading: { x: 1, y: 0 } };
   const clear = safeExteriorSpawn(door, [], []);
-  assert.deepEqual(clear, { x: 100, y: 120 });
+  assert.deepEqual(clear, { x: 100, y: 140 });
   const diverted = safeExteriorSpawn(door, [], [vehicle]);
   assert.ok(diverted);
   assert.ok(diverted.y > door.y);
   assert.ok(Math.hypot(diverted.x - vehicle.x, diverted.y - vehicle.y) > 40);
-  const aroundPerson = safeExteriorSpawn(door, [], [], [{ x: 100, y: 120 }]);
+  const aroundPerson = safeExteriorSpawn(door, [], [], [{ x: 100, y: 140 }]);
   assert.ok(aroundPerson);
-  assert.ok(Math.hypot(aroundPerson.x - 100, aroundPerson.y - 120) >= 28);
-  const blocked = safeExteriorSpawn(door, [{ x: 40, y: 100, width: 120, height: 100 }], []);
+  assert.ok(Math.hypot(aroundPerson.x - 100, aroundPerson.y - 140) >= 56);
+  const blocked = safeExteriorSpawn(door, [{ x: -50, y: 100, width: 300, height: 220 }], []);
   assert.equal(blocked, null);
 });
 

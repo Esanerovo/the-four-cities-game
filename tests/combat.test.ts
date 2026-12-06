@@ -20,7 +20,7 @@ test('melee targets the closest living opponent and cannot pass through unnamed 
   ];
   assert.equal(meleeTarget(player, fighters, []), 'near');
   assert.equal(meleeTarget(player, fighters, [{ x: 9, y: -5, width: 3, height: 10 }]), 'far');
-  assert.equal(meleeTarget(player, [{ id: 'outside', x: 65, y: 0, health: 60 }], []), null);
+  assert.equal(meleeTarget(player, [{ id: 'outside', x: 135, y: 0, health: 60 }], []), null);
 });
 
 test('guard mitigates damage, defeats clamp health, and attack gates protect pause and rides', () => {
@@ -45,7 +45,10 @@ test('suspension and invalid frame times cannot skip entire enemy windup', () =>
 
 test('the boxing area and partner approaches have room for bodies and avoid roads', () => {
   const map = JSON.parse(readFileSync(new URL('../maps/tideward.tmj', import.meta.url), 'utf8'));
-  const solids = map.layers.find((l: { name: string }) => l.name === 'collisions').objects;
+  const rawSolids = map.layers.find((l: { name: string }) => l.name === 'collisions').objects;
+  const solids = rawSolids.map((s: { x: number; y: number; width: number; height: number }) => ({
+    x: s.x * 2, y: s.y * 2, width: s.width * 2, height: s.height * 2,
+  }));
   assert.ok(routeIsClear([SPARRING, ...PARTNERS], solids, 12));
-  for (const point of [SPARRING, ...PARTNERS]) assert.ok(point.x < 680 && point.y < 920);
+  for (const point of [SPARRING, ...PARTNERS]) assert.ok(point.x < 1360 && point.y < 1840);
 });

@@ -11,13 +11,13 @@ test('city orbit closes after eight steps, exposes opposite geometry and preserv
   assert.equal(cityAngle(-1), cityAngle(7));
   const a = cityProject(p, 0),
     b = cityProject(p, Math.PI);
-  assert.ok(Math.abs(a.x + b.x - 5200) < 1e-8);
-  assert.ok(Math.abs(a.y + b.y - 3600) < 1e-8);
+  assert.ok(Math.abs(a.x + b.x - 10400) < 1e-8);
+  assert.ok(Math.abs(a.y + b.y - 7200) < 1e-8);
   for (let i = 0; i < 8; i++) {
     const at = cityProject(p, cityAngle(i)),
       top = cityProject(p, cityAngle(i), 100);
     assert.equal(at.x, top.x);
-    assert.equal(at.y - top.y, 100);
+    assert.ok(Math.abs(at.y - top.y - 100) < 1e-8);
     const input = isometricVelocity({ x: 140, y: 0 }),
       move = arenaMovement(input, cityAngle(i)),
       shown = rotateGround(move, cityAngle(i));

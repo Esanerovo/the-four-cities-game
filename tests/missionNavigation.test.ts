@@ -10,13 +10,15 @@ const map = JSON.parse(readFileSync(new URL('../maps/tideward.tmj', import.meta.
   layers: { name: string; objects?: Rectangle[] }[];
 };
 const solids = [
-  ...(map.layers.find((layer) => layer.name === 'collisions')?.objects ?? []),
+  ...(map.layers.find((layer) => layer.name === 'collisions')?.objects ?? []).map(
+    (s) => ({ ...s, x: s.x * 2, y: s.y * 2, width: s.width * 2, height: s.height * 2 }),
+  ),
   ...EXPANSION_SOLIDS,
 ];
 
 test('distant Chapter 1 clues guide to a serviced transit stop without crossing solids', () => {
   for (const [from, id, destination, hub] of [
-    [{ x: 1730, y: 370 }, 'vehicle_note', CHAPTER_GROUND_TARGETS.vehicle_note, 'core'],
+    [{ x: 1870, y: 1720 }, 'vehicle_note', CHAPTER_GROUND_TARGETS.vehicle_note, 'core'],
     [
       CHAPTER_GROUND_TARGETS.vehicle_note,
       'delivery_record',

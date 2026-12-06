@@ -49,6 +49,6 @@ test('a narrow pedestrian corridor rejects a detour into unrelated street space'
 test('vehicle planning obstacle covers its full rotated ground footprint', () => {
   const vehicle = { x: 50, y: 50, kind: 'car' as const, heading: { x: 0, y: 1 } };
   const obstacle = vehiclePedestrianObstacle(vehicle, 0);
-  assert.equal(obstacle.height, 190);
-  assert.equal(obstacle.width, 52);
+  assert.equal(obstacle.height, 380);
+  assert.equal(obstacle.width, 104);
 });

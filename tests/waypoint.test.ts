@@ -30,5 +30,5 @@ test('off-screen arrow clamps to safe viewport edges', () => {
 
 test('a custom driving waypoint snaps to clear authored road ground', () => {
   const road = { x: 100, y: 200, width: 120, height: 60 };
-  assert.deepEqual(nearestRoadPoint({ x: 400, y: 100 }, [road]), { x: 212, y: 208 });
+  assert.deepEqual(nearestRoadPoint({ x: 400, y: 100 }, [road]), { x: 204, y: 216 });
 });

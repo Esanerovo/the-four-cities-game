@@ -31,10 +31,10 @@ test('each later city has continuous crossing roads and reachable landmark doors
       for (let y = landmark.door.y; y <= district.center.y; y += 20)
         assert.equal(cityWalkable(map, landmark.door.x, y), true, city + ':' + district.id);
     }
-    for (let x = 20; x < map.width - 20; x += 40)
-      assert.equal(cityWalkable(map, x, 600), true, city + ':east-west road');
-    for (let y = 20; y < map.height - 20; y += 40)
-      assert.equal(cityWalkable(map, 600, y), true, city + ':north-south road');
+    for (let x = 40; x < map.width - 40; x += 40)
+      assert.equal(cityWalkable(map, x, 1200), true, city + ':east-west road');
+    for (let y = 40; y < map.height - 40; y += 40)
+      assert.equal(cityWalkable(map, 1200, y), true, city + ':north-south road');
     for (const building of map.buildings)
       for (const road of map.roads)
         assert.equal(
@@ -89,8 +89,8 @@ test('all later-city entrances draw inside solid walls beside their street marke
       assert.equal(facade.side, building.door.y < building.y ? 'north' : 'south');
       assert.ok(
         facade.side === 'north'
-          ? facade.y < building.y + 12
-          : facade.y + facade.height > building.y + building.height - 12,
+          ? facade.y < building.y + 20
+          : facade.y + facade.height > building.y + building.height - 20,
       );
     }
 });

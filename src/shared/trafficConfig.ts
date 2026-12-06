@@ -101,7 +101,7 @@ export function freeRoamHint(
   pedestrian: Point | null,
   speed: number,
 ): string | null {
-  if (!pedestrian || Math.abs(speed) < 90) return null;
+  if (!pedestrian || Math.abs(speed) < 180) return null;
   return vehicleApproaches(
     vehicle,
     pedestrian,
