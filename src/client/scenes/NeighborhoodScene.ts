@@ -63,6 +63,8 @@ export class NeighborhoodScene extends Phaser.Scene {
   private combat!: CombatWorld;
   private combatCamera!: CombatCamera;
   private cityView!: CityOrbitView;
+  private uiCamera!: Phaser.Cameras.Scene2D.Camera;
+  private uiLayer!: Phaser.GameObjects.Container;
   private expanded!: ExpandedTideward;
   private inside = false;
   private gymInside = false;
@@ -183,6 +185,8 @@ export class NeighborhoodScene extends Phaser.Scene {
     camera.setBounds(0, 0, this.view.bounds.width, this.view.bounds.height);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.reducedMotion = reducedMotion;
+    this.uiLayer = this.add.container(0, 0).setScrollFactor(0).setDepth(100000);
+    camera.ignore(this.uiLayer);
     this.cityView = new CityOrbitView(
       this,
       this.player,
@@ -198,6 +202,12 @@ export class NeighborhoodScene extends Phaser.Scene {
     );
     this.combatCamera = new CombatCamera(this, reducedMotion);
     this.cityView.isolate();
+    this.uiCamera = this.cameras
+      .add(0, 0, this.scale.width, this.scale.height)
+      .setScroll(0, 0)
+      .setZoom(1)
+      .setRotation(0);
+    this.uiCamera.ignore(this.children.list.filter((child) => child !== this.uiLayer));
     this.combatCamera.bindReplay(this.combat);
     camera.startFollow(
       this.view.focus,
@@ -205,7 +215,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       reducedMotion ? 1 : CITY_FOLLOW_LERP,
       reducedMotion ? 1 : CITY_FOLLOW_LERP,
     );
-    const fitWorld = () =>
+    const fitWorld = () => {
       camera.setZoom(
         Math.max(
           1,
@@ -213,6 +223,8 @@ export class NeighborhoodScene extends Phaser.Scene {
           this.scale.height / this.view.bounds.height,
         ),
       );
+      this.uiCamera?.setViewport(0, 0, this.scale.width, this.scale.height);
+    };
     fitWorld();
     this.scale.on(Phaser.Scale.Events.RESIZE, fitWorld);
     const projectedSpawn = project(SPAWN, WORLD.height);
@@ -342,7 +354,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       () => this.mobileHUD.waypoint,
       () => this.storyWorld.npcs,
     );
-    if (this.freeRoamMode)
+    if (this.freeRoamMode) {
       this.freeRoamDriving = new FreeRoamDriving(
         this,
         this.player,
@@ -352,6 +364,8 @@ export class NeighborhoodScene extends Phaser.Scene {
         obstacles,
         () => this.expanded.safeBoardingPoint ?? this.transport.safeBoardingPoint,
       );
+      this.uiCamera.ignore(this.children.list.filter((child) => child !== this.uiLayer));
+    }
     this.storyPanel = new StoryPanel(
       this.ui,
       this.store,
@@ -567,6 +581,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.combat.destroy();
       this.combatCamera.destroy();
       this.cityView.destroy();
+      this.cameras.remove(this.uiCamera);
+      this.uiLayer.destroy();
       this.storyPanel.destroy();
       this.unsubscribeStory();
       this.store.destroy();
@@ -1131,6 +1147,10 @@ export class NeighborhoodScene extends Phaser.Scene {
     canvas.dataset.lifecycle = JSON.stringify({
       scene: this.sys.settings.key,
       cameras: this.cameras.cameras.length,
+      uiCamera: {
+        rotation: 0,
+        zoom: this.uiCamera.zoom,
+      },
       otherCameras: other.cameras.cameras.length,
       otherChildren: other.children.list.length,
       textures: this.textures.getTextureKeys().length,

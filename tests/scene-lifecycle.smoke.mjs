@@ -13,7 +13,9 @@ try {
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.lifecycle);
   const initial = await lifecycle();
   assert.equal(initial.scene, 'Neighborhood');
-  assert.equal(initial.cameras, 3);
+  assert.equal(initial.cameras, 4);
+  assert.equal(initial.uiCamera.rotation, 0);
+  assert.equal(initial.uiCamera.zoom, 1);
   assert.equal(initial.otherCameras, 1);
   assert.equal(initial.canvases, 1);
   const storySave = await page.evaluate(() =>
@@ -28,7 +30,8 @@ try {
       () => JSON.parse(document.querySelector('canvas').dataset.lifecycle).scene === 'FreeRoam',
     );
     const roam = await lifecycle();
-    assert.equal(roam.cameras, 3);
+    assert.equal(roam.cameras, 4);
+    assert.equal(roam.uiCamera.rotation, 0);
     assert.equal(roam.otherCameras, 0);
     assert.equal(roam.otherChildren, 0);
     assert.equal(roam.canvases, 1);
@@ -43,7 +46,8 @@ try {
       () => JSON.parse(document.querySelector('canvas').dataset.lifecycle).scene === 'Neighborhood',
     );
     const story = await lifecycle();
-    assert.equal(story.cameras, 3);
+    assert.equal(story.cameras, 4);
+    assert.equal(story.uiCamera.rotation, 0);
     assert.equal(story.otherCameras, 0);
     assert.equal(story.otherChildren, 0);
     assert.equal(story.canvases, 1);

@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   CameraLead,
+  CITY_COMBAT_ZOOM_CEILING,
+  CITY_DEADZONE_FRACTION,
   CITY_DRIVING_ZOOM,
+  CITY_FOLLOW_LERP,
   CITY_LOOK_AHEAD_PIXELS,
+  snapToEightDirections,
 } from '../src/shared/cameraFollow.ts';
 
 test('camera lead follows resolved travel and returns smoothly when the actor stops', () => {
@@ -30,5 +34,24 @@ test('camera lead respects driving zoom, pause, angle reset and teleport', () =>
   lead.step({ x: 2000, y: 10 }, 16, 1, false, false);
   assert.deepEqual(lead.offset, { x: 0, y: 0 });
   lead.step({ x: 2003, y: 10 }, 16, 1, false, true);
+  assert.deepEqual(lead.offset, { x: 0, y: 0 });
+});
+
+test('camera follow constants, 8-direction snapping, and combat look-ahead disable', () => {
+  assert.equal(CITY_FOLLOW_LERP, 0.08);
+  assert.equal(CITY_DEADZONE_FRACTION, 0.25);
+  assert.ok(CITY_LOOK_AHEAD_PIXELS >= 50 && CITY_LOOK_AHEAD_PIXELS <= 100);
+  assert.equal(CITY_DRIVING_ZOOM, 0.8);
+  assert.equal(CITY_COMBAT_ZOOM_CEILING, 1.1);
+
+  assert.equal(snapToEightDirections(0.1), 0);
+  assert.ok(Math.abs(snapToEightDirections(0.75) - Math.PI / 4) < 1e-9);
+  assert.ok(Math.abs(snapToEightDirections(-Math.PI / 4 + 0.05) - (7 * Math.PI) / 4) < 1e-9);
+
+  const lead = new CameraLead();
+  lead.reset({ x: 0, y: 0 });
+  for (let i = 1; i <= 15; i++) lead.step({ x: i * 4, y: 0 }, 16, 1, false, false, false);
+  assert.ok(lead.offset.x > 10);
+  lead.step({ x: 64, y: 0 }, 16, 1, false, false, true);
   assert.deepEqual(lead.offset, { x: 0, y: 0 });
 });

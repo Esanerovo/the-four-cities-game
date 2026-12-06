@@ -30,6 +30,9 @@ export class CombatCamera {
   private replayButton = document.getElementById('combat-replay') as HTMLButtonElement;
   private skipButton = document.getElementById('combat-skip') as HTMLButtonElement;
   private zoom = 1;
+  private zoomState = { value: 1 };
+  private targetZoom = 1;
+  private zoomTween: Phaser.Tweens.Tween | null = null;
 
   constructor(
     private scene: Phaser.Scene,
@@ -61,7 +64,9 @@ export class CombatCamera {
       this.props.push(g);
       owned.push(g);
     }
-    scene.cameras.main.ignore(owned);
+    for (const camera of scene.cameras.cameras) {
+      if (camera !== this.camera) camera.ignore(owned);
+    }
     bindButtonPress(this.angleButton, () => this.nextAngle(), this.listeners.signal);
     bindButtonPress(this.skipButton, () => this.skip(), this.listeners.signal);
   }
@@ -91,7 +96,9 @@ export class CombatCamera {
   reset(): void {
     this.skip();
     this.angle = this.preset = 0;
-    this.zoom = 1;
+    this.zoomTween?.stop();
+    this.zoomTween = null;
+    this.zoom = this.targetZoom = this.zoomState.value = 1;
   }
 
   update(delta: number, paused: boolean, combat: CombatWorld, night: number): void {
@@ -120,7 +127,9 @@ export class CombatCamera {
     this.skipButton.disabled = paused;
     document.body.dataset.combatView = String(visible);
     if (!visible) {
-      this.zoom = 1;
+      this.zoomTween?.stop();
+      this.zoomTween = null;
+      this.zoom = this.targetZoom = this.zoomState.value = 1;
       return;
     }
     const frame = this.replaying
@@ -131,10 +140,10 @@ export class CombatCamera {
           )
         ]
       : combat.snapshot;
-    if (frame) this.draw(frame, dt, paused, night);
+    if (frame) this.draw(frame, paused, night);
   }
 
-  private draw(frame: CombatSnapshot, dt: number, paused: boolean, night: number): void {
+  private draw(frame: CombatSnapshot, paused: boolean, night: number): void {
     const visibleActors = frame.actors.filter(
       (a) => !a.waiting && (a.health > 0 || this.replaying),
     );
@@ -156,10 +165,35 @@ export class CombatCamera {
     const spanX = Math.max(...points.map((p) => p.x)) - Math.min(...points.map((p) => p.x)) + 100;
     const spanY = Math.max(...points.map((p) => p.y)) - Math.min(...points.map((p) => p.y)) + 120;
     const target = Math.min(CITY_COMBAT_ZOOM_CEILING, (width - 56) / spanX, room / spanY);
-    if (!paused)
-      this.zoom = this.reducedMotion
-        ? target
-        : Phaser.Math.Linear(this.zoom, target, 1 - Math.exp(-dt / 180));
+    if (paused) {
+      this.zoomTween?.pause();
+    } else {
+      this.zoomTween?.resume();
+      if (Math.abs(target - this.targetZoom) > 0.005) {
+        this.targetZoom = target;
+        this.zoomTween?.stop();
+        this.zoomTween = null;
+        if (this.reducedMotion) {
+          this.zoom = this.zoomState.value = target;
+        } else {
+          this.zoomTween = this.scene.tweens.add({
+            targets: this.zoomState,
+            value: target,
+            duration: 240,
+            ease: 'Sine.easeInOut',
+            onUpdate: () => {
+              this.zoom = this.zoomState.value;
+            },
+            onComplete: () => {
+              this.zoom = this.zoomState.value = this.targetZoom;
+              this.zoomTween = null;
+            },
+          });
+        }
+      } else if (this.reducedMotion) {
+        this.zoom = this.zoomState.value = target;
+      }
+    }
     // Scaling projected coordinates keeps UI/presentation camera itself at zoom=1.
     const at = (point: { x: number; y: number }, elevation = 0) => {
       const p = arenaProject(point, focus, this.angle, elevation);
@@ -411,6 +445,8 @@ export class CombatCamera {
     });
   }
   destroy(): void {
+    this.zoomTween?.stop();
+    this.zoomTween = null;
     this.listeners.abort();
     this.controls.hidden = true;
     this.floor.destroy();

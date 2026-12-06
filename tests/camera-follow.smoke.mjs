@@ -51,11 +51,16 @@ try {
       return Math.hypot(lead.x, lead.y) < 2;
     });
     await page.keyboard.press('c');
-    await page.waitForFunction(
-      () => JSON.parse(document.querySelector('canvas').dataset.cityCamera).angle === 45,
-    );
+    await page.waitForFunction(() => {
+      const c = JSON.parse(document.querySelector('canvas').dataset.cityCamera);
+      return c.angle === 45 && c.cameraRotation === 0;
+    });
     const rotated = await camera();
     assert.ok(Math.hypot(rotated.lead.x, rotated.lead.y) < 2);
+    const lifecycle = await page
+      .locator('canvas')
+      .evaluate((canvas) => JSON.parse(canvas.dataset.lifecycle));
+    assert.equal(lifecycle.uiCamera.rotation, 0);
     await page.getByRole('button', { name: 'Pause', exact: false }).click();
     await page.waitForFunction(
       () => JSON.parse(document.querySelector('canvas').dataset.cityCamera).followLerp === 0,
@@ -71,6 +76,12 @@ try {
       'camera movement must not alter the chapter save',
     );
 
+    await page.evaluate(() => {
+      globalThis.localStorage.setItem(
+        'fourcities.freeRoam.v1',
+        JSON.stringify({ version: 1, player: { x: 540, y: 985 }, vehicle: null }),
+      );
+    });
     await page.reload();
     await page.getByRole('button', { name: /Free Roam/ }).click();
     await page.waitForFunction(

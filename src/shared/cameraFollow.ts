@@ -2,9 +2,18 @@ import type { Point } from './interaction.ts';
 
 export const CITY_FOLLOW_LERP = 0.08;
 export const CITY_DEADZONE_FRACTION = 0.25;
-export const CITY_LOOK_AHEAD_PIXELS = 144;
-export const CITY_DRIVING_ZOOM = 0.4;
-export const CITY_COMBAT_ZOOM_CEILING = 0.7;
+export const CITY_LOOK_AHEAD_PIXELS = 72;
+export const CITY_DRIVING_ZOOM = 0.8;
+export const CITY_COMBAT_ZOOM_CEILING = 1.1;
+export const CITY_ROTATION_RADIANS_PER_SEC = Math.PI * 1.5;
+export const EIGHT_DIRECTION_STEP_RADIANS = Math.PI / 4;
+
+/** Snap an angle in radians to the nearest 45-degree (pi/4) grid angle in [0, 2pi). */
+export function snapToEightDirections(angleRadians: number): number {
+  if (!Number.isFinite(angleRadians)) return 0;
+  const step = ((Math.round(angleRadians / EIGHT_DIRECTION_STEP_RADIANS) % 8) + 8) % 8;
+  return step * EIGHT_DIRECTION_STEP_RADIANS;
+}
 
 /** A lead from resolved ground travel, not requested input or a vehicle's heading at rest. */
 export class CameraLead {
@@ -17,13 +26,20 @@ export class CameraLead {
     this.offset.y = 0;
   }
 
-  step(at: Point, deltaMs: number, zoom: number, paused: boolean, reducedMotion: boolean): Point {
+  step(
+    at: Point,
+    deltaMs: number,
+    zoom: number,
+    paused: boolean,
+    reducedMotion: boolean,
+    disabled = false,
+  ): Point {
     if (!this.last) this.reset(at);
-    if (!this.last || paused) return this.offset;
-    if (reducedMotion) {
+    if (disabled || reducedMotion) {
       this.reset(at);
       return this.offset;
     }
+    if (!this.last || paused) return this.offset;
 
     const dx = at.x - this.last.x;
     const dy = at.y - this.last.y;

@@ -30,6 +30,9 @@ import {
   CITY_DEADZONE_FRACTION,
   CITY_DRIVING_ZOOM,
   CITY_FOLLOW_LERP,
+  CITY_ROTATION_RADIANS_PER_SEC,
+  EIGHT_DIRECTION_STEP_RADIANS,
+  snapToEightDirections,
 } from '../../shared/cameraFollow';
 
 export class CityOrbitView {
@@ -40,6 +43,13 @@ export class CityOrbitView {
   private deadzoneHeight = -1;
   private readonly solidBuildingFootprints = [...MAP.layers.buildings, ...EXPANSION_SOLIDS];
   private step = 0;
+  private targetStep = 0;
+  private targetAngle = 0;
+  private visualAngle = 0;
+  private cameraRotation = 0;
+  private zoomState = { value: 1 };
+  private targetZoom = 1;
+  private zoomTween: Phaser.Tweens.Tween | null = null;
   private overview = false;
   private overviewBounds = { x: 0, y: 0, width: WORLD.width, height: WORLD.height };
   private paused = true;
@@ -225,17 +235,25 @@ export class CityOrbitView {
   rotate(direction: number): void {
     if (this.paused || this.drivingTarget) return;
     this.clearInput();
-    this.step = (this.step + direction + 8) % 8;
-    this.angle = cityAngle(this.step);
-    this.recenterAfterAngleChange();
-    this.dirty = true;
+    this.targetStep = (this.targetStep + direction + 8) % 8;
+    this.targetAngle = snapToEightDirections(cityAngle(this.targetStep));
   }
   reset(): void {
     if (this.drivingTarget) return;
     this.clearInput();
+    this.zoomTween?.stop();
+    this.zoomTween = null;
+    this.targetZoom = 1;
+    this.zoomState.value = 1;
+    this.camera.setZoom(1);
+    this.targetStep = 0;
+    this.targetAngle = 0;
     this.step = 0;
     this.angle = 0;
+    this.visualAngle = 0;
+    this.cameraRotation = 0;
     this.overview = false;
+    this.camera.setRotation(0);
     this.recenterAfterAngleChange();
     this.dirty = true;
   }
@@ -270,12 +288,10 @@ export class CityOrbitView {
 
   update(delta: number, paused: boolean, combatVisible: boolean, night: number): void {
     if (this.drivingTarget) {
-      const step = headingStep(this.drivingTarget.heading);
-      if (step !== this.step) {
-        this.step = step;
-        this.angle = cityAngle(step);
-        this.recenterAfterAngleChange();
-        this.dirty = true;
+      const targetStep = headingStep(this.drivingTarget.heading);
+      if (targetStep !== this.targetStep) {
+        this.targetStep = targetStep;
+        this.targetAngle = snapToEightDirections(cityAngle(targetStep));
       }
     }
     this.paused = paused || combatVisible;
@@ -288,7 +304,34 @@ export class CityOrbitView {
       .setViewport(0, 0, this.scene.scale.width, this.scene.scale.height)
       .setVisible(!combatVisible);
     this.scene.cameras.main.setVisible(false);
-    if (combatVisible) return;
+    if (combatVisible) {
+      this.lead.reset(cityProject(this.drivingTarget ?? this.player, this.angle));
+      this.camera.setFollowOffset(0, 0);
+      return;
+    }
+    if (!this.paused) {
+      const wrappedTarget = Phaser.Math.Angle.Wrap(this.targetAngle);
+      if (this.reducedMotion) {
+        this.visualAngle = wrappedTarget;
+      } else {
+        const dt = Number.isFinite(delta) ? Math.max(0, Math.min(delta, 100)) : 0;
+        const maxStep = (CITY_ROTATION_RADIANS_PER_SEC * dt) / 1000;
+        this.visualAngle = Phaser.Math.Angle.Wrap(
+          Phaser.Math.Angle.RotateTo(this.visualAngle, wrappedTarget, maxStep),
+        );
+      }
+      const snappedStep =
+        ((Math.round(this.visualAngle / EIGHT_DIRECTION_STEP_RADIANS) % 8) + 8) % 8;
+      if (snappedStep !== this.step) {
+        this.step = snappedStep;
+        this.angle = cityAngle(snappedStep);
+        this.recenterAfterAngleChange();
+        this.dirty = true;
+      }
+      const residual = Phaser.Math.Angle.Wrap(this.visualAngle - this.angle);
+      this.cameraRotation = Math.abs(residual) < 1e-4 ? 0 : residual;
+      this.camera.setRotation(this.cameraRotation);
+    }
     this.wallContact.clear();
     const contactLeft = this.wallContactUntil - this.scene.time.now;
     if (!this.overview && contactLeft > 0) {
@@ -323,27 +366,64 @@ export class CityOrbitView {
     ].map((p) => cityProject(p, this.angle));
     const spanX = Math.max(...corners.map((p) => p.x)) - Math.min(...corners.map((p) => p.x));
     const spanY = Math.max(...corners.map((p) => p.y)) - Math.min(...corners.map((p) => p.y)) + 220;
-    const zoom = this.overview
+    const desiredZoom = this.overview
       ? Math.min(this.scene.scale.width / (spanX + 90), this.scene.scale.height / (spanY + 100))
       : this.drivingTarget
         ? CITY_DRIVING_ZOOM
         : 1;
-    this.camera.setZoom(zoom);
+    if (Math.abs(desiredZoom - this.targetZoom) > 0.001) {
+      this.targetZoom = desiredZoom;
+      this.zoomTween?.stop();
+      this.zoomTween = null;
+      if (this.reducedMotion || this.overview) {
+        this.zoomState.value = desiredZoom;
+        this.camera.setZoom(desiredZoom);
+      } else {
+        this.zoomTween = this.scene.tweens.add({
+          targets: this.zoomState,
+          value: desiredZoom,
+          duration: 280,
+          ease: 'Sine.easeInOut',
+          onUpdate: () => {
+            this.camera.setZoom(this.zoomState.value);
+          },
+          onComplete: () => {
+            this.zoomState.value = this.targetZoom;
+            this.camera.setZoom(this.targetZoom);
+            this.zoomTween = null;
+          },
+        });
+      }
+    }
+    const zoom = this.camera.zoom;
     const deadzoneWidth = this.overview
       ? 0
       : (this.scene.scale.width * CITY_DEADZONE_FRACTION) / zoom;
     const deadzoneHeight = this.overview
       ? 0
       : (this.scene.scale.height * CITY_DEADZONE_FRACTION) / zoom;
-    if (deadzoneWidth !== this.deadzoneWidth || deadzoneHeight !== this.deadzoneHeight) {
-      if (this.overview) this.camera.setDeadzone();
-      else this.camera.setDeadzone(deadzoneWidth, deadzoneHeight);
+    if (
+      Math.abs(deadzoneWidth - this.deadzoneWidth) > 0.01 ||
+      Math.abs(deadzoneHeight - this.deadzoneHeight) > 0.01
+    ) {
+      if (this.overview) {
+        this.camera.setDeadzone();
+      } else if (this.camera.deadzone) {
+        this.camera.deadzone.setSize(deadzoneWidth, deadzoneHeight);
+        Phaser.Geom.Rectangle.CenterOn(
+          this.camera.deadzone,
+          this.camera.midPoint.x,
+          this.camera.midPoint.y,
+        );
+      } else {
+        this.camera.setDeadzone(deadzoneWidth, deadzoneHeight);
+      }
       this.deadzoneWidth = deadzoneWidth;
       this.deadzoneHeight = deadzoneHeight;
     }
     const lead = this.overview
       ? null
-      : this.lead.step(position, delta, zoom, this.paused, this.reducedMotion);
+      : this.lead.step(position, delta, zoom, this.paused, this.reducedMotion, combatVisible);
     this.camera.setFollowOffset(lead ? -lead.x : 0, lead ? -lead.y : 0);
     this.focus.setPosition(
       this.overview ? overviewCenter.x : position.x,
@@ -662,6 +742,8 @@ export class CityOrbitView {
   get telemetry(): string {
     return JSON.stringify({
       angle: Math.round((this.angle * 180) / Math.PI),
+      targetAngle: Math.round((this.targetAngle * 180) / Math.PI),
+      cameraRotation: this.cameraRotation,
       overview: this.overview,
       zoom: this.camera.zoom,
       viewport: { width: this.scene.scale.width, height: this.scene.scale.height },
@@ -722,6 +804,8 @@ export class CityOrbitView {
   }
   destroy(): void {
     delete document.body.dataset.cityView;
+    this.zoomTween?.stop();
+    this.zoomTween = null;
     this.controller.abort();
     this.scene.game.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
     this.controls.hidden = true;
