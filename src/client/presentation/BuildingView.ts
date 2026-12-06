@@ -5,6 +5,7 @@ import { buildingDesign } from '../../shared/buildingDesign';
 import type { MapObject } from '../../shared/map';
 import { project } from '../../shared/isometric';
 import { WORLD } from '../world/mapData';
+import { WORLD_UNIT_SCALE } from '../../shared/worldScale';
 
 export function preloadBuildings(scene: Phaser.Scene): void {
   scene.load.image('building-material-atlas', materialAtlas);

@@ -42,7 +42,7 @@ function scaleTiledMap(raw: unknown): unknown {
   return scaled;
 }
 
-export const MAP = parseNeighborhoodMap(scaleTiledMap(JSON.parse(source)));
+export const MAP = parseNeighborhoodMap(scaleTiledMap(JSON.parse(source)), WORLD_UNIT_SCALE);
 export const WORLD = { width: MAP.width, height: MAP.height };
 export const SPAWN = namedObject(MAP, 'markers', 'spawn');
 const notice = namedObject(MAP, 'markers', 'notice');

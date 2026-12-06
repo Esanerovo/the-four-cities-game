@@ -321,10 +321,10 @@ export class ExpandedTideward {
         throw new Error('City vehicle route crosses a solid building: ' + service.id);
     for (const venue of ACTIVITY_VENUES) {
       const path = [
-        { x: venue.x - 60, y: venue.y + 275 },
-        { x: venue.x + 420, y: venue.y + 275 },
-        { x: venue.x + 420, y: venue.y - 25 },
-        { x: venue.x - 60, y: venue.y - 25 },
+        { x: venue.x - 120, y: venue.y + 550 },
+        { x: venue.x + 840, y: venue.y + 550 },
+        { x: venue.x + 840, y: venue.y - 50 },
+        { x: venue.x - 120, y: venue.y - 50 },
       ];
       if (!routeIsClear(path, allSolids, 14))
         throw new Error('Venue pedestrian route crosses a solid building: ' + venue.id);
