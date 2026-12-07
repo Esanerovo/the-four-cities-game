@@ -1,4 +1,4 @@
-import { IsometricView } from '../presentation/IsometricView';
+﻿import { IsometricView } from '../presentation/IsometricView';
 import { TransportWorld } from '../systems/TransportWorld';
 import { CombatWorld } from '../systems/CombatWorld';
 import { CombatCamera } from '../presentation/CombatCamera';
@@ -100,7 +100,7 @@ export class NeighborhoodScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.maxParallelDownloads = 4;
+    this.load.maxParallelDownloads = 6;
     this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
       const percent = Math.floor(value * 100);
       const progress = document.getElementById('startup-progress') as HTMLProgressElement | null;
