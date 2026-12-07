@@ -30,7 +30,7 @@ export function retreatVelocity(
     )
       continue;
     if (routeIsClear([position, next], solids, scaleDistance(10)))
-      return { x: x * scaleDistance(76), y: y * scaleDistance(76) };
+      return { x: x * scaleDistance(54), y: y * scaleDistance(54) };
   }
   return { x: 0, y: 0 };
 }

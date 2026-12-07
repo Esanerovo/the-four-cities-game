@@ -20,7 +20,7 @@ import { NpcSteering } from '../src/client/systems/NpcSteering.ts';
 test('player acceleration reaches walking and running targets without overshoot', () => {
   const state = newMotionState();
   stepMotion(state, MOTION.player.walkSpeed, 1, 100, MOTION.player);
-  assert.equal(state.speed, 152);
+  assert.equal(state.speed, MOTION.player.walkSpeed);
   assert.equal(state.phase, 'walk');
   for (let i = 0; i < 5; i++) stepMotion(state, MOTION.player.runSpeed, 1, 100, MOTION.player);
   assert.equal(state.speed, MOTION.player.runSpeed);
@@ -29,7 +29,7 @@ test('player acceleration reaches walking and running targets without overshoot'
 
 test('run release decelerates through recovery to idle', () => {
   const state = newMotionState();
-  stepMotion(state, 200, 1, 100, MOTION.player);
+  stepMotion(state, 100, 1, 100, MOTION.player);
   stepMotion(state, 0, 1, 100, MOTION.player);
   assert.equal(state.phase, 'idle');
   for (let i = 0; i < 6; i++) stepMotion(state, 0, 1, 100, MOTION.player);

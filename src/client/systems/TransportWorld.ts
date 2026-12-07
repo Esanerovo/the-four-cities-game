@@ -37,6 +37,9 @@ export class TransportWorld {
   private lastStatus = '';
   private readonly trafficRules = new TrafficRules();
   private readonly trafficStates: VehicleState[] = [];
+  /** Throttle: recompute speed factors every 5th tick (~83 ms at 60 fps). */
+  private trafficAge = 0;
+  private readonly trafficFactors: number[] = [];
   get riding(): boolean {
     return this.rider !== null;
   }
@@ -158,16 +161,25 @@ export class TransportWorld {
     return true;
   }
   tick(delta: number, paused: boolean, night: number, pedestrians: readonly Point[]): void {
+    // Recompute junction/pedestrian speed factors every 5th tick (~83 ms).
+    // Between evaluations the cached factor is reused; vehicle positions barely
+    // change in that window so the result is perceptually identical.
+    this.trafficAge = (this.trafficAge + 1) % 5;
+    const refreshFactors = this.trafficAge === 0;
     for (const view of this.vehicles) {
       const { state } = view;
       if (!paused && !this.suspendedAmbient.has(state.id)) {
         const previousIndex = state.index;
-        const factor = this.trafficRules.speedFactor(
-          state,
-          this.trafficStates,
-          pedestrians,
-          this.riding ? null : this.player,
-        );
+        const viewIndex = this.vehicles.indexOf(view);
+        if (refreshFactors || this.trafficFactors[viewIndex] === undefined) {
+          this.trafficFactors[viewIndex] = this.trafficRules.speedFactor(
+            state,
+            this.trafficStates,
+            pedestrians,
+            this.riding ? null : this.player,
+          );
+        }
+        const factor = this.trafficFactors[viewIndex];
         if (state.wait > 0 || factor > 0)
           advanceVehicle(state, delta * (state.wait > 0 ? 1 : factor));
         if (

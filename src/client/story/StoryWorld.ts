@@ -17,6 +17,8 @@ import { chapterGroundPoint } from '../../shared/story/chapterGeography';
 export class StoryWorld {
   readonly npcs: Npc[] = [];
   private readonly pedestrianGrid = new PedestrianGrid<Npc>();
+  /** Rebuild the spacing grid every 3rd tick (~50 ms at 60 fps) instead of every frame. */
+  private gridAge = 0;
   readonly targets: InteractionTarget[] = [
     {
       id: 'notice',
@@ -134,7 +136,10 @@ export class StoryWorld {
     vehicles: readonly FootprintVehicle[] = [],
     player: Point | null = null,
   ): void {
-    this.pedestrianGrid.rebuild(this.npcs);
+    // Rebuild the spatial grid every 3rd tick (~50 ms at 60 fps). NPC-to-NPC
+    // spacing is imperceptible at this staleness; rebuilding every frame is wasteful.
+    this.gridAge = (this.gridAge + 1) % 3;
+    if (this.gridAge === 0) this.pedestrianGrid.rebuild(this.npcs);
     for (const npc of this.npcs) {
       npc.tick(delta, paused, reducedMotion, threat, vehicles, this.pedestrianGrid, player);
       const target = this.targets.find((t) => t.id === npc.npcId);

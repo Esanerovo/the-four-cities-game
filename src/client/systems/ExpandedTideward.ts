@@ -175,6 +175,13 @@ export class ExpandedTideward {
   private buildingArt: Phaser.GameObjects.Graphics[];
   private buildingSnapshots: (Phaser.GameObjects.RenderTexture | null)[] = [];
   private buildingSnapshotVersion: number[] = [];
+  /**
+   * iOS Safari WebGL imposes a hard cap on simultaneous textures (~96 on older
+   * devices). RenderTextures are full GPU allocations, so we limit the number
+   * that can be live at the same time. Buildings that scroll off-screen have
+   * their snapshot destroyed and will be re-baked when they return to view.
+   */
+  private static readonly MAX_SNAPSHOTS = 24;
   private sceneryVersion = 0;
   private restoreScenery = () => {
     this.sceneryVersion++;
@@ -233,6 +240,8 @@ export class ExpandedTideward {
   private lastAngle = -1;
   private lastNight = -1;
   private saveClock = 0;
+  /** Rebuild the city pedestrian grid every 3rd tick (~50 ms at 60 fps). */
+  private gridAge = 0;
   private ride: {
     vehicle: CityVehicle;
     destination: DistrictId;
@@ -1313,7 +1322,9 @@ export class ExpandedTideward {
           heading: vehicle.heading,
         })),
       ];
-      this.pedestrianGrid.rebuild(this.streetPeople);
+      // Rebuild the spatial grid every 3rd tick (~50 ms at 60 fps).
+      this.gridAge = (this.gridAge + 1) % 3;
+      if (this.gridAge === 0) this.pedestrianGrid.rebuild(this.streetPeople);
       for (const a of this.streetPeople) {
         a.lagMs += Math.min(delta, 100);
         if (Math.hypot(a.x - this.player.x, a.y - this.player.y) > 850 && a.lagMs < 120) continue;
@@ -1387,10 +1398,17 @@ export class ExpandedTideward {
       }
       for (let i = 0; i < this.vehicles.length; i++) {
         const vehicle = this.vehicles[i];
+        // Pre-filter pedestrians to those within look-ahead range of this vehicle.
+        // Passing the full streetPeople list to speedFactor would run O(people)
+        // geometry checks for every vehicle every tick — expensive on mobile.
+        const ground = cityVehicleGroundPosition(this.vehicles[i]);
+        const nearPedestrians = this.streetPeople.filter(
+          (p) => Math.hypot(p.x - ground.x, p.y - ground.y) <= TRAFFIC.pedestrianLookahead,
+        );
         const factor = this.trafficRules.speedFactor(
           this.trafficActors[i],
           this.trafficActors,
-          this.streetPeople,
+          nearPedestrians,
           this.ride ? null : this.player,
         );
         if (this.vehicles.some((other) => cityVehicleFollows(vehicle, other))) continue;
@@ -1551,6 +1569,17 @@ export class ExpandedTideward {
     for (const { id, graphic } of this.districtArt) graphic.setVisible(nearby(district(id), 1100));
     this.buildingArt.forEach((art, i) => {
       const visible = nearby(EXPANSION_BUILDINGS[i], 460);
+      if (!visible) {
+        // Release the GPU texture when the building leaves view so iOS Safari's
+        // limited texture budget is not exhausted by off-screen allocations.
+        if (this.buildingSnapshots[i]) {
+          this.buildingSnapshots[i]!.destroy();
+          this.buildingSnapshots[i] = null;
+          this.buildingSnapshotVersion[i] = -1;
+        }
+        art.setVisible(false);
+        return;
+      }
       if (visible && this.buildingSnapshotVersion[i] !== this.sceneryVersion) {
         const building = EXPANSION_BUILDINGS[i];
         drawDiverseBuilding(art, this.view.angle, building, this.lastNight);
@@ -1567,13 +1596,42 @@ export class ExpandedTideward {
         const top = Math.floor(Math.min(...corners.map((corner) => corner.y)) - 280);
         const width = Math.ceil(Math.max(...corners.map((corner) => corner.x)) - left + 60);
         const height = Math.ceil(Math.max(...corners.map((corner) => corner.y)) - top + 60);
-        let snapshot = this.buildingSnapshots[i];
-        if (!snapshot) {
-          snapshot = this.view.keep(this.scene.add.renderTexture(0, 0, width, height).setOrigin(0));
-          this.buildingSnapshots[i] = snapshot;
-        } else if (snapshot.width !== width || snapshot.height !== height)
-          snapshot.resize(width, height, false);
-        snapshot
+        // Enforce the cap: evict the furthest off-screen snapshot before allocating.
+        if (!this.buildingSnapshots[i]) {
+          const live = this.buildingSnapshots.filter((s) => s !== null).length;
+          if (live >= ExpandedTideward.MAX_SNAPSHOTS) {
+            // Find the furthest visible building that already has a snapshot and
+            // is not the one we are about to draw; destroy it to stay under the cap.
+            let evictIndex = -1;
+            let evictDist = -1;
+            for (let j = 0; j < this.buildingSnapshots.length; j++) {
+              if (j === i || !this.buildingSnapshots[j]) continue;
+              const b = EXPANSION_BUILDINGS[j];
+              const dist = Math.hypot(
+                b.x + b.width / 2 - this.player.x,
+                b.y + b.height / 2 - this.player.y,
+              );
+              if (dist > evictDist) {
+                evictDist = dist;
+                evictIndex = j;
+              }
+            }
+            if (evictIndex >= 0) {
+              this.buildingSnapshots[evictIndex]!.destroy();
+              this.buildingSnapshots[evictIndex] = null;
+              this.buildingSnapshotVersion[evictIndex] = -1;
+            }
+          }
+          this.buildingSnapshots[i] = this.view.keep(
+            this.scene.add.renderTexture(0, 0, width, height).setOrigin(0),
+          );
+        } else if (
+          this.buildingSnapshots[i]!.width !== width ||
+          this.buildingSnapshots[i]!.height !== height
+        ) {
+          this.buildingSnapshots[i]!.resize(width, height, false);
+        }
+        this.buildingSnapshots[i]!
           .setPosition(left, top)
           .setDepth(Math.max(...corners.map((corner) => corner.y)))
           .clear()
@@ -1790,6 +1848,11 @@ export class ExpandedTideward {
   destroy(): void {
     this.missionEffects.destroy();
     this.scene.game.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
+    // Release all GPU RenderTextures so the iOS WebGL context is not left holding allocations.
+    for (let i = 0; i < this.buildingSnapshots.length; i++) {
+      this.buildingSnapshots[i]?.destroy();
+      this.buildingSnapshots[i] = null;
+    }
     this.menu.abort();
     this.listeners.abort();
     this.button.disabled = true;

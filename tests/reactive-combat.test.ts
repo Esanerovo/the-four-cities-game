@@ -60,7 +60,7 @@ test('civilians retreat away, stop beyond the encounter and stay inside safe gro
     threat = { x: 100, y: 200 };
   const v = retreatVelocity(point, threat, [], bounds);
   assert.ok(v.x > 0);
-  assert.equal(Math.round(Math.hypot(v.x, v.y)), 152);
+  assert.equal(Math.round(Math.hypot(v.x, v.y)), 108);
   assert.deepEqual(retreatVelocity({ x: threat.x + REACTION_RADIUS, y: 200 }, threat, [], bounds), {
     x: 0,
     y: 0,
@@ -70,13 +70,13 @@ test('civilians retreat away, stop beyond the encounter and stay inside safe gro
   const alternate = retreatVelocity(point, threat, solids, bounds);
   assert.ok(
     routeIsClear(
-      [point, { x: point.x + (alternate.x / 152) * 24, y: point.y + (alternate.y / 152) * 24 }],
+      [point, { x: point.x + (alternate.x / 108) * 24, y: point.y + (alternate.y / 108) * 24 }],
       solids,
       10,
     ),
   );
   const edge = retreatVelocity({ x: 487, y: 200 }, { x: 400, y: 200 }, [], bounds);
-  assert.ok(487 + (edge.x / 152) * 24 <= 488);
+  assert.ok(487 + (edge.x / 108) * 24 <= 488);
 });
 test('three-hit chain expires and finisher/counter break guard without changing first-hit damage', () => {
   assert.equal(nextCombo(0, 0), 1);

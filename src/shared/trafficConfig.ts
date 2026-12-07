@@ -54,6 +54,13 @@ export const TRAFFIC = {
   pedestrianGroupDistance: scaleDistance(30),
   pedestrianPlayerDistance: scaleDistance(25),
   driverHintCooldownMs: 3500,
+  /**
+   * Maximum distance from the nearest road-rectangle edge at which an NPC
+   * treats an approaching vehicle as a curb-yield threat. NPCs standing further
+   * away (mid-block, on a building step, or on a narrow backstreet) skip all
+   * vehicle checks for that tick, preventing spurious freezing on sidewalks.
+   */
+  curbYieldDistance: scaleDistance(72),
 } as const;
 export interface TrafficActor extends Point {
   id: string;

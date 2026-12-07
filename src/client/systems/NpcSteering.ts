@@ -9,6 +9,13 @@ import {
 import { scaleDistance } from '../../shared/worldScale.ts';
 import { CharacterMotion } from './CharacterMotion.ts';
 
+/** Shortest distance from a point to the nearest edge of a rectangle. Zero when inside. */
+function distanceToRect(at: Point, rect: Rectangle): number {
+  const dx = Math.max(rect.x - at.x, 0, at.x - (rect.x + rect.width));
+  const dy = Math.max(rect.y - at.y, 0, at.y - (rect.y + rect.height));
+  return Math.hypot(dx, dy);
+}
+
 /** Sidewalk look-ahead and short checking pauses; uses one reusable output per NPC. */
 export class NpcSteering {
   readonly motion = new CharacterMotion('npc');
@@ -39,22 +46,33 @@ export class NpcSteering {
     const dy = desiredY / magnitude;
     this.ahead.x = at.x + dx * scaleDistance(24);
     this.ahead.y = at.y + dy * scaleDistance(24);
+
+    // Only check for approaching vehicles when the NPC is close to a road edge.
+    // NPCs standing on wide sidewalks, building steps, or backstreets far from
+    // any carriageway skip this block entirely, preventing spurious freezing.
+    const nearRoad =
+      vehicles.length > 0 &&
+      solids.some((rect) => distanceToRect(at, rect) <= TRAFFIC.curbYieldDistance);
+
     let blocked = false;
-    for (const vehicle of vehicles) {
-      if (
-        vehicleOccupiesPoint(this.ahead, vehicle, scaleDistance(16)) ||
-        vehicleApproaches(vehicle, this.ahead, scaleDistance(65), scaleDistance(21))
-      ) {
-        blocked = true;
-        break;
+    if (nearRoad) {
+      for (const vehicle of vehicles) {
+        if (
+          vehicleOccupiesPoint(this.ahead, vehicle, scaleDistance(16)) ||
+          vehicleApproaches(vehicle, this.ahead, scaleDistance(65), scaleDistance(21))
+        ) {
+          blocked = true;
+          break;
+        }
       }
+      if (
+        player &&
+        Math.hypot(player.x - this.ahead.x, player.y - this.ahead.y) <
+          TRAFFIC.pedestrianPlayerDistance
+      )
+        blocked = true;
     }
-    if (
-      player &&
-      Math.hypot(player.x - this.ahead.x, player.y - this.ahead.y) <
-        TRAFFIC.pedestrianPlayerDistance
-    )
-      blocked = true;
+
     const space = PEDESTRIAN_SPACE[zone];
     const neighbors =
       peers instanceof PedestrianGrid ? peers.queryInto(at, space * 2.4, this.neighbors) : peers;

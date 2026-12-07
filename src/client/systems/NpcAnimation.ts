@@ -1,4 +1,10 @@
 import type { Facing } from '../../shared/characterFacing';
+import {
+  RUN_FRAME_DISTANCE,
+  RUN_PHASES,
+  WALK_FRAME_DISTANCE,
+  WALK_PHASES,
+} from '../../shared/locomotion.ts';
 
 export type NpcAnimationMode = 'idle' | 'walk' | 'run' | 'stop';
 
@@ -7,7 +13,21 @@ export class NpcAnimation {
   mode: NpcAnimationMode = 'idle';
   pose: 0 | 1 | 2 = 0;
   sway = 0;
-  private travel = 0;
+  /**
+   * Raw frame index within the current gait cycle.
+   * Walk: 0–7 (WALK_PHASES). Run: 0–5 (RUN_PHASES).
+   * Consumers pass this straight to setDirectionalArt as gaitPhase.
+   */
+  frame = 0;
+  /** True while the run cycle is active; mirrors GroundGait.running for the player. */
+  get isRunning(): boolean {
+    return this.mode === 'run';
+  }
+  /**
+   * Normalised cycle position in [0, 1). Survives walk↔run switches without a
+   * leg-frame restart, matching the approach used in GroundGait.
+   */
+  private cycle = 0;
   private idleTime = 0;
   private stopTime = 0;
   private readonly phase: number;
@@ -22,10 +42,14 @@ export class NpcAnimation {
       this.mode = requested;
       this.idleTime = 0;
       this.stopTime = 0;
-      this.travel += distance;
-      // The two painted contact poses advance only when the feet travel on the ground.
-      const step = Math.floor(this.travel / (this.mode === 'run' ? 12 : 9));
-      this.pose = reducedMotion ? 0 : step % 2 ? 1 : 2;
+      const phases = this.isRunning ? RUN_PHASES : WALK_PHASES;
+      const frameDistance = this.isRunning ? RUN_FRAME_DISTANCE : WALK_FRAME_DISTANCE;
+      // Advance the normalised cycle by the fraction of one full stride this distance covers.
+      // This survives walk↔run switches without a leg-frame restart.
+      this.cycle = (this.cycle + distance / (phases * frameDistance)) % 1;
+      this.frame = Math.floor(this.cycle * phases);
+      // The two painted contact poses derive from the frame parity, unchanged from before.
+      this.pose = reducedMotion ? 0 : this.frame % 2 === 0 ? 1 : 2;
       this.sway = 0;
       return;
     }
@@ -37,11 +61,15 @@ export class NpcAnimation {
       if (this.stopTime === 0) this.mode = 'idle';
     }
     if (this.mode === 'stop') {
+      this.frame = 0;
       this.pose = 0;
       this.sway = 0;
       return;
     }
+    // Idle: reset cycle so the next movement restart begins from frame 0.
     this.mode = 'idle';
+    this.cycle = 0;
+    this.frame = 0;
     this.idleTime += Math.min(delta, 100);
     this.pose = 0;
     this.sway = reducedMotion ? 0 : Math.sin(this.idleTime / 420 + this.phase) * 0.65;

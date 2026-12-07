@@ -281,7 +281,7 @@ export const CITY_SERVICES = [
     id: 'bus',
     name: 'Blue-white district minibus',
     kind: 'minibus',
-    speed: scaleDistance(720),
+    speed: 333,  // ≈ 30 km/h
     fare: 0,
     farePerKilounit: 0,
     capacity: 12,
@@ -292,7 +292,7 @@ export const CITY_SERVICES = [
     id: 'keke',
     name: 'Western keke feeder',
     kind: 'keke',
-    speed: scaleDistance(540),
+    speed: 222,  // ≈ 20 km/h
     fare: 15,
     farePerKilounit: 5,
     capacity: 3,
@@ -303,7 +303,7 @@ export const CITY_SERVICES = [
     id: 'taxi',
     name: 'Eastern shared taxi',
     kind: 'taxi',
-    speed: scaleDistance(900),
+    speed: 389,  // ≈ 35 km/h
     fare: 60,
     farePerKilounit: 15,
     capacity: 3,

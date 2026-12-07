@@ -1,7 +1,12 @@
-/** World units per second; a street-block-width walk takes roughly two seconds.
- * Doubled with the World Scale Overhaul so perceived pace is unchanged. */
-export const WALK_SPEED = 240;
-export const RUN_SPEED = 400;
+/** World units per second.
+ * Tuned after the World Scale Overhaul so movement feels like a natural human
+ * pace against the doubled map geometry.
+ *   WALK_SPEED 120 u/s ≈  4.5 km/h (brisk city walk)
+ *   RUN_SPEED  200 u/s ≈  7.5 km/h (steady jog)
+ * Animation frame distance is derived from these constants in locomotion.ts,
+ * so the foot-contact cycle automatically stays in sync with ground travel. */
+export const WALK_SPEED = 120;
+export const RUN_SPEED = 200;
 export const STICK_DEAD_ZONE = 0.15;
 
 export type DirectionInput = {

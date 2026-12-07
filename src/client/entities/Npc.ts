@@ -21,6 +21,14 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   private label: Phaser.GameObjects.Text;
   readonly animation: NpcAnimation;
   private lastGroundPosition: Point;
+  /** Forwarded so IsometricView.sync() can pass the raw frame index to setDirectionalArt. */
+  get gaitFrame(): number {
+    return this.animation.frame;
+  }
+  /** Forwarded so IsometricView.sync() can select the run atlas for NPC directional art. */
+  get isRunning(): boolean {
+    return this.animation.isRunning;
+  }
   private readonly steering = new NpcSteering();
   reaction: 'calm' | 'alert' | 'retreating' | 'returning' = 'calm';
   private escapeTrail: Point[] = [];
@@ -123,7 +131,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
           d = Math.hypot(dx, dy);
         if (d < 10) this.escapeTrail.pop();
         else {
-          velocity = { x: (dx / d) * 96, y: (dy / d) * 96 };
+          velocity = { x: (dx / d) * 72, y: (dy / d) * 72 };
           this.facing = groundFacing(velocity, this.facing);
         }
         this.reaction = this.escapeTrail.length ? 'returning' : 'calm';
@@ -190,8 +198,8 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
           this.facing = groundFacing({ x: dx, y: dy }, this.facing);
           const velocity = this.steering.step(
             this,
-            (dx / distance) * 96,
-            (dy / distance) * 96,
+            (dx / distance) * 72,
+            (dy / distance) * 72,
             delta,
             vehicles,
             peers,

@@ -13,7 +13,7 @@ export interface MotionTuning {
   idleLookMs: number;
   footstepDistance: number;
 }
-/** Doubled with the World Scale Overhaul so animation pace tracks the larger units. */
+/** Tuned after the World Scale Overhaul. See movement.ts for km/h equivalents. */
 export const MOTION: Readonly<{ player: MotionTuning; npc: MotionTuning }> = {
   player: {
     walkSpeed: WALK_SPEED,
@@ -27,8 +27,8 @@ export const MOTION: Readonly<{ player: MotionTuning; npc: MotionTuning }> = {
     footstepDistance: 44,
   },
   npc: {
-    walkSpeed: 96,
-    runSpeed: 144,
+    walkSpeed: 72,   // ≈ 2.7 km/h — pedestrian amble
+    runSpeed: 108,   // ≈ 4.1 km/h — hurried pedestrian / retreat jog
     acceleration: 640,
     braking: 920,
     turnIntervalMs: 70,

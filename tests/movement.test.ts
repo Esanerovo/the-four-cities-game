@@ -64,8 +64,8 @@ for (const running of [false, true]) {
 }
 
 test('running is faster than walking', () => {
-  assert.equal(WALK_SPEED, 240);
-  assert.equal(RUN_SPEED, 400);
+  assert.equal(WALK_SPEED, 120);
+  assert.equal(RUN_SPEED, 200);
   const input = { ...idle, right: true };
   assert.ok(movementVelocity(input, true).x > movementVelocity(input, false).x);
 });
