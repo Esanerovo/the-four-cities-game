@@ -100,6 +100,7 @@ export class NeighborhoodScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.maxParallelDownloads = 4;
     this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
       const percent = Math.floor(value * 100);
       const progress = document.getElementById('startup-progress') as HTMLProgressElement | null;
@@ -107,7 +108,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       const label = document.getElementById('startup-percent');
       if (label) label.textContent = percent + '%';
     });
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
+      console.error('Failed to load asset:', file.key, file.src);
       const status = document.getElementById('startup-status');
       if (status)
         status.textContent =
