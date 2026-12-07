@@ -94,7 +94,7 @@ import type { VehicleState } from '../../shared/transport';
 import { NpcSteering } from './NpcSteering';
 import { PedestrianGrid, type PedestrianZone } from '../../shared/pedestrianSpacing';
 import { TrafficRules } from './TrafficRules';
-import type { TrafficActor } from '../../shared/trafficConfig';
+import { TRAFFIC, type TrafficActor } from '../../shared/trafficConfig';
 import {
   buildRoadNetwork,
   customHireFare,

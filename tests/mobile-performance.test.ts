@@ -109,8 +109,6 @@ test('building snapshot count never exceeds MAX_SNAPSHOTS', () => {
 });
 
 test('off-screen building snapshot is destroyed and slot is nulled', () => {
-  const MAX_SNAPSHOTS = 24;
-
   class MockTexture {
     destroyed = false;
     destroy(): void {

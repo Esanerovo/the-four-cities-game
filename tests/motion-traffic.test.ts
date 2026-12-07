@@ -105,8 +105,10 @@ test('NPC checks traffic, waits briefly after it clears, then resumes', () => {
   const steering = new NpcSteering();
   const at = { x: 0, y: 0 };
   const vehicle = { x: 25, y: 0, kind: 'car' as const, heading: { x: 1, y: 0 } };
-  assert.equal(steering.step(at, 48, 0, 100, [vehicle], [at], null, []).x, 0);
-  assert.equal(steering.step(at, 48, 0, 100, [], [at], null, []).x, 0);
-  const resumed = steering.step(at, 48, 0, 400, [], [at], null, []);
+  // The NPC must be near a road rect for the curbYieldDistance guard to activate.
+  const road = { x: -50, y: -20, width: 100, height: 40 };
+  assert.equal(steering.step(at, 48, 0, 100, [vehicle], [at], null, [road]).x, 0);
+  assert.equal(steering.step(at, 48, 0, 100, [], [at], null, [road]).x, 0);
+  const resumed = steering.step(at, 48, 0, 400, [], [at], null, [road]);
   assert.ok(resumed.x > 0);
 });
