@@ -17,7 +17,7 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'assets/menu/title-city-sunset.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html}'],
-        navigateFallback: `${base}index.html`,
+        navigateFallback: base + 'index.html',
         cleanupOutdatedCaches: true,
       },
     }),
