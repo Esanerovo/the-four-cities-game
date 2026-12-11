@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "TIDE-HUD-STAGE3-IMPLEMENTATION committed locally; automatic approval review blocked public-origin push pending source privacy choice",
+  "phase": "VERCEL-CONFIG-REMOVE-001 locally built; public origin blocks source push pending privacy verification",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -53,8 +53,8 @@
   },
   "vercelHosting": {
     "date": "2026-12-10",
-    "status": "CONFIG_AND_LOCAL_BUILD_VERIFIED_LIVE_NOT_CHECKED",
-    "rewrite": "/((?!.*\\.).*)",
+    "status": "CUSTOM_CONFIG_REMOVED_LOCAL_BUILD_VERIFIED_LIVE_NOT_CHECKED",
+    "rewrite": null,
     "rootBase": "/",
     "pwaWorkerGenerated": true,
     "sourceHead": "d2f2612fc48994d5c36f6a0d42ab74b1782e1f09",
@@ -92,20 +92,15 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "TIDE-HUD-STAGE3-IMPLEMENTATION",
-    "status": "VERIFIED",
-    "objective": "Implement the approved TIDE HUD while preserving mobile controls and fixed UI camera",
-    "scope": "Restyle existing DOM/SVG minimap, objective, joystick and actions; verify safe-area layout and interaction states",
+    "id": "VERCEL-CONFIG-REMOVE-001",
+    "status": "PARTIALLY_COMPLETED",
+    "objective": "Remove the invalid Vercel config, verify root Vite build, commit and deploy safely",
+    "scope": "Delete root vercel.json; retain Vite root-base and PWA behavior; push only after source privacy is verified",
     "dependencies": [
-      "Approved TIDE HUD audit; existing HUD behavior and mobile layout"
+      "User-reported Vercel invalid-config failure; unpushed Stage 3 source parent; private-source decision"
     ],
     "affectedFiles": [
-      "docs/tide-hud-stage3-audit.md",
-      "index.html",
-      "src/style.css",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/systems/TouchControls.ts",
-      "tests/tide-hud.smoke.mjs",
+      "vite.config.ts",
       "TASKS.md",
       "PROJECT_STATUS.md",
       ".ai-continuity/TASK_QUEUE.md",
@@ -117,16 +112,14 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Style the approved HUD without altering camera, map, combat, traffic, assets or saves",
-      "Keep 667x250 and modern iPhone safe-area controls reachable",
-      "Preserve waypoint, button, driving, combat and Pause behavior; match the known 232/234 unit baseline"
+      "Remove invalid custom Vercel rewrite without changing game source",
+      "Verify Vite root base, root asset links and production build",
+      "Commit the repair and push only to an authorized source destination; verify Vercel deployment separately"
     ],
     "verificationCommands": [
-      "npm test",
       "npm run build",
-      "npm run lint",
-      "production WebKit HUD at 844x390 and 667x250 plus driving mode",
-      "production phone combat and five short-screen WebKit layouts",
+      "dist/index.html root asset paths and dist/sw.js",
+      "GitHub origin visibility",
       "npm run continuity:check"
     ]
   },
@@ -138,18 +131,13 @@
     "evidence": "Camera source and game-only public build pushed; local desktop/landscape-touch camera, combat, driving, WebKit and PWA passed. 226 units and build/static checks passed. Live camera and physical iPhone review pending."
   },
   "currentImplementation": {
-    "status": "VERIFIED",
-    "summary": "Approved TIDE HUD styling and presentation state hooks are integrated. Local production phone-sized HUD, driving and combat checks passed; physical iPhone and Vercel remain unverified.",
-    "integratedInGame": true,
-    "verifiedInRunningGame": true,
+    "status": "PARTIALLY_COMPLETED",
+    "summary": "Invalid root vercel.json removed; Vite root-base production build passed. Commit and deployment remain pending because origin still appears public.",
+    "integratedInGame": false,
+    "verifiedInRunningGame": false,
     "uncommitted": true,
     "changedFiles": [
-      "docs/tide-hud-stage3-audit.md",
-      "index.html",
-      "src/style.css",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/systems/TouchControls.ts",
-      "tests/tide-hud.smoke.mjs",
+      "vite.config.ts",
       "TASKS.md",
       "PROJECT_STATUS.md",
       ".ai-continuity/TASK_QUEUE.md",
@@ -283,7 +271,7 @@
       "summary": "One new approved commuter atlas used by a single anonymous hospital visitor; 24 frames, 70 asset hashes, 170 unit tests and desktop/phone-sized gameplay plus production viewer checks passed; uncommitted."
     }
   ],
-  "inProgressTasks": ["TRANSPORT-HUD-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
+  "inProgressTasks": ["VERCEL-CONFIG-REMOVE-001", "TRANSPORT-HUD-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
   "pendingTasks": ["TIDE-HUD-STAGE3-RELEASE", "CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
   "blockers": [
     "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
@@ -318,6 +306,12 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm run build; inspect dist/index.html, dist/sw.js and GitHub origin visibility",
+      "result": "PASSED",
+      "observedAt": "2026-12-11T00:00:00Z",
+      "scope": "VERCEL-CONFIG-REMOVE-001: root custom config deleted; build/typecheck/PWA passed with /assets/... links. GitHub anonymous API still reports origin public; live Vercel deployment not run."
+    },
     {
       "command": "git push origin main; read-only GitHub and Vercel checks",
       "result": "BLOCKED",

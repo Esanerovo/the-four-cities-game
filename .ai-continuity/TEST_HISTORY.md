@@ -1,5 +1,7 @@
 # Test history
 
+2026-12-11 VERCEL-CONFIG-REMOVE-001: `npm run build` PASSED, including typecheck, root `/assets/...` references and `dist/sw.js`; existing large-chunk advisory remains. `GAME_BASE_PATH` was unset and Vite's configured fallback is `/`. Live Vercel build NOT_RUN. Anonymous GitHub visibility API still returned `private:false`, so source push was not attempted.
+
 2026-12-11 Stage 3 release verification: Local `git commit` succeeded; `git push origin main` was rejected by automatic approval review before execution. Read-only GitHub API returned HTTP 200 for public `AGENTS.md` and `src/style.css` on `main`; the existing Vercel homepage returned HTTP 200. These checks do not verify a Stage 3 deployment, and none occurred. Final unit baseline remains 232/234 with two known failures.
 
 2026-12-11 TIDE-HUD-STAGE3-IMPLEMENTATION final release gate: `npm test` finished with 232 passed / 2 failed / 234 total. The failures are unchanged: approved appearance JSON digest snapshot and Effurun retained-source hash. The user reports the TIDE HUD visual layout, safe-area fit and upright camera work on a physical iPhone. Prior local production build, WebKit 844x390/667x250/driving checks, phone combat and five short layouts remain valid; Vercel deployment is not yet verified.

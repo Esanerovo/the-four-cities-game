@@ -1,5 +1,12 @@
 # Tasks — The Four Cities
 
+## VERCEL-CONFIG-REMOVE-001 — 2026-12-11 — local fix verified, push pending
+
+- [x] Delete root `vercel.json` and verify Vite's root `/` base.
+- [x] Build the production game and verify root asset paths and PWA output.
+- [ ] Commit with the user's requested message.
+- [ ] Push after the exact origin is verifiably private or the user explicitly changes the source privacy choice; then verify Vercel's result.
+
 ## TIDE-HUD-STAGE3-RELEASE — 2026-12-11 — approved
 
 - [x] Confirm the physical iPhone HUD appearance, safe-area fit and upright camera from user feedback.

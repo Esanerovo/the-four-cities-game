@@ -1,5 +1,7 @@
 # Implementation log
 
+2026-12-11 VERCEL-CONFIG-REMOVE-001: Removed the root custom rewrite file after the user reported Vercel invalid-config failure. Retained Vite's existing `/` default and PWA setup. Local production build passed and emitted root asset links. No gameplay, map, asset, save or camera files changed. Push pending private-origin verification.
+
 2026-12-11 Stage 3 release: Created the exact-message local commit. Automatic approval review rejected the requested push to public `origin` because it could publish source and internal records contrary to the earlier private-source instruction. Read-only public repo/Vercel checks completed; deployment did not start. Await the user's destination choice.
 
 2026-12-11 TIDE-HUD-STAGE3-IMPLEMENTATION release approval: User accepted the production preview on a physical phone, including safe areas and upright HUD. The final unit suite retained the known 232/234 baseline. The previously reserved commit and push are now authorized. Stage 3 source, focused smoke, audit/status and continuity records will be committed under the user's exact message; the unrelated pre-existing `.vscode/settings.json` stays untracked.

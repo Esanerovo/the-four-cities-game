@@ -1,5 +1,9 @@
 # Project status â€” The Four Cities
 
+## Vercel configuration repair — 2026-12-11
+
+Removed the invalid custom `vercel.json`. Vite already uses `/` for root hosting by default, and the production build passes with `/assets/...` links and a PWA worker. The repair has not reached Vercel: GitHub still reports the configured origin as public, which conflicts with the existing private-source decision for this source commit and its unpushed Stage 3 parent. Local editor settings remain untracked.
+
 ## Stage 3 release blocked at push — 2026-12-11
 
 The TIDE HUD commit is local. Automatic approval review rejected the push to the public GitHub `origin` because the game's source was previously designated private. The user has been asked to select a destination. The existing Vercel page is reachable, but Stage 3 is not confirmed deployed. No push occurred.

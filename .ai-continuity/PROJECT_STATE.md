@@ -1,5 +1,9 @@
 # Project state — 2026-12-10
 
+## 2026-12-11 VERCEL-CONFIG-REMOVE-001 — Vercel configuration repair
+
+The custom root `vercel.json` was deleted on the user's instruction after Vercel reported it invalid. The existing Vite config defaults to root base `/`; the local build passed and emitted root `/assets/...` paths and a PWA worker. This repair is local and no Vercel deployment is verified. The configured GitHub origin still appears public to anonymous requests, so the private-source rule blocks pushing it and the unpushed Stage 3 parent commit. The unrelated `.vscode/settings.json` remains untouched.
+
 ## 2026-12-11 Stage 3 release blocked at push
 
 The requested Stage 3 commit exists locally. Automatic approval review rejected pushing it to the public `origin` because the project records earlier required private source. The user has been asked to choose whether to keep source private or explicitly publish this source commit publicly. No GitHub push or new Vercel deployment is verified. Public repository source files and the current Vercel homepage are reachable, but those are read-only observations. Preserve the local commit pending the user's choice.
