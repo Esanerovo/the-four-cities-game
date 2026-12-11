@@ -1,5 +1,28 @@
 # Tasks — The Four Cities
 
+## TIDE-HUD-STAGE3-RELEASE — 2026-12-11 — approved
+
+- [x] Confirm the physical iPhone HUD appearance, safe-area fit and upright camera from user feedback.
+- [x] Re-run the full unit suite and confirm the existing 232/234 baseline.
+- [x] Commit the approved Stage 3 project changes locally with the user's exact message.
+- [ ] Resolve the automatic push rejection by obtaining the user's explicit private or public source destination choice, then push the approved branch.
+- [ ] Confirm Vercel deployment completed and report the commit hash.
+
+## TIDE-HUD-STAGE3-IMPLEMENTATION — 2026-12-10 — locally verified; release approval pending
+
+- [x] Apply the approved TIDE palette and component styling to the existing HUD, preserving controls and the fixed UI camera.
+- [x] Keep 667×250 controls and `env(safe-area-inset-*)` padding within the mobile viewport.
+- [x] Verify waypoint tap/clear, Run and joystick states, Camera rotation, Pause, driving actions and combat in production browser checks.
+- [x] Build and compare the full unit result with the existing 232/234 baseline.
+- [ ] Collect physical iPhone feedback, then obtain the user's approval before commit or Vercel push.
+
+## TIDE-HUD-STAGE3-AUDIT — 2026-12-10 — awaiting approval
+
+- [x] Inspect current handoff, Vercel rewrite, root-domain Vite/PWA settings and production build.
+- [x] Trace the minimap, objective, joystick, action buttons, UI Camera separation and safe-area CSS; inspect two landscape screenshots.
+- [x] Propose the TIDE HUD palette, component restyling, scope and regression gates in `docs/tide-hud-stage3-audit.md`.
+- [ ] Obtain approval before changing gameplay HUD code.
+
 ## CAMERA-FOLLOW-001 — 2026-12-05 — published, browser verified
 
 - [x] Follow the active projected city target with a 0.08 lerp and a deadzone spanning 25% of the playable view.

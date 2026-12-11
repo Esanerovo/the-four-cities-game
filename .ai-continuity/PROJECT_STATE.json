@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "CAMERA-FOLLOW-001 published and locally browser verified; live camera regression and physical iPhone review pending",
+  "phase": "TIDE-HUD-STAGE3-IMPLEMENTATION committed locally; automatic approval review blocked public-origin push pending source privacy choice",
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -51,6 +51,15 @@
     "currentBuildPhysicalIphoneVerified": false,
     "currentBuildLiveBrowserVerified": false
   },
+  "vercelHosting": {
+    "date": "2026-12-10",
+    "status": "CONFIG_AND_LOCAL_BUILD_VERIFIED_LIVE_NOT_CHECKED",
+    "rewrite": "/((?!.*\\.).*)",
+    "rootBase": "/",
+    "pwaWorkerGenerated": true,
+    "sourceHead": "d2f2612fc48994d5c36f6a0d42ab74b1782e1f09",
+    "liveResponseVerified": false
+  },
   "phase06": {
     "date": "2026-12-01",
     "status": "VERIFIED_LOCALLY_HOSTED_AND_ON_IPHONE",
@@ -83,21 +92,20 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "CAMERA-FOLLOW-001",
-    "status": "PUBLISHED_LOCAL_BROWSER_VERIFIED_LIVE_REVIEW_PENDING",
-    "objective": "Refine city camera follow and verify scene cleanup without changing world art, gameplay or saves",
-    "scope": "0.08 follow, 25% deadzone, 72-pixel motion lead, 0.8 driving zoom, 1.1 combat ceiling and bounded scene-lifetime regression",
-    "dependencies": ["Approved GAME-AUDIT-002 Phase 0 and published scenic route"],
+    "id": "TIDE-HUD-STAGE3-IMPLEMENTATION",
+    "status": "VERIFIED",
+    "objective": "Implement the approved TIDE HUD while preserving mobile controls and fixed UI camera",
+    "scope": "Restyle existing DOM/SVG minimap, objective, joystick and actions; verify safe-area layout and interaction states",
+    "dependencies": [
+      "Approved TIDE HUD audit; existing HUD behavior and mobile layout"
+    ],
     "affectedFiles": [
-      "src/shared/cameraFollow.ts",
-      "src/client/presentation/CityOrbitView.ts",
-      "src/client/presentation/CombatCamera.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "tests/camera-follow.test.ts",
-      "tests/camera-follow.smoke.mjs",
-      "tests/scene-lifecycle.smoke.mjs",
-      "tests/city-orbit-production.smoke.mjs",
-      "docs/game-audit.md",
+      "docs/tide-hud-stage3-audit.md",
+      "index.html",
+      "src/style.css",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/systems/TouchControls.ts",
+      "tests/tide-hud.smoke.mjs",
       "TASKS.md",
       "PROJECT_STATUS.md",
       ".ai-continuity/TASK_QUEUE.md",
@@ -109,19 +117,17 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Camera follows actual projected ground travel smoothly and stops at building boundaries already enforced by physics",
-      "Desktop and landscape-touch camera, combat, driving and scene cleanup checks pass without save changes",
-      "Publish a game-only package at the existing Pages URL and distinguish browser from physical phone results"
+      "Style the approved HUD without altering camera, map, combat, traffic, assets or saves",
+      "Keep 667x250 and modern iPhone safe-area controls reachable",
+      "Preserve waypoint, button, driving, combat and Pause behavior; match the known 232/234 unit baseline"
     ],
     "verificationCommands": [
       "npm test",
       "npm run build",
       "npm run lint",
-      "npm run test:camera-follow",
-      "npm run test:scene-lifecycle",
-      "node tests/city-orbit-production.smoke.mjs",
-      "node tests/mobile-webkit.smoke.mjs",
-      "node tests/pwa-production.smoke.mjs"
+      "production WebKit HUD at 844x390 and 667x250 plus driving mode",
+      "production phone combat and five short-screen WebKit layouts",
+      "npm run continuity:check"
     ]
   },
   "lastVerifiedCheckpoint": {
@@ -133,24 +139,19 @@
   },
   "currentImplementation": {
     "status": "VERIFIED",
-    "summary": "City follow, deadzone, resolved-motion lead and mode zoom are published. Local camera/scene and repository-path mobile/PWA browsers pass; live camera cold-load diagnosis and physical iPhone feedback remain.",
+    "summary": "Approved TIDE HUD styling and presentation state hooks are integrated. Local production phone-sized HUD, driving and combat checks passed; physical iPhone and Vercel remain unverified.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
-    "uncommitted": false,
+    "uncommitted": true,
     "changedFiles": [
-      "src/shared/cameraFollow.ts",
-      "src/client/presentation/CityOrbitView.ts",
-      "src/client/presentation/CombatCamera.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "tests/camera-follow.test.ts",
-      "tests/camera-follow.smoke.mjs",
-      "tests/scene-lifecycle.smoke.mjs",
-      "tests/city-orbit-production.smoke.mjs",
-      "package.json",
-      "TESTING.md",
+      "docs/tide-hud-stage3-audit.md",
+      "index.html",
+      "src/style.css",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/systems/TouchControls.ts",
+      "tests/tide-hud.smoke.mjs",
       "TASKS.md",
       "PROJECT_STATUS.md",
-      "docs/deployment-guide.md",
       ".ai-continuity/TASK_QUEUE.md",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
@@ -163,7 +164,7 @@
   "completedMilestones": [
     {
       "id": "CAMERA-FOLLOW-001",
-      "status": "PUBLISHED_LOCAL_BROWSER_VERIFIED",
+      "status": "VERIFIED",
       "summary": "Published city follow/deadzone/lead, driving and combat framing with desktop/landscape-touch, scene-lifetime, WebKit/PWA and 226 unit checks; live camera and physical phone review pending."
     },
     {
@@ -283,7 +284,7 @@
     }
   ],
   "inProgressTasks": ["TRANSPORT-HUD-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
-  "pendingTasks": ["CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
+  "pendingTasks": ["TIDE-HUD-STAGE3-RELEASE", "CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
   "blockers": [
     "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
   ],
@@ -317,6 +318,42 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "git push origin main; read-only GitHub and Vercel checks",
+      "result": "BLOCKED",
+      "observedAt": "2026-12-11T00:00:00Z",
+      "scope": "Automatic approval review rejected public-origin push because earlier project records require private source. Public main already exposes AGENTS.md and src/style.css; existing Vercel homepage HTTP 200. No new deployment triggered or verified."
+    },
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-11T00:00:00Z",
+      "scope": "Final Stage 3 gate: 232 passed / 2 failed / 234 total, matching the prior appearance catalogue JSON digest and Effurun retained-source hash baseline. User accepted the HUD on a physical iPhone; GitHub/Vercel release not yet verified."
+    },
+    {
+      "command": "npm run build; production WebKit TIDE HUD, driving, mobile combat and five short viewport sizes; changed-file lint and format",
+      "result": "PASSED",
+      "observedAt": "2026-12-10T21:10:00Z",
+      "scope": "TIDE-HUD-STAGE3-IMPLEMENTATION: typecheck/build/PWA, 844x390 and 667x250 HUD bounds and interactions, seeded driving and combat, short layouts. Local phone preview HTTP 200 at 172.20.10.2:4173; physical iPhone and Vercel not tested."
+    },
+    {
+      "command": "npm test; npm run lint",
+      "result": "FAILED",
+      "observedAt": "2026-12-10T21:10:00Z",
+      "scope": "Unit baseline unchanged at 232 passed / 2 existing appearance/Effurun hash failures / 234 total; full lint retains existing unused _items in tests/mobile-performance.test.ts."
+    },
+    {
+      "command": "npm run build; local Vercel rewrite path checks; production Edge HUD screenshot/bounds at 844x390 and 667x250",
+      "result": "PASSED",
+      "observedAt": "2026-12-10T18:10:40Z",
+      "scope": "TIDE-HUD-STAGE3-AUDIT: root bundle and PWA worker built; PNG/JS/CSS/manifest/worker paths excluded from SPA fallback; no page errors or clipped on-foot controls in two landscape browser sizes. Live Vercel and physical phone not run."
+    },
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-10T18:10:40Z",
+      "scope": "232/234 unit tests passed. Existing appearance catalogue digest snapshot and Effurun retained-source hash checks failed; no HUD code was changed."
+    },
     {
       "command": "npm test; npm run build; npm run lint; development and built camera, Free Roam, combat, scene-lifetime, WebKit short-layout, repository-path city/WebKit/PWA checks",
       "result": "PASSED",
@@ -805,9 +842,9 @@
     }
   ],
   "git": {
-    "branch": "codex/character-stage4-generator",
-    "head": "527e22ce555b7fecd6cfbfc322ff57f6b186c621",
-    "workingTree": "CAMERA_HANDOFF_AND_UNRELATED_WORLD_SCALE_CHANGES_UNCOMMITTED"
+    "branch": "main",
+    "head": "d2f2612fc48994d5c36f6a0d42ab74b1782e1f09",
+    "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-05T12:05:00Z"
+  "lastUpdated": "2026-12-10T18:10:40Z"
 }

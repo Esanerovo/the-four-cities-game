@@ -51,6 +51,7 @@ export class TouchControls {
         if (this.paused || this.pointer !== null) return;
         event.preventDefault();
         this.pointer = event.pointerId;
+        this.zone.dataset.active = 'true';
         this.zone.setPointerCapture(event.pointerId);
         this.update(event);
       },
@@ -149,6 +150,7 @@ export class TouchControls {
     const pointer = this.pointer;
     this.pointer = null;
     this.gamepadActive = false;
+    delete this.zone.dataset.active;
     this.x = 0;
     this.y = 0;
     this.knob.style.transform = 'translate(0, 0)';
@@ -178,6 +180,7 @@ export class TouchControls {
     if (this.driving) return;
     this.run.hidden = active;
     this.interact.textContent = active ? 'End fight' : 'Interact';
+    this.interact.setAttribute('aria-label', this.interact.textContent);
     this.attack.hidden = this.guard.hidden = !active;
     this.dodge.hidden = this.lock.hidden = !active;
     this.camera.hidden = active;
@@ -195,6 +198,7 @@ export class TouchControls {
     this.accelerate.hidden = this.brake.hidden = !active;
     this.accelerate.disabled = this.brake.disabled = this.paused || !active;
     this.interact.textContent = active ? 'Exit' : 'Interact';
+    this.interact.setAttribute('aria-label', this.interact.textContent);
     this.controls.classList.toggle('in-driving', active);
     this.controls.classList.remove('in-combat');
     this.attack.hidden = this.guard.hidden = this.dodge.hidden = this.lock.hidden = true;

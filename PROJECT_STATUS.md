@@ -1,5 +1,21 @@
 # Project status â€” The Four Cities
 
+## Stage 3 release blocked at push — 2026-12-11
+
+The TIDE HUD commit is local. Automatic approval review rejected the push to the public GitHub `origin` because the game's source was previously designated private. The user has been asked to select a destination. The existing Vercel page is reachable, but Stage 3 is not confirmed deployed. No push occurred.
+
+## TIDE HUD Stage 3 release approval — 2026-12-11
+
+The user confirms the updated HUD looks and fits correctly on a physical iPhone and that the camera stays upright. They approved the final Stage 3 commit and push. A fresh full unit run remains 232/234 with the two previously known appearance/Effurun hash failures. GitHub/Vercel release is pending live verification; the unrelated local `.vscode/settings.json` is excluded from the game commit.
+
+## TIDE HUD Stage 3 implementation — 2026-12-10
+
+The approved TIDE HUD restyle is implemented locally: charcoal glass minimap and objective, amber navigation, orange pressed states, circular joystick/actions and readable icon-plus-label buttons. The existing camera and safe-area layout remain intact. Production WebKit passed 844×390, 667×250 and driving HUD checks; mobile combat, five short layouts and the production build passed. The unit count remains 232/234 with the same two pre-existing snapshot/hash failures, and full lint still reports the existing unused `_items` test variable. The build is uncommitted and has not been pushed to Vercel. Local mobile preview: `http://172.20.10.2:4173/` on the current Wi-Fi; physical iPhone feedback is pending.
+
+## TIDE HUD Stage 3 audit — 2026-12-10
+
+The current `main` checkout at `d2f2612` has the Vercel SPA rewrite `/((?!.*\\.).*)`, which locally leaves extension-bearing PNG, JS, CSS, manifest and worker URLs out of the fallback. With `GAME_BASE_PATH` unset, Vite built for `/`; `npm run build` passed typecheck and generated the PWA worker. The unit baseline is 232/234, with the existing appearance snapshot and Effurun source-hash failures. The live Vercel response was not checked. The gameplay HUD audit and approval-gated proposal are in `docs/tide-hud-stage3-audit.md`; no HUD or game code changed. Local production screenshots at 844×390 and 667×250 showed the on-foot HUD inside the viewport without page errors. Await approval before Stage 3 implementation.
+
 ## City camera follow and scene lifetime — 2026-12-05
 
 The `CAMERA-FOLLOW-001` build is published at the existing Pages URL. Private game source `527e22c` and public game-only `169a905` keep the save origin stable; the live page serves `index-BN05r0TL.js`. The fresh 122-file, 106.9 MB package passed repository-path desktop/844×390 city-camera journeys, WebKit rotation/landscape/Pause and PWA cache/reload. Live desktop/844×390 city-camera and WebKit phone-layout journeys also passed. A physical iPhone check, cold-cache live PWA reload and long-session memory measurement remain open.

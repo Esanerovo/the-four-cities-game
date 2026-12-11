@@ -26,6 +26,7 @@ export class MobileHUD {
   private path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
   private pin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   private map = document.querySelector<HTMLElement>('.mobile-mini-map')!;
+  private objectiveCard = document.querySelector<HTMLElement>('.mobile-objective')!;
   private viewport = document.querySelector<HTMLElement>('.viewport')!;
   private arrow = document.createElement('div');
   private controller = new AbortController();
@@ -124,6 +125,7 @@ export class MobileHUD {
     this.currentPosition.y = y;
     const freeRoam = document.body.dataset.gameMode === 'free-roam';
     const target = this.custom ?? mission;
+    this.map.toggleAttribute('data-has-waypoint', Boolean(target));
     this.map.setAttribute(
       'aria-label',
       'Nearby roads. Tap to set a waypoint; tap the centre to clear it.',
@@ -183,6 +185,11 @@ export class MobileHUD {
       route?.phase === 'transport'
         ? `Board at ${DISTRICTS.find((item) => item.id === route.hub)?.name ?? 'the stop'} for ${DISTRICTS.find((item) => item.id === route.destination)?.name ?? 'the next district'}`
         : null;
+    this.objectiveCard.dataset.guidance = rideGuidance
+      ? 'ride'
+      : instruction
+        ? 'transport'
+        : 'objective';
     const nextLabel =
       rideGuidance ??
       (freeRoam && !target

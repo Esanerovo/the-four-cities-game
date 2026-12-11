@@ -1,4 +1,10 @@
 :root {
+  --tide-charcoal: #10191d;
+  --tide-glass: #10191deb;
+  --tide-amber: #e7bd68;
+  --tide-orange: #bd6138;
+  --tide-text: #f6eddb;
+  --tide-muted: #c4ccca;
   font-family:
     Segoe UI,
     Arial,
@@ -688,9 +694,22 @@ button:disabled {
   height: 116px;
   border-radius: 50%;
   position: relative;
-  background: #14292db3;
-  border: 2px solid #d8d9b95c;
-  box-shadow: inset 0 0 0 20px #c9d2b90d;
+  background: radial-gradient(circle, #2e393bc9 0 31%, var(--tide-glass) 72%);
+  border: 2px solid #e7bd68a6;
+  box-shadow:
+    0 3px 16px #0009,
+    inset 0 0 0 7px #e7bd6817,
+    inset 0 0 0 1px #fff3d929;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.thumbstick[data-active='true'] {
+  border-color: var(--tide-amber);
+  box-shadow:
+    0 0 0 3px #bd61384d,
+    0 5px 18px #000a,
+    inset 0 0 0 7px #e7bd682b;
 }
 .stick-knob {
   position: absolute;
@@ -699,16 +718,16 @@ button:disabled {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #e4c474;
-  border: 2px solid #f0d699;
-  box-shadow: 0 3px 15px #10282b55;
+  background: radial-gradient(circle at 34% 28%, #f7d997, var(--tide-amber) 62%, #ae7b36);
+  border: 2px solid #fff0c9;
+  box-shadow: 0 3px 15px #0009;
   pointer-events: none;
 }
 .stick-label {
   font-size: 9px;
   letter-spacing: 2px;
-  color: #edf0d8;
-  text-shadow: 0 1px 4px #122b27;
+  color: var(--tide-text);
+  text-shadow: 0 1px 4px #000;
 }
 .touch-actions {
   display: flex;
@@ -720,32 +739,62 @@ button:disabled {
   pointer-events: auto;
   min-width: 86px;
   min-height: 52px;
-  border-radius: 12px;
-  border: 1px solid #c5d2ba80;
-  color: #edf1db;
-  background: #17312dde;
+  border-radius: 50%;
+  border: 1px solid #e7bd688c;
+  color: var(--tide-text);
+  background: var(--tide-glass);
   font-weight: 600;
   font-size: 13px;
+  line-height: 1.05;
+  text-align: center;
+  text-shadow: 0 1px 3px #0008;
+  box-shadow:
+    0 4px 12px #0009,
+    inset 0 1px #fff2d62b;
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.touch-actions button:enabled:active {
+  transform: scale(0.94);
+  background: #714029;
+  border-color: var(--tide-orange);
+}
+.touch-actions button:enabled:hover {
+  border-color: var(--tide-amber);
+  box-shadow:
+    0 0 0 2px #e7bd6829,
+    0 5px 14px #0009;
+}
+.touch-actions button:disabled {
+  opacity: 0.55;
+  border-color: #9ca6a580;
+  color: var(--tide-muted);
 }
 .touch-actions #touch-interact {
-  border-color: #e0bd6e;
-  color: #edd18b;
+  border-color: var(--tide-amber);
+  color: #f7d997;
 }
 .touch-actions #touch-run[aria-pressed='true'] {
-  background: #e4c474;
-  color: #172d28;
-  border-color: #f0d699;
+  background: var(--tide-orange);
+  color: #fff6e8;
+  border-color: #f2ad77;
+  box-shadow:
+    0 0 0 3px #bd613866,
+    0 4px 13px #0009;
 }
 .in-driving .touch-actions {
   gap: 8px;
 }
 .in-driving #touch-accelerate {
-  background: #2e7057;
-  border-color: #a9e0b1;
+  background: #315448ee;
+  border-color: #9bd0ac;
 }
 .in-driving #touch-brake {
-  background: #693d36;
-  border-color: #e5af9f;
+  background: #713d31ee;
+  border-color: #e3a98b;
 }
 .in-driving .touch-actions button {
   min-height: 48px;
@@ -983,7 +1032,8 @@ body[data-combat-view='true'] .interaction-prompt {
   display: none;
 }
 .touch-actions #touch-guard[aria-pressed='true'] {
-  background: #315e77;
+  background: var(--tide-orange);
+  border-color: #f2ad77;
 }
 body[data-combat='true'] #chapter-tracker,
 body[data-combat='true'] .world-chip,
@@ -1503,15 +1553,23 @@ button:enabled:hover {
 }
 .touch-actions button {
   box-shadow:
-    0 4px 10px #0c1f2840,
-    inset 0 1px #fff6d42b;
+    0 4px 12px #0009,
+    inset 0 1px #fff2d62b;
 }
 .touch-actions button[aria-pressed='true'] {
-  background: linear-gradient(135deg, #f3d79a, #cfac60);
-  color: #19333a;
+  background: var(--tide-orange);
+  border-color: #f2ad77;
+  color: #fff6e8;
+  box-shadow:
+    0 0 0 3px #bd613866,
+    0 4px 13px #0009;
 }
 @media (prefers-reduced-motion: reduce) {
   button {
+    transition: none;
+  }
+  .thumbstick,
+  .touch-actions button {
     transition: none;
   }
 }
@@ -2578,6 +2636,9 @@ body[data-touch='true'] .touch-actions button,
 body[data-touch='true'] .thumbstick {
   opacity: var(--control-opacity, 0.8);
 }
+body[data-touch='true'] .touch-actions button:disabled {
+  opacity: calc(var(--control-opacity, 0.8) * 0.6);
+}
 body.left-handed .touch-controls {
   flex-direction: row-reverse;
 }
@@ -2620,10 +2681,35 @@ body[data-combat='true'] .mobile-hud-top {
   width: 88px;
   height: 88px;
   overflow: hidden;
-  border: 2px solid #e7d49d;
+  border: 2px solid var(--tide-amber);
   border-radius: 50%;
-  background: #24404d;
-  box-shadow: 0 3px 12px #0019;
+  background: #283537;
+  box-shadow:
+    0 0 0 2px #10191de0,
+    0 4px 15px #000a,
+    inset 0 0 0 3px #e7bd6829;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.mobile-mini-map[data-has-waypoint='true'] {
+  border-color: #f4d691;
+  box-shadow:
+    0 0 0 3px #bd613899,
+    0 4px 15px #000a;
+}
+.mobile-mini-map:active {
+  border-color: var(--tide-orange);
+}
+#mobile-mini-map-roads rect {
+  fill: #788988;
+}
+#mobile-mini-map-roads polyline {
+  stroke: var(--tide-amber);
+}
+#mobile-mini-map-roads circle {
+  fill: #f2cb72;
+  stroke: var(--tide-charcoal);
 }
 body[data-game-mode='free-roam'] .mobile-mini-map,
 body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
@@ -2638,11 +2724,13 @@ body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
   height: 35px;
   display: grid;
   place-items: center;
-  border: 2px solid #493719;
+  border: 2px solid #fff0c7;
   border-radius: 50%;
-  background: #f5cd65;
-  color: #233436;
-  box-shadow: 0 2px 9px #0009;
+  background: var(--tide-orange);
+  color: #fff4d9;
+  box-shadow:
+    0 0 0 3px #10191dbd,
+    0 2px 9px #0009;
   font-size: 19px;
   translate: -50% -50%;
   pointer-events: none;
@@ -2661,14 +2749,14 @@ body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
   font:
     700 10px Arial,
     sans-serif;
-  color: #fff2c9;
+  color: var(--tide-text);
   text-shadow: 0 1px 3px #000;
 }
 .mini-player {
   position: absolute;
   left: calc(50% - 7px);
   top: calc(50% - 8px);
-  color: #efc46b;
+  color: var(--tide-amber);
   font-size: 15px;
   text-shadow: 0 1px 3px #000;
 }
@@ -2677,21 +2765,90 @@ body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
   max-width: 360px;
   min-height: 44px;
   padding: 7px 10px;
-  border: 1px solid #e1c18182;
-  border-radius: 7px;
-  background: #10272bdb;
-  color: #f8edcf;
+  border: 1px solid #e7bd687d;
+  border-left: 3px solid var(--tide-amber);
+  border-radius: 10px;
+  background: var(--tide-glass);
+  box-shadow:
+    0 4px 14px #0008,
+    inset 0 1px #fff2d619;
+  color: var(--tide-text);
   text-align: center;
   font-size: 11px;
   line-height: 1.25;
 }
+.mobile-objective[data-guidance='transport'],
+.mobile-objective[data-guidance='ride'] {
+  border-left-color: var(--tide-orange);
+}
+.mobile-objective #mobile-objective-text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 .mobile-objective strong {
   display: block;
   margin-bottom: 3px;
-  color: #e6c776;
+  color: var(--tide-amber);
   text-transform: uppercase;
   font-size: 9px;
   letter-spacing: 1px;
+}
+.mobile-objective[data-guidance='transport'] strong,
+.mobile-objective[data-guidance='ride'] strong {
+  color: #f0a77b;
+}
+.touch-actions #touch-run,
+.touch-actions #touch-camera,
+.touch-actions #touch-interact,
+.touch-actions #touch-accelerate,
+.touch-actions #touch-brake {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.touch-actions #touch-run::before,
+.touch-actions #touch-camera::before,
+.touch-actions #touch-interact::before,
+.touch-actions #touch-accelerate::before,
+.touch-actions #touch-brake::before {
+  display: block;
+  height: 17px;
+  color: var(--tide-amber);
+  font-size: 17px;
+  line-height: 17px;
+  pointer-events: none;
+}
+.touch-actions #touch-run::before {
+  content: '↗';
+}
+.touch-actions #touch-camera::before {
+  content: '◎';
+}
+.touch-actions #touch-interact::before {
+  content: '✦';
+}
+.touch-actions #touch-accelerate::before {
+  content: '↑';
+}
+.touch-actions #touch-brake::before {
+  content: '■';
+}
+.touch-actions #touch-run[aria-pressed='true']::before,
+.touch-actions #touch-accelerate[aria-pressed='true']::before,
+.touch-actions #touch-brake[aria-pressed='true']::before {
+  color: #fff6e8;
+}
+.touch-actions button:disabled::before {
+  color: var(--tide-muted);
 }
 .touch-controls:not(.in-combat):not(.in-driving) .touch-actions,
 .in-driving.touch-controls .touch-actions {

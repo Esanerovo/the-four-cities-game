@@ -1,4 +1,20 @@
-# Project state — 2026-12-05
+# Project state — 2026-12-10
+
+## 2026-12-11 Stage 3 release blocked at push
+
+The requested Stage 3 commit exists locally. Automatic approval review rejected pushing it to the public `origin` because the project records earlier required private source. The user has been asked to choose whether to keep source private or explicitly publish this source commit publicly. No GitHub push or new Vercel deployment is verified. Public repository source files and the current Vercel homepage are reachable, but those are read-only observations. Preserve the local commit pending the user's choice.
+
+## 2026-12-11 Stage 3 release approval
+
+The user accepted TIDE HUD appearance, safe-area spacing, camera behavior and accessibility labels on a physical iPhone, then authorized commit and GitHub push for Vercel auto-deploy. The final unit suite retained 232/234, with the two known appearance/Effurun hash failures. The release is being prepared from current `main` to its matching `origin/main`; no Vercel completion is claimed until live verification. Keep the pre-existing `.vscode/settings.json` out of the Stage 3 commit.
+
+## TIDE-HUD-STAGE3-IMPLEMENTATION — locally verified, unpublished
+
+The user approved the TIDE HUD proposal. The fixed DOM/SVG minimap, objective, thumbstick and actions now use smoked charcoal, amber guidance and orange active states; `env(safe-area-inset-*)` remains in the short landscape layout. The Phaser UI camera was not changed. The 844×390 and 667×250 production WebKit HUD checks passed along with driving mode, phone combat, short layouts, typecheck/build and changed-file lint/format. The full unit suite remains 232/234 with the same two known snapshot/hash failures; full lint still has the existing unused `_items` test variable. The source remains uncommitted, Vercel was not pushed and a physical iPhone has not verified this build. Current LAN preview is `http://172.20.10.2:4173/` while that Wi-Fi address persists. Wait for the user's requested release approval before committing or pushing.
+
+## TIDE-HUD-STAGE3-AUDIT — proposal awaiting approval
+
+Current `main` HEAD is `d2f2612` following the user's World Scale, camera and Vercel work; the older camera/Pages entries below are historical and do not describe the present deployment. The Vercel extension-excluding SPA rewrite, root `/` Vite paths and PWA output passed local checks. A production build passed; 232/234 units passed with the two already-known appearance and Effurun hash failures. The live Vercel deployment was not exercised. The gameplay HUD is DOM/SVG above the canvas, with an isolated unrotated Phaser UI camera; 844×390 and 667×250 built-game screenshots show all on-foot controls in bounds. The TIDE restyle is proposed in `docs/tide-hud-stage3-audit.md` and has not been implemented. Preserve `.vscode/` and await approval before code changes.
 
 CAMERA-FOLLOW-001 is published at the existing Pages URL: private source `527e22c`, public game-only `169a905`, and live `index-BN05r0TL.js` returning HTTP 200. The active city camera follows with 0.08 lerp, 25% playable deadzone and smoothed resolved-motion lead; driving uses 0.8 zoom and combat caps its fit zoom at 1.1. Local desktop/landscape-touch camera, combat and Free Roam journeys passed, as did repository-path city, WebKit and PWA checks, five short WebKit sizes, three Story/Free Roam cleanup cycles and 226 units plus static/build gates. Live desktop/844×390 eight-angle city, overview, Pause, New Game and save regression passed after correcting cold-load and visible-input assumptions in the test. Live WebKit/PWA, physical iPhone and long-session memory remain unverified. Unrelated untracked world-scale source and spec changes are untouched.
 
