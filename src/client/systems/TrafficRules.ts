@@ -7,8 +7,9 @@ import {
   freeRoamHint,
   type TrafficActor,
 } from '../../shared/trafficConfig.ts';
+import { VEHICLE_FOOTPRINT } from '../../shared/vehicleFootprint.ts';
 
-/** Decisions for kinematic ambient traffic. Dwell and route indices remain owned by transport. */
+/** Traffic decisions for Arcade vehicles. Dwell and route indices remain owned by transport. */
 export class TrafficRules {
   speedFactor(
     vehicle: TrafficActor,
@@ -20,11 +21,16 @@ export class TrafficRules {
     for (const other of vehicles) {
       if (other === vehicle) continue;
       for (const junction of TRAFFIC.junctions) {
-        if (junctionYields(vehicle, other, junction)) factor = Math.min(factor, 0.18);
+        if (junctionYields(vehicle, other, junction)) return 0;
       }
-      if (vehicleApproaches(vehicle, other, TRAFFIC.followingDistance, 30)) {
+      const ownLength = vehicle.kind ? VEHICLE_FOOTPRINT[vehicle.kind].length : 65;
+      const otherLength = other.kind ? VEHICLE_FOOTPRINT[other.kind].length : 65;
+      const clearance = (ownLength + otherLength) / 2 + 16;
+      if (
+        vehicleApproaches(vehicle, other, Math.max(TRAFFIC.followingDistance, clearance + 30), 30)
+      ) {
         const gap = Math.hypot(vehicle.x - other.x, vehicle.y - other.y);
-        if (gap < 65) factor = 0;
+        if (gap < clearance) factor = 0;
         else if (gap < TRAFFIC.followingDistance) factor = Math.min(factor, 0.4);
       }
     }

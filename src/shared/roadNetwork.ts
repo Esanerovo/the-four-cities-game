@@ -219,7 +219,26 @@ export function safeRoadsideExit(
   while (before > 0 && distance(route[before], end) < 1) before--;
   const length = distance(route[before], end);
   if (length < 1) return null;
-  const side = { x: -(end.y - route[before].y) / length, y: (end.x - route[before].x) / length };
+  // Map taps can end a few pixels off the road centreline. That short lateral
+  // connector must not determine which way the passenger steps to the curb.
+  const containingRoad = roads
+    .filter((road) => onRoad(end, road))
+    .sort((a, b) => {
+      const aOffset =
+        a.width >= a.height
+          ? Math.abs(end.y - a.y - a.height / 2)
+          : Math.abs(end.x - a.x - a.width / 2);
+      const bOffset =
+        b.width >= b.height
+          ? Math.abs(end.y - b.y - b.height / 2)
+          : Math.abs(end.x - b.x - b.width / 2);
+      return aOffset - bOffset;
+    })[0];
+  const side = containingRoad
+    ? containingRoad.width >= containingRoad.height
+      ? { x: 0, y: 1 }
+      : { x: 1, y: 0 }
+    : { x: -(end.y - route[before].y) / length, y: (end.x - route[before].x) / length };
   for (const offset of [90, -90, 120, -120, 155, -155, 185, -185, 220, -220, 260, -260].map(
     scaleDistance,
   )) {

@@ -101,14 +101,45 @@ test('ambient traffic slows for a crossing pedestrian and stops only at close ra
   assert.equal(rules.speedFactor(vehicle, [vehicle], [{ x: 1400, y: 2050 }], null), 1);
 });
 
+test('secondary road vehicle stops completely until priority vehicle clears junction', () => {
+  const junction = TRAFFIC.junctions[0];
+  const main = {
+    id: 'main',
+    kind: 'car' as const,
+    x: junction.x - 180,
+    y: junction.y,
+    heading: { x: 1, y: 0 },
+  };
+  const side = {
+    id: 'side',
+    kind: 'taxi' as const,
+    x: junction.x,
+    y: junction.y - 270,
+    heading: { x: 0, y: 1 },
+  };
+  const rules = new TrafficRules();
+  assert.equal(rules.speedFactor(side, [side, main], [], null), 0);
+  assert.equal(rules.speedFactor(main, [side, main], [], null), 1);
+  main.x = junction.x - 800;
+  assert.equal(rules.speedFactor(side, [side, main], [], null), 1);
+});
+
+test('pedestrian yield uses road edge even with no nearby building solid', () => {
+  const steering = new NpcSteering();
+  const at = { x: 0, y: 0 };
+  const vehicle = { x: 25, y: 0, kind: 'car' as const, heading: { x: 1, y: 0 } };
+  const road = { x: -50, y: -20, width: 100, height: 40 };
+  assert.equal(steering.step(at, 48, 0, 100, [vehicle], [at], null, [], 'wide', [road]).x, 0);
+});
+
 test('NPC checks traffic, waits briefly after it clears, then resumes', () => {
   const steering = new NpcSteering();
   const at = { x: 0, y: 0 };
   const vehicle = { x: 25, y: 0, kind: 'car' as const, heading: { x: 1, y: 0 } };
   // The NPC must be near a road rect for the curbYieldDistance guard to activate.
   const road = { x: -50, y: -20, width: 100, height: 40 };
-  assert.equal(steering.step(at, 48, 0, 100, [vehicle], [at], null, [road]).x, 0);
-  assert.equal(steering.step(at, 48, 0, 100, [], [at], null, [road]).x, 0);
-  const resumed = steering.step(at, 48, 0, 400, [], [at], null, [road]);
+  assert.equal(steering.step(at, 48, 0, 100, [vehicle], [at], null, [], 'wide', [road]).x, 0);
+  assert.equal(steering.step(at, 48, 0, 100, [], [at], null, [], 'wide', [road]).x, 0);
+  const resumed = steering.step(at, 48, 0, 400, [], [at], null, [], 'wide', [road]);
   assert.ok(resumed.x > 0);
 });

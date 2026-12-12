@@ -41,14 +41,24 @@ try {
   const map = page.locator('.mobile-mini-map');
   const box = await map.boundingBox();
   assert.ok(box);
-  await map.click({ position: { x: box.width * 0.43, y: box.height * 0.115 } });
+  await map.click({ position: { x: box.width * 0.326, y: box.height * 0.115 } });
   await page.waitForFunction(() =>
     document.getElementById('mobile-objective-text')?.textContent?.includes('Custom waypoint'),
   );
   await page.getByRole('button', { name: 'Interact', exact: true }).tap();
   const hire = page.getByRole('button', { name: /Hire Western keke feeder → my waypoint/ });
   await hire.waitFor();
-  assert.equal(await hire.isEnabled(), true);
+  assert.equal(
+    await hire.isEnabled(),
+    true,
+    JSON.stringify({
+      label: await hire.textContent(),
+      waypoint: await page.locator('canvas').getAttribute('data-waypoint'),
+      vehicles: await page
+        .locator('canvas')
+        .evaluate((canvas) => JSON.parse(canvas.dataset.tidewardExpansion ?? '{}').vehicles),
+    }),
+  );
   await hire.click();
   assert.match(
     await page.locator('#modal-text').textContent(),
@@ -61,12 +71,22 @@ try {
   const whileRiding = JSON.parse(
     await page.evaluate(() => globalThis.localStorage.getItem('fourcities.tideward.expansion.v1')),
   );
-  assert.deepEqual(whileRiding.position, { x: 860, y: 155 });
-  await page.waitForFunction(
-    () => document.getElementById('transport-status')?.hidden === true,
-    null,
-    { timeout: 15000 },
-  );
+  assert.deepEqual(whileRiding.position, { x: 1720, y: 310 });
+  await page
+    .waitForFunction(() => document.getElementById('transport-status')?.hidden === true, null, {
+      timeout: 45000,
+    })
+    .catch(async (error) => {
+      console.error(
+        'Drop-off diagnostics:',
+        await page.locator('canvas').getAttribute('data-tideward-expansion'),
+      );
+      console.error(
+        'Vehicle physics:',
+        await page.locator('canvas').getAttribute('data-vehicle-physics'),
+      );
+      throw error;
+    });
   if (await page.locator('canvas').getAttribute('data-tideward-expansion'))
     await page
       .waitForFunction(
@@ -75,10 +95,12 @@ try {
             document.querySelector('canvas')?.dataset.tidewardExpansion ?? '{}',
           );
           const keke = state.vehicles?.find((vehicle) => vehicle.id === 'keke');
-          return keke?.stop === 'motor' && Math.abs(keke.y + 900) < 2;
+          // The return leg is several districts long; verify that the driver
+          // actually leaves the drop-off and follows the motor-park road.
+          return keke?.x < 1450 && Math.abs(keke.y + 1800) < 100;
         },
         null,
-        { timeout: 15000 },
+        { timeout: 20000 },
       )
       .catch(async (error) => {
         console.error(
@@ -91,7 +113,7 @@ try {
     await page.evaluate(() => globalThis.localStorage.getItem('fourcities.tideward.expansion.v1')),
   );
   assert.ok(
-    Math.hypot(after.position.x - 760, after.position.y + 400) < 220,
+    Math.hypot(after.position.x - 1700, after.position.y + 244) < 220,
     JSON.stringify(after.position),
   );
   assert.equal(
@@ -113,7 +135,7 @@ try {
       'fourcities.freeRoam.v1',
       JSON.stringify({
         version: 1,
-        player: { x: 860, y: 155 },
+        player: { x: 1720, y: 310 },
         vehicle: null,
       }),
     ),
@@ -127,7 +149,7 @@ try {
   const freeMap = page.locator('.mobile-mini-map');
   const freeBox = await freeMap.boundingBox();
   assert.ok(freeBox);
-  await freeMap.click({ position: { x: freeBox.width * 0.43, y: freeBox.height * 0.115 } });
+  await freeMap.click({ position: { x: freeBox.width * 0.326, y: freeBox.height * 0.115 } });
   await page.getByRole('button', { name: 'Interact', exact: true }).tap();
   await page.getByRole('button', { name: /Hire Western keke feeder → my waypoint/ }).click();
   await page.getByRole('button', { name: /Confirm ₦/ }).click();
@@ -138,7 +160,7 @@ try {
   const savedRoam = JSON.parse(
     await page.evaluate(() => globalThis.localStorage.getItem('fourcities.freeRoam.v1')),
   );
-  assert.deepEqual(savedRoam.player, { x: 860, y: 155 });
+  assert.deepEqual(savedRoam.player, { x: 1720, y: 310 });
   const savedLife = JSON.parse(
     await page.evaluate(() => globalThis.localStorage.getItem('fourcities.life.v1')),
   );

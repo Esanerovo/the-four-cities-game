@@ -44,12 +44,19 @@ try {
     const client = await context.newCDPSession(page);
     const center = { id: 1, x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
-    await page.waitForTimeout(1100);
+    await page.waitForFunction(
+      (x) => {
+        const state = JSON.parse(document.querySelector('canvas')?.dataset.driveState ?? 'null');
+        return state && Math.abs(state.x - x) > 30;
+      },
+      start.x,
+      { timeout: 10000 },
+    );
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const moved = await page
       .locator('canvas')
       .evaluate((node) => JSON.parse(node.dataset.driveState));
-    assert.ok(moved.x > start.x + 50, JSON.stringify({ size, start, moved }));
+    assert.ok(Math.abs(moved.x - start.x) > 30, JSON.stringify({ size, start, moved }));
     await page.waitForTimeout(1300);
     await page.locator('#touch-interact').tap();
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'false');

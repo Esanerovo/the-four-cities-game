@@ -5,6 +5,7 @@ import type { GymProgressStore } from '../../shared/gymProgress';
 import type { WorldClockStore } from './WorldClockStore';
 import {
   CITY_SERVICES,
+  CITY_LANE_OFFSET,
   DISTRICTS,
   EXPANDED_BOUNDS,
   EXPANSION_BUILDINGS,
@@ -14,7 +15,6 @@ import {
   TRAIL_RECORDS,
   allyOpening,
   canRecord,
-  cityVehicleFollows,
   cityVehicleGroundPosition,
   cityVehicleLaneClearsSolids,
   curb,
@@ -25,7 +25,6 @@ import {
   parseTrail,
   quoteCityJourney,
   recordTrail,
-  tickCityVehicle,
   venueDoor,
   type CityVehicle,
   type DistrictId,
@@ -94,7 +93,8 @@ import type { VehicleState } from '../../shared/transport';
 import { NpcSteering } from './NpcSteering';
 import { PedestrianGrid, type PedestrianZone } from '../../shared/pedestrianSpacing';
 import { TrafficRules } from './TrafficRules';
-import { TRAFFIC, type TrafficActor } from '../../shared/trafficConfig';
+import { TRAFFIC } from '../../shared/trafficConfig';
+import type { VehiclePhysicsWorld } from './VehiclePhysicsWorld';
 import {
   buildRoadNetwork,
   customHireFare,
@@ -155,12 +155,6 @@ function splitRoads(): RoadSegment[] {
 export class ExpandedTideward {
   readonly vehicles = CITY_SERVICES.map(newCityVehicle);
   private readonly trafficRules = new TrafficRules();
-  private readonly trafficActors: TrafficActor[] = this.vehicles.map((vehicle) => ({
-    id: vehicle.service.id,
-    x: vehicle.x,
-    y: vehicle.y,
-    heading: vehicle.heading,
-  }));
   state: TrailState = freshTrail();
   warning = '';
   private writable = true;
@@ -291,6 +285,7 @@ export class ExpandedTideward {
     obstacles: Phaser.Physics.Arcade.StaticGroup,
     private enterBuilding: (target: InteractionTarget) => void,
     private coreVehicles: readonly VehicleState[],
+    private vehiclePhysics: VehiclePhysicsWorld,
     private gymProgress: GymProgressStore,
     private worldClock: WorldClockStore,
     private onIntercity: () => void,
@@ -328,6 +323,16 @@ export class ExpandedTideward {
         !cityVehicleLaneClearsSolids(service, allSolids)
       )
         throw new Error('City vehicle route crosses a solid building: ' + service.id);
+    for (const vehicle of this.vehicles) {
+      const at = cityVehicleGroundPosition(vehicle);
+      this.vehiclePhysics.addAmbient(
+        'district:' + vehicle.service.id,
+        vehicle.service.kind,
+        at,
+        vehicle.heading,
+      );
+      if (vehicle.wait > 0) this.vehiclePhysics.stop('district:' + vehicle.service.id);
+    }
     for (const venue of ACTIVITY_VENUES) {
       const path = [
         { x: venue.x - 120, y: venue.y + 550 },
@@ -1258,44 +1263,6 @@ export class ExpandedTideward {
     this.leaveRideAt(exit);
     return true;
   }
-  private tickCustomTrip(trip: CustomTrip, delta: number): void {
-    const vehicle = trip.vehicle;
-    this.tryCustomExit(trip);
-    let remaining = Math.max(0, Math.min(delta, 1000));
-    while (remaining > 0 && trip.index < trip.points.length) {
-      if (vehicle.wait > 0) {
-        const used = Math.min(vehicle.wait, remaining);
-        vehicle.wait -= used;
-        remaining -= used;
-        continue;
-      }
-      const point = trip.points[trip.index];
-      const dx = point.x - vehicle.x,
-        dy = point.y - vehicle.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance > 0.01) vehicle.heading = { x: dx / distance, y: dy / distance };
-      const needed = (distance / vehicle.service.speed) * 1000;
-      if (needed <= remaining) {
-        vehicle.x = point.x;
-        vehicle.y = point.y;
-        trip.index++;
-        remaining -= needed;
-        if (trip.index - 1 === trip.dropIndex) vehicle.wait = 1800;
-        this.tryCustomExit(trip);
-      } else {
-        vehicle.x += (vehicle.heading.x * vehicle.service.speed * remaining) / 1000;
-        vehicle.y += (vehicle.heading.y * vehicle.service.speed * remaining) / 1000;
-        remaining = 0;
-      }
-    }
-    if (trip.index >= trip.points.length && vehicle.wait <= 0) {
-      vehicle.index = trip.nextStopIndex;
-      vehicle.wait = 4000;
-      if (this.ride?.custom && this.ride.vehicle === vehicle)
-        this.leaveRide(vehicle.service.stops[vehicle.index]);
-      this.customTrip = null;
-    }
-  }
   private leaveRide(id: DistrictId): void {
     this.leaveRideAt(curb(id));
   }
@@ -1346,6 +1313,7 @@ export class ExpandedTideward {
           this.ride ? null : this.player,
           this.solidBuildingFootprints,
           this.walkingZone(a.person),
+          this.routeRoads,
         );
         const desiredSpeed = Math.hypot(desiredX, desiredY);
         const forwardSpeed =
@@ -1390,14 +1358,27 @@ export class ExpandedTideward {
         a.animation.step(stepDelta, distance, a.walking ? 'walk' : 'idle');
       }
       this.watHour = Math.floor(this.worldClock.minutes / 60);
-      for (let i = 0; i < this.vehicles.length; i++) {
-        const ground = cityVehicleGroundPosition(this.vehicles[i]);
-        this.trafficActors[i].x = ground.x;
-        this.trafficActors[i].y = ground.y;
-        this.trafficActors[i].heading = this.vehicles[i].heading;
-      }
+      const trafficActors = this.vehiclePhysics.actors();
       for (let i = 0; i < this.vehicles.length; i++) {
         const vehicle = this.vehicles[i];
+        const id = 'district:' + vehicle.service.id;
+        const body = this.vehiclePhysics.body(id);
+        const trip = this.customTrip?.vehicle === vehicle ? this.customTrip : null;
+        const target = trip
+          ? trip.points[trip.index]
+          : district(vehicle.service.stops[(vehicle.index + 1) % vehicle.service.stops.length]);
+        const from = trip
+          ? trip.index > 0
+            ? trip.points[trip.index - 1]
+            : district(this.ride?.origin ?? vehicle.service.stops[vehicle.index])
+          : district(vehicle.service.stops[vehicle.index]);
+        const legLength = target ? Math.hypot(target.x - from.x, target.y - from.y) : 0;
+        const laneX = legLength > 0.01 ? (target!.x - from.x) / legLength : vehicle.heading.x;
+        const laneY = legLength > 0.01 ? (target!.y - from.y) / legLength : vehicle.heading.y;
+        vehicle.heading = { x: laneX, y: laneY };
+        // Keep route data on the resolved Arcade ground position, including after a bump.
+        vehicle.x = body.x - vehicle.heading.y * CITY_LANE_OFFSET;
+        vehicle.y = body.y + vehicle.heading.x * CITY_LANE_OFFSET;
         // Pre-filter pedestrians to those within look-ahead range of this vehicle.
         // Passing the full streetPeople list to speedFactor would run O(people)
         // geometry checks for every vehicle every tick — expensive on mobile.
@@ -1405,17 +1386,53 @@ export class ExpandedTideward {
         const nearPedestrians = this.streetPeople.filter(
           (p) => Math.hypot(p.x - ground.x, p.y - ground.y) <= TRAFFIC.pedestrianLookahead,
         );
-        const factor = this.trafficRules.speedFactor(
-          this.trafficActors[i],
-          this.trafficActors,
-          nearPedestrians,
-          this.ride ? null : this.player,
+        if (vehicle.wait > 0) {
+          vehicle.wait = Math.max(0, vehicle.wait - delta);
+          this.vehiclePhysics.stop(id);
+          continue;
+        }
+        const actor = trafficActors.find((item) => item.id === id);
+        const factor = actor
+          ? this.trafficRules.speedFactor(
+              actor,
+              trafficActors,
+              [...nearPedestrians, ...this.corePedestrians()],
+              this.ride ? null : this.player,
+            )
+          : 0;
+        if (factor === 0) {
+          this.vehiclePhysics.stop(id);
+          continue;
+        }
+        if (!target) {
+          this.vehiclePhysics.stop(id);
+          continue;
+        }
+        const reached = this.vehiclePhysics.moveToward(
+          id,
+          {
+            x: target.x + laneY * CITY_LANE_OFFSET,
+            y: target.y - laneX * CITY_LANE_OFFSET,
+          },
+          vehicle.service.speed * factor,
+          delta,
         );
-        if (this.vehicles.some((other) => cityVehicleFollows(vehicle, other))) continue;
-        if (vehicle.wait > 0 || factor > 0) {
-          const step = delta * (vehicle.wait > 0 ? 1 : factor);
-          if (this.customTrip?.vehicle === vehicle) this.tickCustomTrip(this.customTrip, step);
-          else tickCityVehicle(vehicle, step);
+        if (reached) {
+          if (trip) {
+            trip.index++;
+            if (trip.index - 1 === trip.dropIndex) vehicle.wait = 1800;
+            this.tryCustomExit(trip);
+            if (trip.index >= trip.points.length) {
+              vehicle.index = trip.nextStopIndex;
+              vehicle.wait = 4000;
+              if (this.ride?.custom && this.ride.vehicle === vehicle)
+                this.leaveRide(vehicle.service.stops[vehicle.index]);
+              this.customTrip = null;
+            }
+          } else {
+            vehicle.index = (vehicle.index + 1) % vehicle.service.stops.length;
+            vehicle.wait = 4000;
+          }
         }
       }
       if (this.ride) {
@@ -1631,8 +1648,7 @@ export class ExpandedTideward {
         ) {
           this.buildingSnapshots[i]!.resize(width, height, false);
         }
-        this.buildingSnapshots[i]!
-          .setPosition(left, top)
+        this.buildingSnapshots[i]!.setPosition(left, top)
           .setDepth(Math.max(...corners.map((corner) => corner.y)))
           .clear()
           .draw(art, -left, -top);

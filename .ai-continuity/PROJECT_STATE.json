@@ -5,7 +5,25 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "VERCEL-CONFIG-REMOVE-001 locally built; public origin blocks source push pending privacy verification",
+  "phase": "VEHICLE-PHYSICS-001 release approved; local commit authorized; push awaits source-privacy decision",
+  "vehiclePhysics": {
+    "date": "2026-12-11",
+    "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
+    "sharedArcadeGroup": true,
+    "vehicleColliders": true,
+    "solidColliders": true,
+    "routeStateFollowsResolvedBody": true,
+    "junctionHardStop": true,
+    "pedestrianCurbUsesRoads": true,
+    "unitTestsPassed": 236,
+    "unitTestsFailedPreExisting": 2,
+    "productionBuildPassed": true,
+    "localPreview": "http://192.168.3.125:4173/",
+    "physicalPhoneVerified": false,
+    "userGameplayAcceptanceReported": true,
+    "sourceRepositoryAnonymouslyPublic": true,
+    "pushedToVercel": false
+  },
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
@@ -92,18 +110,26 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "VERCEL-CONFIG-REMOVE-001",
+    "id": "VEHICLE-PHYSICS-001",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Remove the invalid Vercel config, verify root Vite build, commit and deploy safely",
-    "scope": "Delete root vercel.json; retain Vite root-base and PWA behavior; push only after source privacy is verified",
+    "objective": "Make ambient, district and Free Roam vehicles obey shared Arcade collisions and strict traffic stops",
+    "scope": "Shared physical vehicle group, route body velocity, junction hard stops and pedestrian road checks; commit locally, push only when private source is verified or public source approved",
     "dependencies": [
-      "User-reported Vercel invalid-config failure; unpushed Stage 3 source parent; private-source decision"
+      "Approved user traffic-physics plan; existing Warri road, transport and Free Roam systems"
     ],
     "affectedFiles": [
-      "vite.config.ts",
-      "TASKS.md",
-      "PROJECT_STATUS.md",
-      ".ai-continuity/TASK_QUEUE.md",
+      "src/client/systems/VehiclePhysicsWorld.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/systems/TransportWorld.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/FreeRoamDriving.ts",
+      "src/client/systems/NpcSteering.ts",
+      "src/client/systems/TrafficRules.ts",
+      "src/shared/trafficConfig.ts",
+      "src/shared/roadNetwork.ts",
+      "src/shared/tidewardExpansion.ts",
+      "tests/vehicle-physics.smoke.mjs",
+      "tests/custom-transport.smoke.mjs",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -112,14 +138,17 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Remove invalid custom Vercel rewrite without changing game source",
-      "Verify Vite root base, root asset links and production build",
-      "Commit the repair and push only to an authorized source destination; verify Vercel deployment separately"
+      "Ambient and driven vehicles share a lightweight Arcade collider group with solids",
+      "Traffic conflicts hard-stop while route state follows resolved body positions",
+      "Passenger rides, Free Roam, production build and phone-sized controls remain functional",
+      "Release only to a source destination consistent with the user's privacy decision"
     ],
     "verificationCommands": [
+      "npm test",
+      "npm run test:vehicle-physics",
+      "npm run test:custom-transport",
+      "node tests/free-roam-production.smoke.mjs",
       "npm run build",
-      "dist/index.html root asset paths and dist/sw.js",
-      "GitHub origin visibility",
       "npm run continuity:check"
     ]
   },
@@ -132,15 +161,23 @@
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Invalid root vercel.json removed; Vite root-base production build passed. Commit and deployment remain pending because origin still appears public.",
-    "integratedInGame": false,
-    "verifiedInRunningGame": false,
+    "summary": "Shared Arcade vehicle collisions, hard junction stops and pedestrian road checks are locally browser verified and user accepted; local release commit authorized, push awaits source-privacy decision.",
+    "integratedInGame": true,
+    "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "vite.config.ts",
-      "TASKS.md",
-      "PROJECT_STATUS.md",
-      ".ai-continuity/TASK_QUEUE.md",
+      "src/client/systems/VehiclePhysicsWorld.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/systems/TransportWorld.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/FreeRoamDriving.ts",
+      "src/client/systems/NpcSteering.ts",
+      "src/client/systems/TrafficRules.ts",
+      "src/shared/trafficConfig.ts",
+      "src/shared/roadNetwork.ts",
+      "src/shared/tidewardExpansion.ts",
+      "tests/vehicle-physics.smoke.mjs",
+      "tests/custom-transport.smoke.mjs",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -271,7 +308,13 @@
       "summary": "One new approved commuter atlas used by a single anonymous hospital visitor; 24 frames, 70 asset hashes, 170 unit tests and desktop/phone-sized gameplay plus production viewer checks passed; uncommitted."
     }
   ],
-  "inProgressTasks": ["VERCEL-CONFIG-REMOVE-001", "TRANSPORT-HUD-001", "MOBILE-LAN-001", "CHAR-ASSETS"],
+  "inProgressTasks": [
+    "VEHICLE-PHYSICS-001",
+    "VERCEL-CONFIG-REMOVE-001",
+    "TRANSPORT-HUD-001",
+    "MOBILE-LAN-001",
+    "CHAR-ASSETS"
+  ],
   "pendingTasks": ["TIDE-HUD-STAGE3-RELEASE", "CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
   "blockers": [
     "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
@@ -837,8 +880,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "d2f2612fc48994d5c36f6a0d42ab74b1782e1f09",
+    "head": "26a6e42ad1e1cb1a7967a3d72727eaa9847d9b33",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-10T18:10:40Z"
+  "lastUpdated": "2026-12-11T18:00:00Z"
 }

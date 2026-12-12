@@ -65,6 +65,19 @@ test('drop-off chooses a clear point and declines when the pavement is blocked',
   assert.equal(safeRoadsideExit(route, [], occupied, bounds), null);
 });
 
+test('an off-centre map tap exits across the road instead of along its short connector', () => {
+  const road = { x: 0, y: 0, width: 280, height: 1000 };
+  const route = [
+    { x: 140, y: 100 },
+    { x: 140, y: 400 },
+    { x: 168, y: 400 },
+  ];
+  const exit = safeRoadsideExit(route, [], [], { x: -500, y: -500, width: 1500, height: 2000 }, [
+    road,
+  ]);
+  assert.deepEqual(exit, { x: 348, y: 400 });
+});
+
 test('the authored city connects its story districts and a local road waypoint', () => {
   const map = parseNeighborhoodMap(
     JSON.parse(readFileSync(new URL('../maps/tideward.tmj', import.meta.url), 'utf8')),
@@ -81,7 +94,28 @@ test('the authored city connects its story districts and a local road waypoint',
   assert.ok(roadRoute(network, origin, { x: 1500, y: -1980 }));
   const waypoint = { x: 1500, y: -1980 };
   const outward = roadRoute(network, origin, waypoint)!;
-  assert.equal(safeRoadsideExit(outward, solids, [], EXPANDED_BOUNDS, roads), null);
+  const waypointCurb = safeRoadsideExit(outward, solids, [], EXPANDED_BOUNDS, roads);
+  assert.ok(waypointCurb);
+  assert.equal(
+    roads.some(
+      (road) =>
+        waypointCurb.x >= road.x - 36 &&
+        waypointCurb.x <= road.x + road.width + 36 &&
+        waypointCurb.y >= road.y - 36 &&
+        waypointCurb.y <= road.y + road.height + 36,
+    ),
+    false,
+  );
+  assert.equal(
+    solids.some(
+      (solid) =>
+        waypointCurb.x >= solid.x - 18 &&
+        waypointCurb.x <= solid.x + solid.width + 18 &&
+        waypointCurb.y >= solid.y - 18 &&
+        waypointCurb.y <= solid.y + solid.height + 18,
+    ),
+    false,
+  );
   assert.ok(
     roadRoute(
       network,

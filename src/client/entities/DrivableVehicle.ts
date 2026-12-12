@@ -34,6 +34,7 @@ export class DrivableVehicle extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
     this.heading = heading;
     this.setVisible(false).setCollideWorldBounds(true);
+    (this.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     this.resizeBody();
   }
 
@@ -44,6 +45,11 @@ export class DrivableVehicle extends Phaser.Physics.Arcade.Sprite {
     this.steerAngle = input.steer;
     this.resizeBody();
     this.setVelocity(Math.cos(this.heading) * this.speed, Math.sin(this.heading) * this.speed);
+  }
+
+  face(heading: number): void {
+    this.heading = heading;
+    this.resizeBody();
   }
 
   stop(): this {

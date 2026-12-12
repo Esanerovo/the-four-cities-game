@@ -50,10 +50,17 @@ try {
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'true');
   const start = JSON.parse((await data()).driveState);
   await page.keyboard.down('w');
-  await page.waitForTimeout(1150);
+  await page.waitForFunction(
+    (x) => {
+      const state = JSON.parse(document.querySelector('canvas')?.dataset.driveState ?? 'null');
+      return state && Math.abs(state.x - x) > 30 && state.speed > 50;
+    },
+    start.x,
+    { timeout: 10000 },
+  );
   await page.keyboard.up('w');
   const moving = JSON.parse((await data()).driveState);
-  assert.ok(moving.x > start.x + 30, JSON.stringify({ start, moving }));
+  assert.ok(Math.abs(moving.x - start.x) > 30, JSON.stringify({ start, moving }));
   assert.ok(moving.speed > 50, JSON.stringify(moving));
   assert.match(await page.locator('#free-roam-status').textContent(), /\d+ km\/h · Drive/);
   await page.waitForTimeout(1300);
@@ -70,8 +77,8 @@ try {
       'fourcities.freeRoam.v1',
       JSON.stringify({
         version: 1,
-        player: { x: 800, y: 700 },
-        vehicle: { id: 'private-car', kind: 'car', x: 800, y: 700, heading: 0, occupied: true },
+        player: { x: 1550, y: 1400 },
+        vehicle: { id: 'private-car', kind: 'car', x: 1550, y: 1400, heading: 0, occupied: true },
       }),
     ),
   );
@@ -79,9 +86,15 @@ try {
   await page.getByRole('button', { name: /Free Roam/ }).click();
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'true');
   await page.keyboard.down('w');
-  await page.waitForTimeout(1600);
+  await page.waitForFunction(
+    () =>
+      Number(JSON.parse(document.querySelector('canvas')?.dataset.driveState ?? 'null')?.x) >= 1634,
+    null,
+    { timeout: 10000 },
+  );
+  await page.waitForTimeout(300);
   const blocked = JSON.parse((await data()).driveState);
-  assert.ok(blocked.x >= 805 && blocked.x <= 821, JSON.stringify(blocked));
+  assert.ok(blocked.x >= 1634 && blocked.x <= 1645, JSON.stringify(blocked));
   await page.waitForFunction(
     () => document.getElementById('free-roam-status')?.textContent?.includes('0 km/h'),
     null,

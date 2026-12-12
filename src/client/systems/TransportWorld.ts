@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import {
   createTransport,
-  advanceVehicle,
   stoppedAt,
   boardingTarget,
   nextStop,
@@ -16,6 +15,7 @@ import { vehicleTexture, vehicleLights, drawVehicleLights } from '../presentatio
 import { vehicleRouteClearsSolids } from '../../shared/vehicleFootprint';
 import type { Player } from '../entities/Player';
 import { TrafficRules } from './TrafficRules';
+import type { VehiclePhysicsWorld } from './VehiclePhysicsWorld';
 interface VehicleView {
   state: VehicleState;
   image: Phaser.GameObjects.Image;
@@ -36,10 +36,6 @@ export class TransportWorld {
   private status: HTMLElement;
   private lastStatus = '';
   private readonly trafficRules = new TrafficRules();
-  private readonly trafficStates: VehicleState[] = [];
-  /** Throttle: recompute speed factors every 5th tick (~83 ms at 60 fps). */
-  private trafficAge = 0;
-  private readonly trafficFactors: number[] = [];
   get riding(): boolean {
     return this.rider !== null;
   }
@@ -59,6 +55,7 @@ export class TransportWorld {
     const state = this.vehicles.find(({ state }) => state.id === id)?.state;
     if (!state || state.public || !['car', 'van'].includes(state.kind)) return null;
     this.suspendedAmbient.add(id);
+    this.vehiclePhysics.disable('core:' + id);
     state.wait = 0;
     return state;
   }
@@ -68,6 +65,7 @@ export class TransportWorld {
   constructor(
     private scene: Phaser.Scene,
     private player: Player,
+    private vehiclePhysics: VehiclePhysicsWorld,
   ) {
     const status = document.getElementById('transport-status');
     if (!status) throw new Error('Missing transport status');
@@ -75,9 +73,9 @@ export class TransportWorld {
     for (const state of createTransport()) {
       if (!vehicleRouteClearsSolids(state.route, MAP.layers.collisions, state.kind))
         throw new Error('Tideward vehicle route crosses a solid object: ' + state.id);
-      const image = scene.add
-        .image(0, 0, vehicleTexture(scene, state))
-        .setOrigin(0.5, 216 / 320);
+      this.vehiclePhysics.addAmbient('core:' + state.id, state.kind, state, state.heading);
+      if (state.wait > 0) this.vehiclePhysics.stop('core:' + state.id);
+      const image = scene.add.image(0, 0, vehicleTexture(scene, state)).setOrigin(0.5, 216 / 320);
       const seat = scene.add.circle(0, 0, 3, 0xe4bd67).setVisible(false);
       this.vehicles.push({
         state,
@@ -86,7 +84,6 @@ export class TransportWorld {
         lights: vehicleLights(scene),
         commuters: scene.add.graphics(),
       });
-      this.trafficStates.push(state);
     }
     for (const stop of TRANSPORT_STOPS) {
       const p = project(stop.curb);
@@ -161,27 +158,44 @@ export class TransportWorld {
     return true;
   }
   tick(delta: number, paused: boolean, night: number, pedestrians: readonly Point[]): void {
-    // Recompute junction/pedestrian speed factors every 5th tick (~83 ms).
-    // Between evaluations the cached factor is reused; vehicle positions barely
-    // change in that window so the result is perceptually identical.
-    this.trafficAge = (this.trafficAge + 1) % 5;
-    const refreshFactors = this.trafficAge === 0;
+    const traffic = this.vehiclePhysics.actors();
     for (const view of this.vehicles) {
       const { state } = view;
+      const id = 'core:' + state.id;
+      const body = this.vehiclePhysics.body(id);
+      if (!this.suspendedAmbient.has(state.id)) {
+        state.x = body.x;
+        state.y = body.y;
+      }
       if (!paused && !this.suspendedAmbient.has(state.id)) {
         const previousIndex = state.index;
-        const viewIndex = this.vehicles.indexOf(view);
-        if (refreshFactors || this.trafficFactors[viewIndex] === undefined) {
-          this.trafficFactors[viewIndex] = this.trafficRules.speedFactor(
-            state,
-            this.trafficStates,
-            pedestrians,
-            this.riding ? null : this.player,
-          );
+        if (state.wait > 0) {
+          state.wait = Math.max(0, state.wait - delta);
+          this.vehiclePhysics.stop(id);
+        } else {
+          const nextIndex = (state.index + 1) % state.route.length;
+          const goal = state.route[nextIndex];
+          const distance = Math.hypot(goal.x - state.x, goal.y - state.y);
+          if (distance <= 3) {
+            state.index = nextIndex;
+            if (state.public && TRANSPORT_STOPS.some((stop) => stop.index === nextIndex))
+              state.wait = STOP_DWELL_MS;
+            this.vehiclePhysics.stop(id);
+          } else {
+            state.heading.x = (goal.x - state.x) / distance;
+            state.heading.y = (goal.y - state.y) / distance;
+            const actor = traffic.find((item) => item.id === id);
+            const factor = actor
+              ? this.trafficRules.speedFactor(
+                  actor,
+                  traffic,
+                  pedestrians,
+                  this.riding ? null : this.player,
+                )
+              : 0;
+            this.vehiclePhysics.moveToward(id, goal, state.speed * factor, delta);
+          }
         }
-        const factor = this.trafficFactors[viewIndex];
-        if (state.wait > 0 || factor > 0)
-          advanceVehicle(state, delta * (state.wait > 0 ? 1 : factor));
         if (
           this.freeRoamTraffic &&
           !state.public &&
@@ -189,7 +203,7 @@ export class TransportWorld {
           previousIndex !== state.index
         )
           state.wait = 6000;
-      }
+      } else if (!this.suspendedAmbient.has(state.id)) this.vehiclePhysics.stop(id);
       const p = project(state);
       view.image
         .setTexture(vehicleTexture(this.scene, state))

@@ -4,7 +4,12 @@ import type { Point } from '../../shared/interaction';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
 import { retreatVelocity, REACTION_RADIUS } from '../../shared/civilianReaction';
 import { MAP, WORLD } from '../world/mapData';
-import { EXPANDED_BOUNDS, EXPANSION_SOLIDS } from '../../shared/tidewardExpansion';
+import {
+  EXPANDED_BOUNDS,
+  EXPANSION_SOLIDS,
+  EXPANSION_ROADS,
+  LOCAL_STREETS,
+} from '../../shared/tidewardExpansion';
 import { planPedestrianPath, vehiclePedestrianObstacle } from '../../shared/pedestrianNavigation';
 import type { FootprintVehicle } from '../../shared/vehicleFootprint';
 import { NpcSteering } from '../systems/NpcSteering';
@@ -205,6 +210,8 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
             peers,
             player,
             MAP.layers.collisions,
+            'wide',
+            [...MAP.layers.roads, ...EXPANSION_ROADS, ...LOCAL_STREETS],
           );
           const vehicleBlocked = velocity.x === 0 && velocity.y === 0;
           this.setVelocity(velocity.x, velocity.y);

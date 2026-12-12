@@ -23,6 +23,26 @@ import {
 import { ACTIVITY_FOOTPRINTS } from '../src/shared/citySimulation.ts';
 import type { Rectangle } from '../src/shared/interaction.ts';
 import { vehicleRouteClearsSolids } from '../src/shared/vehicleFootprint.ts';
+import { vehicleBodySize } from '../src/shared/freeRoam.ts';
+
+test('district service bodies start separated before Arcade collisions begin', () => {
+  const bodies = CITY_SERVICES.map((service) => {
+    const vehicle = newCityVehicle(service);
+    return {
+      at: cityVehicleGroundPosition(vehicle),
+      size: vehicleBodySize(service.kind, Math.atan2(vehicle.heading.y, vehicle.heading.x)),
+    };
+  });
+  for (let i = 0; i < bodies.length; i++)
+    for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i],
+        b = bodies[j];
+      assert.ok(
+        Math.abs(a.at.x - b.at.x) >= (a.size.width + b.size.width) / 2 ||
+          Math.abs(a.at.y - b.at.y) >= (a.size.height + b.size.height) / 2,
+      );
+    }
+});
 
 test('the expanded city fills street blocks with varied solid buildings while keeping roads and landmarks clear', () => {
   const intersects = (a: Rectangle, b: Rectangle) =>

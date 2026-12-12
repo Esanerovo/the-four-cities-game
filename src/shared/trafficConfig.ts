@@ -1,5 +1,7 @@
 import type { Point } from './interaction.ts';
 import { scaleDistance, scalePoint } from './worldScale.ts';
+import type { VehicleKind } from './transport.ts';
+import { VEHICLE_FOOTPRINT } from './vehicleFootprint.ts';
 export interface Junction extends Point {
   id: string;
   approachRadius: number;
@@ -64,6 +66,7 @@ export const TRAFFIC = {
 } as const;
 export interface TrafficActor extends Point {
   id: string;
+  kind?: VehicleKind;
   heading: Point;
 }
 export function crossingWindow(point: Point, crossing: Crossing): 'inside' | 'waiting' | 'clear' {
@@ -94,8 +97,19 @@ export function junctionYields(
 ): boolean {
   const ownDistance = Math.hypot(vehicle.x - junction.x, vehicle.y - junction.y);
   const otherDistance = Math.hypot(other.x - junction.x, other.y - junction.y);
-  if (ownDistance > junction.approachRadius || otherDistance > junction.conflictRadius + 60)
-    return false;
+  const ownRadius = vehicle.kind
+    ? Math.max(
+        junction.approachRadius,
+        VEHICLE_FOOTPRINT[vehicle.kind].length / 2 + junction.conflictRadius + 16,
+      )
+    : junction.approachRadius;
+  const otherRadius = other.kind
+    ? Math.max(
+        junction.conflictRadius + 60,
+        VEHICLE_FOOTPRINT[other.kind].length / 2 + junction.conflictRadius,
+      )
+    : junction.conflictRadius + 60;
+  if (ownDistance > ownRadius || otherDistance > otherRadius) return false;
   if (ownDistance < junction.conflictRadius * 0.55) return false;
   const ownMain = Math.abs(vehicle.heading[junction.mainAxis]) > 0.7;
   const otherMain = Math.abs(other.heading[junction.mainAxis]) > 0.7;

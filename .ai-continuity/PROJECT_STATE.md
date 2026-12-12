@@ -1,4 +1,12 @@
-# Project state — 2026-12-10
+# Project state — 2026-12-11
+
+## VEHICLE-PHYSICS-001 release authorization
+
+The user reports the traffic collision, intersection stops and keke drop-off work and authorized a local commit and push to `origin main`. The source repository is still publicly readable through GitHub's anonymous API (`private:false`); `AGENTS.md` is also anonymously readable. The previously recorded private-source choice and automatic push rejection therefore remain a release gate. The verified game and continuity work can be committed locally, excluding the unrelated `.vscode/`; Vercel deployment is not verified.
+
+## VEHICLE-PHYSICS-001 — local verification
+
+The shared Arcade vehicle group now contains core route traffic, district bus/keke/taxi services, and parked/driven Free Roam cars. Vehicle-to-vehicle and vehicle-to-building colliders are active; ambient route state follows the body's resolved position. Junction priority sets zero velocity, while NPC curb decisions use road edges. District service spawn stops are separated and custom-hire lane direction remains stable through the final waypoint. No HUD, camera, art, combat hitbox or save schema changed. Local browser collision, custom ride, production driving and five WebKit short layouts passed; 236/238 units passed with only the previously known appearance/Effurun hash failures. Production build and changed-file quality checks passed; full lint remains blocked by the existing unused `_items` test variable. Local production preview responds at `http://192.168.3.125:4173/`; physical phone check pending. No commit, push or Vercel deployment; `.vscode/` remains untracked and untouched.
 
 ## 2026-12-11 VERCEL-CONFIG-REMOVE-001 — Vercel configuration repair
 

@@ -92,9 +92,7 @@ export const venueDoor = (id: DistrictId): Point => ({
   y: district(id).y + scaleDistance(440),
 });
 export const EXPANSION_ROADS: Rectangle[] = [
-  ...[-2700, -900].map((y) =>
-    scaleRectangle({ x: -3000, y: y - 70, width: 8000, height: 140 }),
-  ),
+  ...[-2700, -900].map((y) => scaleRectangle({ x: -3000, y: y - 70, width: 8000, height: 140 })),
   ...[-2400, 760, 4000].map((x) =>
     scaleRectangle({
       x: x - 70,
@@ -231,8 +229,8 @@ function cityInfill(): ExpansionBuilding[] {
       // gx/gy are already in scaled world units; only the per-plot jitter and
       // the building dimensions need scaling via scaleDistance, not scaleRectangle.
       const plot: Rectangle = {
-        x: gx + scaleDistance((seed * 7) % 39 - 19),
-        y: gy + scaleDistance((seed * 11) % 33 - 16),
+        x: gx + scaleDistance(((seed * 7) % 39) - 19),
+        y: gy + scaleDistance(((seed * 11) % 33) - 16),
         width: scaleDistance(214 + (seed % 3) * 17),
         height: scaleDistance(176 + (seed % 4) * 12),
         name: 'infill-' + row + '-' + column,
@@ -281,7 +279,7 @@ export const CITY_SERVICES = [
     id: 'bus',
     name: 'Blue-white district minibus',
     kind: 'minibus',
-    speed: 333,  // ≈ 30 km/h
+    speed: 333, // ≈ 30 km/h
     fare: 0,
     farePerKilounit: 0,
     capacity: 12,
@@ -292,7 +290,7 @@ export const CITY_SERVICES = [
     id: 'keke',
     name: 'Western keke feeder',
     kind: 'keke',
-    speed: 222,  // ≈ 20 km/h
+    speed: 222, // ≈ 20 km/h
     fare: 15,
     farePerKilounit: 5,
     capacity: 3,
@@ -303,7 +301,7 @@ export const CITY_SERVICES = [
     id: 'taxi',
     name: 'Eastern shared taxi',
     kind: 'taxi',
-    speed: 389,  // ≈ 35 km/h
+    speed: 389, // ≈ 35 km/h
     fare: 60,
     farePerKilounit: 15,
     capacity: 3,
@@ -361,11 +359,11 @@ export interface CityVehicle extends Point {
   heading: Point;
 }
 /** Nigeria-style left side of each authored two-way road; centreline state remains route data. */
+export const CITY_LANE_OFFSET = scaleDistance(18);
 export function cityVehicleGroundPosition(vehicle: CityVehicle): Point {
-  const laneOffset = scaleDistance(18);
   return {
-    x: vehicle.x + vehicle.heading.y * laneOffset,
-    y: vehicle.y - vehicle.heading.x * laneOffset,
+    x: vehicle.x + vehicle.heading.y * CITY_LANE_OFFSET,
+    y: vehicle.y - vehicle.heading.x * CITY_LANE_OFFSET,
   };
 }
 export function cityVehicleLaneClearsSolids(
@@ -391,15 +389,20 @@ export function cityVehicleLaneClearsSolids(
   });
 }
 export function newCityVehicle(service: CityService): CityVehicle {
-  const at = district(service.stops[0]);
+  // Start each service at an existing stop. Sharing one curb made their full
+  // Arcade bodies overlap; queuing them on one lane blocked the first ride.
+  const initialIndex = service.id === 'bus' ? 1 : service.id === 'taxi' ? 2 : 0;
+  const at = district(service.stops[initialIndex]);
+  const next = district(service.stops[(initialIndex + 1) % service.stops.length]);
+  const distance = Math.hypot(next.x - at.x, next.y - at.y);
   const departureSlot = CITY_SERVICES.findIndex((entry) => entry.id === service.id);
   return {
     service,
-    index: 0,
+    index: initialIndex,
     x: at.x,
     y: at.y,
     wait: 4000 + Math.max(0, departureSlot) * 1800,
-    heading: { x: 0, y: -1 },
+    heading: { x: (next.x - at.x) / distance, y: (next.y - at.y) / distance },
   };
 }
 /** Stops a following vehicle before its full ground footprint overlaps a leader. */

@@ -47,6 +47,7 @@ import { FreeRoamDriving } from '../systems/FreeRoamDriving';
 import { controlSettings } from '../systems/ControlSettings';
 import { InputManager } from '../systems/InputManager';
 import { MobileHUD } from '../systems/MobileHUD';
+import { VehiclePhysicsWorld } from '../systems/VehiclePhysicsWorld';
 import { CITY_FOLLOW_LERP } from '../../shared/cameraFollow';
 
 type Controls = Record<
@@ -60,6 +61,7 @@ export class NeighborhoodScene extends Phaser.Scene {
   private view!: IsometricView;
   private lighting!: DayNightView;
   private transport!: TransportWorld;
+  private vehiclePhysics!: VehiclePhysicsWorld;
   private combat!: CombatWorld;
   private combatCamera!: CombatCamera;
   private cityView!: CityOrbitView;
@@ -127,6 +129,12 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.impactNotice = document.getElementById('building-impact')!;
     this.impactNotice.hidden = true;
     const obstacles = createNeighborhood(this);
+    this.vehiclePhysics = new VehiclePhysicsWorld(this);
+    const vehicleGroup = this.vehiclePhysics.vehicleGroup;
+    this.physics.add.collider(vehicleGroup, vehicleGroup, (a, b) =>
+      this.vehiclePhysics.contact(a, b),
+    );
+    this.physics.add.collider(vehicleGroup, obstacles, (a, b) => this.vehiclePhysics.contact(a, b));
     this.player = new Player(this, SPAWN.x, SPAWN.y);
     this.physics.add.collider(this.player, obstacles, (_player, obstacle) => {
       if (
@@ -182,7 +190,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     camera.ignore(this.children.list);
     this.view = new IsometricView(this, this.player, this.storyWorld);
     this.lighting = new DayNightView(this);
-    this.transport = new TransportWorld(this, this.player);
+    this.transport = new TransportWorld(this, this.player, this.vehiclePhysics);
     this.combat = new CombatWorld(this, this.player, obstacles, this.storyWorld.npcs);
     camera.setBounds(0, 0, this.view.bounds.width, this.view.bounds.height);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -349,6 +357,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       obstacles,
       (target) => this.enterBuilding(target),
       this.transport.vehicles.map(({ state }) => state),
+      this.vehiclePhysics,
       this.gymProgress,
       this.worldClock,
       () => this.enterCity('lagos'),
@@ -362,8 +371,8 @@ export class NeighborhoodScene extends Phaser.Scene {
         this.player,
         this.cityView,
         this.transport,
+        this.vehiclePhysics,
         this.touch,
-        obstacles,
         () => this.expanded.safeBoardingPoint ?? this.transport.safeBoardingPoint,
       );
       this.uiCamera.ignore(this.children.list.filter((child) => child !== this.uiLayer));
@@ -910,7 +919,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       frozen,
       this.reducedMotion,
       this.combat.active ? this.player : null,
-      this.transport.vehicles.map(({ state }) => state),
+      this.vehiclePhysics.actors(),
       this.player,
     );
     this.transport.tick(delta, frozen, this.lighting.state.night, this.storyWorld.npcs);
@@ -1017,6 +1026,8 @@ export class NeighborhoodScene extends Phaser.Scene {
           index: state.index,
         })),
       );
+      canvas.dataset.vehiclePhysics = this.vehiclePhysics.telemetry();
+      canvas.dataset.waypoint = JSON.stringify(this.mobileHUD.waypoint);
       canvas.dataset.view = 'isometric';
       canvas.dataset.dayPhase = this.lighting.state.phase.toLowerCase();
       canvas.dataset.nightAmount = this.lighting.state.night.toFixed(4);
@@ -1077,7 +1088,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       frozen,
       this.reducedMotion,
       null,
-      this.transport.vehicles.map(({ state }) => state),
+      this.vehiclePhysics.actors(),
       this.player,
     );
     this.transport.tick(delta, frozen, this.lighting.state.night, this.storyWorld.npcs);
@@ -1134,6 +1145,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       canvas.dataset.gameMode = 'free-roam';
       canvas.dataset.driving = String(driving);
       canvas.dataset.driveState = this.freeRoamDriving?.telemetry ?? '';
+      canvas.dataset.vehiclePhysics = this.vehiclePhysics.telemetry();
       canvas.dataset.playerX = this.player.x.toFixed(2);
       canvas.dataset.playerY = this.player.y.toFixed(2);
       canvas.dataset.interactionTarget = target?.id ?? '';

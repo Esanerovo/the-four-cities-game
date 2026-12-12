@@ -37,6 +37,7 @@ import type { TransportWorld } from './TransportWorld';
 import type { TouchControls } from './TouchControls';
 import { FreeRoamStore } from './FreeRoamStore';
 import { TrafficRules } from './TrafficRules';
+import type { VehiclePhysicsWorld } from './VehiclePhysicsWorld';
 import { TRAFFIC } from '../../shared/trafficConfig';
 import { drivingGear, drivingSpeedKmh } from '../../shared/speedometer';
 
@@ -49,7 +50,7 @@ interface RoamVehicle {
 
 const PARKED: readonly { id: string; kind: VehicleKind; x: number; y: number; heading: number }[] =
   [
-    { id: 'private-car', kind: 'car', x: 500, y: 985, heading: 0 },
+    { id: 'private-car', kind: 'car', x: 1060, y: 1970, heading: Math.PI },
     { id: 'private-van', kind: 'van', x: -1200, y: -1980, heading: 0 },
     { id: 'private-taxi', kind: 'taxi', x: -2400, y: -2700, heading: 0 },
     { id: 'private-minibus', kind: 'minibus', x: 760, y: -1640, heading: 0 },
@@ -79,7 +80,6 @@ function clearVehiclePose(vehicle: DrivableVehicle): boolean {
 export class FreeRoamDriving {
   private readonly store = new FreeRoamStore();
   private readonly vehicles: RoamVehicle[] = [];
-  private readonly bodies: Phaser.Physics.Arcade.Group;
   private readonly status = document.getElementById('free-roam-status')!;
   private readonly listeners = new AbortController();
   private readonly ambientPositions = new Map<string, Point>();
@@ -100,20 +100,16 @@ export class FreeRoamDriving {
     private player: Player,
     private view: CityOrbitView,
     private transport: TransportWorld,
+    private vehiclePhysics: VehiclePhysicsWorld,
     private touch: TouchControls,
-    obstacles: Phaser.Physics.Arcade.StaticGroup,
     private passengerBoardingPoint: () => Point | null = () => null,
   ) {
     this.status.hidden = true;
-    this.bodies = scene.physics.add.group();
     for (const parked of PARKED) {
       const item = this.addVehicle(parked.id, parked.kind, parked.x, parked.y, parked.heading);
       if (!clearVehiclePose(item.body)) throw new Error('Free Roam parking overlaps a building');
     }
-    scene.physics.add.collider(this.bodies, obstacles, (a) => {
-      if (a === this.active?.body) this.impact();
-    });
-    scene.physics.add.collider(this.player, this.bodies);
+    scene.physics.add.collider(this.player, this.vehiclePhysics.vehicleGroup);
     this.transport.enableFreeRoamTraffic();
     this.restore();
     if (this.store.warning) this.show(this.store.warning);
@@ -146,7 +142,7 @@ export class FreeRoamDriving {
     source: VehicleState | null = null,
   ): RoamVehicle {
     const body = new DrivableVehicle(this.scene, x, y, kind, heading).setImmovable(true);
-    this.bodies.add(body);
+    this.vehiclePhysics.add('roam:' + id, body);
     const art = source ? null : this.view.keep(this.scene.add.image(0, 0, 'explorer-0'));
     const item = { id, body, art, source };
     this.vehicles.push(item);
@@ -243,7 +239,7 @@ export class FreeRoamDriving {
       label: 'Enter ' + vehicle.body.kind,
       x: vehicle.body.x,
       y: vehicle.body.y,
-      radius: 145,
+      radius: 210,
       eligible: true,
     }));
     const traffic: InteractionTarget[] = this.transport.vehicles
@@ -344,6 +340,9 @@ export class FreeRoamDriving {
     }
     if (this.active) {
       const body = this.active.body;
+      const arcade = body.body as Phaser.Physics.Arcade.Body | null;
+      if (arcade && (arcade.blocked.none === false || arcade.touching.none === false))
+        this.impact();
       const speedKmh = drivingSpeedKmh(this.previousDrivePosition, body, delta, paused);
       this.previousDrivePosition = { x: body.x, y: body.y };
       const gear = drivingGear(body.speed);

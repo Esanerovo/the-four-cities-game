@@ -34,6 +34,7 @@ export class NpcSteering {
     player: Point | null,
     solids: readonly Rectangle[],
     zone: PedestrianZone = 'wide',
+    roads: readonly Rectangle[] = [],
   ): Readonly<Point> {
     const magnitude = Math.hypot(desiredX, desiredY);
     if (magnitude < 1) {
@@ -52,7 +53,7 @@ export class NpcSteering {
     // any carriageway skip this block entirely, preventing spurious freezing.
     const nearRoad =
       vehicles.length > 0 &&
-      solids.some((rect) => distanceToRect(at, rect) <= TRAFFIC.curbYieldDistance);
+      roads.some((rect) => distanceToRect(at, rect) <= TRAFFIC.curbYieldDistance);
 
     let blocked = false;
     if (nearRoad) {
