@@ -1,8 +1,12 @@
 # Project state — 2026-12-12
 
+## FREE-LOOK-001
+
+Warri outdoor play uses independent canvas and joystick pointers, live 360-degree drag, and a 45-degree settle on release. Keyboard and joystick input invert the rendered camera transforms. The city keeps eight painted sectors and masks the map edge with an underlay behind actors and the HUD. This change is local and awaits a physical phone test.
+
 ## CHARACTER-VEHICLE-001
 
-Story and Free Roam now share solid player and NPC colliders with the vehicle fleet. Nearby district walkers use enabled ground circles, with the existing route simulation used at a distance. Steering uses the physical fleet including parked cars, and pedestrian depth is tied to the nearest vehicle edge. The previous traffic update is committed locally at `7be6f04`. The character collision work is uncommitted for local review.
+Story and Free Roam share solid player and NPC colliders with the vehicle fleet. Nearby district walkers use enabled ground circles, with the existing route simulation used at a distance. Steering uses the physical fleet including parked cars, and pedestrian depth is tied to the nearest vehicle edge. The user confirmed the fix on their phone. GitHub `main` contains `3e22e7b`, and Vercel reports the deployment complete for that commit. The associated source repository is publicly visible.
 
 ## VEHICLE-PHYSICS-001 release authorization
 

@@ -1,4 +1,8 @@
-# Handoff — character and vehicle collisions
+# Handoff — free-look street camera
+
+2026-12-12 FREE-LOOK-001. The uncommitted camera update builds on `3e22e7b`. `NeighborhoodScene` owns the canvas gesture and resolves the orbit before input and rendering. `CityOrbitView` retains cached painted sectors and adds drag, release, rotation-aware culling and the edge underlay. `cameraFollow.ts` provides the inverse projection used by `Player`. The user requested a local production preview and physical phone test before a release.
+
+2026-12-12 CHARACTER-VEHICLE-001 release verified. The user confirmed the collisions work on their phone. Local `main` and `origin/main` were already at `3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78`, and GitHub's Vercel status for the commit reported successful deployment. `Esanerovo/the-four-cities-game` was public at the time of the check. Current release notes take precedence over the earlier local-only status below.
 
 2026-12-12 CHARACTER-VEHICLE-001: Continue from `main` at `7be6f04` with the uncommitted character collision fix. `NeighborhoodScene` installs colliders against the unified fleet. `StoryWorld` groups named NPCs, `ExpandedTideward` activates resident bodies near the player and traffic, and `NpcSteering` checks the fleet's current positions and velocity. The street painting uses the local vehicle edge for depth. `FreeRoamDriving` preserves parked immovability and restores heading and body size together. Device confirmation is pending. The unrelated `.vscode/` remains untouched. Earlier GitHub and Vercel release status is historical and separate.
 

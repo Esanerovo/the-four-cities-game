@@ -9,6 +9,7 @@ import { MAP } from '../world/mapData';
 import type { Point } from '../../shared/interaction';
 import { routeMission, type MissionRoute } from '../../shared/missionNavigation';
 import { GAMEPLAY_METRES_PER_UNIT } from '../../shared/speedometer';
+import { rotateGround } from '../../shared/combatCamera';
 import {
   nearestRoadPoint,
   waypointDistance,
@@ -116,11 +117,13 @@ export class MobileHUD {
     mission: WaypointTarget | null = null,
     missionId = '',
     rideGuidance: string | null = null,
+    screenRotation = 0,
   ): void {
-    const angleChanged = Math.abs(angleRadians - this.lastAngle) > 0.01;
-    if (time - this.lastAt < 160 && !angleChanged) return;
+    const mapAngle = angleRadians + screenRotation;
+    const angleChanged = Math.abs(mapAngle - this.lastAngle) > 0.01;
+    if (time - this.lastAt < (angleChanged ? 32 : 160)) return;
     this.lastAt = time;
-    this.lastAngle = angleRadians;
+    this.lastAngle = mapAngle;
     this.currentPosition.x = x;
     this.currentPosition.y = y;
     const freeRoam = document.body.dataset.gameMode === 'free-roam';
@@ -130,7 +133,7 @@ export class MobileHUD {
       'aria-label',
       'Nearby roads. Tap to set a waypoint; tap the centre to clear it.',
     );
-    const transform = miniMapTransform(x, y, angleRadians);
+    const transform = miniMapTransform(x, y, mapAngle);
     this.svg.setAttribute('viewBox', transform.viewBox);
     this.roadsGroup.setAttribute('transform', transform.roadsTransform);
     if (this.compass) {
@@ -168,7 +171,10 @@ export class MobileHUD {
       this.pin.setAttribute('cy', String(points[points.length - 1].y));
       this.path.removeAttribute('display');
       this.pin.removeAttribute('display');
-      const offset = waypointScreenOffset(this.currentPosition, next, angleRadians);
+      const offset = rotateGround(
+        waypointScreenOffset(this.currentPosition, next, angleRadians),
+        screenRotation,
+      );
       const edge = waypointEdge(offset, this.viewport.clientWidth, this.viewport.clientHeight);
       this.arrow.hidden = !edge;
       if (edge) {

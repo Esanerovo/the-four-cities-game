@@ -1,5 +1,9 @@
 # Implementation log
 
+2026-12-12 FREE-LOOK-001. Added mouse and touch orbit, pointer capture and cancellation, and nearest-45-degree settle using Phaser RotateTo. Reused the actual residual angle for player velocity, the world-to-screen transforms, and navigation cues. Preserved player ground depth and body geometry. Added a cached edge backdrop below world actors, actual UI camera telemetry, and unit and browser regressions.
+
+2026-12-12 CHARACTER-VEHICLE-001 release verification. Phone acceptance was reported by the user. The collision change was already present on local and remote `main` at `3e22e7b`. The Vercel commit status was successful. The check created no new game commit or deployment.
+
 2026-12-12 CHARACTER-VEHICLE-001: Added common player and pedestrian collision registration and removed the Free Roam duplicate. Gave district residents ground bodies near the player or traffic and kept render coordinates in sync with Arcade separation. Used fleet velocity to avoid treating parked cars as approaching traffic. Fixed parked body settings after group registration and on save restore. Sorted close pedestrian sprites against the nearest vehicle edge. Added unit and browser regressions.
 
 2026-12-11 VEHICLE-PHYSICS-001 release preparation: User accepted observed traffic stops, physical collisions and custom keke arrival, and authorized an exact-message local commit plus `origin main` push. Read-only check found the remote source repository still public and `AGENTS.md` anonymously readable. Prepare the local game/continuity commit; defer the push until private visibility is verified or the user explicitly approves public source. `.vscode/` is unrelated and remains unstaged.

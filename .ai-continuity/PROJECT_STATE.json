@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "CHARACTER-VEHICLE-001 local collision fix and phone preview",
+  "phase": "FREE-LOOK-001 implemented for local browser and phone verification",
   "vehiclePhysics": {
     "date": "2026-12-11",
     "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -110,83 +110,74 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "CHARACTER-VEHICLE-001",
+    "id": "FREE-LOOK-001",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Prevent the player and outdoor pedestrians from walking through vehicles",
-    "scope": "Warri player and NPC Arcade colliders, pedestrian yielding to the unified fleet, contact depth, and local preview",
-    "dependencies": ["Existing vehicle registry and traffic rules from the local 7be6f04 commit"],
+    "objective": "Add a free-look city camera with 45-degree release snaps and screen-relative walking",
+    "scope": "Warri Story and Free Roam outdoor play, joystick separation, world edge underlay, and local preview",
+    "dependencies": [
+      "Deployed character collision checkpoint 3e22e7b and the existing CityOrbitView"
+    ],
     "affectedFiles": [
-      "src/client/systems/VehiclePhysicsWorld.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/story/StoryWorld.ts",
+      "package.json",
+      "src/client/entities/Player.ts",
       "src/client/presentation/CityOrbitView.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/story/StoryPanel.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/NpcSteering.ts",
-      "src/shared/streetOcclusion.ts",
-      "src/shared/vehicleFootprint.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/shared/cameraFollow.ts",
+      "tests/camera-follow.test.ts",
       "tests/character-vehicle.smoke.mjs",
-      "tests/streetOcclusion.test.ts",
-      "tests/motion-traffic.test.ts",
-      "tests/vehicle-physics.smoke.mjs",
-      ".ai-continuity/CURRENT_TASK.md",
-      ".ai-continuity/HANDOFF.md",
-      ".ai-continuity/PROJECT_STATE.md",
-      ".ai-continuity/PROJECT_STATE.json",
-      ".ai-continuity/IMPLEMENTATION_LOG.md",
-      ".ai-continuity/TEST_HISTORY.md"
+      "tests/free-look.smoke.mjs"
     ],
     "acceptanceCriteria": [
-      "Player and street NPCs collide with moving and parked vehicles",
-      "Pedestrians yield at the curb and render on the correct side at contact",
-      "Traffic and passenger journeys still run and the built game is available for local phone testing"
+      "Desktop and two-finger touch orbit",
+      "On-foot input follows the screen during drag and snap",
+      "HUD and player remain visible at map edges",
+      "Existing follow, collision and transport behavior still works"
     ],
     "verificationCommands": [
       "npm test",
+      "npm run test:free-look",
       "npm run test:character-vehicle",
       "npm run test:vehicle-physics",
       "npm run test:custom-transport",
-      "node tests/free-roam-production.smoke.mjs",
-      "npm run build",
-      "npm run continuity:check"
+      "npm run build"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "527e22ce555b7fecd6cfbfc322ff57f6b186c621",
-    "branch": "codex/character-stage4-generator",
-    "verifiedAt": "2026-12-05",
-    "evidence": "Camera source and game-only public build pushed; local desktop/landscape-touch camera, combat, driving, WebKit and PWA passed. 226 units and build/static checks passed. Live camera and physical iPhone review pending."
+    "id": "3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78",
+    "branch": "main",
+    "verifiedAt": "2026-12-12",
+    "evidence": "User confirmed character collisions on their phone. GitHub main matches this commit and Vercel reports deployment completed."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Shared character collision registration, active district pedestrian bodies, parked car restore, and edge depth are implemented for local testing.",
+    "summary": "Free look, inverse movement, camera isolation and the edge backdrop are in the local game. Verify a physical phone before release.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "src/client/systems/VehiclePhysicsWorld.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/story/StoryWorld.ts",
+      "package.json",
+      "src/client/entities/Player.ts",
       "src/client/presentation/CityOrbitView.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/story/StoryPanel.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/NpcSteering.ts",
-      "src/shared/streetOcclusion.ts",
-      "src/shared/vehicleFootprint.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/shared/cameraFollow.ts",
+      "tests/camera-follow.test.ts",
       "tests/character-vehicle.smoke.mjs",
-      "tests/streetOcclusion.test.ts",
-      "tests/motion-traffic.test.ts",
-      "tests/vehicle-physics.smoke.mjs",
-      ".ai-continuity/CURRENT_TASK.md",
-      ".ai-continuity/HANDOFF.md",
-      ".ai-continuity/PROJECT_STATE.md",
-      ".ai-continuity/PROJECT_STATE.json",
-      ".ai-continuity/IMPLEMENTATION_LOG.md",
-      ".ai-continuity/TEST_HISTORY.md"
+      "tests/free-look.smoke.mjs"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "CHARACTER-VEHICLE-001",
+      "status": "VERIFIED",
+      "summary": "Shared vehicle collisions for the player and pedestrians accepted on the user's phone and deployed by Vercel from 3e22e7b."
+    },
     {
       "id": "CAMERA-FOLLOW-001",
       "status": "VERIFIED",
@@ -309,7 +300,7 @@
     }
   ],
   "inProgressTasks": [
-    "CHARACTER-VEHICLE-001",
+    "FREE-LOOK-001",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
     "TRANSPORT-HUD-001",
@@ -881,8 +872,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "7be6f0400d935efb5f5c4da0078b67318b678d82",
+    "head": "3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-12T09:22:27Z"
+  "lastUpdated": "2026-12-12T14:53:36.056Z"
 }

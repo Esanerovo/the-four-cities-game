@@ -388,6 +388,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       );
       this.uiCamera.ignore(this.children.list.filter((child) => child !== this.uiLayer));
     }
+    // The saved player or occupied vehicle is restored after CityOrbitView is created.
+    this.cityView.centerOnSubject();
     this.storyPanel = new StoryPanel(
       this.ui,
       this.store,
@@ -505,29 +507,74 @@ export class NeighborhoodScene extends Phaser.Scene {
     window.addEventListener('keydown', onAction);
     const lifePointers = new AbortController();
     const host = document.getElementById('game')!;
-    let selectionStart: { x: number; y: number } | null = null;
+    let worldPointer: { id: number; x: number; y: number; lastX: number; dragged: boolean } | null =
+      null;
+    const canLook = () =>
+      !this.paused &&
+      !document.hidden &&
+      !this.inside &&
+      !this.combat.active &&
+      !this.combat.choosingStyle &&
+      !this.combatCamera.replaying &&
+      !this.transport.riding &&
+      !this.expanded.riding &&
+      !this.freeRoamDriving?.driving &&
+      !this.life.busy &&
+      !this.cityView.isOverview;
+    const cancelLook = () => {
+      const pointer = worldPointer;
+      worldPointer = null;
+      this.cityView.endLook();
+      if (pointer && this.game.canvas.hasPointerCapture(pointer.id))
+        this.game.canvas.releasePointerCapture(pointer.id);
+    };
     host.addEventListener(
       'pointerdown',
       (event) => {
-        if ((event.target as HTMLElement).tagName === 'CANVAS')
-          selectionStart = { x: event.clientX, y: event.clientY };
+        if (event.target !== this.game.canvas || event.button !== 0 || worldPointer || !canLook())
+          return;
+        worldPointer = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          lastX: event.clientX,
+          dragged: false,
+        };
+        this.game.canvas.setPointerCapture(event.pointerId);
+      },
+      { signal: lifePointers.signal },
+    );
+    host.addEventListener(
+      'pointermove',
+      (event) => {
+        const pointer = worldPointer;
+        if (!pointer || pointer.id !== event.pointerId) return;
+        if (!canLook()) {
+          cancelLook();
+          return;
+        }
+        if (!pointer.dragged) {
+          if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) <= 12) return;
+          pointer.dragged = true;
+          this.cityView.beginLook();
+        }
+        const width = Math.max(1, host.getBoundingClientRect().width);
+        this.cityView.dragLook(((event.clientX - pointer.lastX) / width) * Math.PI * 2);
+        pointer.lastX = event.clientX;
       },
       { signal: lifePointers.signal },
     );
     host.addEventListener(
       'pointerup',
       (event) => {
-        const start = selectionStart;
-        selectionStart = null;
+        const start = worldPointer;
+        if (!start || event.pointerId !== start.id) return;
+        cancelLook();
         if (
-          !start ||
+          start.dragged ||
           Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12 ||
-          this.paused ||
-          this.inside ||
-          this.transport.riding ||
-          this.freeRoamMode ||
-          this.combat.active ||
-          this.life.busy
+          !canLook() ||
+          this.freeRoamMode
         )
           return;
         const rect = host.getBoundingClientRect();
@@ -565,8 +612,18 @@ export class NeighborhoodScene extends Phaser.Scene {
       },
       { signal: lifePointers.signal },
     );
+    for (const type of ['pointercancel', 'lostpointercapture'] as const)
+      host.addEventListener(
+        type,
+        (event) => {
+          if (event.pointerId === worldPointer?.id) cancelLook();
+        },
+        { signal: lifePointers.signal },
+      );
+    window.addEventListener('resize', cancelLook, { signal: lifePointers.signal });
 
     const onBlur = () => {
+      cancelLook();
       if (!this.ui.panel) this.ui.show('pause');
     };
     const onVisibility = () => {
@@ -574,6 +631,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     };
     const onLandscape = () => {
       if (document.body.dataset.landscape !== 'portrait') return;
+      cancelLook();
       this.touch.reset();
       this.player.stopMotion();
       this.player.setVelocity(0);
@@ -582,6 +640,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('game-landscape-change', onLandscape);
     const cleanup = () => {
+      cancelLook();
       if (!this.freeRoamMode) this.worldClock.save();
       this.impactNotice.hidden = true;
       if (this.inside) {
@@ -854,6 +913,11 @@ export class NeighborhoodScene extends Phaser.Scene {
   update(time: number, delta: number): void {
     if (!this.player || !this.ui) return;
     this.inputManager.update(this.ui.panel ? 'menu' : 'gameplay', this.touch);
+    this.cityView.updateOrbit(
+      delta,
+      this.paused || document.hidden,
+      !this.freeRoamMode && (this.combat.active || this.combatCamera.replaying || this.inside),
+    );
     const waypointObjective = this.freeRoamMode ? null : currentObjective(this.store.state);
     const waypointTarget = waypointObjective
       ? (this.storyWorld.targets.find((target) => target.id === waypointObjective.target) ??
@@ -867,6 +931,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       waypointTarget,
       waypointObjective?.target ?? '',
       this.expanded.rideGuidance,
+      this.cityView.screenRotation,
     );
     if (this.freeRoamMode) {
       this.updateFreeRoam(time, delta);
@@ -958,6 +1023,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         this.combat.active || this.transport.riding || this.expanded.riding || !!target,
       );
     this.player.viewAngle = this.combat.active ? this.combatCamera.angle : this.cityView.angle;
+    this.player.cityCameraRotation = this.combat.active ? null : this.cityView.screenRotation;
     if (
       !frozen &&
       !this.transport.riding &&
@@ -1012,6 +1078,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         this.cityView.angle,
         route?.points.at(-1) ?? null,
         route?.phase === 'transport',
+        this.cityView.screenRotation,
       );
     }
     if (time - this.lastTelemetry > 100 && !import.meta.env.DEV) this.lastTelemetry = time;
@@ -1141,6 +1208,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     );
     this.touch.setInteraction(this.transport.riding || this.expanded.riding || !!target);
     this.player.viewAngle = this.cityView.angle;
+    this.player.cityCameraRotation = this.cityView.screenRotation;
     if (!frozen && !driving && !this.transport.riding && !this.expanded.riding) {
       if (this.touch.active)
         this.player.moveAnalog(this.touch.x, this.touch.y, this.touch.running, delta);
@@ -1192,7 +1260,10 @@ export class NeighborhoodScene extends Phaser.Scene {
       scene: this.sys.settings.key,
       cameras: this.cameras.cameras.length,
       uiCamera: {
-        rotation: 0,
+        rotation: this.uiCamera.toJSON().rotation,
+        ignoresPlayer: Boolean(this.player.cameraFilter & this.uiCamera.id),
+        ignoredByMain: Boolean(this.uiLayer.cameraFilter & this.cameras.main.id),
+        ignoredByCity: this.cityView.ignores(this.uiLayer),
         zoom: this.uiCamera.zoom,
       },
       otherCameras: other.cameras.cameras.length,

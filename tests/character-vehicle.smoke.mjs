@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { groundDown, groundUp } from './isometric-input.mjs';
 import { vehicleBodySize } from '../src/shared/freeRoam.ts';
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -17,7 +16,8 @@ const canvasState = () =>
   }));
 const walkToVehicle = async (frontEdge) => {
   await page.keyboard.down('Shift');
-  await groundDown(page, 'd');
+  await page.keyboard.down('d');
+  await page.keyboard.down('s');
   try {
     await page.waitForFunction(
       (edge) => Number(document.querySelector('canvas')?.dataset.playerX) >= edge - 25,
@@ -26,7 +26,8 @@ const walkToVehicle = async (frontEdge) => {
     await page.waitForTimeout(400);
     return await canvasState();
   } finally {
-    await groundUp(page, 'd');
+    await page.keyboard.up('s');
+    await page.keyboard.up('d');
     await page.keyboard.up('Shift');
   }
 };
@@ -41,7 +42,8 @@ try {
         version: 2,
         completed: [],
         introduction: false,
-        position: { x: 1100, y: 1970 },
+        // Screen Down+Right steers across both ground axes with the inverse projection.
+        position: { x: 1100, y: 1924 },
       }),
     );
   });
@@ -65,21 +67,29 @@ try {
     storyBlocked.x <= minibus.x - vehicleBodySize(minibus.kind, minibus.heading).width / 2 - 15,
     JSON.stringify({ storyStart, storyBlocked }),
   );
-  assert.ok(Math.abs(storyBlocked.y - 1970) < 20);
+  assert.ok(
+    Math.abs(storyBlocked.y - minibus.y) <
+      vehicleBodySize(minibus.kind, minibus.heading).height / 2,
+  );
   console.log('PASS: Story player stops at the stationary bus; named NPC bodies are enabled');
 
   await page.evaluate(() =>
     globalThis.localStorage.setItem(
       'fourcities.freeRoam.v1',
-      JSON.stringify({ version: 1, player: { x: 790, y: 1970 }, vehicle: null }),
+      JSON.stringify({ version: 1, player: { x: 790, y: 1950 }, vehicle: null }),
     ),
   );
   await page.reload();
   await page.getByRole('button', { name: /Free Roam/ }).click();
   await page.waitForFunction(() => document.body.dataset.gameMode === 'free-roam');
-  await page.waitForFunction(() =>
-    document.querySelector('canvas')?.dataset.vehiclePhysics?.includes('roam:private-car'),
-  );
+  await page.waitForFunction(() => {
+    const data = document.querySelector('canvas')?.dataset;
+    return (
+      data?.gameMode === 'free-roam' &&
+      data.characterVehicleBodies &&
+      data.vehiclePhysics?.includes('roam:private-car')
+    );
+  });
   const roamStart = await canvasState();
   assert.equal(roamStart.people.player, true);
   const parked = roamStart.vehicles.find((vehicle) => vehicle.id === 'roam:private-car');

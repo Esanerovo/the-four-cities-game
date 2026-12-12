@@ -1751,6 +1751,7 @@ export class ExpandedTideward {
       );
       a.sprite
         .setPosition(at.x + a.animation.sway, at.y)
+        .setRotation(-this.view.screenRotation)
         .setDepth(streetActorDepth({ x, y }, this.view.angle, this.solidBuildingFootprints, at.y));
       lightCharacter(a.sprite, night);
     }
@@ -1768,6 +1769,7 @@ export class ExpandedTideward {
       );
       a.sprite
         .setPosition(at.x + a.animation.sway, at.y)
+        .setRotation(-this.view.screenRotation)
         .setDepth(
           streetPedestrianDepth(a, this.view.angle, this.solidBuildingFootprints, at.y, vehicles),
         );
@@ -1804,6 +1806,7 @@ export class ExpandedTideward {
       );
       a.sprite
         .setPosition(at.x + a.animation.sway, at.y)
+        .setRotation(-this.view.screenRotation)
         .setDepth(streetActorDepth({ x, y }, this.view.angle, this.solidBuildingFootprints, at.y));
       lightCharacter(a.sprite, night);
     }

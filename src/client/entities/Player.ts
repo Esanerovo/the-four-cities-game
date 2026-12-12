@@ -2,6 +2,7 @@ import { isometricVelocity } from '../../shared/isometric';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
 import { arenaMovement } from '../../shared/combatCamera';
 import { GroundGait } from '../../shared/locomotion';
+import { cityGroundVelocity } from '../../shared/cameraFollow';
 import Phaser from 'phaser';
 import { CharacterMotion } from '../systems/CharacterMotion';
 import { createPlayerArt } from './playerArt';
@@ -10,6 +11,7 @@ import { analogVelocity, movementVelocity, type DirectionInput } from '../../sha
 export class Player extends Phaser.Physics.Arcade.Sprite {
   facing: Facing = 1;
   viewAngle = 0;
+  cityCameraRotation: number | null = null;
   private moving = false;
   private running = false;
   private pose = 0;
@@ -94,7 +96,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   private applyMovement(velocity: { x: number; y: number }, deltaMs: number): void {
-    const groundVelocity = arenaMovement(isometricVelocity(velocity), this.viewAngle);
+    const groundVelocity =
+      this.cityCameraRotation === null
+        ? arenaMovement(isometricVelocity(velocity), this.viewAngle)
+        : cityGroundVelocity(velocity, this.viewAngle, this.cityCameraRotation);
     const finalVelocity =
       deltaMs > 0 ? this.motion.step(groundVelocity.x, groundVelocity.y, deltaMs) : groundVelocity;
     this.moving = finalVelocity.x !== 0 || finalVelocity.y !== 0;

@@ -14,6 +14,8 @@ import type { TransportWorld } from '../systems/TransportWorld';
 import type { CombatWorld } from '../systems/CombatWorld';
 import { setDirectionalArt } from './directionalArt';
 import { OrbitGeometry } from './OrbitGeometry';
+import { rotateGround } from '../../shared/combatCamera';
+import { ISO_Y } from '../../shared/isometric';
 import { drawDiverseBuilding } from './diverseBuildingArt';
 import { orbitVehicle } from './OrbitVehicle';
 import { bindButtonPress } from '../systems/buttonPress';
@@ -48,6 +50,8 @@ export class CityOrbitView {
   private targetAngle = 0;
   private visualAngle = 0;
   private cameraRotation = 0;
+  private dragAngle: number | null = null;
+  private edgeBackdropKey = '';
   private zoomState = { value: 1 };
   private targetZoom = 1;
   private zoomTween: Phaser.Tweens.Tween | null = null;
@@ -60,6 +64,7 @@ export class CityOrbitView {
     this.dirty = true;
   };
   private camera: Phaser.Cameras.Scene2D.Camera;
+  private edgeBackdrop: Phaser.GameObjects.Graphics;
   private ground: Phaser.GameObjects.Graphics;
   private groundShade: Phaser.GameObjects.Graphics;
   private sceneryCache: StaticSceneryCache;
@@ -105,6 +110,7 @@ export class CityOrbitView {
       .add(0, 0, scene.scale.width, scene.scale.height)
       .setBackgroundColor(0xa0b1a4);
     this.camera.ignore(scene.children.list);
+    this.edgeBackdrop = this.keep(scene.add.graphics().setDepth(-11000));
     this.ground = this.keep(scene.add.graphics().setDepth(-10000));
     this.groundShade = this.keep(scene.add.graphics().setDepth(-9999));
     this.sceneryCache = new StaticSceneryCache(scene, (image) => this.keep(image));
@@ -212,6 +218,15 @@ export class CityOrbitView {
   get isOverview(): boolean {
     return this.overview;
   }
+  get screenRotation(): number {
+    return this.cameraRotation;
+  }
+  centerOnSubject(): void {
+    this.recenterAfterAngleChange();
+  }
+  ignores(object: Phaser.GameObjects.GameObject): boolean {
+    return (object.cameraFilter & this.camera.id) !== 0;
+  }
   /** Expansion systems may widen the continuous city without moving original map coordinates. */
   setOverviewBounds(bounds: { x: number; y: number; width: number; height: number }): void {
     this.overviewBounds = { ...bounds };
@@ -235,7 +250,7 @@ export class CityOrbitView {
     this.labels.push({ at, z, text });
   }
   rotate(direction: number): void {
-    if (this.paused || this.drivingTarget) return;
+    if (this.paused || this.drivingTarget || this.dragAngle !== null) return;
     this.clearInput();
     this.targetStep = (this.targetStep + direction + 8) % 8;
     this.targetAngle = snapToEightDirections(cityAngle(this.targetStep));
@@ -250,6 +265,7 @@ export class CityOrbitView {
     this.camera.setZoom(1);
     this.targetStep = 0;
     this.targetAngle = 0;
+    this.dragAngle = null;
     this.step = 0;
     this.angle = 0;
     this.visualAngle = 0;
@@ -275,20 +291,52 @@ export class CityOrbitView {
   }
 
   setDrivingTarget(target: (Point & { heading: number }) | null): void {
+    this.endLook();
     this.drivingTarget = target;
     this.lead.reset(cityProject(target ?? this.player, this.angle));
     this.camera.setFollowOffset(0, 0);
     this.dirty = true;
   }
 
-  private recenterAfterAngleChange(): void {
+  beginLook(): boolean {
+    if (this.paused || this.drivingTarget || this.overview) return false;
+    this.dragAngle = this.visualAngle;
+    return true;
+  }
+
+  dragLook(deltaRadians: number): void {
+    if (this.dragAngle === null) return;
+    this.dragAngle = Phaser.Math.Angle.Wrap(this.dragAngle + deltaRadians);
+  }
+
+  endLook(): void {
+    if (this.dragAngle === null) return;
+    this.targetAngle = snapToEightDirections(this.dragAngle);
+    this.targetStep = Math.round(this.targetAngle / EIGHT_DIRECTION_STEP_RADIANS);
+    this.dragAngle = null;
+  }
+
+  private recenterAfterAngleChange(screenOffset?: { x: number; y: number }): void {
     const point = cityProject(this.drivingTarget ?? this.player, this.angle);
     this.lead.reset(point);
     this.camera.setFollowOffset(0, 0);
-    if (!this.overview) this.camera.centerOn(point.x, point.y - 22);
+    if (!this.overview) {
+      this.focus.setPosition(point.x, point.y - 22);
+      const keepOffset =
+        screenOffset &&
+        Math.abs(screenOffset.x) * this.camera.zoom < this.camera.width / 2 - 24 &&
+        Math.abs(screenOffset.y) * this.camera.zoom < this.camera.height / 2 - 24;
+      const offset = keepOffset
+        ? rotateGround(screenOffset, -this.cameraRotation)
+        : { x: 0, y: 22 };
+      this.camera.centerOn(point.x - offset.x, point.y - offset.y);
+    }
   }
 
-  update(delta: number, paused: boolean, combatVisible: boolean, night: number): void {
+  /** Resolve one pose for input, guidance and the two street renderers this frame. */
+  updateOrbit(delta: number, paused: boolean, combatVisible: boolean): void {
+    this.paused = paused || combatVisible;
+    if (this.paused || this.overview || this.drivingTarget) this.endLook();
     if (this.drivingTarget) {
       const targetStep = headingStep(this.drivingTarget.heading);
       if (targetStep !== this.targetStep) {
@@ -296,24 +344,11 @@ export class CityOrbitView {
         this.targetAngle = snapToEightDirections(cityAngle(targetStep));
       }
     }
-    this.paused = paused || combatVisible;
-    this.camera.setLerp(
-      this.paused ? 0 : this.reducedMotion ? 1 : CITY_FOLLOW_LERP,
-      this.paused ? 0 : this.reducedMotion ? 1 : CITY_FOLLOW_LERP,
-    );
-    this.controls.hidden = paused || combatVisible;
-    this.camera
-      .setViewport(0, 0, this.scene.scale.width, this.scene.scale.height)
-      .setVisible(!combatVisible);
-    this.scene.cameras.main.setVisible(false);
-    if (combatVisible) {
-      this.lead.reset(cityProject(this.drivingTarget ?? this.player, this.angle));
-      this.camera.setFollowOffset(0, 0);
-      return;
-    }
     if (!this.paused) {
       const wrappedTarget = Phaser.Math.Angle.Wrap(this.targetAngle);
-      if (this.reducedMotion) {
+      if (this.dragAngle !== null) {
+        this.visualAngle = this.dragAngle;
+      } else if (this.reducedMotion) {
         this.visualAngle = wrappedTarget;
       } else {
         const dt = Number.isFinite(delta) ? Math.max(0, Math.min(delta, 100)) : 0;
@@ -324,15 +359,37 @@ export class CityOrbitView {
       }
       const snappedStep =
         ((Math.round(this.visualAngle / EIGHT_DIRECTION_STEP_RADIANS) % 8) + 8) % 8;
+      const sectorAngle = cityAngle(snappedStep);
+      const residual = Phaser.Math.Angle.Wrap(this.visualAngle - sectorAngle);
       if (snappedStep !== this.step) {
+        const focus = cityProject(this.drivingTarget ?? this.player, this.angle);
+        const screenOffset = rotateGround(
+          { x: focus.x - this.camera.midPoint.x, y: focus.y - this.camera.midPoint.y },
+          this.cameraRotation,
+        );
         this.step = snappedStep;
-        this.angle = cityAngle(snappedStep);
-        this.recenterAfterAngleChange();
+        this.angle = sectorAngle;
+        this.cameraRotation = residual;
+        this.recenterAfterAngleChange(screenOffset);
         this.dirty = true;
       }
-      const residual = Phaser.Math.Angle.Wrap(this.visualAngle - this.angle);
       this.cameraRotation = Math.abs(residual) < 1e-4 ? 0 : residual;
       this.camera.setRotation(this.cameraRotation);
+    }
+  }
+
+  update(delta: number, paused: boolean, combatVisible: boolean, night: number): void {
+    const lerp = this.paused ? 0 : this.reducedMotion ? 1 : CITY_FOLLOW_LERP;
+    this.camera.setLerp(lerp, lerp);
+    this.controls.hidden = paused || combatVisible;
+    this.camera
+      .setViewport(0, 0, this.scene.scale.width, this.scene.scale.height)
+      .setVisible(!combatVisible);
+    this.scene.cameras.main.setVisible(false);
+    if (combatVisible) {
+      this.lead.reset(cityProject(this.drivingTarget ?? this.player, this.angle));
+      this.camera.setFollowOffset(0, 0);
+      return;
     }
     this.wallContact.clear();
     const contactLeft = this.wallContactUntil - this.scene.time.now;
@@ -365,7 +422,13 @@ export class CityOrbitView {
         y: this.overviewBounds.y + this.overviewBounds.height,
       },
       { x: this.overviewBounds.x, y: this.overviewBounds.y + this.overviewBounds.height },
-    ].map((p) => cityProject(p, this.angle));
+    ].map((p) => {
+      const point = cityProject(p, this.angle);
+      return rotateGround(
+        { x: point.x - overviewCenter.x, y: point.y - overviewCenter.y },
+        this.cameraRotation,
+      );
+    });
     const spanX = Math.max(...corners.map((p) => p.x)) - Math.min(...corners.map((p) => p.x));
     const spanY = Math.max(...corners.map((p) => p.y)) - Math.min(...corners.map((p) => p.y)) + 220;
     const desiredZoom = this.overview
@@ -398,6 +461,7 @@ export class CityOrbitView {
       }
     }
     const zoom = this.camera.zoom;
+    this.drawEdgeBackdrop(night);
     const deadzoneWidth = this.overview
       ? 0
       : (this.scene.scale.width * CITY_DEADZONE_FRACTION) / zoom;
@@ -432,7 +496,9 @@ export class CityOrbitView {
       this.overview ? overviewCenter.y : position.y - 22,
     );
     this.readout.textContent =
-      Math.round((this.angle * 180) / Math.PI) + '°' + (this.drivingTarget ? ' · AUTO' : '');
+      ((Math.round((this.visualAngle * 180) / Math.PI) + 360) % 360) +
+      '°' +
+      (this.drivingTarget ? ' · AUTO' : '');
     this.overviewButton.textContent = this.overview ? 'Street view' : 'City view';
     this.overviewButton.setAttribute('aria-pressed', String(this.overview));
     for (const button of this.controls.querySelectorAll('button'))
@@ -473,16 +539,17 @@ export class CityOrbitView {
         )
         .setDepth(depth)
         .setAlpha(actor.model.alpha);
-      actor.sprite.setRotation(
+      const lean =
         actor.model === this.player
           ? this.player.leanForFacing(facing)
           : npcAnimation?.mode === 'run'
             ? Math.sin((facing * Math.PI) / 4) * 0.025
-            : 0,
-      );
+            : 0;
+      actor.sprite.setRotation(lean - this.cameraRotation);
       lightCharacter(actor.sprite, night);
       actor.label
         ?.setPosition(pos.x, pos.y - 84)
+        .setRotation(-this.cameraRotation)
         .setDepth(depth + 1)
         .setAlpha(actor.model.alpha)
         .setScale(1 / Math.max(0.55, this.camera.zoom))
@@ -563,10 +630,20 @@ export class CityOrbitView {
     }
   }
 
+  private projectedToScreen(x: number, y: number): { x: number; y: number } {
+    const camera = this.camera;
+    const point = rotateGround(
+      { x: x - camera.midPoint.x, y: y - camera.midPoint.y },
+      this.cameraRotation,
+    );
+    return {
+      x: camera.x + camera.width / 2 + point.x * camera.zoom,
+      y: camera.y + camera.height / 2 + point.y * camera.zoom,
+    };
+  }
+
   private reserveLabel(x: number, y: number): boolean {
-    const zoom = this.camera.zoom;
-    const screenX = (x - this.camera.scrollX) * zoom;
-    const screenY = (y - this.camera.scrollY) * zoom;
+    const { x: screenX, y: screenY } = this.projectedToScreen(x, y);
     const safeTop = document.body.dataset.touch === 'true' ? 112 : 24;
     const safeBottom = document.body.dataset.touch === 'true' ? 95 : 24;
     if (
@@ -586,6 +663,29 @@ export class CityOrbitView {
     this.visibleLabelX.push(screenX);
     this.visibleLabelY.push(screenY);
     return true;
+  }
+
+  /** Opaque terrain apron below all painted content, including actors at the map edge. */
+  private drawEdgeBackdrop(night: number): void {
+    const { x, y, width, height } = this.overviewBounds;
+    const camera = this.camera;
+    const diagonal = Math.hypot(camera.width, camera.height);
+    // Use the compressed projection axis to cover any rotation and follow offset.
+    const padding = 512 * (1 + Math.ceil(diagonal / (512 * camera.zoom * Math.SQRT2 * ISO_Y)));
+    const dark = night > 0.4;
+    const key = `${this.step}:${x}:${y}:${width}:${height}:${padding}:${dark}`;
+    if (key === this.edgeBackdropKey) return;
+    this.edgeBackdropKey = key;
+    const pen = new OrbitGeometry(this.edgeBackdrop.clear(), this.angle);
+    pen.tile(
+      x - padding,
+      y - padding,
+      width + 2 * padding,
+      height + 2 * padding,
+      dark ? 0x253d48 : 0x9cae9c,
+    );
+    pen.tile(x - 512, y - 512, width + 1024, height + 1024, dark ? 0x374e51 : 0x9aaa94);
+    pen.tile(x - 144, y - 144, width + 288, height + 288, dark ? 0x4b625b : 0x99a78b);
   }
 
   private redraw(night: number): void {
@@ -749,10 +849,16 @@ export class CityOrbitView {
     this.sceneryCache.end();
   }
   get telemetry(): string {
+    const player = cityProject(this.player, this.angle);
     return JSON.stringify({
       angle: Math.round((this.angle * 180) / Math.PI),
       targetAngle: Math.round((this.targetAngle * 180) / Math.PI),
-      cameraRotation: this.cameraRotation,
+      visualAngle: this.visualAngle,
+      cameraRotation: this.camera.toJSON().rotation,
+      dragging: this.dragAngle !== null,
+      playerScreen: this.projectedToScreen(player.x, player.y),
+      edgeBackdropDepth: this.edgeBackdrop.depth,
+      playerDepth: this.actors[0].sprite.depth,
       overview: this.overview,
       zoom: this.camera.zoom,
       viewport: { width: this.scene.scale.width, height: this.scene.scale.height },
@@ -768,10 +874,7 @@ export class CityOrbitView {
       selectableActors: this.actors
         .filter((a) => a.model !== this.player)
         .map((a) => {
-          const p = {
-            x: (a.sprite.x - this.camera.worldView.x) * this.camera.zoom + this.camera.x,
-            y: (a.sprite.y - 30 - this.camera.worldView.y) * this.camera.zoom + this.camera.y,
-          };
+          const p = this.projectedToScreen(a.sprite.x, a.sprite.y - 30);
           return { id: a.id, x: p.x, y: p.y };
         }),
       buildingCount: this.buildings.length,
@@ -802,13 +905,15 @@ export class CityOrbitView {
   }
   groundVisible(at: { x: number; y: number }, margin = 0): boolean {
     const point = cityProject(at, this.angle);
-    const view = this.camera.worldView;
-    if (!view.width || !view.height) return true;
+    const camera = this.camera;
+    if (!camera.worldView.width || !camera.worldView.height) return true;
+    const screen = this.projectedToScreen(point.x, point.y);
+    const pad = margin * camera.zoom;
     return (
-      point.x >= view.x - margin &&
-      point.x <= view.right + margin &&
-      point.y >= view.y - margin &&
-      point.y <= view.bottom + margin
+      screen.x >= camera.x - pad &&
+      screen.x <= camera.x + camera.width + pad &&
+      screen.y >= camera.y - pad &&
+      screen.y <= camera.y + camera.height + pad
     );
   }
   destroy(): void {

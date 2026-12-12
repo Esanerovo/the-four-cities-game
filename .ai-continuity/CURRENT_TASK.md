@@ -1,4 +1,10 @@
-# Current task — CHARACTER-VEHICLE-001 local collision fix
+# Current task — FREE-LOOK-001 local camera update
+
+2026-12-12. The user approved the free-look plan for the Warri street camera. A canvas pointer now supplies a continuous orbit with nearest 45-degree release snapping. Keyboard and joystick use the inverse rendered camera and projection for on-foot velocity. HTML controls own their own pointers. The underlay fills exposed edges below the world, while the HUD camera remains separate. The existing follow constants and vehicle, NPC and combat physics stay in place. The approval is for local testing. Do not deploy the update.
+
+The production preview is available at `http://192.168.3.125:4173/?v=free-look-1212` on the same Wi-Fi. Desktop and two-finger landscape browser checks passed. Use a physical phone to review the gesture and performance before release.
+
+2026-12-12 release check. The user confirmed character collisions on their phone. The fix was already committed and pushed when inspected. Local `main` and GitHub `origin/main` matched `3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78`. Vercel reported deployment completed for that commit. The GitHub repository was publicly visible at the time of this check. The release check used read-only GitHub queries.
 
 2026-12-12: The user reported that Tega and pedestrians walk through vehicles. Story had no player/vehicle collider, named NPC bodies collided only with buildings, and district residents used timed motion with an incomplete vehicle list. The neighborhood now registers player and NPC colliders against the unified fleet. District residents activate small Arcade bodies near the player or a vehicle. Distant residents retain lightweight steering. Parked vehicles keep their immovable flag after registration and their restored body follows the saved heading. Curb checks distinguish approaching traffic from parked obstacles. Street rendering orders close pedestrians using the nearest vehicle edge. The current request is for a local test build. Prior vehicle physics is committed at `7be6f04`. The character collision changes are uncommitted.
 

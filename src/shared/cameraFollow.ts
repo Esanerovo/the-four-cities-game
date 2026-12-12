@@ -1,4 +1,6 @@
 import type { Point } from './interaction.ts';
+import { rotateGround } from './combatCamera.ts';
+import { ISO_X, ISO_Y } from './isometric.ts';
 
 export const CITY_FOLLOW_LERP = 0.08;
 export const CITY_DEADZONE_FRACTION = 0.25;
@@ -13,6 +15,18 @@ export function snapToEightDirections(angleRadians: number): number {
   if (!Number.isFinite(angleRadians)) return 0;
   const step = ((Math.round(angleRadians / EIGHT_DIRECTION_STEP_RADIANS) % 8) + 8) % 8;
   return step * EIGHT_DIRECTION_STEP_RADIANS;
+}
+
+/** Undo the camera's screen rotation and the painted isometric projection. */
+export function cityGroundVelocity(input: Point, sector: number, cameraRotation: number): Point {
+  const speed = Math.hypot(input.x, input.y);
+  if (!speed) return { x: 0, y: 0 };
+  const screen = rotateGround(input, -cameraRotation);
+  const across = screen.x / ISO_X;
+  const down = screen.y / ISO_Y;
+  const ground = rotateGround({ x: (across + down) / 2, y: (down - across) / 2 }, -sector);
+  const scale = speed / Math.hypot(ground.x, ground.y);
+  return { x: ground.x * scale, y: ground.y * scale };
 }
 
 /** A lead from resolved ground travel, not requested input or a vehicle's heading at rest. */

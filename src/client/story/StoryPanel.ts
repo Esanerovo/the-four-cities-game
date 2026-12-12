@@ -1,4 +1,5 @@
-import { project } from '../../shared/isometric';
+import { rotateGround } from '../../shared/combatCamera';
+import { waypointScreenOffset } from '../../shared/waypoint';
 import { portrait } from '../presentation/characterArt';
 import { residentPortrait } from '../presentation/residentPortrait';
 import { localContext, placeForTarget, RESIDENTS } from '../../shared/neighborhoodLife';
@@ -209,22 +210,20 @@ export class StoryPanel {
     angle = 0,
     destination: Point | null = target,
     transport = false,
+    screenRotation = 0,
   ): void {
     if (!target) {
       element('chapter-direction').textContent = 'Journal · Review the next lead';
       return;
     }
-    const screenTarget = project({
-        x: (target.x - player.x) * Math.cos(angle) - (target.y - player.y) * Math.sin(angle),
-        y: (target.x - player.x) * Math.sin(angle) + (target.y - player.y) * Math.cos(angle),
-      }),
-      screenPlayer = project({ x: 0, y: 0 });
-    const dx = screenTarget.x - screenPlayer.x,
-      dy = screenTarget.y - screenPlayer.y,
-      distance = Math.hypot(
-        (destination ?? target).x - player.x,
-        (destination ?? target).y - player.y,
-      );
+    const { x: dx, y: dy } = rotateGround(
+      waypointScreenOffset(player, target, angle),
+      screenRotation,
+    );
+    const distance = Math.hypot(
+      (destination ?? target).x - player.x,
+      (destination ?? target).y - player.y,
+    );
     let direction =
       distance < 88
         ? transport
