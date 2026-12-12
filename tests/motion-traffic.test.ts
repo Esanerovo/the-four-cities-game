@@ -143,3 +143,21 @@ test('NPC checks traffic, waits briefly after it clears, then resumes', () => {
   const resumed = steering.step(at, 48, 0, 400, [], [at], null, [], 'wide', [road]);
   assert.ok(resumed.x > 0);
 });
+
+test('a pedestrian waits for an approaching vehicle but clears the lane once it stops short', () => {
+  const steering = new NpcSteering();
+  const pedestrian = { x: 0, y: -48 };
+  const vehicle = {
+    x: -235,
+    y: 0,
+    kind: 'car' as const,
+    heading: { x: 1, y: 0 },
+    velocity: { x: 200, y: 0 },
+  };
+  const road = { x: -500, y: -60, width: 1000, height: 120 };
+  const step = () => steering.step(pedestrian, 0, 48, 100, [vehicle], [], null, [], 'wide', [road]);
+  assert.equal(step().y, 0);
+  vehicle.velocity.x = 0;
+  for (let frame = 0; frame < 4; frame++) assert.equal(step().y, 0);
+  assert.ok(step().y > 0);
+});

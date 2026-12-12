@@ -85,7 +85,7 @@ import type { GameUI } from '../ui';
 import type { LifeSystem } from './LifeSystem';
 import { bindButtonPress } from './buttonPress';
 import { MAP } from '../world/mapData';
-import { streetActorDepth } from '../../shared/streetOcclusion';
+import { streetActorDepth, streetPedestrianDepth } from '../../shared/streetOcclusion';
 import { VEHICLE_ART_SCALE, vehicleGroundOffset } from '../../shared/vehicleScale';
 import { vehicleRouteClearsSolids } from '../../shared/vehicleFootprint';
 import { vehicleOccupiesPoint } from '../../shared/vehicleFootprint';
@@ -107,6 +107,8 @@ import type { Point } from '../../shared/interaction';
 import type { VehicleKind } from '../../shared/transport';
 
 const KEY = 'fourcities.tideward.expansion.v1';
+const PEDESTRIAN_DETAIL_RADIUS = 850;
+const PEDESTRIAN_VEHICLE_RADIUS = 300;
 const TRAIL_EVENTS: Record<TrailStep, StoryEvent> = {
   civic: 'record_civic',
   motor: 'record_motor',
@@ -215,6 +217,7 @@ export class ExpandedTideward {
   private streetPeople: {
     person: CityPerson;
     sprite: Phaser.GameObjects.Image;
+    body: Phaser.Physics.Arcade.Sprite;
     design: DirectionalId;
     x: number;
     y: number;
@@ -229,6 +232,8 @@ export class ExpandedTideward {
     nextPosition: CityPersonPosition;
     routePosition: CityPersonPosition;
   }[] = [];
+  /** Activate resident bodies near the player or traffic. */
+  readonly pedestrianGroup: Phaser.Physics.Arcade.Group;
   private readonly pedestrianGrid = new PedestrianGrid<{ x: number; y: number }>();
   private clock = 0;
   private lastAngle = -1;
@@ -294,8 +299,9 @@ export class ExpandedTideward {
     private corePedestrians: () => readonly Point[] = () => [],
   ) {
     this.watHour = Math.floor(this.worldClock.minutes / 60);
-    // These actors use timed positions rather than Arcade bodies. Reject an unsafe path
-    // before the scene starts so a map edit cannot make them pass through a solid.
+    this.pedestrianGroup = scene.physics.add.group();
+    // Ambient routes must stay on clear ground, including when a distant resident
+    // uses the cheaper route simulation instead of an active physics body.
     const allSolids = [...MAP.layers.collisions, ...EXPANSION_SOLIDS];
     for (const route of CITY_WALK_ROUTES)
       if (!routeIsClear([route.from, route.to], allSolids, 14))
@@ -460,9 +466,16 @@ export class ExpandedTideward {
     }
     CITY_PEOPLE.forEach((person, index) => {
       const start = cityPersonPosition(person, 0, false);
+      const body = scene.physics.add.sprite(start.x, start.y, 'explorer-0').setVisible(false);
+      this.pedestrianGroup.add(body);
+      body.setCircle(16, 2, 2);
+      const arcade = body.body as Phaser.Physics.Arcade.Body;
+      arcade.setAllowGravity(false);
+      arcade.enable = false;
       this.streetPeople.push({
         person,
         sprite: view.keep(scene.add.image(0, 0, 'explorer-0')),
+        body,
         design: RESIDENT_IDS[(index * 3 + 1) % RESIDENT_IDS.length],
         x: start.x,
         y: start.y,
@@ -1281,20 +1294,34 @@ export class ExpandedTideward {
     this.button.disabled = blocked || this.ui.panel === 'welcome';
     if (!frozen) {
       this.clock += Math.min(delta, 100);
-      const traffic = [
-        ...this.coreVehicles,
-        ...this.vehicles.map((vehicle) => ({
-          ...cityVehicleGroundPosition(vehicle),
-          kind: vehicle.service.kind,
-          heading: vehicle.heading,
-        })),
-      ];
+      const traffic = this.vehiclePhysics.actors();
       // Rebuild the spatial grid every 3rd tick (~50 ms at 60 fps).
       this.gridAge = (this.gridAge + 1) % 3;
       if (this.gridAge === 0) this.pedestrianGrid.rebuild(this.streetPeople);
       for (const a of this.streetPeople) {
+        const arcade = a.body.body as Phaser.Physics.Arcade.Body;
+        const close =
+          Math.hypot(a.x - this.player.x, a.y - this.player.y) <= PEDESTRIAN_DETAIL_RADIUS ||
+          traffic.some(
+            (vehicle) =>
+              Math.abs(a.x - vehicle.x) < PEDESTRIAN_VEHICLE_RADIUS &&
+              Math.abs(a.y - vehicle.y) < PEDESTRIAN_VEHICLE_RADIUS,
+          );
+        const previousX = a.x;
+        const previousY = a.y;
+        if (arcade.enable) {
+          a.x = a.body.x;
+          a.y = a.body.y;
+        }
+        if (close && !arcade.enable) {
+          arcade.enable = true;
+          arcade.reset(a.x, a.y);
+        } else if (!close && arcade.enable) {
+          a.body.setVelocity(0);
+          arcade.enable = false;
+        }
         a.lagMs += Math.min(delta, 100);
-        if (Math.hypot(a.x - this.player.x, a.y - this.player.y) > 850 && a.lagMs < 120) continue;
+        if (!close && a.lagMs < 120) continue;
         const stepDelta = a.lagMs;
         a.lagMs = 0;
         a.alarmed = fight && Math.hypot(a.x - this.player.x, a.y - this.player.y) < 230;
@@ -1320,7 +1347,7 @@ export class ExpandedTideward {
           desiredSpeed > 1 ? (steered.x * desiredX + steered.y * desiredY) / desiredSpeed : 0;
         const fraction =
           desiredSpeed > 1 ? Math.max(0, Math.min(1, forwardSpeed / desiredSpeed)) : 1;
-        const seconds = stepDelta / 1000;
+        const seconds = Math.max(stepDelta, 1) / 1000;
         let movedX = a.alarmed || blocked ? a.x : a.x + steered.x * seconds;
         let movedY = a.alarmed || blocked ? a.y : a.y + steered.y * seconds;
         if (!this.walkerPointClear(movedX, movedY)) {
@@ -1335,12 +1362,12 @@ export class ExpandedTideward {
           a.alarmed || blocked || fraction < 0.01,
           a.routePosition,
         );
-        // The route clock remains deterministic; visible feet retain a bounded
-        // lateral offset so the steering decision is not discarded each frame.
+        // Keep distant route positions close to their sidewalk. Nearby feet take
+        // their position from Arcade so an impact is never undone by this clamp.
         const offsetX = movedX - at.x;
         const offsetY = movedY - at.y;
         const offsetLength = Math.hypot(offsetX, offsetY);
-        if (offsetLength > 20) {
+        if (!arcade.enable && !a.alarmed && !blocked && fraction > 0 && offsetLength > 20) {
           const scale = 20 / offsetLength;
           movedX = at.x + offsetX * scale;
           movedY = at.y + offsetY * scale;
@@ -1349,10 +1376,16 @@ export class ExpandedTideward {
           movedX = a.x;
           movedY = a.y;
         }
-        const distance = Math.hypot(movedX - a.x, movedY - a.y);
+        const distance = arcade.enable
+          ? Math.hypot(a.x - previousX, a.y - previousY)
+          : Math.hypot(movedX - a.x, movedY - a.y);
         if (distance > 0.1) a.distanceTravelled += distance;
-        a.x = movedX;
-        a.y = movedY;
+        if (arcade.enable) {
+          a.body.setVelocity((movedX - a.x) / seconds, (movedY - a.y) / seconds);
+        } else {
+          a.x = movedX;
+          a.y = movedY;
+        }
         if (distance > 0.1) a.facing = groundFacing({ x: steered.x, y: steered.y }, a.facing);
         a.walking = at.walking && distance > 0.1;
         a.animation.step(stepDelta, distance, a.walking ? 'walk' : 'idle');
@@ -1575,6 +1608,7 @@ export class ExpandedTideward {
   }
   private drawActors(night: number, delta: number): void {
     const overview = this.view.isOverview;
+    const vehicles = this.vehiclePhysics.actors();
     this.shadows.clear();
     const nearby = (at: { x: number; y: number }, margin = 150) =>
       overview || this.view.groundVisible(at, margin);
@@ -1734,7 +1768,9 @@ export class ExpandedTideward {
       );
       a.sprite
         .setPosition(at.x + a.animation.sway, at.y)
-        .setDepth(streetActorDepth(a, this.view.angle, this.solidBuildingFootprints, at.y));
+        .setDepth(
+          streetPedestrianDepth(a, this.view.angle, this.solidBuildingFootprints, at.y, vehicles),
+        );
       lightCharacter(a.sprite, night);
     }
     for (const a of this.activityCrowd) {
@@ -1844,6 +1880,9 @@ export class ExpandedTideward {
         stop: v.service.stops[v.index],
         wait: v.wait,
       })),
+      activePedestrians: this.streetPeople
+        .filter((person) => (person.body.body as Phaser.Physics.Arcade.Body).enable)
+        .map((person) => ({ id: person.person.id, x: person.x, y: person.y })),
       crowd: this.crowd.filter((a) => a.sprite.visible).length,
       activityCrowd: this.activityCrowd.filter((a) => a.sprite.visible).length,
       hospitalVisitorPilot: this.activityCrowd

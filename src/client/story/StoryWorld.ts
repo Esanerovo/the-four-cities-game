@@ -16,6 +16,7 @@ import { EXPANSION_SOLIDS } from '../../shared/tidewardExpansion';
 import { chapterGroundPoint } from '../../shared/story/chapterGeography';
 export class StoryWorld {
   readonly npcs: Npc[] = [];
+  readonly npcGroup: Phaser.Physics.Arcade.Group;
   private readonly pedestrianGrid = new PedestrianGrid<Npc>();
   /** Rebuild the spacing grid every 3rd tick (~50 ms at 60 fps) instead of every frame. */
   private gridAge = 0;
@@ -36,6 +37,7 @@ export class StoryWorld {
     obstacles: Phaser.Physics.Arcade.StaticGroup,
   ) {
     validateChapterWorld(MAP);
+    this.npcGroup = scene.physics.add.group({ collideWorldBounds: true });
     for (const point of MAP.layers.npcs ?? []) {
       const character = CHARACTERS[point.name as CharacterId];
       if (!character || character.presence !== 'physical')
@@ -108,6 +110,7 @@ export class StoryWorld {
     if (!routeIsClear([point], [...MAP.layers.collisions, ...EXPANSION_SOLIDS], 9))
       throw new Error('NPC spawn inside solid: ' + id);
     const npc = new Npc(this.scene, point.x, point.y, id, name, color, route);
+    this.npcGroup.add(npc);
     this.scene.physics.add.collider(npc, obstacles);
     this.npcs.push(npc);
   }

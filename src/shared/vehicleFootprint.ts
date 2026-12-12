@@ -14,6 +14,8 @@ export const VEHICLE_FOOTPRINT: Readonly<Record<VehicleKind, { length: number; w
 export interface FootprintVehicle extends Point {
   kind: VehicleKind;
   heading: Point;
+  /** Current ground velocity when the vehicle is backed by a live body. */
+  velocity?: Readonly<Point>;
 }
 
 export function vehicleOccupiesPoint(point: Point, vehicle: FootprintVehicle, margin = 0): boolean {

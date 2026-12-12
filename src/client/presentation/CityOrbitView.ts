@@ -19,7 +19,8 @@ import { orbitVehicle } from './OrbitVehicle';
 import { bindButtonPress } from '../systems/buttonPress';
 import { lightCharacter, contactShadow, drawPremiumTree } from './premiumArt';
 import { buildingDesign } from '../../shared/buildingDesign';
-import { streetActorDepth } from '../../shared/streetOcclusion';
+import { streetActorDepth, streetPedestrianDepth } from '../../shared/streetOcclusion';
+import type { VehiclePhysicsWorld } from '../systems/VehiclePhysicsWorld';
 import { VEHICLE_ART_SCALE, vehicleGroundOffset } from '../../shared/vehicleScale';
 import { EXPANSION_SOLIDS } from '../../shared/tidewardExpansion';
 import { GYM } from '../../shared/gymLayout';
@@ -97,6 +98,7 @@ export class CityOrbitView {
     private combat: CombatWorld,
     private readonly reducedMotion: boolean,
     private clearInput: () => void,
+    private vehiclePhysics: VehiclePhysicsWorld,
   ) {
     document.body.dataset.cityView = 'true';
     this.camera = scene.cameras
@@ -438,6 +440,7 @@ export class CityOrbitView {
     this.props.clear();
     this.visibleLabelX.length = 0;
     this.visibleLabelY.length = 0;
+    const vehicles = this.vehiclePhysics.actors();
     for (const actor of this.actors) {
       const pos = cityProject(actor.model, this.angle),
         npcAnimation = 'animation' in actor.model ? actor.model.animation : null,
@@ -456,7 +459,13 @@ export class CityOrbitView {
         actor.id === 'tega' ? this.player.gaitFrame : undefined,
         actor.id === 'tega' && this.player.isRunning,
       );
-      const depth = streetActorDepth(actor.model, this.angle, this.solidBuildingFootprints, pos.y);
+      const depth = streetPedestrianDepth(
+        actor.model,
+        this.angle,
+        this.solidBuildingFootprints,
+        pos.y,
+        vehicles,
+      );
       actor.sprite
         .setPosition(
           pos.x + (actor.model === this.player ? this.player.idleSway : (npcAnimation?.sway ?? 0)),

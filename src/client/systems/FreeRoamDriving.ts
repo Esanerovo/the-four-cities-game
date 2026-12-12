@@ -109,7 +109,6 @@ export class FreeRoamDriving {
       const item = this.addVehicle(parked.id, parked.kind, parked.x, parked.y, parked.heading);
       if (!clearVehiclePose(item.body)) throw new Error('Free Roam parking overlaps a building');
     }
-    scene.physics.add.collider(this.player, this.vehiclePhysics.vehicleGroup);
     this.transport.enableFreeRoamTraffic();
     this.restore();
     if (this.store.warning) this.show(this.store.warning);
@@ -141,8 +140,10 @@ export class FreeRoamDriving {
     heading: number,
     source: VehicleState | null = null,
   ): RoamVehicle {
-    const body = new DrivableVehicle(this.scene, x, y, kind, heading).setImmovable(true);
+    const body = new DrivableVehicle(this.scene, x, y, kind, heading);
     this.vehiclePhysics.add('roam:' + id, body);
+    // Group.add applies its body defaults; make a parked car solid after registration.
+    body.setImmovable(true);
     const art = source ? null : this.view.keep(this.scene.add.image(0, 0, 'explorer-0'));
     const item = { id, body, art, source };
     this.vehicles.push(item);
@@ -169,12 +170,12 @@ export class FreeRoamDriving {
     const old = { x: body.x, y: body.y, heading: body.heading };
     body.setPosition(prior.x, prior.y);
     body.body?.reset(prior.x, prior.y);
-    body.heading = prior.heading;
+    body.face(prior.heading);
     body.stop();
     if (!clearVehiclePose(body)) {
       body.setPosition(old.x, old.y);
       body.body?.reset(old.x, old.y);
-      body.heading = old.heading;
+      body.face(old.heading);
       return;
     }
     this.syncSource(item);

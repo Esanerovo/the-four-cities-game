@@ -52,6 +52,7 @@ export class VehiclePhysicsWorld {
               x: body.x,
               y: body.y,
               heading: { x: Math.cos(body.heading), y: Math.sin(body.heading) },
+              velocity: body.body.velocity,
             },
           ]
         : [],

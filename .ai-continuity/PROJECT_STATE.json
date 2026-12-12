@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "VEHICLE-PHYSICS-001 release approved; local commit authorized; push awaits source-privacy decision",
+  "phase": "CHARACTER-VEHICLE-001 local collision fix and phone preview",
   "vehiclePhysics": {
     "date": "2026-12-11",
     "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -110,26 +110,25 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "VEHICLE-PHYSICS-001",
+    "id": "CHARACTER-VEHICLE-001",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Make ambient, district and Free Roam vehicles obey shared Arcade collisions and strict traffic stops",
-    "scope": "Shared physical vehicle group, route body velocity, junction hard stops and pedestrian road checks; commit locally, push only when private source is verified or public source approved",
-    "dependencies": [
-      "Approved user traffic-physics plan; existing Warri road, transport and Free Roam systems"
-    ],
+    "objective": "Prevent the player and outdoor pedestrians from walking through vehicles",
+    "scope": "Warri player and NPC Arcade colliders, pedestrian yielding to the unified fleet, contact depth, and local preview",
+    "dependencies": ["Existing vehicle registry and traffic rules from the local 7be6f04 commit"],
     "affectedFiles": [
       "src/client/systems/VehiclePhysicsWorld.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/TransportWorld.ts",
+      "src/client/story/StoryWorld.ts",
+      "src/client/presentation/CityOrbitView.ts",
       "src/client/systems/ExpandedTideward.ts",
       "src/client/systems/FreeRoamDriving.ts",
       "src/client/systems/NpcSteering.ts",
-      "src/client/systems/TrafficRules.ts",
-      "src/shared/trafficConfig.ts",
-      "src/shared/roadNetwork.ts",
-      "src/shared/tidewardExpansion.ts",
+      "src/shared/streetOcclusion.ts",
+      "src/shared/vehicleFootprint.ts",
+      "tests/character-vehicle.smoke.mjs",
+      "tests/streetOcclusion.test.ts",
+      "tests/motion-traffic.test.ts",
       "tests/vehicle-physics.smoke.mjs",
-      "tests/custom-transport.smoke.mjs",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -138,13 +137,13 @@
       ".ai-continuity/TEST_HISTORY.md"
     ],
     "acceptanceCriteria": [
-      "Ambient and driven vehicles share a lightweight Arcade collider group with solids",
-      "Traffic conflicts hard-stop while route state follows resolved body positions",
-      "Passenger rides, Free Roam, production build and phone-sized controls remain functional",
-      "Release only to a source destination consistent with the user's privacy decision"
+      "Player and street NPCs collide with moving and parked vehicles",
+      "Pedestrians yield at the curb and render on the correct side at contact",
+      "Traffic and passenger journeys still run and the built game is available for local phone testing"
     ],
     "verificationCommands": [
       "npm test",
+      "npm run test:character-vehicle",
       "npm run test:vehicle-physics",
       "npm run test:custom-transport",
       "node tests/free-roam-production.smoke.mjs",
@@ -161,23 +160,24 @@
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Shared Arcade vehicle collisions, hard junction stops and pedestrian road checks are locally browser verified and user accepted; local release commit authorized, push awaits source-privacy decision.",
+    "summary": "Shared character collision registration, active district pedestrian bodies, parked car restore, and edge depth are implemented for local testing.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
       "src/client/systems/VehiclePhysicsWorld.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/TransportWorld.ts",
+      "src/client/story/StoryWorld.ts",
+      "src/client/presentation/CityOrbitView.ts",
       "src/client/systems/ExpandedTideward.ts",
       "src/client/systems/FreeRoamDriving.ts",
       "src/client/systems/NpcSteering.ts",
-      "src/client/systems/TrafficRules.ts",
-      "src/shared/trafficConfig.ts",
-      "src/shared/roadNetwork.ts",
-      "src/shared/tidewardExpansion.ts",
+      "src/shared/streetOcclusion.ts",
+      "src/shared/vehicleFootprint.ts",
+      "tests/character-vehicle.smoke.mjs",
+      "tests/streetOcclusion.test.ts",
+      "tests/motion-traffic.test.ts",
       "tests/vehicle-physics.smoke.mjs",
-      "tests/custom-transport.smoke.mjs",
       ".ai-continuity/CURRENT_TASK.md",
       ".ai-continuity/HANDOFF.md",
       ".ai-continuity/PROJECT_STATE.md",
@@ -309,6 +309,7 @@
     }
   ],
   "inProgressTasks": [
+    "CHARACTER-VEHICLE-001",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
     "TRANSPORT-HUD-001",
@@ -880,8 +881,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "26a6e42ad1e1cb1a7967a3d72727eaa9847d9b33",
+    "head": "7be6f0400d935efb5f5c4da0078b67318b678d82",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-11T18:00:00Z"
+  "lastUpdated": "2026-12-12T09:22:27Z"
 }

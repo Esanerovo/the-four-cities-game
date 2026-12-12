@@ -1,4 +1,8 @@
-# Project state — 2026-12-11
+# Project state — 2026-12-12
+
+## CHARACTER-VEHICLE-001
+
+Story and Free Roam now share solid player and NPC colliders with the vehicle fleet. Nearby district walkers use enabled ground circles, with the existing route simulation used at a distance. Steering uses the physical fleet including parked cars, and pedestrian depth is tied to the nearest vehicle edge. The previous traffic update is committed locally at `7be6f04`. The character collision work is uncommitted for local review.
 
 ## VEHICLE-PHYSICS-001 release authorization
 

@@ -1,5 +1,9 @@
 import type { Point, Rectangle } from '../../shared/interaction';
-import { vehicleOccupiesPoint, type FootprintVehicle } from '../../shared/vehicleFootprint.ts';
+import {
+  vehicleOccupiesPoint,
+  VEHICLE_FOOTPRINT,
+  type FootprintVehicle,
+} from '../../shared/vehicleFootprint.ts';
 import { TRAFFIC, vehicleApproaches } from '../../shared/trafficConfig.ts';
 import {
   PEDESTRIAN_SPACE,
@@ -55,24 +59,28 @@ export class NpcSteering {
       vehicles.length > 0 &&
       roads.some((rect) => distanceToRect(at, rect) <= TRAFFIC.curbYieldDistance);
 
-    let blocked = false;
-    if (nearRoad) {
-      for (const vehicle of vehicles) {
-        if (
-          vehicleOccupiesPoint(this.ahead, vehicle, scaleDistance(16)) ||
-          vehicleApproaches(vehicle, this.ahead, scaleDistance(65), scaleDistance(21))
-        ) {
-          blocked = true;
-          break;
-        }
-      }
-      if (
-        player &&
+    const blocked =
+      vehicles.some((vehicle) => {
+        if (vehicleOccupiesPoint(this.ahead, vehicle, scaleDistance(16))) return true;
+        if (!nearRoad) return false;
+        const velocity = vehicle.velocity;
+        // Wait for an approaching vehicle, but clear the lane when it has stopped.
+        // A parked vehicle still blocks the physical footprint above.
+        const speed = velocity ? Math.hypot(velocity.x, velocity.y) : 0;
+        if (!velocity || speed < 1) return false;
+        const heading = { x: velocity.x / speed, y: velocity.y / speed };
+        const footprint = VEHICLE_FOOTPRINT[vehicle.kind];
+        return vehicleApproaches(
+          { x: vehicle.x, y: vehicle.y, heading },
+          this.ahead,
+          footprint.length / 2 + scaleDistance(65),
+          footprint.width / 2 + scaleDistance(10),
+        );
+      }) ||
+      (nearRoad &&
+        player !== null &&
         Math.hypot(player.x - this.ahead.x, player.y - this.ahead.y) <
-          TRAFFIC.pedestrianPlayerDistance
-      )
-        blocked = true;
-    }
+          TRAFFIC.pedestrianPlayerDistance);
 
     const space = PEDESTRIAN_SPACE[zone];
     const neighbors =

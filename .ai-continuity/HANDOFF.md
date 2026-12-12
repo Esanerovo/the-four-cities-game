@@ -1,4 +1,6 @@
-# Handoff — TIDE HUD Stage 3 audit
+# Handoff — character and vehicle collisions
+
+2026-12-12 CHARACTER-VEHICLE-001: Continue from `main` at `7be6f04` with the uncommitted character collision fix. `NeighborhoodScene` installs colliders against the unified fleet. `StoryWorld` groups named NPCs, `ExpandedTideward` activates resident bodies near the player and traffic, and `NpcSteering` checks the fleet's current positions and velocity. The street painting uses the local vehicle edge for depth. `FreeRoamDriving` preserves parked immovability and restores heading and body size together. Device confirmation is pending. The unrelated `.vscode/` remains untouched. Earlier GitHub and Vercel release status is historical and separate.
 
 2026-12-11 VEHICLE-PHYSICS-001 release: The user accepted the traffic behavior and authorized the exact-message commit and `origin main` push. Before release, anonymous GitHub API still returned `private:false` and the repository's `AGENTS.md` returned HTTP 200; authenticated `git ls-remote` showed `origin/main` at the same `26a6e42` as local HEAD. The earlier private-source decision and prior automatic push rejection require a verified private repository or explicit public-source approval before pushing. Commit the verified game and continuity files locally, leave the unrelated `.vscode/` untracked, and do not claim a Vercel deployment before a successful push and host check.
 

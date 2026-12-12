@@ -161,6 +161,12 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.lastBuildingContactAt = now;
     });
     this.storyWorld = new StoryWorld(this, obstacles);
+    this.physics.add.collider(this.player, vehicleGroup, (_player, vehicle) =>
+      this.vehiclePhysics.contact(vehicle),
+    );
+    this.physics.add.collider(vehicleGroup, this.storyWorld.npcGroup, (vehicle) =>
+      this.vehiclePhysics.contact(vehicle),
+    );
     this.store = new StoryStore();
     this.life = new LifeSystem(() =>
       this.inside
@@ -209,6 +215,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         keyboard.resetKeys();
         this.player.setVelocity(0);
       },
+      this.vehiclePhysics,
     );
     this.combatCamera = new CombatCamera(this, reducedMotion);
     this.cityView.isolate();
@@ -365,6 +372,10 @@ export class NeighborhoodScene extends Phaser.Scene {
       () => this.mobileHUD.waypoint,
       () => this.storyWorld.npcs,
     );
+    this.physics.add.collider(vehicleGroup, this.expanded.pedestrianGroup, (vehicle) =>
+      this.vehiclePhysics.contact(vehicle),
+    );
+    this.physics.add.collider(this.expanded.pedestrianGroup, obstacles);
     if (this.freeRoamMode) {
       this.freeRoamDriving = new FreeRoamDriving(
         this,
@@ -1027,6 +1038,15 @@ export class NeighborhoodScene extends Phaser.Scene {
         })),
       );
       canvas.dataset.vehiclePhysics = this.vehiclePhysics.telemetry();
+      canvas.dataset.characterVehicleBodies = JSON.stringify({
+        player: this.player.body?.enable ?? false,
+        named: this.storyWorld.npcGroup
+          .getChildren()
+          .filter((npc) => (npc.body as Phaser.Physics.Arcade.Body | undefined)?.enable).length,
+        district: this.expanded.pedestrianGroup
+          .getChildren()
+          .filter((npc) => (npc.body as Phaser.Physics.Arcade.Body | undefined)?.enable).length,
+      });
       canvas.dataset.waypoint = JSON.stringify(this.mobileHUD.waypoint);
       canvas.dataset.view = 'isometric';
       canvas.dataset.dayPhase = this.lighting.state.phase.toLowerCase();
@@ -1146,6 +1166,16 @@ export class NeighborhoodScene extends Phaser.Scene {
       canvas.dataset.driving = String(driving);
       canvas.dataset.driveState = this.freeRoamDriving?.telemetry ?? '';
       canvas.dataset.vehiclePhysics = this.vehiclePhysics.telemetry();
+      canvas.dataset.tidewardExpansion = this.expanded.telemetry;
+      canvas.dataset.characterVehicleBodies = JSON.stringify({
+        player: this.player.body?.enable ?? false,
+        named: this.storyWorld.npcGroup
+          .getChildren()
+          .filter((npc) => (npc.body as Phaser.Physics.Arcade.Body | undefined)?.enable).length,
+        district: this.expanded.pedestrianGroup
+          .getChildren()
+          .filter((npc) => (npc.body as Phaser.Physics.Arcade.Body | undefined)?.enable).length,
+      });
       canvas.dataset.playerX = this.player.x.toFixed(2);
       canvas.dataset.playerY = this.player.y.toFixed(2);
       canvas.dataset.interactionTarget = target?.id ?? '';

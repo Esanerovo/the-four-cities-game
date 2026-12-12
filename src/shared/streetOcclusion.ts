@@ -1,6 +1,7 @@
 import { cityProject } from './cityOrbit.ts';
 import type { Point, Rectangle } from './interaction.ts';
 import { scaleDistance } from './worldScale.ts';
+import { VEHICLE_FOOTPRINT, type FootprintVehicle } from './vehicleFootprint.ts';
 
 /**
  * A building is drawn as one angled graphic at its furthest ground corner. Its
@@ -35,4 +36,47 @@ export function streetActorDepth(
     { x: closest.x, y: closest.y + closest.height },
   ];
   return Math.max(projectedY, ...corners.map((corner) => cityProject(corner, angle).y)) + 1;
+}
+
+/** Compare feet against the nearby vehicle edge rather than the centre of a long sprite. */
+export function streetPedestrianDepth(
+  point: Point,
+  angle: number,
+  buildings: readonly Rectangle[],
+  projectedY: number,
+  vehicles: readonly FootprintVehicle[],
+): number {
+  const depth = streetActorDepth(point, angle, buildings, projectedY);
+  let nearest: FootprintVehicle | undefined;
+  let edge = point;
+  let nearestDistance = scaleDistance(20) ** 2;
+  for (const vehicle of vehicles) {
+    const dx = point.x - vehicle.x;
+    const dy = point.y - vehicle.y;
+    if (Math.abs(dx) > 260 || Math.abs(dy) > 260) continue;
+    const { x, y } = vehicle.heading;
+    const { length, width } = VEHICLE_FOOTPRINT[vehicle.kind];
+    const forward = Math.max(-length / 2, Math.min(length / 2, dx * x + dy * y));
+    const lateral = Math.max(-width / 2, Math.min(width / 2, -dx * y + dy * x));
+    const boundary = {
+      x: vehicle.x + forward * x - lateral * y,
+      y: vehicle.y + forward * y + lateral * x,
+    };
+    const distance = (point.x - boundary.x) ** 2 + (point.y - boundary.y) ** 2;
+    if (distance < nearestDistance) {
+      edge = boundary;
+      nearest = vehicle;
+      nearestDistance = distance;
+    }
+  }
+  if (!nearest) return depth;
+  const vehicleDepth = streetActorDepth(
+    nearest,
+    angle,
+    buildings,
+    cityProject(nearest, angle).y + 1,
+  );
+  return projectedY > cityProject(edge, angle).y + 0.5
+    ? Math.max(depth, vehicleDepth + 0.5)
+    : Math.min(depth, vehicleDepth - 0.5);
 }

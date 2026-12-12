@@ -29,6 +29,7 @@
     "test:free-roam": "node tests/free-roam.smoke.mjs && node tests/free-roam-carjack.smoke.mjs && node tests/free-roam-mobile.smoke.mjs",
     "test:free-roam-production": "node tests/free-roam-production.smoke.mjs",
     "test:vehicle-physics": "node tests/vehicle-physics.smoke.mjs",
+    "test:character-vehicle": "node tests/character-vehicle.smoke.mjs",
     "test:custom-transport": "node tests/custom-transport.smoke.mjs",
     "source:reference": "node scripts/source-reference.mjs",
     "character:review": "node scripts/prepare-character-review.mjs",
