@@ -99,7 +99,7 @@ try {
   const map = page.getByRole('img', { name: /Warri street network/ });
   await map.waitFor();
   assert.ok((await map.locator('rect').count()) > 20);
-  assert.equal(await page.locator('.pause-map-key li').count(), 7);
+  assert.equal(await page.locator('.city-map-marker.district').count(), 7);
   await page.keyboard.press('Escape');
   await get(page, /Inventory/).click();
   assert.match(await page.locator('#pause-content').innerText(), /Coming soon/i);

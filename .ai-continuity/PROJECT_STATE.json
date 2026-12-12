@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "TIDE-PAUSE-STAGE4 locally browser verified, physical phone review pending",
+  "phase": "TIDE-MAP-STAGE5 locally browser verified, phone review pending",
   "vehiclePhysics": {
     "date": "2026-12-11",
     "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -110,88 +110,90 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "TIDE-PAUSE-STAGE4",
+    "id": "TIDE-MAP-STAGE5",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Add a cinematic pause menu that can save and return to the title",
-    "scope": "DOM menu, game suspension, input handling, checkpoint return, and mobile layout",
+    "objective": "Render an interactive full-screen north-up City Map inside Pause",
+    "scope": "Authored Warri and later-city data, separate map gestures and markers, safe-area layout and pause preservation",
     "dependencies": [
-      "Deployed free-look checkpoint 3f75123, TIDE HUD, and the existing mode-specific save systems"
+      "Stage 4 checkpoint 3ca97f3, the TIDE Pause overlay and canonical city geometry"
     ],
     "affectedFiles": [
       "index.html",
+      "src/city-map.css",
       "src/pause-menu.css",
       "src/client/presentation/PauseMenu.ts",
+      "src/client/presentation/cityMapViewport.ts",
       "src/client/presentation/pauseMap.ts",
-      "src/client/ui.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
       "src/client/scenes/CityCampaignScene.ts",
-      "src/client/scenes/GymInteriorScene.ts",
-      "src/client/scenes/InteriorScene.ts",
-      "src/client/story/StoryPanel.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
       "src/client/systems/ExpandedTideward.ts",
       "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/GymAudio.ts",
-      "src/client/systems/InputManager.ts",
-      "src/client/systems/MenuAudio.ts",
-      "src/shared/gymProgress.ts",
+      "src/client/systems/TransportWorld.ts",
+      "src/client/ui.ts",
+      "src/shared/story/cityBusRoute.ts",
       "tests/cinematic-pause.smoke.mjs",
-      "tests/mobile-short-viewport.smoke.mjs"
+      "tests/city-map-viewport.test.ts",
+      "tests/city-map.smoke.mjs",
+      "tests/cityCampaign.production.smoke.mjs",
+      "TESTING.md"
     ],
     "acceptanceCriteria": [
-      "All seven entries fit at 667x250, and Controls scrolls",
-      "Keyboard, touchscreen, mouse and standard controller navigation work",
-      "Traffic, pedestrians, clocks and sparring hold across submenus and resume",
-      "Confirmed title return saves safely in Story and Free Roam"
+      "Show authored districts, stops, location descriptions, position, bearing and separate mission and waypoint markers",
+      "Support bounded drag, wheel and two-finger touch zoom, and accessible location selection",
+      "Fit the phone viewport at 667x250 and keep Back visible",
+      "Resume gameplay with its camera rotation and zoom preserved"
     ],
     "verificationCommands": [
       "npm test",
+      "npm run build",
+      "node tests/city-map.smoke.mjs",
+      "node tests/cityCampaign.production.smoke.mjs",
       "node tests/cinematic-pause.smoke.mjs",
-      "npm run test:mobile-short-viewport",
       "npm run test:free-look",
-      "npm run test:character-vehicle",
       "npm run test:vehicle-physics",
-      "npm run build"
+      "npm run test:character-vehicle"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "3f75123e83d406bc41435412393ac41a774ce57a",
+    "id": "3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f",
     "branch": "main",
     "verifiedAt": "2026-12-12",
-    "evidence": "The user confirmed the published 360-degree camera works. Local main and its recorded origin/main match the full hash."
+    "evidence": "The user confirmed the pushed Stage 4 Pause release. Local main and its recorded origin/main match this commit."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Cinematic Pause and checkpoint return passed local desktop and mobile browser checks. Physical phone review and release are pending.",
+    "summary": "Interactive city map is integrated and locally browser verified. Physical phone review and release approval remain pending.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
       "index.html",
-      "src/style.css",
+      "src/city-map.css",
       "src/pause-menu.css",
       "src/client/presentation/PauseMenu.ts",
+      "src/client/presentation/cityMapViewport.ts",
       "src/client/presentation/pauseMap.ts",
-      "src/client/ui.ts",
-      "src/client/scenes/NeighborhoodScene.ts",
       "src/client/scenes/CityCampaignScene.ts",
-      "src/client/scenes/GymInteriorScene.ts",
-      "src/client/scenes/InteriorScene.ts",
-      "src/client/story/StoryPanel.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
       "src/client/systems/ExpandedTideward.ts",
       "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/GymAudio.ts",
-      "src/client/systems/InputManager.ts",
-      "src/client/systems/MenuAudio.ts",
-      "src/shared/gymProgress.ts",
+      "src/client/systems/TransportWorld.ts",
+      "src/client/ui.ts",
+      "src/shared/story/cityBusRoute.ts",
       "tests/cinematic-pause.smoke.mjs",
-      "tests/mobile-short-viewport.smoke.mjs",
-      "tests/mobile-webkit.smoke.mjs",
-      "tests/scene-lifecycle.smoke.mjs",
+      "tests/city-map-viewport.test.ts",
+      "tests/city-map.smoke.mjs",
+      "tests/cityCampaign.production.smoke.mjs",
       "TESTING.md"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "TIDE-PAUSE-STAGE4",
+      "status": "VERIFIED",
+      "summary": "Cinematic Pause and checkpoint preservation were approved by the user and published from 3ca97f3."
+    },
     {
       "id": "FREE-LOOK-001",
       "status": "VERIFIED",
@@ -324,7 +326,7 @@
     }
   ],
   "inProgressTasks": [
-    "TIDE-PAUSE-STAGE4",
+    "TIDE-MAP-STAGE5",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
     "TRANSPORT-HUD-001",
@@ -365,6 +367,18 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-12T20:54:43Z",
+      "scope": "242 of 244 passed, including 239 baseline tests and three new map tests. The pre-existing appearance catalogue digest and Effurun source hash tests failed."
+    },
+    {
+      "command": "npm run build; node tests/city-map.smoke.mjs; node tests/cityCampaign.production.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-12T20:54:43Z",
+      "scope": "Local production build, desktop map and camera checks, 667x250 Chromium touch gestures and WebKit layout, and Lagos map and minibus checks at desktop and 844x390."
+    },
     {
       "command": "npm test",
       "result": "FAILED",
@@ -908,8 +922,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "3f75123e83d406bc41435412393ac41a774ce57a",
+    "head": "3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-12T20:28:27Z"
+  "lastUpdated": "2026-12-12T20:54:43Z"
 }

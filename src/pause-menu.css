@@ -193,31 +193,6 @@
   color: var(--tide-amber, #e7bd68);
 }
 
-.pause-map {
-  display: block;
-  width: 100%;
-  border: 1px solid #ffffff26;
-  border-radius: 8px;
-  background: #202728;
-}
-
-.pause-map rect {
-  fill: #687473;
-}
-
-.pause-map text {
-  fill: #fff5dd;
-  font-weight: 750;
-}
-
-.pause-map-key {
-  columns: 2;
-  padding-inline-start: 26px;
-  margin-block: 10px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
 @media (max-height: 340px) {
   .pause-menu {
     padding: 9px 12px;

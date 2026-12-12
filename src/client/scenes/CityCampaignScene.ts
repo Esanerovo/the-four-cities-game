@@ -25,6 +25,7 @@ import {
   busRouteLength,
   busRoutePosition,
   cityBusRoute,
+  cityBusStop,
   type BusPoint,
 } from '../../shared/story/cityBusRoute';
 import { type DirectionalId, type Facing } from '../../shared/characterFacing';
@@ -40,7 +41,8 @@ import type { GameUI } from '../ui';
 import type { CityCampaignStore } from '../story/CityCampaignStore';
 import type { Recipient } from '../../shared/story/types';
 import { cityMissionInterior } from '../../shared/story/cityMissionInteriors';
-import type { PauseMapData } from '../presentation/pauseMap';
+import type { MapPlace, PauseMapData } from '../presentation/pauseMap';
+import { mapActorHeading, northUpHeading } from '../presentation/cityMapViewport';
 
 export interface CityCampaignOptions {
   city: LaterCity;
@@ -65,6 +67,7 @@ const nextCity: Partial<Record<LaterCity, LaterCity>> = {
   lagos: 'port_harcourt',
   port_harcourt: 'abuja',
 };
+const intercityTerminal = { x: 600, y: 710 };
 const localNames = [
   'Sade',
   'Uche',
@@ -554,12 +557,12 @@ export class CityCampaignScene extends Phaser.Scene {
 
   private nearby(): CityBuilding | 'terminal' | { stop: string } | { person: number } | null {
     if (this.ride) return null;
-    if (Math.hypot(this.avatar.x - 600, this.avatar.y - 710) < 92) return 'terminal';
-    const stop = CITY_CAMPAIGNS[this.options.city].find(
-      (district) =>
-        Math.hypot(this.avatar.x - district.center.x, this.avatar.y - (district.center.y + 118)) <
-        72,
-    );
+    if (Math.hypot(this.avatar.x - intercityTerminal.x, this.avatar.y - intercityTerminal.y) < 92)
+      return 'terminal';
+    const stop = CITY_CAMPAIGNS[this.options.city].find((district) => {
+      const point = cityBusStop(district.center);
+      return Math.hypot(this.avatar.x - point.x, this.avatar.y - point.y) < 72;
+    });
     if (stop) return { stop: stop.id };
     const person = this.nearestPerson(68);
     if (person >= 0) return { person };
@@ -799,15 +802,63 @@ export class CityCampaignScene extends Phaser.Scene {
     const city = this.options.city;
     const map = cityDistrictMap(city);
     const next = nextCityDistrict(this.options.store.state, city);
-    const places = map.buildings.filter((building) => building.kind === 'landmark');
-    const destination = places.find((building) => building.district === next?.id);
+    const places: MapPlace[] = CITY_CAMPAIGNS[city].flatMap((district): MapPlace[] => [
+      {
+        ...district.center,
+        id: 'district:' + district.id,
+        kind: 'district',
+        name: district.name,
+        description: district.landmark + ' · ' + district.activity,
+      },
+      {
+        ...cityBusStop(district.center),
+        id: 'stop:' + district.id,
+        kind: 'stop',
+        name: district.name + ' minibus stop',
+        description: 'Blue-white minibus · Connects the city districts.',
+      },
+    ]);
+    places.push({
+      ...intercityTerminal,
+      id: 'terminal',
+      kind: 'stop',
+      name: cityName[city] + ' intercity terminal',
+      description: 'Intercity coach to Warri and unlocked cities.',
+    });
+    const destination =
+      next &&
+      map.buildings.find(
+        (building) => building.kind === 'landmark' && building.district === next.id,
+      );
+    if (destination && next) {
+      places.push({
+        ...destination.door,
+        id: 'mission:' + next.id,
+        kind: 'mission',
+        name: next.landmark,
+        description: 'Current lead · ' + next.activity,
+      });
+    }
+    const ride = this.ride;
+    const routePose = ride && busRoutePosition(ride.path, ride.distance);
     return {
       city: cityName[city],
       bounds: { x: 0, y: 0, width: map.width, height: map.height },
       roads: map.roads,
-      places: places.map(({ door, name }) => ({ ...door, name })),
-      player: this.avatar,
-      destination: destination ? { ...destination.door, name: destination.name } : undefined,
+      buildings: map.buildings,
+      places,
+      player: {
+        x: routePose?.x ?? this.avatar.x,
+        y: routePose?.y ?? this.avatar.y,
+        heading: routePose
+          ? northUpHeading({ x: Math.cos(routePose.angle), y: Math.sin(routePose.angle) })
+          : mapActorHeading(this.facing),
+        description: ride
+          ? 'Riding the district minibus'
+          : this.inOffice
+            ? 'Street entrance'
+            : 'On foot',
+      },
     };
   }
 

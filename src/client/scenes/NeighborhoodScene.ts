@@ -32,13 +32,17 @@ import { LifeSystem } from '../systems/LifeSystem';
 import { createNeighborhood, SPAWN, WORLD } from '../world/neighborhood';
 import { ExpandedTideward } from '../systems/ExpandedTideward';
 import {
+  CITY_SERVICES,
   DISTRICTS,
   EXPANDED_BOUNDS,
+  EXPANSION_BUILDINGS,
   EXPANSION_ROADS,
   EXPANSION_SOLIDS,
   LOCAL_STREETS,
   cityVehicleGroundPosition,
+  curb,
 } from '../../shared/tidewardExpansion';
+import { TRANSPORT_STOPS } from '../../shared/transport';
 import { recipient } from '../../shared/story/state';
 import {
   buildingEntryFor,
@@ -52,7 +56,8 @@ import { InputManager } from '../systems/InputManager';
 import { MobileHUD } from '../systems/MobileHUD';
 import { VehiclePhysicsWorld } from '../systems/VehiclePhysicsWorld';
 import { CITY_FOLLOW_LERP } from '../../shared/cameraFollow';
-import { renderPauseMap } from '../presentation/pauseMap';
+import { renderPauseMap, type MapPlace } from '../presentation/pauseMap';
+import { mapActorHeading, northUpHeading } from '../presentation/cityMapViewport';
 
 type Controls = Record<
   'w' | 'a' | 's' | 'd' | 'up' | 'down' | 'left' | 'right' | 'shift',
@@ -778,29 +783,99 @@ export class NeighborhoodScene extends Phaser.Scene {
     }
   }
 
-  private renderPauseMap(content: HTMLElement): void {
+  private renderPauseMap(content: HTMLElement): () => void {
     if (this.cityInside) {
-      renderPauseMap(content, (this.scene.get('CityCampaign') as CityCampaignScene).pauseMap());
-      return;
+      return renderPauseMap(
+        content,
+        (this.scene.get('CityCampaign') as CityCampaignScene).pauseMap(),
+      );
     }
     const objective = this.freeRoamMode ? null : currentObjective(this.store.state);
-    const target = objective
-      ? (this.storyWorld.targets.find((item) => item.id === objective.target) ??
-        locationById(objective.target))
-      : null;
+    const target = objective ? this.missionMapTarget(objective.target) : null;
     const waypoint = this.mobileHUD.waypoint;
-    renderPauseMap(content, {
+    const places: MapPlace[] = DISTRICTS.map(({ id, name, x, y }) => ({
+      id: 'district:' + id,
+      kind: 'district',
+      x,
+      y,
+      name,
+      description: locationById(id === 'core' ? 'tideward_home' : id)?.description ?? name,
+    }));
+    for (const { id, name } of DISTRICTS) {
+      const services = CITY_SERVICES.filter((service) => service.stops.some((stop) => stop === id));
+      places.push({
+        ...curb(id),
+        id: 'district-stop:' + id,
+        kind: 'stop',
+        name: name + ' district stop',
+        description: services.map((service) => service.name).join(' · '),
+      });
+    }
+    const coreServices = this.transport.vehicles
+      .filter(({ state }) => state.public)
+      .map(({ state }) => state.name)
+      .join(' · ');
+    for (const stop of TRANSPORT_STOPS) {
+      places.push({
+        ...stop.curb,
+        id: 'core-stop:' + stop.id,
+        kind: 'stop',
+        name: stop.name + ' stop',
+        description: coreServices,
+      });
+    }
+    if (objective && target) {
+      places.push({
+        x: target.x,
+        y: target.y,
+        id: 'mission:' + objective.target,
+        kind: 'mission',
+        name: objective.label,
+        description: locationById(objective.target)?.description ?? 'Current story objective.',
+      });
+    }
+    if (waypoint) {
+      places.push({
+        ...waypoint,
+        id: 'waypoint',
+        kind: 'waypoint',
+        name: waypoint.label ?? 'Custom waypoint',
+        description: 'Destination set on the gameplay minimap.',
+      });
+    }
+    const driven = this.freeRoamDriving?.drivingHeading ?? null;
+    const passenger = this.expanded.passengerHeading ?? this.transport.passengerHeading;
+    const player = {
+      x: this.player.x,
+      y: this.player.y,
+      heading:
+        driven !== null
+          ? northUpHeading({ x: Math.cos(driven), y: Math.sin(driven) })
+          : passenger
+            ? northUpHeading(passenger)
+            : mapActorHeading(this.player.facing),
+      description: this.activeEntrance
+        ? 'Street entrance · ' + this.activeEntrance.name
+        : (this.expanded.rideGuidance ??
+          (passenger ? this.transport.rideLabel() : driven !== null ? 'Driving' : 'On foot')),
+    };
+    const route =
+      objective && target && !passenger && !waypoint
+        ? this.mobileHUD.missionGuidance(objective.target, target)
+        : null;
+    return renderPauseMap(content, {
       city: 'Warri',
       bounds: EXPANDED_BOUNDS,
       roads: [...MAP.layers.roads, ...EXPANSION_ROADS, ...LOCAL_STREETS],
-      places: DISTRICTS,
-      player: this.player,
-      destination: waypoint
-        ? { ...waypoint, name: waypoint.label ?? 'Waypoint' }
-        : target && objective
-          ? { ...target, name: objective.label }
-          : undefined,
+      buildings: [...MAP.layers.buildings, ...EXPANSION_BUILDINGS],
+      places,
+      player,
+      route: route ? [player, ...route.points.slice(1)] : undefined,
     });
+  }
+
+  private missionMapTarget(id: string): InteractionTarget | ReturnType<typeof locationById> {
+    return this.storyWorld.targets.find((target) => target.id === id) ?? locationById(id);
   }
 
   private returnToTitle(): string | null {
@@ -1057,8 +1132,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     );
     const waypointObjective = this.freeRoamMode ? null : currentObjective(this.store.state);
     const waypointTarget = waypointObjective
-      ? (this.storyWorld.targets.find((target) => target.id === waypointObjective.target) ??
-        locationById(waypointObjective.target))
+      ? (this.missionMapTarget(waypointObjective.target) ?? null)
       : null;
     this.mobileHUD.update(
       time,

@@ -1,8 +1,12 @@
 # Project state — 2026-12-12
 
+## TIDE-MAP-STAGE5
+
+The full-screen TIDE City Map is available from the cinematic Pause menu. It reads the scaled ground plane and shows player direction, districts, the current mission, custom waypoint and transit stops. Pointer gestures and zoom controls adjust a bounded north-up view. Closing the map restores the previous Pause menu without resuming the simulation. Local phone testing and publication remain pending.
+
 ## TIDE-PAUSE-STAGE4
 
-The cinematic Pause menu overlays the frozen world with smoked charcoal, amber focus and CSS backdrop blur. Journal and City Map provide read-only views. Settings persist Audio and Vibration, Controls lists supported bindings, and Inventory shows Coming Soon. Main Menu saves a Story checkpoint or the separate Free Roam save before changing scenes. Browser verification and known baseline exceptions are recorded in TEST_HISTORY. The implementation is local and awaits a physical phone test.
+The cinematic Pause menu overlays the frozen world with smoked charcoal, amber focus and CSS backdrop blur. Journal and City Map provide read-only views. Settings persist Audio and Vibration, Controls lists supported bindings, and Inventory shows Coming Soon. Main Menu saves a Story checkpoint or the separate Free Roam save before changing scenes. The user confirmed the pushed Stage 4 build and its checkpoint behavior. Local `main` and its recorded `origin/main` match `3ca97f3`.
 
 ## FREE-LOOK-001
 

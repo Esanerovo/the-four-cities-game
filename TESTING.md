@@ -402,3 +402,7 @@ After building and starting the local production preview, run `node tests/chapte
 ## Cinematic Pause
 
 Set `GAME_URL` to a local development server and run `node tests/cinematic-pause.smoke.mjs`. This exercises keyboard and a simulated standard controller, settings, a scene checkpoint, a paused keke ride and preserved park sparring state. With the production preview in `GAME_URL`, run `npm.cmd run test:mobile-short-viewport` for five WebKit landscape sizes. Set `PAUSE_SCREENSHOT=1` to capture the menu in the ignored artifacts folder. Physical iPhone verification remains a separate check.
+
+## Interactive city map
+
+Set `GAME_URL` to the development server and `PREVIEW_URL` to the production preview. Run `node tests/city-map.smoke.mjs` for wheel and drag, two-finger pinch, marker taps, map bounds, Back focus, and the gameplay camera after resume. The smoke captures desktop and 667×250 WebKit screenshots under `artifacts/`. Run `node --test tests/city-map-viewport.test.ts` for zoom limits, gesture anchoring, and north-up bearings. With the production preview in `GAME_URL`, run `node tests/cityCampaign.production.smoke.mjs` for the Lagos district stops and active lead. Physical phone behavior requires a device check.

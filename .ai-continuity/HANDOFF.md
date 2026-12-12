@@ -1,4 +1,8 @@
-# Handoff — cinematic Pause
+# Handoff — interactive city map
+
+2026-12-12 TIDE-MAP-STAGE5. The working tree is based on `3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f`. The user confirmed the committed Stage 4 release. The Stage 5 map uses SVG ground geometry, accessible HTML markers and one map-local pan/zoom transform. Warri reads scaled authored streets and buildings, district curbs, the core transit stops, mission targets and the minimap waypoint. Later cities use their own geometry and shared minibus stop points. `PauseMenu.ts` owns the map lifetime and returns focus to City Map on Back. `NeighborhoodScene.ts` and `CityCampaignScene.ts` read the suspended player pose. Phone review and release approval remain pending. See TEST_HISTORY for actual results.
+
+## Previous handoff — cinematic Pause
 
 2026-12-12 TIDE-PAUSE-STAGE4. Local `main` starts from `3f75123e83d406bc41435412393ac41a774ce57a`. The user confirmed the prior free-look update live. The new working-tree changes implement a dedicated DOM Pause dialog in the existing overlay. Submenus retain a single suspension of the active Phaser scene and any loaded gameplay child scene. The controller uses the existing action bus during suspension. Main Menu confirms and saves through the existing Story or Free Roam checkpoint before transitioning. A mid-ride return writes the boarding curb. `index.html`, `src/pause-menu.css`, `PauseMenu.ts`, `pauseMap.ts`, `ui.ts`, the linked gameplay scenes and storage/input adapters, and the affected browser tests are the review scope. See TEST_HISTORY for observed checks. Phone preview uses Wi-Fi port 4173. Physical-device acceptance and release are pending.
 

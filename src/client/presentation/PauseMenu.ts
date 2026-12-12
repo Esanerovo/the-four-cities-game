@@ -5,7 +5,7 @@ type PauseView = 'resume' | 'journal' | 'map' | 'inventory' | 'settings' | 'cont
 
 export interface PauseMenuActions {
   journal: (content: HTMLElement) => void;
-  map: (content: HTMLElement) => void;
+  map: (content: HTMLElement) => () => void;
   returnToTitle: () => string | null;
 }
 
@@ -40,6 +40,7 @@ export class PauseMenu {
   private content = document.getElementById('pause-content')!;
   private backButton = document.getElementById('pause-back')!;
   private activeEntry: HTMLButtonElement | null = null;
+  private closeMap: (() => void) | null = null;
   private closing = false;
 
   constructor(
@@ -74,7 +75,7 @@ export class PauseMenu {
     this.closing = false;
     this.activeEntry = null;
     delete this.shell.dataset.closing;
-    this.content.replaceChildren();
+    this.clearContent();
   }
 
   back(): void {
@@ -112,9 +113,16 @@ export class PauseMenu {
     this.heading.textContent = 'Paused';
     this.backButton.hidden = true;
     this.content.hidden = true;
-    this.content.replaceChildren();
+    this.clearContent();
     this.entries.hidden = false;
     focus?.focus();
+  }
+
+  private clearContent(): void {
+    this.closeMap?.();
+    this.closeMap = null;
+    delete this.shell.dataset.pauseView;
+    this.content.replaceChildren();
   }
 
   private openView(view: Exclude<PauseView, 'resume'>, entry: HTMLButtonElement): void {
@@ -124,15 +132,18 @@ export class PauseMenu {
     this.entries.hidden = true;
     this.backButton.hidden = false;
     this.content.hidden = false;
-    this.content.replaceChildren();
+    this.clearContent();
+    this.shell.dataset.pauseView = view;
     if (view === 'journal') this.actions.journal(this.content);
-    if (view === 'map') this.actions.map(this.content);
+    if (view === 'map') this.closeMap = this.actions.map(this.content);
     if (view === 'inventory') this.content.append(paragraph('Inventory is coming soon.'));
     if (view === 'settings') this.showSettings();
     if (view === 'controls') this.showControls();
     if (view === 'title') this.confirmTitle();
     this.content.scrollTop = 0;
-    (this.content.querySelector('button') ?? this.backButton).focus({ preventScroll: true });
+    const focus =
+      view === 'map' ? this.backButton : (this.content.querySelector('button') ?? this.backButton);
+    focus.focus({ preventScroll: true });
   }
 
   private showSettings(): void {

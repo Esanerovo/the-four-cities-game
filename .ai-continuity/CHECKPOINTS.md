@@ -2,6 +2,8 @@
 
 ## Last committed verified state
 
+- 2026-12-12 cinematic Pause on `main` at `3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f`. The user confirmed the pushed release and mid-ride checkpoint behavior. Local `main` and its recorded `origin/main` match this commit. Stage 5 is a local working tree above it.
+
 - 2026-12-12 free-look camera on `main` at `3f75123e83d406bc41435412393ac41a774ce57a`. The user confirmed the pushed Vercel build works. The cinematic Pause changes are a local working tree on top of this commit.
 
 - 2026-12-12 collision release on `main` at `3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78`. User phone acceptance, GitHub branch hash and successful Vercel status verified. Local unit tests passed 238/240 with the two existing appearance and Effurun hash failures.

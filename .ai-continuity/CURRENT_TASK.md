@@ -1,4 +1,10 @@
-# Current task — TIDE-PAUSE-STAGE4
+# Current task — TIDE-MAP-STAGE5
+
+2026-12-12. The user approved the interactive city map and requested a local phone build. Pause → City Map opens the authored north-up overview with selectable districts, transit, objective and waypoint. Pan and bounded zoom are scoped to the map. Back restores Pause with the world still suspended. Next is the physical phone review on the same Wi-Fi at `http://192.168.3.125:4173/?v=stage5-city-map`. Keep this change local until the user authorizes release.
+
+## Previous task — TIDE-PAUSE-STAGE4
+
+The user confirmed Stage 4 was pushed and working. Local `main` and its recorded `origin/main` both contain `3ca97f3`.
 
 2026-12-12. The approved cinematic Pause menu is implemented in the local game. Desktop browser checks verified keyboard and standard controller navigation, scene and clock suspension, an in-progress keke ride, park guard and checkpoint restore. The preview is [available over the same Wi-Fi](http://192.168.3.125:4173/?v=stage4-pause). The user's physical phone check is pending. Keep the changes local until the user authorizes release.
 

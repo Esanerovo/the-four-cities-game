@@ -4,6 +4,10 @@ export interface BusPoint {
   x: number;
   y: number;
 }
+export function cityBusStop(center: BusPoint): BusPoint {
+  return { x: center.x, y: center.y + 118 };
+}
+
 export function cityBusRoute(
   city: LaterCity,
   originId: string,
@@ -13,11 +17,11 @@ export function cityBusRoute(
   const destination = CITY_CAMPAIGNS[city].find((district) => district.id === destinationId);
   if (!origin || !destination || origin === destination) return null;
   const points = [
-    { x: origin.center.x, y: origin.center.y + 118 },
+    cityBusStop(origin.center),
     { ...origin.center },
     { x: origin.center.x, y: destination.center.y },
     { ...destination.center },
-    { x: destination.center.x, y: destination.center.y + 118 },
+    cityBusStop(destination.center),
   ];
   return points.filter(
     (point, index) =>

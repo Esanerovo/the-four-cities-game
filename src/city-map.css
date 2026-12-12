@@ -1,0 +1,342 @@
+#overlay[data-panel='pause']:has(.pause-menu[data-pause-view='map']) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: stretch;
+  padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
+    max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: #111416;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.pause-menu[data-pause-view='map'] {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: clamp(7px, 1.5vw, 18px);
+  border-radius: 10px;
+  color: #f0ece3;
+  background: #171a1d;
+}
+
+[data-pause-view='map'] .pause-heading {
+  gap: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+}
+
+[data-pause-view='map'] .pause-heading h2 {
+  font-size: clamp(20px, 3vw, 34px);
+}
+
+[data-pause-view='map'] .pause-content {
+  flex: 1;
+  padding: 0;
+  overflow: hidden;
+}
+
+.city-map {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(178px, 24vw, 276px);
+  gap: 10px;
+}
+
+.city-map-surface,
+.city-map-details {
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #bac4c129;
+  border-radius: 8px;
+}
+
+.city-map-surface {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background: #161d20;
+}
+
+.city-map-surface[data-dragging] {
+  cursor: grabbing;
+}
+
+.city-map-surface:focus-visible,
+.city-map-marker:focus-visible,
+.city-map-tools button:focus-visible,
+.city-map-location-picker:focus-visible {
+  outline: 2px solid var(--tide-amber, #e7bd68);
+  outline-offset: -2px;
+}
+
+.city-map-surface svg,
+.city-map-markers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.city-map-ground {
+  fill: #252c2e;
+  stroke: #5b6667;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.city-map-building {
+  fill: #384142;
+}
+
+.city-map-road {
+  fill: #737d7a;
+}
+
+.city-map-route {
+  fill: none;
+  stroke: #ffd386;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.city-map-north,
+.city-map-name {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  padding: 4px 8px;
+  border: 1px solid #dfbf8844;
+  border-radius: 4px;
+  background: #171b1deb;
+  color: #f6d48e;
+  font-size: 12px;
+  font-weight: 750;
+  pointer-events: none;
+}
+
+.city-map-north {
+  right: 6px;
+}
+
+.city-map-name {
+  left: 6px;
+}
+
+.city-map-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff6e3;
+}
+
+button.city-map-marker {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.city-map-marker.district {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: clamp(10px, 1.25vw, 13px);
+  font-weight: 740;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 4px #000,
+    0 0 5px #000;
+}
+
+.city-map-marker.stop {
+  z-index: 1;
+}
+
+.city-map-marker.mission,
+.city-map-marker.waypoint,
+.city-map-marker.player {
+  z-index: 2;
+}
+
+.city-map-marker[data-selected] {
+  color: #ffdd96;
+}
+
+.city-map-marker:hover .map-symbol,
+.city-map-marker[data-selected] .map-symbol {
+  scale: 1.24;
+  filter: drop-shadow(0 0 3px #fff1b088);
+}
+
+.map-symbol {
+  display: inline-block;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: var(--pin-color);
+}
+
+.map-symbol.player {
+  --pin-color: #ffe099;
+  clip-path: polygon(50% 0, 100% 100%, 50% 73%, 0 100%);
+}
+
+.city-map-marker.player .map-symbol {
+  width: 19px;
+  height: 19px;
+  filter: drop-shadow(0 1px 3px #000);
+}
+
+.map-symbol.mission {
+  --pin-color: #fb9c58;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.map-symbol.waypoint {
+  --pin-color: #ace1fe;
+  clip-path: polygon(12% 0, 100% 0, 77% 35%, 100% 71%, 24% 71%, 24% 100%, 12% 100%);
+}
+
+.map-symbol.stop {
+  --pin-color: #a7e2c9;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #384f4a;
+  border-radius: 2px;
+}
+
+.map-symbol.district {
+  --pin-color: #e6c896;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+.city-map-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: #1e2326;
+}
+
+.city-map-tools {
+  display: grid;
+  grid-template-columns: 44px 44px minmax(0, 1fr);
+  gap: 5px;
+  flex: none;
+}
+
+.city-map-tools button,
+.city-map-location-picker {
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid #d9bb8055;
+  border-radius: 6px;
+  background: #272823;
+  color: #f9e2ac;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 670;
+}
+
+.city-map-tools button:not(:disabled),
+.city-map-location-picker {
+  cursor: pointer;
+}
+
+.city-map-tools button:disabled {
+  opacity: 0.55;
+}
+
+.city-map-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: none;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #e5ddd0;
+  font-size: 11px;
+}
+
+.city-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.city-map-places {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.city-map-location-picker {
+  width: 100%;
+  margin-bottom: 8px;
+  padding-inline: 5px;
+}
+
+.city-map-places h3,
+.city-map-places p {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+@media (max-width: 550px) {
+  .city-map {
+    grid-template-columns: minmax(0, 1fr) 166px;
+    gap: 5px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 550px) {
+  .city-map {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(135px, 31%);
+  }
+}
+
+@media (max-height: 340px) {
+  [data-pause-view='map'] .pause-heading {
+    margin-bottom: 5px;
+    padding-bottom: 3px;
+  }
+
+  .city-map-details {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .city-map-legend {
+    gap: 2px 4px;
+  }
+}
+
+@media (max-height: 340px) and (min-width: 560px) {
+  .city-map-tools {
+    position: absolute;
+    top: 9px;
+    right: 88px;
+    z-index: 3;
+    width: 184px;
+  }
+}

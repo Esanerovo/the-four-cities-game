@@ -100,7 +100,12 @@ export class GameUI {
         if (!['Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(key))
           return;
         // Allow native scrolling when the reader is focused on a long submenu.
-        if (event.target === element('pause-content') && key.startsWith('Arrow')) return;
+        if (
+          key !== 'Escape' &&
+          event.target instanceof HTMLElement &&
+          event.target.matches('#pause-content, .city-map-surface, .city-map-location-picker')
+        )
+          return;
         event.preventDefault();
         event.stopImmediatePropagation();
         if (key === 'Enter') {

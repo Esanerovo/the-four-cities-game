@@ -118,6 +118,9 @@ export class FreeRoamDriving {
   get driving(): boolean {
     return this.active !== null;
   }
+  get drivingHeading(): number | null {
+    return this.active?.body.heading ?? null;
+  }
   get telemetry(): string {
     const body = this.active?.body;
     return body

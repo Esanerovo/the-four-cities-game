@@ -61,10 +61,23 @@ try {
     );
     await page.getByRole('button', { name: 'City map' }).click();
     assert.equal(await page.getByRole('button', { name: /Trading Streets/ }).isEnabled(), true);
+    await page.locator('#continue-button').click();
+    await page.locator('#pause-button').click();
+    await page.getByRole('button', { name: 'City Map', exact: true }).click();
+    await page.getByRole('img', { name: 'Lagos street network' }).waitFor();
+    assert.equal(await page.locator('.city-map-marker.district').count(), 6);
+    assert.equal(await page.locator('.city-map-marker.stop').count(), 7);
+    assert.equal(await page.locator('.city-map-marker.mission').count(), 1);
+    await page.getByRole('combobox', { name: 'Find a map location' }).selectOption('stop:market');
+    await page.getByRole('heading', { name: 'Trading Streets minibus stop' }).waitFor();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Resume Game', exact: true }).click();
+    await page.locator('#overlay').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('body').getAttribute('data-interior'), 'city');
     assert.equal(errors.length, 0, errors.join('; '));
     await context.close();
     console.log(
-      'PASS: built game enters Lagos and rides district minibus at ' +
+      'PASS: built game enters Lagos, rides the minibus, and pauses on its city map at ' +
         viewport.width +
         '×' +
         viewport.height,

@@ -260,6 +260,9 @@ export class ExpandedTideward {
   get riding(): boolean {
     return this.ride !== null;
   }
+  get passengerHeading(): Readonly<Point> | null {
+    return this.ride?.vehicle.heading ?? null;
+  }
   get safeBoardingPoint(): Point | null {
     return this.ride ? curb(this.ride.origin) : null;
   }

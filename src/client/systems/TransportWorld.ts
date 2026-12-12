@@ -39,6 +39,9 @@ export class TransportWorld {
   get riding(): boolean {
     return this.rider !== null;
   }
+  get passengerHeading(): Readonly<Point> | null {
+    return this.rider?.vehicle.heading ?? null;
+  }
   get safeBoardingPoint(): Point | null {
     return this.rider?.origin ?? null;
   }
