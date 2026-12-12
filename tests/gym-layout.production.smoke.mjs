@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { GYM } from '../src/shared/gymLayout.ts';
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const url = process.env.GAME_URL ?? 'http://127.0.0.1:4173/';
@@ -16,16 +17,18 @@ try {
       hasTouch: true,
       deviceScaleFactor: 1,
     });
-    await context.addInitScript(() =>
-      window.localStorage.setItem(
-        'fourcities.tideward.expansion.v1',
-        JSON.stringify({
-          version: 1,
-          completed: [],
-          introduction: false,
-          position: { x: 390, y: 1030 },
-        }),
-      ),
+    await context.addInitScript(
+      (position) =>
+        window.localStorage.setItem(
+          'fourcities.tideward.expansion.v1',
+          JSON.stringify({
+            version: 2,
+            completed: [],
+            introduction: false,
+            position,
+          }),
+        ),
+      { x: GYM.door.x, y: GYM.door.y - 42 },
     );
     const page = await context.newPage();
     const errors = [];
@@ -75,7 +78,7 @@ try {
       assert.ok(layout.pauseAccessible, JSON.stringify(layout));
       await page.screenshot({ path: `artifacts/gym-layout-production-${name}.png` });
       await page.getByRole('button', { name: 'Pause' }).tap();
-      await page.getByRole('button', { name: 'Continue exploring' }).tap();
+      await page.getByRole('button', { name: 'Resume Game' }).tap();
       await page.getByRole('button', { name: 'Quit session' }).tap();
       await page.locator('.gym-fight-hud').waitFor({ state: 'hidden' });
       assert.deepEqual(errors, []);

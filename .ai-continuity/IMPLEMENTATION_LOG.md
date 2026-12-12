@@ -1,5 +1,7 @@
 # Implementation log
 
+2026-12-12 TIDE-PAUSE-STAGE4. Introduced the cinematic DOM dialog, stable nested navigation, a read-only map and journal, Audio and Vibration settings, a scrollable controls guide and confirmed title return. The pause session suspends scene updates, static daylight and the gameplay clock while the existing controller action bus continues to poll. Resume clears held steering and preserves camera and combat state. Title return saves the current mode's checkpoint and retains the prior safe curb during transit. Added desktop and mobile browser coverage and updated existing Pause and mode-switch journeys.
+
 2026-12-12 FREE-LOOK-001. Added mouse and touch orbit, pointer capture and cancellation, and nearest-45-degree settle using Phaser RotateTo. Reused the actual residual angle for player velocity, the world-to-screen transforms, and navigation cues. Preserved player ground depth and body geometry. Added a cached edge backdrop below world actors, actual UI camera telemetry, and unit and browser regressions.
 
 2026-12-12 CHARACTER-VEHICLE-001 release verification. Phone acceptance was reported by the user. The collision change was already present on local and remote `main` at `3e22e7b`. The Vercel commit status was successful. The check created no new game commit or deployment.

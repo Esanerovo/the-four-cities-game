@@ -10,6 +10,7 @@ export class InputManager {
   private listeners = new Map<InputAction, Set<() => void>>();
   private lastButtons = 0;
   private lastDirection = -1;
+  private waitForNeutral = false;
 
   constructor(private gamepad: Phaser.Input.Gamepad.GamepadPlugin | null) {}
 
@@ -38,10 +39,15 @@ export class InputManager {
     if (mapped) this.emit(mapped);
   }
 
+  clearHeldMovement(): void {
+    this.waitForNeutral = true;
+  }
+
   update(context: InputContext, touch: TouchControls): void {
     const nativePad = navigator.getGamepads?.()[0];
     const phaserPad = this.gamepad?.pad1;
     if (!nativePad && !phaserPad) {
+      this.waitForNeutral = false;
       this.lastButtons = 0;
       this.lastDirection = -1;
       touch.setGamepadAxis(0, 0);
@@ -59,7 +65,9 @@ export class InputManager {
         ? stickY
         : Number(nativePad?.buttons[13]?.pressed ?? phaserPad?.buttons[13]?.pressed) -
           Number(nativePad?.buttons[12]?.pressed ?? phaserPad?.buttons[12]?.pressed);
-    touch.setGamepadAxis(context === 'gameplay' ? x : 0, context === 'gameplay' ? y : 0);
+    if (Math.hypot(x, y) <= 0.18) this.waitForNeutral = false;
+    const movement = context === 'gameplay' && !this.waitForNeutral;
+    touch.setGamepadAxis(movement ? x : 0, movement ? y : 0);
     let buttons = 0;
     for (const index of STANDARD_BUTTONS) {
       const bit = 1 << index;

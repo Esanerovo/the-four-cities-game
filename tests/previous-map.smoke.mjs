@@ -32,7 +32,7 @@ try {
     await page.locator('#continue-button').click();
     const story = await page.evaluate(() => window.localStorage.getItem('fourcities.story.v1'));
     await page.locator('#pause-button').click();
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.screenshot({ path: `artifacts/previous-map-${mobile ? 'phone' : 'desktop'}.png` });
     await page.reload();
     await page.getByRole('button', { name: 'Enter the neighborhood' }).click();

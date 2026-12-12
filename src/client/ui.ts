@@ -1,5 +1,6 @@
 import { bindButtonPress } from './systems/buttonPress';
 import { menuAudio } from './systems/MenuAudio';
+import { PauseMenu, type PauseMenuActions } from './presentation/PauseMenu';
 
 function element<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -15,27 +16,32 @@ export class GameUI {
   private action = element<HTMLButtonElement>('continue-button');
   private pause = element<HTMLButtonElement>('pause-button');
   private freeRoam = element<HTMLButtonElement>('free-roam-button');
-  private storyMode = element<HTMLButtonElement>('story-mode-button');
   private audioToggle = element<HTMLButtonElement>('menu-audio-toggle');
   private prompt = element('interaction-prompt');
   private storyClose: (() => void) | null = null;
   private interactionLabel = '';
   private cleanup = new AbortController();
+  private pauseMenu: PauseMenu;
 
   constructor(
-    private onChange: (paused: boolean) => void,
+    private onChange: (paused: boolean, panel: Panel) => void,
+    pauseActions: PauseMenuActions,
     private touch = false,
     private onFreeRoam?: () => void,
-    private onStoryMode?: () => void,
   ) {
-    const menuButtons = [this.action, this.freeRoam, this.storyMode, this.audioToggle];
+    this.pauseMenu = new PauseMenu(pauseActions, () => this.close(), this.cleanup.signal);
+    const menuButtons = [this.action, this.freeRoam, this.audioToggle];
     let pressed = false;
     this.overlay.addEventListener(
       'pointerdown',
       (event) => {
         if (!(event.target instanceof Element)) return;
         const button = event.target.closest('button');
-        if (!button || !menuButtons.includes(button as HTMLButtonElement)) return;
+        if (
+          !button ||
+          (!menuButtons.includes(button as HTMLButtonElement) && this.panel !== 'pause')
+        )
+          return;
         menuAudio.unlock();
         menuAudio.cue('down');
         pressed = true;
@@ -71,10 +77,7 @@ export class GameUI {
       this.audioToggle,
       () => {
         menuAudio.setMuted(!menuAudio.isMuted);
-        this.audioToggle.textContent = menuAudio.isMuted
-          ? 'Sound off · Turn on'
-          : 'Sound on · Mute';
-        this.audioToggle.setAttribute('aria-pressed', String(!menuAudio.isMuted));
+        this.syncTitleAudio();
       },
       this.cleanup.signal,
     );
@@ -89,14 +92,27 @@ export class GameUI {
       },
       this.cleanup.signal,
     );
-    bindButtonPress(
-      this.storyMode,
-      () => {
-        menuAudio.cue('confirm');
-        menuAudio.showMenu(false);
-        this.onStoryMode?.();
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (this.panel !== 'pause' || event.ctrlKey || event.altKey || event.metaKey) return;
+        const key = event.key;
+        if (!['Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(key))
+          return;
+        // Allow native scrolling when the reader is focused on a long submenu.
+        if (event.target === element('pause-content') && key.startsWith('Arrow')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (key === 'Enter') {
+          if (!event.repeat) {
+            menuAudio.unlock();
+            this.confirmPause();
+          }
+        } else if (key === 'Escape') {
+          if (!event.repeat) this.pauseMenu.back();
+        } else this.movePause(key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1);
       },
-      this.cleanup.signal,
+      { capture: true, signal: this.cleanup.signal },
     );
     // Keep focus inside the active dialog across buttons, sliders, and checkboxes.
     document.addEventListener(
@@ -106,13 +122,12 @@ export class GameUI {
           event.preventDefault();
           const controls = Array.from(
             this.overlay.querySelectorAll<HTMLElement>(
-              'button:not([disabled]), input:not([disabled]), select:not([disabled])',
+              'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]',
             ),
           ).filter((control) => control.getClientRects().length > 0);
           const index = controls.indexOf(document.activeElement as HTMLElement);
-          controls[
-            (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length
-          ]?.focus();
+          const next = index === -1 && event.shiftKey ? 0 : index;
+          controls[(next + (event.shiftKey ? -1 : 1) + controls.length) % controls.length]?.focus();
         }
       },
       { signal: this.cleanup.signal },
@@ -134,6 +149,17 @@ export class GameUI {
     this.storyClose?.();
     this.storyClose = null;
     element('story-content').replaceChildren();
+    if (panel === 'pause') {
+      this.panel = panel;
+      this.overlay.classList.remove('is-start-menu');
+      this.overlay.dataset.panel = panel;
+      this.overlay.hidden = false;
+      this.prompt.hidden = true;
+      this.pauseMenu.open();
+      this.onChange(true, panel);
+      menuAudio.showMenu(true);
+      return;
+    }
     this.overlay
       .querySelectorAll<HTMLElement>('.modal-controls')
       .forEach((node) => (node.hidden = false));
@@ -144,14 +170,6 @@ export class GameUI {
         'Warri · The Last Delivery.',
         'Tega, 29, is back in Tideward. His older brother Efe is missing, and familiar voices have become careful. Malik is at the workshop. Explore the neighbourhood, enter buildings, use public transport or visit the park for combat practice.',
         'Continue Game · Enter the neighborhood',
-      ],
-      pause: [
-        'TAKE A BREATHER',
-        'The city can wait.',
-        this.touch
-          ? 'Paused. Tap Continue to return to the city. Run changes speed; Interact talks or boards.'
-          : 'Move with WASD or arrows, run with Shift, interact with E. At the park boxing marker, E starts sparring; F punches and B toggles guard. Move away from amber strike warnings.',
-        'Continue exploring',
       ],
       notice: [
         'TIDEWARD COMMUNITY NOTICE',
@@ -164,10 +182,10 @@ export class GameUI {
     element('modal-title').textContent = copy[1];
     element('modal-text').textContent = copy[2];
     this.action.textContent = `${copy[3]} ↗`;
-    this.freeRoam.hidden = !this.onFreeRoam || (panel !== 'welcome' && panel !== 'pause');
-    this.storyMode.hidden = !this.onStoryMode || panel !== 'pause';
+    this.freeRoam.hidden = !this.onFreeRoam || panel !== 'welcome';
     this.overlay.classList.toggle('is-start-menu', panel === 'welcome');
     this.overlay.dataset.panel = panel;
+    if (panel === 'welcome') this.syncTitleAudio();
     for (const id of ['title-new-game', 'title-settings', 'title-about', 'title-exit'])
       element<HTMLButtonElement>(id).hidden = panel !== 'welcome';
     element('modal-footnote').textContent =
@@ -179,7 +197,7 @@ export class GameUI {
     this.overlay.hidden = false;
     this.prompt.hidden = true;
     this.action.focus();
-    this.onChange(true);
+    this.onChange(true, panel);
     menuAudio.showMenu(true);
     if (panel === 'notice') {
       element('objective-title').textContent = 'Make yourself at home';
@@ -205,7 +223,6 @@ export class GameUI {
       : 'Back to the street ↗';
     this.action.hidden = false;
     this.freeRoam.hidden = true;
-    this.storyMode.hidden = true;
     for (const id of ['title-new-game', 'title-settings', 'title-about', 'title-exit'])
       element<HTMLButtonElement>(id).hidden = true;
     this.overlay.classList.remove('is-start-menu');
@@ -213,7 +230,7 @@ export class GameUI {
     this.overlay.hidden = false;
     this.prompt.hidden = true;
     this.action.focus();
-    this.onChange(true);
+    this.onChange(true, 'story');
     menuAudio.showMenu(false);
   }
 
@@ -225,6 +242,7 @@ export class GameUI {
 
   close(): void {
     const previousPanel = this.panel;
+    this.pauseMenu.hide();
     this.storyClose?.();
     this.storyClose = null;
     element('story-content').replaceChildren();
@@ -233,14 +251,34 @@ export class GameUI {
     this.overlay.classList.remove('is-start-menu');
     delete this.overlay.dataset.panel;
     element('game').focus();
-    this.onChange(false);
+    this.onChange(false, previousPanel);
     menuAudio.cue(previousPanel === 'story' ? 'back' : 'confirm');
     menuAudio.showMenu(false);
   }
 
   togglePause(): void {
-    if (this.panel) this.close();
+    if (this.panel === 'pause') this.pauseMenu.back();
+    else if (this.panel) this.close();
     else this.show('pause');
+  }
+
+  private syncTitleAudio(): void {
+    this.audioToggle.textContent = menuAudio.isMuted ? 'Sound off · Turn on' : 'Sound on · Mute';
+    this.audioToggle.setAttribute('aria-pressed', String(!menuAudio.isMuted));
+  }
+
+  movePause(direction: -1 | 1): void {
+    if (this.panel === 'pause') this.pauseMenu.move(direction);
+  }
+
+  confirmPause(): void {
+    const control = document.activeElement;
+    if (
+      this.panel === 'pause' &&
+      control instanceof HTMLButtonElement &&
+      control.closest('#cinematic-pause')
+    )
+      control.click();
   }
 
   setInteraction(near: boolean, label = 'Read neighborhood notice'): void {
@@ -255,6 +293,7 @@ export class GameUI {
   }
 
   destroy(): void {
+    this.pauseMenu.hide();
     this.storyClose?.();
     this.storyClose = null;
     this.cleanup.abort();

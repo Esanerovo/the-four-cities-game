@@ -32,8 +32,11 @@ import { LifeSystem } from '../systems/LifeSystem';
 import { createNeighborhood, SPAWN, WORLD } from '../world/neighborhood';
 import { ExpandedTideward } from '../systems/ExpandedTideward';
 import {
+  DISTRICTS,
   EXPANDED_BOUNDS,
+  EXPANSION_ROADS,
   EXPANSION_SOLIDS,
+  LOCAL_STREETS,
   cityVehicleGroundPosition,
 } from '../../shared/tidewardExpansion';
 import { recipient } from '../../shared/story/state';
@@ -49,6 +52,7 @@ import { InputManager } from '../systems/InputManager';
 import { MobileHUD } from '../systems/MobileHUD';
 import { VehiclePhysicsWorld } from '../systems/VehiclePhysicsWorld';
 import { CITY_FOLLOW_LERP } from '../../shared/cameraFollow';
+import { renderPauseMap } from '../presentation/pauseMap';
 
 type Controls = Record<
   'w' | 'a' | 's' | 'd' | 'up' | 'down' | 'left' | 'right' | 'shift',
@@ -95,6 +99,9 @@ export class NeighborhoodScene extends Phaser.Scene {
   private impactVisibleUntil = 0;
   private impactNotice!: HTMLElement;
   private freeRoamDriving: FreeRoamDriving | null = null;
+  private releaseWorldLook = () => {};
+  private pausedChildren: Phaser.Scene[] = [];
+  private pausedAt = 0;
 
   constructor(private readonly freeRoamMode = false) {
     super(freeRoamMode ? 'FreeRoam' : 'Neighborhood');
@@ -309,6 +316,10 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.ui?.togglePause();
     });
     this.inputManager.on('confirm', () => {
+      if (this.ui?.panel === 'pause') {
+        this.ui.confirmPause();
+        return;
+      }
       if (
         this.ui?.panel &&
         this.ui.panel !== 'welcome' &&
@@ -316,6 +327,10 @@ export class NeighborhoodScene extends Phaser.Scene {
       )
         document.activeElement.click();
     });
+    this.inputManager.on('move-up', () => this.ui?.movePause(-1));
+    this.inputManager.on('move-down', () => this.ui?.movePause(1));
+    this.inputManager.on('move-left', () => this.ui?.movePause(-1));
+    this.inputManager.on('move-right', () => this.ui?.movePause(1));
     this.inputManager.on('camera', () => {
       if (this.paused || this.inside) return;
       if (this.combat.active) this.combatCamera.nextAngle();
@@ -333,8 +348,12 @@ export class NeighborhoodScene extends Phaser.Scene {
     );
     this.mobileHUD = new MobileHUD();
     this.ui = new GameUI(
-      (paused) => {
+      (paused, panel) => {
         this.paused = paused;
+        if (panel === 'pause') {
+          this.setCinematicPause(paused);
+          return;
+        }
         if (paused) {
           this.impactNotice.hidden = true;
           this.impactVisibleUntil = 0;
@@ -349,9 +368,13 @@ export class NeighborhoodScene extends Phaser.Scene {
           if (!this.freeRoamMode) this.store.dispatch('begin_chapter');
         }
       },
+      {
+        journal: (content) => this.storyPanel.renderJournal(content),
+        map: (content) => this.renderPauseMap(content),
+        returnToTitle: () => this.returnToTitle(),
+      },
       this.touch.available,
       this.freeRoamMode ? undefined : () => this.scene.start('FreeRoam'),
-      this.freeRoamMode ? () => this.scene.start('Neighborhood') : undefined,
     );
     if (!this.freeRoamMode) this.life.attach(this.ui);
     this.expanded = new ExpandedTideward(
@@ -506,6 +529,34 @@ export class NeighborhoodScene extends Phaser.Scene {
     };
     window.addEventListener('keydown', onAction);
     const lifePointers = new AbortController();
+    // Phaser can treat a repeat from a key held across resume as a new press after resetKeys().
+    const movementKey = {
+      KeyW: this.keys.w,
+      KeyA: this.keys.a,
+      KeyS: this.keys.s,
+      KeyD: this.keys.d,
+      ArrowUp: this.keys.up,
+      ArrowLeft: this.keys.left,
+      ArrowDown: this.keys.down,
+      ArrowRight: this.keys.right,
+      ShiftLeft: this.keys.shift,
+      ShiftRight: this.keys.shift,
+    } as const;
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          !this.paused &&
+          this.pausedAt &&
+          event.repeat &&
+          Object.hasOwn(movementKey, event.code)
+        ) {
+          const key = movementKey[event.code as keyof typeof movementKey];
+          if (!key.isDown) event.stopImmediatePropagation();
+        }
+      },
+      { capture: true, signal: lifePointers.signal },
+    );
     const host = document.getElementById('game')!;
     let worldPointer: { id: number; x: number; y: number; lastX: number; dragged: boolean } | null =
       null;
@@ -528,6 +579,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       if (pointer && this.game.canvas.hasPointerCapture(pointer.id))
         this.game.canvas.releasePointerCapture(pointer.id);
     };
+    this.releaseWorldLook = cancelLook;
     host.addEventListener(
       'pointerdown',
       (event) => {
@@ -641,9 +693,14 @@ export class NeighborhoodScene extends Phaser.Scene {
     document.addEventListener('game-landscape-change', onLandscape);
     const cleanup = () => {
       cancelLook();
+      this.releaseWorldLook = () => {};
+      this.game.events.off(Phaser.Core.Events.POST_STEP, this.pollPausedController, this);
+      this.pausedChildren = [];
+      this.pausedAt = 0;
       if (!this.freeRoamMode) this.worldClock.save();
       this.impactNotice.hidden = true;
       if (this.inside) {
+        if (this.cityInside) this.scene.stop('Interior');
         this.scene.stop(
           this.cityInside ? 'CityCampaign' : this.gymInside ? 'GymInterior' : 'Interior',
         );
@@ -682,6 +739,86 @@ export class NeighborhoodScene extends Phaser.Scene {
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
     this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
+  }
+
+  private pollPausedController(): void {
+    this.inputManager.update('menu', this.touch);
+  }
+
+  private setCinematicPause(paused: boolean): void {
+    this.input.keyboard?.resetKeys();
+    this.touch.setPaused(paused || this.combatCamera.replaying || this.combat.choosingStyle);
+    if (paused) {
+      this.pausedAt = this.game.loop.now;
+      this.releaseWorldLook();
+      this.physics.world.pause();
+      this.pausedChildren = ['CityCampaign', 'Interior', 'GymInterior']
+        .map((key) => this.scene.get(key))
+        .filter((scene) => scene.sys.isActive());
+      for (const scene of this.pausedChildren) scene.sys.pause();
+      this.sys.pause();
+      this.game.events.on(Phaser.Core.Events.POST_STEP, this.pollPausedController, this);
+    } else {
+      const elapsed = this.game.loop.now - this.pausedAt;
+      this.entryLockedUntil += elapsed;
+      this.lastBuildingContactAt += elapsed;
+      if (this.impactVisibleUntil) this.impactVisibleUntil += elapsed;
+      this.inputManager.clearHeldMovement();
+      this.player.stopMotion();
+      for (const scene of this.pausedChildren) scene.sys.resume();
+      this.pausedChildren = [];
+      this.game.events.off(Phaser.Core.Events.POST_STEP, this.pollPausedController, this);
+      this.sys.resume();
+      if (!this.inside && !this.combatCamera.replaying && !this.combat.choosingStyle)
+        this.physics.world.resume();
+    }
+    if (import.meta.env.DEV) {
+      const canvas = this.game.canvas;
+      canvas.dataset.paused = String(paused);
+    }
+  }
+
+  private renderPauseMap(content: HTMLElement): void {
+    if (this.cityInside) {
+      renderPauseMap(content, (this.scene.get('CityCampaign') as CityCampaignScene).pauseMap());
+      return;
+    }
+    const objective = this.freeRoamMode ? null : currentObjective(this.store.state);
+    const target = objective
+      ? (this.storyWorld.targets.find((item) => item.id === objective.target) ??
+        locationById(objective.target))
+      : null;
+    const waypoint = this.mobileHUD.waypoint;
+    renderPauseMap(content, {
+      city: 'Warri',
+      bounds: EXPANDED_BOUNDS,
+      roads: [...MAP.layers.roads, ...EXPANSION_ROADS, ...LOCAL_STREETS],
+      places: DISTRICTS,
+      player: this.player,
+      destination: waypoint
+        ? { ...waypoint, name: waypoint.label ?? 'Waypoint' }
+        : target && objective
+          ? { ...target, name: objective.label }
+          : undefined,
+    });
+  }
+
+  private returnToTitle(): string | null {
+    if (this.freeRoamDriving) {
+      const warning = this.freeRoamDriving.save();
+      if (warning) return warning;
+    } else {
+      const warning = this.store.warning ?? this.cityStore.warning;
+      if (warning) return warning;
+      if (!this.gymProgress.save())
+        return 'Training progress could not be saved. Your current game is still open.';
+      this.expanded.save(!this.inside, this.transport.safeBoardingPoint ?? this.player);
+      this.worldClock.save();
+      if (this.expanded.warning || this.worldClock.warning)
+        return this.expanded.warning || this.worldClock.warning;
+    }
+    this.scene.start('Neighborhood');
+    return null;
   }
 
   private enterCity(city: LaterCity): void {
@@ -954,7 +1091,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.impactNotice.hidden = true;
       this.impactVisibleUntil = 0;
     }
-    // Wall-clock lighting keeps running while gameplay is paused and catches up after backgrounding.
+    // Story dialogs keep local time live. Cinematic Pause suspends this scene's updates.
     this.lighting.update(Date.now());
     if (!this.paused && !document.hidden) this.worldClock.tick(delta);
     const frozen =
@@ -1117,6 +1254,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       canvas.dataset.waypoint = JSON.stringify(this.mobileHUD.waypoint);
       canvas.dataset.view = 'isometric';
       canvas.dataset.dayPhase = this.lighting.state.phase.toLowerCase();
+      canvas.dataset.worldMinutes = String(this.worldClock.minutes);
       canvas.dataset.nightAmount = this.lighting.state.night.toFixed(4);
       canvas.dataset.lampCount = String(this.lighting.lampCount);
       canvas.dataset.characterFrames = this.view.characterFrames;

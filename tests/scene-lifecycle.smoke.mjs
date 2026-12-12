@@ -23,8 +23,13 @@ try {
   );
   let freeRoamTextures = null;
   let storyTextures = null;
+  const title = async () => {
+    await page.locator('#pause-button').click();
+    await page.getByRole('button', { name: 'Main Menu', exact: true }).click();
+    await page.getByRole('button', { name: 'Save and return' }).click();
+  };
   for (let cycle = 0; cycle < 3; cycle++) {
-    await page.getByRole('button', { name: 'Pause', exact: false }).click();
+    await title();
     await page.locator('#free-roam-button').click();
     await page.waitForFunction(
       () => JSON.parse(document.querySelector('canvas').dataset.lifecycle).scene === 'FreeRoam',
@@ -39,8 +44,7 @@ try {
     if (freeRoamTextures !== null) assert.equal(roam.textures, freeRoamTextures);
     freeRoamTextures = roam.textures;
 
-    await page.getByRole('button', { name: 'Pause', exact: false }).click();
-    await page.locator('#story-mode-button').click();
+    await title();
     await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
     await page.waitForFunction(
       () => JSON.parse(document.querySelector('canvas').dataset.lifecycle).scene === 'Neighborhood',

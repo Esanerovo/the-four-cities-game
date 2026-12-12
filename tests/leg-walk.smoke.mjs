@@ -58,7 +58,7 @@ try {
   const paused = await frame();
   await page.waitForTimeout(250);
   assert.equal(await frame(), paused);
-  await page.getByRole('button', { name: 'Continue exploring' }).click();
+  await page.getByRole('button', { name: 'Resume Game' }).click();
   await page.waitForFunction(
     () =>
       JSON.parse(document.querySelector('canvas').dataset.cityCamera)

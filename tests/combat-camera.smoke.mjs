@@ -177,7 +177,7 @@ try {
     await page.keyboard.press('c');
     await page.waitForTimeout(400);
     assert.deepEqual(await state(), frozen);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await action('Guard', 'b');
     for (let n = 0; n < 30 && (await state()).active; n++) {
       if (await page.locator('#fight-style-menu').isVisible())
@@ -202,7 +202,7 @@ try {
     const pausedCamera = await camera();
     await page.waitForTimeout(400);
     assert.deepEqual(await camera(), pausedCamera);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.getByRole('button', { name: 'Skip replay · Enter', exact: true }).click();
     await page.waitForFunction(
       () => !JSON.parse(document.querySelector('canvas').dataset.combatCamera).replaying,

@@ -40,6 +40,7 @@ import type { GameUI } from '../ui';
 import type { CityCampaignStore } from '../story/CityCampaignStore';
 import type { Recipient } from '../../shared/story/types';
 import { cityMissionInterior } from '../../shared/story/cityMissionInteriors';
+import type { PauseMapData } from '../presentation/pauseMap';
 
 export interface CityCampaignOptions {
   city: LaterCity;
@@ -534,7 +535,10 @@ export class CityCampaignScene extends Phaser.Scene {
     this.restoreLabels.push(() => {
       document.title = oldTitle;
     });
+    const clearHeldMovement = () => this.avatar.setVelocity(0);
+    this.events.on(Phaser.Scenes.Events.RESUME, clearHeldMovement);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.RESUME, clearHeldMovement);
       this.scale.off(Phaser.Scale.Events.RESIZE, frameCityStreet);
       if (this.inOffice && this.scene.isActive('Interior')) this.scene.stop('Interior');
       this.listeners.abort();
@@ -789,6 +793,22 @@ export class CityCampaignScene extends Phaser.Scene {
         !opportunity.available,
       );
     }
+  }
+
+  pauseMap(): PauseMapData {
+    const city = this.options.city;
+    const map = cityDistrictMap(city);
+    const next = nextCityDistrict(this.options.store.state, city);
+    const places = map.buildings.filter((building) => building.kind === 'landmark');
+    const destination = places.find((building) => building.district === next?.id);
+    return {
+      city: cityName[city],
+      bounds: { x: 0, y: 0, width: map.width, height: map.height },
+      roads: map.roads,
+      places: places.map(({ door, name }) => ({ ...door, name })),
+      player: this.avatar,
+      destination: destination ? { ...destination.door, name: destination.name } : undefined,
+    };
   }
 
   private openMap(): void {

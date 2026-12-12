@@ -12,6 +12,7 @@
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/mobile-layout.css" />
+    <link rel="stylesheet" href="/src/pause-menu.css" />
     <style>
       html,
       body {
@@ -288,6 +289,48 @@
           </div>
         </div>
         <div id="overlay" class="overlay" hidden>
+          <section
+            id="cinematic-pause"
+            class="pause-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pause-heading"
+            hidden
+          >
+            <header class="pause-heading">
+              <div>
+                <p>THE FOUR CITIES</p>
+                <h2 id="pause-heading">Paused</h2>
+              </div>
+              <button id="pause-back" class="pause-choice" type="button" hidden>
+                <span aria-hidden="true">‹</span> Back
+              </button>
+            </header>
+            <div id="pause-entries" class="pause-entries" role="group" aria-label="Pause options">
+              <button class="pause-choice" type="button" data-pause-view="resume">
+                <span aria-hidden="true">▶</span> Resume Game
+              </button>
+              <button class="pause-choice" type="button" data-pause-view="journal">
+                <span aria-hidden="true">▤</span> Journal
+              </button>
+              <button class="pause-choice" type="button" data-pause-view="map">
+                <span aria-hidden="true">⌖</span> City Map
+              </button>
+              <button class="pause-choice" type="button" data-pause-view="inventory">
+                <span aria-hidden="true">◇</span> <span>Inventory<small>Coming Soon</small></span>
+              </button>
+              <button class="pause-choice" type="button" data-pause-view="settings">
+                <span aria-hidden="true">⚙</span> Settings
+              </button>
+              <button class="pause-choice" type="button" data-pause-view="controls">
+                <span aria-hidden="true">✥</span> Controls
+              </button>
+              <button class="pause-choice" type="button" data-pause-view="title">
+                <span aria-hidden="true">⌂</span> Main Menu
+              </button>
+            </div>
+            <div id="pause-content" class="pause-content" tabindex="0" hidden></div>
+          </section>
           <div id="title-brand" class="title-brand" aria-hidden="true">
             <span>THE</span><strong>FOUR CITIES</strong
             ><small>EXPLORE · LIVE · FIGHT · SURVIVE</small>
@@ -322,7 +365,6 @@
             <button id="title-settings" type="button">Settings</button>
             <button id="title-about" type="button">About</button>
             <button id="title-exit" type="button">Exit</button>
-            <button id="story-mode-button" type="button" hidden>Return to Story ↗</button>
             <button
               id="menu-audio-toggle"
               class="menu-audio-toggle"

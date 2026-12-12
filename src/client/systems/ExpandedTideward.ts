@@ -1848,9 +1848,9 @@ export class ExpandedTideward {
     }
     return true;
   }
-  save(updatePosition = true): void {
+  save(updatePosition = true, position: Point = this.player): void {
     if (this.passive) return;
-    if (updatePosition && !this.ride) this.state.position = { x: this.player.x, y: this.player.y };
+    if (updatePosition && !this.ride) this.state.position = { x: position.x, y: position.y };
     if (!this.writable) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(this.state));

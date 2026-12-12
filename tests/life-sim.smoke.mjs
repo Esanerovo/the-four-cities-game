@@ -55,7 +55,7 @@ try {
     const frozen = await read();
     await page.waitForTimeout(350);
     assert.deepEqual(await read(), frozen);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.waitForFunction(
       () => JSON.parse(document.querySelector('canvas').dataset.life).snacks === 0,
     );

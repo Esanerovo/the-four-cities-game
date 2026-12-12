@@ -78,7 +78,7 @@ try {
     assert.equal(await page.locator('#city-camera-controls').isVisible(), false);
     await page.keyboard.press('c');
     assert.equal((await read()).angle, 0);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.clock.setFixedTime(new Date('2026-10-14T22:00:00+01:00'));
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `artifacts/city-night-${viewport.width}.png` });

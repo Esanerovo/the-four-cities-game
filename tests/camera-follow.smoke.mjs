@@ -68,7 +68,7 @@ try {
     const paused = await camera();
     await page.waitForTimeout(350);
     assert.deepEqual((await camera()).cameraCenter, paused.cameraCenter);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.screenshot({ path: `artifacts/camera-follow-${viewport.width}.png` });
     assert.equal(
       await page.evaluate(() => globalThis.localStorage.getItem('fourcities.story.v1')),

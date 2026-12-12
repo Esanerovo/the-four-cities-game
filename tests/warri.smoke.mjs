@@ -80,7 +80,7 @@ try {
     assert.deepEqual((await read()).position, paused.position);
     assert.deepEqual((await read()).residents, paused.residents);
     assert.deepEqual((await read()).traffic, paused.traffic);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.locator('#warri-destination').selectOption('0');
     await page.locator('#warri-walk').click();
     await page.waitForTimeout(400);

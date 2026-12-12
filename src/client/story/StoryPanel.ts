@@ -258,9 +258,14 @@ export class StoryPanel {
       !has(this.store.state, 'chapter_completed')
     )
       this.button('Choose who receives the copies', () => this.open('meridian_record'));
+    this.renderJournal(this.content, true);
+    this.content.querySelector<HTMLButtonElement>('button')?.focus();
+  }
+
+  renderJournal(content: HTMLElement, withPeople = false): void {
     const missionTitle = document.createElement('h3');
     missionTitle.textContent = 'Investigations';
-    this.content.append(missionTitle);
+    content.append(missionTitle);
     for (const mission of MISSIONS) {
       const section = document.createElement('section');
       section.className = 'journal-card';
@@ -278,12 +283,12 @@ export class StoryPanel {
           (objective.optional ? ' (optional)' : '');
         section.append(item);
       }
-      this.content.append(section);
+      content.append(section);
     }
     if (this.cityStore) {
       const heading = document.createElement('h3');
       heading.textContent = 'Four-city investigation';
-      this.content.append(heading);
+      content.append(heading);
       for (const entry of cityJournalEntries(
         this.cityStore.state,
         has(this.store.state, 'trail_reported'),
@@ -324,12 +329,12 @@ export class StoryPanel {
                   (lead.finding ? ' — ' + lead.finding : ' · record not yet checked');
             section.append(item);
           }
-        this.content.append(section);
+        content.append(section);
       }
       if (this.cityStore.warning) {
         const warning = document.createElement('p');
         warning.textContent = this.cityStore.warning;
-        this.content.append(warning);
+        content.append(warning);
       }
     }
     const contact = recipient(this.store.state);
@@ -364,11 +369,12 @@ export class StoryPanel {
             (id === 'witness_account' ? ' · witness identifiers withheld' : '')
           : 'Not shared';
       card.append(shared);
-      this.content.append(card);
+      content.append(card);
     }
+    if (!withPeople) return;
     const castTitle = document.createElement('h3');
     castTitle.textContent = 'Chapter cast';
-    this.content.append(castTitle);
+    content.append(castTitle);
     const cast = document.createElement('div');
     cast.className = 'character-cast story-cast';
     for (const character of Object.values(CHARACTERS)) {
@@ -383,10 +389,10 @@ export class StoryPanel {
       card.append(portrait(character.id), caption);
       cast.append(card);
     }
-    this.content.append(cast);
+    content.append(cast);
     const residentTitle = document.createElement('h3');
     residentTitle.textContent = 'Neighborhood people';
-    this.content.append(residentTitle);
+    content.append(residentTitle);
     const residents = document.createElement('div');
     residents.className = 'resident-cast character-cast';
     for (const [id, resident] of Object.entries(RESIDENTS)) {
@@ -401,8 +407,7 @@ export class StoryPanel {
       card.append(residentPortrait(id), caption);
       residents.append(card);
     }
-    this.content.append(residents);
-    this.content.querySelector<HTMLButtonElement>('button')?.focus();
+    content.append(residents);
   }
   private openDesigns(): void {
     this.ui.showStory(

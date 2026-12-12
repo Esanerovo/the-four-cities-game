@@ -149,9 +149,9 @@ try {
       heldTouch = await stick();
       await multiTap('#pause-button', heldTouch);
       await send('touchEnd', []);
-      await page.getByRole('heading', { name: 'The city can wait.' }).waitFor();
+      await page.getByRole('heading', { name: 'Paused' }).waitFor();
       assert.equal(await page.locator('#touch-controls').isVisible(), false);
-      await page.getByRole('button', { name: 'Continue exploring' }).tap();
+      await page.getByRole('button', { name: 'Resume Game' }).tap();
       assert.equal(await page.locator('#touch-run').getAttribute('aria-pressed'), 'false');
       if (hasTelemetry) {
         await page.waitForFunction(

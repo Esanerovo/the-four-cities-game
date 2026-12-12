@@ -113,7 +113,7 @@ try {
         y: Number(canvas.dataset.playerY),
       }));
       assert.ok(Math.hypot(paused.x - beforePause.x, paused.y - beforePause.y) < 1);
-      await page.getByRole('button', { name: 'Continue exploring' }).click();
+      await page.getByRole('button', { name: 'Resume Game' }).click();
       await groundDown(page, testCase.key);
       const resumed = await trace(page, 400);
       await groundUp(page, testCase.key);

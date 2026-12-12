@@ -311,7 +311,9 @@ export class GymInteriorScene extends Phaser.Scene {
       this.draw();
     };
     this.scale.on(Phaser.Scale.Events.RESIZE, resize);
+    this.events.on(Phaser.Scenes.Events.RESUME, this.clearInput, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.RESUME, this.clearInput, this);
       this.options.progress.save();
       this.scale.off(Phaser.Scale.Events.RESIZE, resize);
       this.listeners.abort();

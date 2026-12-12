@@ -142,7 +142,7 @@ try {
       assert.ok(Math.abs(stopped.camera.deadzone.height - canvas.height * 0.25) < 2);
       const pause = page.getByRole('button', { name: 'Pause', exact: false });
       await pause.click();
-      await page.getByRole('button', { name: 'Continue exploring' }).click();
+      await page.getByRole('button', { name: 'Resume Game' }).click();
       await settled(page, 315);
       console.log(
         'PASS desktop: held Up, smooth drag, all eight snaps, reverse wrap, Pause and deadzone',

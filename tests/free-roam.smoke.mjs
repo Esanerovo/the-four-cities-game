@@ -103,10 +103,12 @@ try {
   await page.keyboard.up('w');
   console.log('PASS: Vehicle Arcade body stops at the building footprint');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() =>
-    document.getElementById('free-roam-status')?.textContent?.includes('0 km/h · Paused'),
-  );
-  await page.getByRole('button', { name: /Return to Story/ }).click();
+  await page.locator('#cinematic-pause').waitFor();
+  const paused = (await data()).driveState;
+  await page.waitForTimeout(350);
+  assert.equal((await data()).driveState, paused);
+  await page.getByRole('button', { name: 'Main Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Save and return' }).click();
   await page
     .waitForFunction(() => document.body.dataset.gameMode === 'story', null, { timeout: 10000 })
     .catch(async (error) => {

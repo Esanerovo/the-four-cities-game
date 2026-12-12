@@ -1,22 +1,26 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { GYM } from '../src/shared/gymLayout.ts';
 import { mkdir } from 'node:fs/promises';
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
-await page.addInitScript(() => {
-  window.localStorage.setItem(
-    'fourcities.tideward.expansion.v1',
-    JSON.stringify({
-      version: 1,
-      completed: [],
-      introduction: false,
-      position: { x: 390, y: 1030 },
-    }),
-  );
-});
+await page.addInitScript(
+  (position) => {
+    window.localStorage.setItem(
+      'fourcities.tideward.expansion.v1',
+      JSON.stringify({
+        version: 2,
+        completed: [],
+        introduction: false,
+        position,
+      }),
+    );
+  },
+  { x: GYM.door.x, y: GYM.door.y - 42 },
+);
 try {
   await page.goto(process.env.GAME_URL ?? 'http://127.0.0.1:5173/', { timeout: 60000 });
   await page.getByRole('button', { name: 'Enter the neighborhood' }).click();
@@ -97,13 +101,13 @@ try {
   );
   await page.screenshot({ path: 'artifacts/gym-boxing.png' });
   await page.getByRole('button', { name: 'Pause' }).click();
-  await page.waitForFunction(
-    () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').paused === true,
-  );
-  await page.getByRole('button', { name: 'Continue exploring' }).click();
-  await page.waitForFunction(
-    () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').paused === false,
-  );
+  await page.locator('#cinematic-pause').waitFor();
+  const gymState = () => page.locator('canvas').getAttribute('data-gym');
+  const pausedGym = await gymState();
+  await page.waitForTimeout(450);
+  assert.equal(await gymState(), pausedGym);
+  await page.getByRole('button', { name: 'Resume Game' }).click();
+  await page.waitForFunction(() => document.getElementById('overlay').hidden);
   assert.equal(errors.length, 0, errors.join('; '));
   console.log('PASS: boxing coach dialogue, remapped jab, first-round start and pause/resume');
   await page.getByRole('button', { name: 'Quit session' }).click();
@@ -153,7 +157,10 @@ try {
     x: Number(canvas.dataset.playerX),
     y: Number(canvas.dataset.playerY),
   }));
-  assert.ok(location.y < 1075, JSON.stringify(location));
+  assert.ok(
+    location.y < GYM.door.y && Math.hypot(location.x - GYM.door.x, location.y - GYM.door.y) < 100,
+    JSON.stringify(location),
+  );
   await page.waitForTimeout(180);
   assert.notEqual(await page.locator('canvas').getAttribute('data-interaction-target'), 'gym:door');
   console.log('PASS: exit returns to clear road-facing side');

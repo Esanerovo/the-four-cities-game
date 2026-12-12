@@ -62,7 +62,7 @@ try {
   for (let i = 0; i < 8; i++)
     await page.getByRole('button', { name: 'Rotate room · C', exact: true }).click();
   await page.getByRole('button', { name: 'Pause', exact: false }).click();
-  await page.getByRole('button', { name: 'Continue exploring' }).click();
+  await page.getByRole('button', { name: 'Resume Game' }).click();
   await page.screenshot({ path: 'artifacts/interior-production-market.png' });
   await page.getByRole('button', { name: 'Exit building', exact: true }).click();
   await page.waitForFunction(() => !document.body.dataset.interior);

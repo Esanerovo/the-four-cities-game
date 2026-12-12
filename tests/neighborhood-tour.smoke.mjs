@@ -169,7 +169,7 @@ try {
       const before = await state();
       await page.waitForTimeout(300);
       assert.deepEqual(await state(), before);
-      await page.getByRole('button', { name: 'Continue exploring' }).click();
+      await page.getByRole('button', { name: 'Resume Game' }).click();
       await page.screenshot({ path: `artifacts/interior-${id}.png` });
       await page.getByRole('button', { name: 'Exit building', exact: true }).click();
       await page.waitForFunction(() => !document.querySelector('canvas').dataset.interior);

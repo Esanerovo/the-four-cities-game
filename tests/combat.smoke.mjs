@@ -76,7 +76,7 @@ try {
     await page.keyboard.press('f');
     await page.waitForTimeout(700);
     assert.deepEqual(await state(), frozen, 'Pause freezes health and every combat timer');
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     if (touch) {
       const cdp = await context.newCDPSession(page);
       const stick = await page.locator('#thumbstick').boundingBox();

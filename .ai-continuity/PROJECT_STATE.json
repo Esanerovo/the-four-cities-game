@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "FREE-LOOK-001 implemented for local browser and phone verification",
+  "phase": "TIDE-PAUSE-STAGE4 locally browser verified, physical phone review pending",
   "vehiclePhysics": {
     "date": "2026-12-11",
     "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -110,69 +110,93 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "FREE-LOOK-001",
+    "id": "TIDE-PAUSE-STAGE4",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Add a free-look city camera with 45-degree release snaps and screen-relative walking",
-    "scope": "Warri Story and Free Roam outdoor play, joystick separation, world edge underlay, and local preview",
+    "objective": "Add a cinematic pause menu that can save and return to the title",
+    "scope": "DOM menu, game suspension, input handling, checkpoint return, and mobile layout",
     "dependencies": [
-      "Deployed character collision checkpoint 3e22e7b and the existing CityOrbitView"
+      "Deployed free-look checkpoint 3f75123, TIDE HUD, and the existing mode-specific save systems"
     ],
     "affectedFiles": [
-      "package.json",
-      "src/client/entities/Player.ts",
-      "src/client/presentation/CityOrbitView.ts",
+      "index.html",
+      "src/pause-menu.css",
+      "src/client/presentation/PauseMenu.ts",
+      "src/client/presentation/pauseMap.ts",
+      "src/client/ui.ts",
       "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/scenes/InteriorScene.ts",
       "src/client/story/StoryPanel.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/shared/cameraFollow.ts",
-      "tests/camera-follow.test.ts",
-      "tests/character-vehicle.smoke.mjs",
-      "tests/free-look.smoke.mjs"
+      "src/client/systems/FreeRoamDriving.ts",
+      "src/client/systems/GymAudio.ts",
+      "src/client/systems/InputManager.ts",
+      "src/client/systems/MenuAudio.ts",
+      "src/shared/gymProgress.ts",
+      "tests/cinematic-pause.smoke.mjs",
+      "tests/mobile-short-viewport.smoke.mjs"
     ],
     "acceptanceCriteria": [
-      "Desktop and two-finger touch orbit",
-      "On-foot input follows the screen during drag and snap",
-      "HUD and player remain visible at map edges",
-      "Existing follow, collision and transport behavior still works"
+      "All seven entries fit at 667x250, and Controls scrolls",
+      "Keyboard, touchscreen, mouse and standard controller navigation work",
+      "Traffic, pedestrians, clocks and sparring hold across submenus and resume",
+      "Confirmed title return saves safely in Story and Free Roam"
     ],
     "verificationCommands": [
       "npm test",
+      "node tests/cinematic-pause.smoke.mjs",
+      "npm run test:mobile-short-viewport",
       "npm run test:free-look",
       "npm run test:character-vehicle",
       "npm run test:vehicle-physics",
-      "npm run test:custom-transport",
       "npm run build"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78",
+    "id": "3f75123e83d406bc41435412393ac41a774ce57a",
     "branch": "main",
     "verifiedAt": "2026-12-12",
-    "evidence": "User confirmed character collisions on their phone. GitHub main matches this commit and Vercel reports deployment completed."
+    "evidence": "The user confirmed the published 360-degree camera works. Local main and its recorded origin/main match the full hash."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Free look, inverse movement, camera isolation and the edge backdrop are in the local game. Verify a physical phone before release.",
+    "summary": "Cinematic Pause and checkpoint return passed local desktop and mobile browser checks. Physical phone review and release are pending.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "package.json",
-      "src/client/entities/Player.ts",
-      "src/client/presentation/CityOrbitView.ts",
+      "index.html",
+      "src/style.css",
+      "src/pause-menu.css",
+      "src/client/presentation/PauseMenu.ts",
+      "src/client/presentation/pauseMap.ts",
+      "src/client/ui.ts",
       "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/scenes/InteriorScene.ts",
       "src/client/story/StoryPanel.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/shared/cameraFollow.ts",
-      "tests/camera-follow.test.ts",
-      "tests/character-vehicle.smoke.mjs",
-      "tests/free-look.smoke.mjs"
+      "src/client/systems/FreeRoamDriving.ts",
+      "src/client/systems/GymAudio.ts",
+      "src/client/systems/InputManager.ts",
+      "src/client/systems/MenuAudio.ts",
+      "src/shared/gymProgress.ts",
+      "tests/cinematic-pause.smoke.mjs",
+      "tests/mobile-short-viewport.smoke.mjs",
+      "tests/mobile-webkit.smoke.mjs",
+      "tests/scene-lifecycle.smoke.mjs",
+      "TESTING.md"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "FREE-LOOK-001",
+      "status": "VERIFIED",
+      "summary": "The user confirmed the camera published from 3f75123. Mouse and touch regressions passed with Stage 4."
+    },
     {
       "id": "CHARACTER-VEHICLE-001",
       "status": "VERIFIED",
@@ -300,7 +324,7 @@
     }
   ],
   "inProgressTasks": [
-    "FREE-LOOK-001",
+    "TIDE-PAUSE-STAGE4",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
     "TRANSPORT-HUD-001",
@@ -341,6 +365,18 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-12T20:28:27Z",
+      "scope": "239 passed of 241. The two pre-existing appearance catalogue digest and Effurun source hash tests failed both before and after Stage 4."
+    },
+    {
+      "command": "npm run build; node tests/cinematic-pause.smoke.mjs; npm run test:mobile-short-viewport; npm run test:mobile-webkit; npm run test:free-look",
+      "result": "PASSED",
+      "observedAt": "2026-12-12T20:28:27Z",
+      "scope": "Production build and PWA, desktop menu and checkpoint, suspended keke ride and park sparring, five WebKit layouts including 667x250, portrait rotation, and mouse/touch camera."
+    },
     {
       "command": "npm run build; inspect dist/index.html, dist/sw.js and GitHub origin visibility",
       "result": "PASSED",
@@ -872,8 +908,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78",
+    "head": "3f75123e83d406bc41435412393ac41a774ce57a",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-12T14:53:36.056Z"
+  "lastUpdated": "2026-12-12T20:28:27Z"
 }

@@ -102,7 +102,7 @@ try {
   const paused = await read();
   await page.clock.runFor(800);
   assert.deepEqual((await read()).position, paused.position);
-  await page.getByRole('button', { name: 'Continue exploring' }).tap();
+  await page.getByRole('button', { name: 'Resume Game' }).tap();
   for (let i = 0; i < 8; i++) {
     await page.locator('#warri-rotate').tap();
     await page.clock.runFor(50);

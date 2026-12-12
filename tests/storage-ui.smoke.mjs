@@ -43,7 +43,7 @@ try {
       );
     else assert.match(await page.locator('#save-status').innerText(), /session-only/);
     await page.getByRole('button', { name: 'Pause', exact: false }).tap();
-    await page.getByRole('button', { name: 'Continue exploring' }).tap();
+    await page.getByRole('button', { name: 'Resume Game' }).tap();
     assert.deepEqual(errors, []);
     console.log('PASS: ' + kind + ' save warning, explicit reset and session play');
     await context.close();

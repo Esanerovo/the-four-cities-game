@@ -1,8 +1,12 @@
 # Project state — 2026-12-12
 
+## TIDE-PAUSE-STAGE4
+
+The cinematic Pause menu overlays the frozen world with smoked charcoal, amber focus and CSS backdrop blur. Journal and City Map provide read-only views. Settings persist Audio and Vibration, Controls lists supported bindings, and Inventory shows Coming Soon. Main Menu saves a Story checkpoint or the separate Free Roam save before changing scenes. Browser verification and known baseline exceptions are recorded in TEST_HISTORY. The implementation is local and awaits a physical phone test.
+
 ## FREE-LOOK-001
 
-Warri outdoor play uses independent canvas and joystick pointers, live 360-degree drag, and a 45-degree settle on release. Keyboard and joystick input invert the rendered camera transforms. The city keeps eight painted sectors and masks the map edge with an underlay behind actors and the HUD. This change is local and awaits a physical phone test.
+Warri outdoor play uses independent canvas and joystick pointers, live 360-degree drag, and a 45-degree settle on release. Keyboard and joystick input invert the rendered camera transforms. The city keeps eight painted sectors and masks the map edge with an underlay behind actors and the HUD. The user confirmed this camera build is live and working. Local `main` and its recorded `origin/main` both contain `3f75123`.
 
 ## CHARACTER-VEHICLE-001
 

@@ -1,9 +1,11 @@
+import { menuAudio } from './MenuAudio';
+
 /** Short synthesized training cues; safe when browser audio is unavailable or muted. */
 export class GymAudio {
   private context: AudioContext | null = null;
   private muted = false;
   unlock(): void {
-    if (this.muted) return;
+    if (this.muted || menuAudio.isMuted) return;
     try {
       this.context ??= new AudioContext();
       void this.context.resume().catch(() => {});
@@ -12,7 +14,7 @@ export class GymAudio {
     }
   }
   private tone(frequency: number, duration: number, type: OscillatorType, volume: number): void {
-    if (this.muted) return;
+    if (this.muted || menuAudio.isMuted) return;
     try {
       this.context ??= new AudioContext();
       const audio = this.context;

@@ -164,7 +164,7 @@ try {
       await page.screenshot({
         path: 'artifacts/mobile-layout-after-' + scenario.name.replaceAll(' ', '-') + '-pause.png',
       });
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.locator('#overlay').waitFor({ state: 'hidden' });
     assert.deepEqual(errors, [], `${scenario.name} browser errors`);
     console.log(`PASS: ${scenario.name} full canvas, upright menus and anchored controls`);

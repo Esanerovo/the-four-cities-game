@@ -45,7 +45,7 @@ try {
   await page.screenshot({ path: 'artifacts/reference-mobile-rotate.png' });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.getByRole('button', { name: 'Pause', exact: false }).tap();
-  await page.getByRole('button', { name: 'Continue exploring' }).tap();
+  await page.getByRole('button', { name: 'Resume Game' }).tap();
   assert.deepEqual(errors, []);
   const failed = await context.newPage();
   await failed.route('**/assets/buildings/premium/commercial.png', (route) => route.abort());

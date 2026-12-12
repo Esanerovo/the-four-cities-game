@@ -1,4 +1,8 @@
-# Current task — FREE-LOOK-001 local camera update
+# Current task — TIDE-PAUSE-STAGE4
+
+2026-12-12. The approved cinematic Pause menu is implemented in the local game. Desktop browser checks verified keyboard and standard controller navigation, scene and clock suspension, an in-progress keke ride, park guard and checkpoint restore. The preview is [available over the same Wi-Fi](http://192.168.3.125:4173/?v=stage4-pause). The user's physical phone check is pending. Keep the changes local until the user authorizes release.
+
+## Previous task — FREE-LOOK-001
 
 2026-12-12. The user approved the free-look plan for the Warri street camera. A canvas pointer now supplies a continuous orbit with nearest 45-degree release snapping. Keyboard and joystick use the inverse rendered camera and projection for on-foot velocity. HTML controls own their own pointers. The underlay fills exposed edges below the world, while the HUD camera remains separate. The existing follow constants and vehicle, NPC and combat physics stay in place. The approval is for local testing. Do not deploy the update.
 

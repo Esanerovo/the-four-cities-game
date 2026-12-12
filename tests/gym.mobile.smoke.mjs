@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { GYM } from '../src/shared/gymLayout.ts';
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const url = process.env.GAME_URL ?? 'http://127.0.0.1:5173/';
@@ -16,16 +17,18 @@ try {
       hasTouch: true,
       deviceScaleFactor: 1,
     });
-    await context.addInitScript(() =>
-      window.localStorage.setItem(
-        'fourcities.tideward.expansion.v1',
-        JSON.stringify({
-          version: 1,
-          completed: [],
-          introduction: false,
-          position: { x: 390, y: 1030 },
-        }),
-      ),
+    await context.addInitScript(
+      (position) =>
+        window.localStorage.setItem(
+          'fourcities.tideward.expansion.v1',
+          JSON.stringify({
+            version: 2,
+            completed: [],
+            introduction: false,
+            position,
+          }),
+        ),
+      { x: GYM.door.x, y: GYM.door.y - 42 },
     );
     const page = await context.newPage();
     const errors = [];
@@ -137,13 +140,13 @@ try {
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [move] });
     await page.screenshot({ path: `artifacts/gym-boxing-${name}.png` });
     await page.getByRole('button', { name: 'Pause' }).tap();
-    await page.waitForFunction(
-      () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').paused === true,
-    );
-    await page.getByRole('button', { name: 'Continue exploring' }).tap();
-    await page.waitForFunction(
-      () => JSON.parse(document.querySelector('canvas')?.dataset.gym ?? '{}').paused === false,
-    );
+    await page.locator('#cinematic-pause').waitFor();
+    const gymState = () => page.locator('canvas').getAttribute('data-gym');
+    const pausedGym = await gymState();
+    await page.waitForTimeout(450);
+    assert.equal(await gymState(), pausedGym);
+    await page.getByRole('button', { name: 'Resume Game' }).tap();
+    await page.waitForFunction(() => document.getElementById('overlay').hidden);
     await page.getByRole('button', { name: 'Quit session' }).tap();
     await page.waitForFunction(
       () =>

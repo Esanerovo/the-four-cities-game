@@ -91,7 +91,7 @@ try {
   const paused = await read();
   await advance(1000);
   assert.deepEqual((await read()).position, paused.position);
-  await page.getByRole('button', { name: 'Continue exploring' }).click();
+  await page.getByRole('button', { name: 'Resume Game' }).click();
   await page.locator('#warri-cancel').click();
   await advance(250);
   assert.equal(await wallet(), before);

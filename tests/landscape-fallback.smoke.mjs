@@ -72,7 +72,7 @@ try {
     await page.waitForFunction(() => document.body.dataset.landscape === 'landscape');
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: 'Pause', exact: false }).tap();
-    await page.getByRole('button', { name: 'Continue exploring' }).tap();
+    await page.getByRole('button', { name: 'Resume Game' }).tap();
     if (mode === 'denied')
       await page.screenshot({ path: 'artifacts/landscape-fixed-game-wide.png' });
     assert.deepEqual(errors, []);

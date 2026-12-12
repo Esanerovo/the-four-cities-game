@@ -398,3 +398,7 @@ Gym verification: `node --test tests/gym.test.ts` checks round transitions, hit 
 # Warri Chapter 1 route regression
 
 After building and starting the local production preview, run `node tests/chapterDistrict.smoke.mjs` for the district counter actions, `node tests/chapter-route.production.smoke.mjs` for desktop and landscape touch transport routing, and `node tests/chapter.smoke.mjs` for the full chapter. Unit coverage is in `tests/story.test.ts` and `tests/missionNavigation.test.ts`. Browser tests need an installed Edge browser and a reachable local preview. Inspect `artifacts/chapter-door-phone.png` for door signage and actor depth.
+
+## Cinematic Pause
+
+Set `GAME_URL` to a local development server and run `node tests/cinematic-pause.smoke.mjs`. This exercises keyboard and a simulated standard controller, settings, a scene checkpoint, a paused keke ride and preserved park sparring state. With the production preview in `GAME_URL`, run `npm.cmd run test:mobile-short-viewport` for five WebKit landscape sizes. Set `PAUSE_SCREENSHOT=1` to capture the menu in the ignored artifacts folder. Physical iPhone verification remains a separate check.

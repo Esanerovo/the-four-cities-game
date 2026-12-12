@@ -42,7 +42,7 @@ try {
     }
     await page.getByRole('button', { name: 'Pause', exact: false }).click();
     assert.equal(await page.locator('#city-camera-controls').isVisible(), false);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await rotate();
     await page.getByRole('button', { name: 'Journal', exact: true }).click();
     await page.getByRole('button', { name: 'New game…', exact: true }).click();

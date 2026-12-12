@@ -2,6 +2,8 @@
 
 ## Last committed verified state
 
+- 2026-12-12 free-look camera on `main` at `3f75123e83d406bc41435412393ac41a774ce57a`. The user confirmed the pushed Vercel build works. The cinematic Pause changes are a local working tree on top of this commit.
+
 - 2026-12-12 collision release on `main` at `3e22e7bc1fcdcf7d5e6836e152dbd8a7b51a5a78`. User phone acceptance, GitHub branch hash and successful Vercel status verified. Local unit tests passed 238/240 with the two existing appearance and Effurun hash failures.
 
 - 2026-12-05 camera release: private game source `527e22c` and public game-only `169a905` are pushed; the same Pages URL serves `index-BN05r0TL.js`. Local and live desktop/844×390 city-camera journeys, local combat/Free Roam/scene cleanup, repository-path WebKit/PWA and live WebKit passed. The 122-file package contains no source or internal records. A test-only live camera harness follow-up is in private source `8eabeee`; live cold-cache PWA and physical iPhone acceptance remain open. Preserve unrelated uncommitted world-scale edits in the workspace.

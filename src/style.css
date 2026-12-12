@@ -3168,48 +3168,6 @@ body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
   }
 }
 
-/* Keep Pause's return action visible below Safari's landscape browser chrome. */
-@media (max-height: 500px) and (pointer: coarse) {
-  #overlay[data-panel='pause'] .modal {
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100% - 12px);
-    padding: 12px;
-    overflow-y: auto;
-    touch-action: pan-y;
-  }
-  #overlay[data-panel='pause'] #modal-kicker {
-    order: -3;
-  }
-  #overlay[data-panel='pause'] #modal-title {
-    order: -2;
-    margin: 6px 0;
-    font-size: 22px;
-  }
-  #overlay[data-panel='pause'] #continue-button {
-    order: -1;
-    flex: none;
-    min-height: 48px;
-    margin: 6px 0 10px;
-  }
-  #overlay[data-panel='pause'] #modal-text {
-    font-size: 12px;
-    line-height: 1.4;
-  }
-  #overlay[data-panel='pause'] .modal-controls,
-  #overlay[data-panel='pause'] #modal-footnote {
-    display: none !important;
-  }
-}
-@media (max-height: 300px) and (pointer: coarse) {
-  #overlay[data-panel='pause'] .modal {
-    padding: 8px;
-  }
-  #overlay[data-panel='pause'] #modal-text {
-    display: none;
-  }
-}
-
 /* Keep the sparring ring visible between the two touch-control zones. */
 @media (max-height: 500px) and (pointer: coarse) and (orientation: landscape) {
   body[data-touch='true'][data-gym-fighting='true'] .interior-header {

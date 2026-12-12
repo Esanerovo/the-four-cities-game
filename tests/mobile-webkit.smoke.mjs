@@ -43,9 +43,9 @@ try {
   assert.equal(canvas.hostHeight, canvas.height);
   assert.ok(canvas.css.includes('gradient'), 'external game CSS loaded');
   await page.locator('#pause-button').click();
-  const modal = await page.locator('#overlay .modal').boundingBox();
+  const modal = await page.locator('#cinematic-pause').boundingBox();
   assert.ok(modal && modal.y >= 0 && modal.y + modal.height <= 391);
-  await page.getByRole('button', { name: 'Continue exploring' }).click();
+  await page.getByRole('button', { name: 'Resume Game' }).click();
   await page.locator('#overlay').waitFor({ state: 'hidden' });
   assert.deepEqual(errors, []);
   console.log('PASS WebKit portrait rotation, landscape canvas, CSS and reachable pause controls');

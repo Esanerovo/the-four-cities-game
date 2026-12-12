@@ -56,7 +56,7 @@ try {
     const before = await page.locator('#combat-status').innerText();
     await page.waitForTimeout(750);
     assert.equal(await page.locator('#combat-status').innerText(), before);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.screenshot({
       path: `artifacts/combat-production-${viewport.width}.png`,
       fullPage: true,
@@ -79,7 +79,7 @@ try {
     await page.getByRole('button', { name: 'Skip replay · Enter', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Pause', exact: false }).click();
     await page.waitForTimeout(500);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.getByRole('button', { name: 'Skip replay · Enter', exact: true }).click();
     await page.waitForFunction(() => document.body.dataset.combatView === 'false');
     assert.equal(await page.locator('canvas').getAttribute('data-combat'), null);

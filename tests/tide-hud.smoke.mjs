@@ -110,7 +110,7 @@ try {
       });
     }
     await page.locator('#pause-button').tap();
-    await page.getByRole('button', { name: 'Continue exploring' }).tap();
+    await page.getByRole('button', { name: 'Resume Game' }).tap();
     await page.locator('#overlay').waitFor({ state: 'hidden' });
     assert.deepEqual(errors, []);
     console.log(

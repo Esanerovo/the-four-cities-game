@@ -76,7 +76,7 @@ try {
     const paused = await read();
     await page.waitForTimeout(350);
     assert.equal((await read()).roundBreak, paused.roundBreak);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     const health = (await read()).health;
     await page.waitForFunction((h) => {
       const c = JSON.parse(document.querySelector('canvas').dataset.combat);

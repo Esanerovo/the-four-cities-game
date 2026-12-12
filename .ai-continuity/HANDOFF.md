@@ -1,4 +1,8 @@
-# Handoff — free-look street camera
+# Handoff — cinematic Pause
+
+2026-12-12 TIDE-PAUSE-STAGE4. Local `main` starts from `3f75123e83d406bc41435412393ac41a774ce57a`. The user confirmed the prior free-look update live. The new working-tree changes implement a dedicated DOM Pause dialog in the existing overlay. Submenus retain a single suspension of the active Phaser scene and any loaded gameplay child scene. The controller uses the existing action bus during suspension. Main Menu confirms and saves through the existing Story or Free Roam checkpoint before transitioning. A mid-ride return writes the boarding curb. `index.html`, `src/pause-menu.css`, `PauseMenu.ts`, `pauseMap.ts`, `ui.ts`, the linked gameplay scenes and storage/input adapters, and the affected browser tests are the review scope. See TEST_HISTORY for observed checks. Phone preview uses Wi-Fi port 4173. Physical-device acceptance and release are pending.
+
+## Previous handoff — free-look street camera
 
 2026-12-12 FREE-LOOK-001. The uncommitted camera update builds on `3e22e7b`. `NeighborhoodScene` owns the canvas gesture and resolves the orbit before input and rendering. `CityOrbitView` retains cached painted sectors and adds drag, release, rotation-aware culling and the edge underlay. `cameraFollow.ts` provides the inverse projection used by `Player`. The user requested a local production preview and physical phone test before a release.
 

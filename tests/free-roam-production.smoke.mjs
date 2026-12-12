@@ -35,7 +35,8 @@ try {
     document.querySelector('#free-roam-status')?.textContent?.startsWith('Vehicle parked'),
   );
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: /Return to Story/ }).click();
+  await page.getByRole('button', { name: 'Main Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Save and return' }).click();
   await page.waitForFunction(() => document.body.dataset.gameMode === 'story');
   await page.getByRole('button', { name: /Enter the neighborhood/ }).click();
   assert.ok(

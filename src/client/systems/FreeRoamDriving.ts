@@ -419,7 +419,7 @@ export class FreeRoamDriving {
     this.status.hidden = false;
   }
 
-  save(): void {
+  save(): string | null {
     const vehicle = this.lastDriven?.body;
     const snapshot: FreeRoamSave = {
       version: 1,
@@ -436,6 +436,7 @@ export class FreeRoamDriving {
         : null,
     };
     this.store.save(snapshot);
+    return this.store.warning;
   }
 
   destroy(): void {

@@ -164,6 +164,10 @@ try {
     assert.ok(phoneChrome.objectiveLeft >= phoneChrome.mapRight - 1, 'objective clears minimap');
     assert.ok(phoneChrome.objectiveRight <= width, 'objective fits the phone width');
     await page.locator('#pause-button').click();
+    await page.locator('#cinematic-pause').waitFor({ state: 'visible' });
+    await page.locator('#cinematic-pause').evaluate(async (node) => {
+      await Promise.all(node.getAnimations().map((animation) => animation.finished));
+    });
     if (process.env.PAUSE_SCREENSHOT) {
       await mkdir('artifacts', { recursive: true });
       await page.screenshot({ path: `artifacts/mobile-pause-webkit-${width}x${height}.png` });
@@ -171,45 +175,46 @@ try {
     const pause = await page.evaluate(() => {
       const overlay = document.getElementById('overlay');
       const overlayRect = overlay.getBoundingClientRect();
-      const modal = overlay.querySelector('.modal');
+      const modal = document.getElementById('cinematic-pause');
       const rect = modal.getBoundingClientRect();
       const touchAction = window.getComputedStyle(document.body).touchAction;
-      const modalTouchAction = window.getComputedStyle(modal).touchAction;
-      const action = document.getElementById('continue-button').getBoundingClientRect();
-      const audio = document.getElementById('menu-audio-toggle').getBoundingClientRect();
-      const freeRoam = document.getElementById('free-roam-button').getBoundingClientRect();
-      modal.scrollTop = modal.scrollHeight;
+      const entries = document.getElementById('pause-entries');
+      const actions = [...entries.querySelectorAll('button')].map((button) => {
+        const { top, bottom, width, height } = button.getBoundingClientRect();
+        return { top, bottom, width, height, label: button.textContent.trim() };
+      });
       return {
         overlayTop: overlayRect.top,
         overlayBottom: overlayRect.bottom,
         top: rect.top,
         bottom: rect.bottom,
-        height: rect.height,
-        scrollHeight: modal.scrollHeight,
-        clientHeight: modal.clientHeight,
-        scrollTop: modal.scrollTop,
-        actionTop: action.top,
-        actionBottom: action.bottom,
-        audioBottom: audio.bottom,
-        freeRoamBottom: freeRoam.bottom,
+        actions,
+        scrollHeight: entries.scrollHeight,
+        clientHeight: entries.clientHeight,
         touchAction,
-        modalTouchAction,
+        entriesTouchAction: window.getComputedStyle(entries).touchAction,
       };
     });
     assert.ok(pause.overlayTop >= 0 && pause.overlayBottom <= height, 'Pause backdrop fits');
     assert.ok(pause.top >= 0 && pause.bottom <= height, `Pause clips at ${width}×${height}`);
-    assert.ok(
-      pause.actionTop >= 0 && pause.actionBottom <= height,
-      `Continue clips at ${width}×${height}: ${JSON.stringify(pause)}`,
-    );
-    assert.ok(
-      pause.audioBottom <= height && pause.freeRoamBottom <= height,
-      `Pause secondary buttons clip at ${width}×${height}: ${JSON.stringify(pause)}`,
-    );
-    assert.ok(pause.scrollHeight <= pause.clientHeight || pause.scrollTop > 0, 'Pause can scroll');
+    for (const action of pause.actions) {
+      assert.ok(action.top >= 0 && action.bottom <= height, JSON.stringify(action));
+      assert.ok(action.width >= 44 && action.height >= 44, JSON.stringify(action));
+    }
+    assert.ok(pause.scrollHeight <= pause.clientHeight, 'Every Pause action fits');
     assert.equal(pause.touchAction, 'auto');
-    assert.equal(pause.modalTouchAction, 'pan-y');
-    await page.getByRole('button', { name: 'Continue exploring' }).tap();
+    assert.equal(pause.entriesTouchAction, 'pan-y');
+    await page.getByRole('button', { name: 'Controls', exact: true }).tap();
+    const submenu = await page.locator('#pause-content').evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+      const style = window.getComputedStyle(node);
+      return { scrollTop: node.scrollTop, maxHeight: style.maxHeight, overflow: style.overflowY };
+    });
+    assert.ok(submenu.scrollTop > 0, 'Controls can scroll to the end');
+    assert.notEqual(submenu.maxHeight, 'none');
+    assert.equal(submenu.overflow, 'auto');
+    await page.getByRole('button', { name: 'Back', exact: true }).tap();
+    await page.getByRole('button', { name: 'Resume Game' }).tap();
     await page.locator('#overlay').waitFor({ state: 'hidden' });
     console.log(`PASS WebKit ${width}×${height}: menu, controls and tappable Pause return`);
     await context.close();

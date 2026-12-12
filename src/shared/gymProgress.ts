@@ -108,12 +108,13 @@ export class GymProgressStore {
       this.save();
     }
   }
-  save(): void {
-    if (!this.writable) return;
+  save(): boolean {
+    if (!this.writable) return false;
     try {
       localStorage.setItem(GYM_SAVE_KEY, JSON.stringify(this.state));
+      return true;
     } catch {
-      /* session only */
+      return false;
     }
   }
   discover(): void {

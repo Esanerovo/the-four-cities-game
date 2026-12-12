@@ -171,7 +171,7 @@ try {
     after = await position();
     assert.ok(after.x > before.x + 60, 'The player should cross the active world');
     await page.keyboard.press('Escape');
-    await page.getByRole('heading', { name: 'The city can wait.' }).waitFor();
+    await page.getByRole('heading', { name: 'Paused' }).waitFor();
     before = await position();
     await hold('d', 300);
     after = await position();
@@ -185,8 +185,8 @@ try {
     await groundDown(page, 'd');
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
     await groundUp(page, 'd');
-    await page.getByRole('heading', { name: 'The city can wait.' }).waitFor();
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('heading', { name: 'Paused' }).waitFor();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     await page.waitForTimeout(200);
     before = await position();
     await page.waitForTimeout(300);
@@ -208,8 +208,8 @@ try {
     await page.getByRole('heading', { name: 'Welcome to the waterfront.' }).waitFor();
     await page.getByRole('button', { name: 'Back to the street' }).click();
     await page.keyboard.press('Escape');
-    await page.getByRole('heading', { name: 'The city can wait.' }).waitFor();
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('heading', { name: 'Paused' }).waitFor();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     pass('Production welcome, E interaction, and pause/resume');
   }
 
@@ -219,7 +219,7 @@ try {
   const box = await page.locator('canvas').boundingBox();
   assert.ok(box && box.width > 700 && box.height > 500);
   await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Continue exploring' }).click();
+  await page.getByRole('button', { name: 'Resume Game' }).click();
   assert.equal(await page.locator('#overlay').isVisible(), false);
   pass('Resize and pointer pause/resume at 1024×768');
   await page.setViewportSize({ width: 1440, height: 900 });

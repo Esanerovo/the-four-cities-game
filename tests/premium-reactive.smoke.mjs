@@ -71,7 +71,7 @@ try {
     const frozen = await read();
     await page.waitForTimeout(250);
     assert.deepEqual(await read(), frozen);
-    await page.getByRole('button', { name: 'Continue exploring' }).click();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
     for (let punch = 1; punch <= 3; punch++) {
       await page.waitForFunction(
         () => JSON.parse(document.querySelector('canvas').dataset.combat).cooldown === 0,

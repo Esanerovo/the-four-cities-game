@@ -24,7 +24,7 @@ try {
   console.log('PASS: reduced-motion preference keeps idle art while movement works');
   for (let cycle = 0; cycle < 8; cycle++) {
     await page.keyboard.press('Escape');
-    await page.getByRole('heading', { name: 'The city can wait.' }).waitFor();
+    await page.getByRole('heading', { name: 'Paused' }).waitFor();
     await page.keyboard.press('Escape');
     await page.locator('#overlay').waitFor({ state: 'hidden' });
     await page.keyboard.down('d');

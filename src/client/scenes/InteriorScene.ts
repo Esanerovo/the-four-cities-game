@@ -198,7 +198,9 @@ export class InteriorScene extends Phaser.Scene {
       this.draw();
     };
     this.scale.on(Phaser.Scale.Events.RESIZE, resize);
+    this.events.on(Phaser.Scenes.Events.RESUME, this.clearInput, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.RESUME, this.clearInput, this);
       this.scale.off(Phaser.Scale.Events.RESIZE, resize);
       this.listeners.abort();
       this.header?.remove();

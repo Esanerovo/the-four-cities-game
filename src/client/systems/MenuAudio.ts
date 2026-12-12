@@ -1,5 +1,15 @@
 type MenuCue = 'hover' | 'down' | 'up' | 'confirm' | 'back';
 
+const audioKey = 'fourcities.audio.muted';
+
+function mutedPreference(): boolean {
+  try {
+    return localStorage.getItem(audioKey) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 /** Original Web Audio tones. One context and one sequencer serve every scene menu. */
 class MenuAudio {
   private context: AudioContext | null = null;
@@ -8,7 +18,7 @@ class MenuAudio {
   private musicStep = 0;
   private menuVisible = false;
   private introPlayed = false;
-  private muted = false;
+  private muted = mutedPreference();
 
   get isMuted(): boolean {
     return this.muted;
@@ -44,6 +54,11 @@ class MenuAudio {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
+    try {
+      localStorage.setItem(audioKey, String(muted));
+    } catch {
+      // Keep the preference for this session if storage is unavailable.
+    }
     if (this.bus && this.context)
       this.bus.gain.setTargetAtTime(muted ? 0 : 0.42, this.context.currentTime, 0.04);
     if (muted) this.stopMusic();

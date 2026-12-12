@@ -119,7 +119,7 @@ try {
   const paused = await read();
   await page.waitForTimeout(250);
   assert.deepEqual(await read(), paused);
-  await page.getByRole('button', { name: 'Continue exploring' }).tap();
+  await page.getByRole('button', { name: 'Resume Game' }).tap();
   await page.getByRole('button', { name: 'Rotate room · C', exact: true }).tap();
   await page.waitForFunction(
     () => JSON.parse(document.querySelector('canvas').dataset.interior).angle === 45,
