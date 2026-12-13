@@ -1,5 +1,9 @@
 # Testing
 
+## PWA deployment updates
+
+After `npm run build`, run `node tests/pwa-updates.smoke.mjs`. It serves the production build on a temporary local origin, switches the served release while the game is open, and verifies one reload, retained local storage, and an offline menu after the artwork has been cached. Set `PWA_LEGACY_DIST` to a previous production build with the old prompt registrar to also test migration of an already-open tab. For a repository-path build, set `GAME_BASE_PATH` and `PWA_DIST` to match the build. Set `PWA_WEBKIT=1` to use Playwright WebKit.
+
 ## City camera follow and scene lifetime — 2026-12-05
 
 With a development game in `GAME_URL`, run `npm run test:camera-follow` for 1280×720 desktop and 844×390 landscape touch. It checks the playable-area deadzone, actual-travel lead, return at rest, eight-angle reset, frozen Pause, 0.8 Free Roam driving zoom, upright touch Camera control and unchanged story save. `npm run test:scene-lifecycle` switches Story and Free Roam three times and checks one canvas, stable active/inactive camera counts, renderer context-restoration listeners, warmed texture count and unchanged story save. Run `node tests/city-orbit.smoke.mjs` and `node tests/combat-camera.smoke.mjs` for eight-angle, overview, fight framing and hitbox-facing regressions; both use landscape touch. With the production preview in `GAME_URL`, run `node tests/city-orbit-production.smoke.mjs` and `npm run test:mobile-short-viewport` for the built game and five short WebKit layouts. For cold live Pages loads, set `GAME_STARTUP_TIMEOUT_MS=150000` for the production city and WebKit checks; the PWA cold-cache check may need 360000 because it downloads the full painted art before testing reload. The production city smoke uses the visible Camera control because Windows browsers can show a touch button even at desktop width. These browser checks do not prove physical iPhone performance or memory usage over a long session.

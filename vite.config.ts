@@ -12,13 +12,29 @@ export default defineConfig({
     VitePWA({
       // Keep the existing relative manifest so root and repository-path builds agree.
       manifest: false,
-      injectRegister: 'script',
-      registerType: 'prompt',
-      includeAssets: ['icon.svg', 'assets/menu/title-city-sunset.png'],
+      injectRegister: 'script-defer',
+      registerType: 'autoUpdate',
+      includeAssets: ['icon.svg', 'manifest.webmanifest', 'assets/menu/title-city-sunset.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html}'],
+        globIgnores: ['**/pwa-update-reload.js'],
+        importScripts: ['pwa-update-reload.js'],
         navigateFallback: base + 'index.html',
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        runtimeCaching: [
+          {
+            // Keep large art out of the install download. Cache it as the game uses it.
+            urlPattern: /\/assets\/[^?#]+\.(?:png|json)(?:\?|$)/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'harborline-game-art',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 180, purgeOnQuotaError: true },
+            },
+          },
+        ],
       },
     }),
   ],
