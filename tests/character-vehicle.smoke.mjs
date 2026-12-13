@@ -3,7 +3,12 @@ import { chromium } from 'playwright';
 import { vehicleBodySize } from '../src/shared/freeRoam.ts';
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const page = await browser.newPage({
+  viewport: { width: 844, height: 390 },
+  hasTouch: true,
+  isMobile: true,
+});
+const input = await page.context().newCDPSession(page);
 page.setDefaultTimeout(90000);
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
@@ -15,9 +20,15 @@ const canvasState = () =>
     vehicles: JSON.parse(canvas.dataset.vehiclePhysics ?? '[]'),
   }));
 const walkToVehicle = async (frontEdge) => {
-  await page.keyboard.down('Shift');
-  await page.keyboard.down('d');
-  await page.keyboard.down('s');
+  const stick = await page.locator('#thumbstick').boundingBox();
+  assert.ok(stick);
+  const center = { id: 1, x: stick.x + stick.width / 2, y: stick.y + stick.height / 2 };
+  // A 2:1 screen drag runs along the ground X axis at the starting camera angle.
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
+  await input.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ ...center, x: center.x + 40, y: center.y + 20 }],
+  });
   try {
     await page.waitForFunction(
       (edge) => Number(document.querySelector('canvas')?.dataset.playerX) >= edge - 25,
@@ -26,9 +37,7 @@ const walkToVehicle = async (frontEdge) => {
     await page.waitForTimeout(400);
     return await canvasState();
   } finally {
-    await page.keyboard.up('s');
-    await page.keyboard.up('d');
-    await page.keyboard.up('Shift');
+    await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
 };
 
@@ -42,8 +51,7 @@ try {
         version: 2,
         completed: [],
         introduction: false,
-        // Screen Down+Right steers across both ground axes with the inverse projection.
-        position: { x: 1100, y: 1924 },
+        position: { x: 1100, y: 1970 },
       }),
     );
   });
@@ -76,7 +84,7 @@ try {
   await page.evaluate(() =>
     globalThis.localStorage.setItem(
       'fourcities.freeRoam.v1',
-      JSON.stringify({ version: 1, player: { x: 790, y: 1950 }, vehicle: null }),
+      JSON.stringify({ version: 1, player: { x: 790, y: 1970 }, vehicle: null }),
     ),
   );
   await page.reload();

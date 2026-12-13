@@ -1,5 +1,9 @@
 # Testing
 
+## Vehicle impacts
+
+Run `node --test tests/vehicleImpact.test.ts tests/motion-traffic.test.ts` for contact geometry, momentum, lane recovery, junction priority and pedestrian yielding. With `GAME_URL` pointing to the local development server, run `node tests/vehicle-impact.smoke.mjs` for a manually stepped Phaser world with head-on and glancing impacts, held throttle, reversing, wall contact, pinning, a minibus and keke collision, and smooth lane recovery. Run `npm run test:vehicle-physics`, `npm run test:character-vehicle` and `npm run test:custom-transport` for the actual city. The character test uses a centered touch drag to approach along the ground X axis. The diagonal keyboard shortcut also moves along Y and can carry the player around the bumper.
+
 ## PWA deployment updates
 
 After `npm run build`, run `node tests/pwa-updates.smoke.mjs`. It serves the production build on a temporary local origin, switches the served release while the game is open, and verifies one reload, retained local storage, and an offline menu after the artwork has been cached. Set `PWA_LEGACY_DIST` to a previous production build with the old prompt registrar to also test migration of an already-open tab. For a repository-path build, set `GAME_BASE_PATH` and `PWA_DIST` to match the build. Set `PWA_WEBKIT=1` to use Playwright WebKit.

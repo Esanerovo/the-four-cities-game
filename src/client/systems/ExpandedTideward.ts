@@ -1452,6 +1452,10 @@ export class ExpandedTideward {
         const reached = this.vehiclePhysics.moveToward(
           id,
           {
+            x: from.x + laneY * CITY_LANE_OFFSET,
+            y: from.y - laneX * CITY_LANE_OFFSET,
+          },
+          {
             x: target.x + laneY * CITY_LANE_OFFSET,
             y: target.y - laneX * CITY_LANE_OFFSET,
           },

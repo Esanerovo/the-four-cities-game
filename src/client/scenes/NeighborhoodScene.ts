@@ -146,12 +146,8 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.impactNotice = document.getElementById('building-impact')!;
     this.impactNotice.hidden = true;
     const obstacles = createNeighborhood(this);
-    this.vehiclePhysics = new VehiclePhysicsWorld(this);
+    this.vehiclePhysics = new VehiclePhysicsWorld(this, obstacles);
     const vehicleGroup = this.vehiclePhysics.vehicleGroup;
-    this.physics.add.collider(vehicleGroup, vehicleGroup, (a, b) =>
-      this.vehiclePhysics.contact(a, b),
-    );
-    this.physics.add.collider(vehicleGroup, obstacles, (a, b) => this.vehiclePhysics.contact(a, b));
     this.player = new Player(this, SPAWN.x, SPAWN.y);
     this.physics.add.collider(this.player, obstacles, (_player, obstacle) => {
       if (
@@ -179,10 +175,10 @@ export class NeighborhoodScene extends Phaser.Scene {
     });
     this.storyWorld = new StoryWorld(this, obstacles);
     this.physics.add.collider(this.player, vehicleGroup, (_player, vehicle) =>
-      this.vehiclePhysics.contact(vehicle),
+      this.vehiclePhysics.pedestrianContact(vehicle),
     );
     this.physics.add.collider(vehicleGroup, this.storyWorld.npcGroup, (vehicle) =>
-      this.vehiclePhysics.contact(vehicle),
+      this.vehiclePhysics.pedestrianContact(vehicle),
     );
     this.store = new StoryStore();
     this.life = new LifeSystem(() =>
@@ -422,7 +418,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       () => this.storyWorld.npcs,
     );
     this.physics.add.collider(vehicleGroup, this.expanded.pedestrianGroup, (vehicle) =>
-      this.vehiclePhysics.contact(vehicle),
+      this.vehiclePhysics.pedestrianContact(vehicle),
     );
     this.physics.add.collider(this.expanded.pedestrianGroup, obstacles);
     if (this.freeRoamMode) {

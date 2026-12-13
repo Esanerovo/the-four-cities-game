@@ -5,9 +5,9 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "TIDE-PHONE-STAGE6 implemented for local browser and device verification",
+  "phase": "Local vehicle collision redesign for phone testing",
   "vehiclePhysics": {
-    "date": "2026-12-11",
+    "date": "2026-12-13",
     "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
     "sharedArcadeGroup": true,
     "vehicleColliders": true,
@@ -15,12 +15,12 @@
     "routeStateFollowsResolvedBody": true,
     "junctionHardStop": true,
     "pedestrianCurbUsesRoads": true,
-    "unitTestsPassed": 236,
+    "unitTestsPassed": 246,
     "unitTestsFailedPreExisting": 2,
     "productionBuildPassed": true,
-    "localPreview": "http://192.168.3.125:4173/",
+    "localPreview": "http://192.168.3.125:4173/?v=vehicle-impact",
     "physicalPhoneVerified": false,
-    "userGameplayAcceptanceReported": true,
+    "userGameplayAcceptanceReported": false,
     "sourceRepositoryAnonymouslyPublic": true,
     "pushedToVercel": false
   },
@@ -70,13 +70,13 @@
     "currentBuildLiveBrowserVerified": false
   },
   "vercelHosting": {
-    "date": "2026-12-10",
-    "status": "CUSTOM_CONFIG_REMOVED_LOCAL_BUILD_VERIFIED_LIVE_NOT_CHECKED",
+    "date": "2026-12-13",
+    "status": "PWA_AUTO_UPDATE_DEPLOYED",
     "rewrite": null,
     "rootBase": "/",
     "pwaWorkerGenerated": true,
-    "sourceHead": "d2f2612fc48994d5c36f6a0d42ab74b1782e1f09",
-    "liveResponseVerified": false
+    "sourceHead": "4832999224605f298af544776cdbb1afe11ede8e",
+    "liveResponseVerified": true
   },
   "phase06": {
     "date": "2026-12-01",
@@ -110,84 +110,73 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "TIDE-PHONE-STAGE6",
+    "id": "VEHICLE-IMPACT-002",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Give Tega a live smartphone that does not suspend gameplay",
-    "scope": "HUD launcher and six apps, input isolation, persistence for named encounters, separate touch gestures and compact layout",
-    "dependencies": [
-      "Stage 5 checkpoint cf82d30, TIDE HUD, canonical authored routes and shared settings"
-    ],
+    "objective": "Resolve vehicle contacts with weight, braking and controlled lane recovery",
+    "scope": "Vehicle contacts with other vehicles and solids, plus regression checks for pedestrian blocking and traffic",
+    "dependencies": ["Existing unified vehicle group and junction priorities", "Local base 4832999"],
     "affectedFiles": [
-      "index.html",
-      "src/smartphone.css",
-      "src/client/presentation/Smartphone.ts",
-      "src/client/presentation/pauseSettings.ts",
-      "src/client/presentation/PauseMenu.ts",
-      "src/client/presentation/pauseMap.ts",
+      "src/shared/vehicleImpact.ts",
+      "src/client/entities/DrivableVehicle.ts",
+      "src/client/systems/VehiclePhysicsWorld.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/scenes/CityCampaignScene.ts",
-      "src/client/scenes/GymInteriorScene.ts",
-      "src/client/scenes/InteriorScene.ts",
-      "src/client/story/StoryPanel.ts",
+      "src/client/systems/TransportWorld.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/PhoneContacts.ts",
-      "src/client/ui.ts",
-      "tests/smartphone.smoke.mjs",
-      "tests/cinematic-pause.smoke.mjs",
+      "src/client/systems/FreeRoamDriving.ts",
+      "tests/vehicleImpact.test.ts",
+      "tests/vehicle-impact.smoke.mjs",
+      "tests/character-vehicle.smoke.mjs",
       "TESTING.md"
     ],
     "acceptanceCriteria": [
-      "Six apps fit on a 667x250 landscape viewport",
-      "WASD, controller and touch movement do not control Tega while the phone is open",
-      "Frame swipe dismisses the phone and app drags scroll",
-      "NPCs, game time and vehicles progress continuously while using the phone",
-      "Map, journal and settings reuse the existing game data and controls"
+      "Head-on impacts stop inward motion and angled impacts allow sliding",
+      "A minibus transfers more momentum than a keke",
+      "Traffic returns to its lane and yields at junctions",
+      "Tega and pedestrians remain blocked by vehicles",
+      "Local preview ready for phone feedback"
     ],
     "verificationCommands": [
-      "npm test",
       "npm run build",
-      "node tests/smartphone.smoke.mjs",
-      "node tests/cinematic-pause.smoke.mjs",
-      "node tests/city-map.smoke.mjs",
-      "npm run test:free-look",
+      "npm test",
+      "node tests/vehicle-impact.smoke.mjs",
       "npm run test:vehicle-physics",
-      "npm run test:mobile-short-viewport"
+      "npm run test:character-vehicle",
+      "npm run test:custom-transport"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "cf82d30f568bc881482ab76432b3b38e3ef8c801",
+    "id": "4832999224605f298af544776cdbb1afe11ede8e",
     "branch": "main",
-    "verifiedAt": "2026-12-12",
-    "evidence": "The user accepted the mobile city map and reported the Vercel release live. Local main and recorded origin/main match."
+    "verifiedAt": "2026-12-13T07:32:32.496Z",
+    "evidence": "Production deployment-switch tests passed in Edge and WebKit, GitHub main matches and Vercel serves the updated worker."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "The In-Game Smartphone works in the local game. Physical testing and release approval are pending.",
+    "summary": "Local weighted contacts and traffic recovery passed browser checks. Physical handset feedback pending.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "index.html",
-      "src/smartphone.css",
-      "src/client/presentation/Smartphone.ts",
-      "src/client/presentation/pauseSettings.ts",
-      "src/client/presentation/PauseMenu.ts",
-      "src/client/presentation/pauseMap.ts",
+      "src/shared/vehicleImpact.ts",
+      "src/client/entities/DrivableVehicle.ts",
+      "src/client/systems/VehiclePhysicsWorld.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/scenes/CityCampaignScene.ts",
-      "src/client/scenes/GymInteriorScene.ts",
-      "src/client/scenes/InteriorScene.ts",
-      "src/client/story/StoryPanel.ts",
+      "src/client/systems/TransportWorld.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/PhoneContacts.ts",
-      "src/client/ui.ts",
-      "tests/smartphone.smoke.mjs",
-      "tests/cinematic-pause.smoke.mjs",
+      "src/client/systems/FreeRoamDriving.ts",
+      "tests/vehicleImpact.test.ts",
+      "tests/vehicle-impact.smoke.mjs",
+      "tests/character-vehicle.smoke.mjs",
       "TESTING.md"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "PWA-AUTO-UPDATE",
+      "status": "VERIFIED",
+      "summary": "Confirmed local deployment update and offline reopening. Fix pushed to GitHub main."
+    },
     {
       "id": "TIDE-MAP-STAGE5",
       "status": "VERIFIED",
@@ -330,6 +319,7 @@
     }
   ],
   "inProgressTasks": [
+    "VEHICLE-IMPACT-002",
     "TIDE-PHONE-STAGE6",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
@@ -371,6 +361,54 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-13T08:18:29Z",
+      "scope": "246 of 248 passed including all four new impact tests. Two existing asset digest failures."
+    },
+    {
+      "command": "node tests/vehicle-impact.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T08:18:29Z",
+      "scope": "Stepped Phaser contacts including pinning, heavy-on-light impact, glancing, braking, recovery and hard yield"
+    },
+    {
+      "command": "npm run build",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T08:18:29Z",
+      "scope": "TypeScript, production bundle index-ClM5t9vn.js and 14-entry PWA cache"
+    },
+    {
+      "command": "Edge mobile production preview on Wi-Fi",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T08:18:29Z",
+      "scope": "Touch acceleration into boarding bus at 844x390, saved stop at (1070, 1970) and Pause"
+    },
+    {
+      "command": "npm run test:pwa-production",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T07:36:48Z",
+      "scope": "Live Vercel worker, manifest, app shell cache and menu reload on Edge"
+    },
+    {
+      "command": "npm run build",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T07:32:32.496Z",
+      "scope": "Production build, typecheck and PWA worker"
+    },
+    {
+      "command": "node tests/pwa-updates.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T07:32:32.496Z",
+      "scope": "Edge root, legacy and repository-path builds. WebKit root build at 667x250."
+    },
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-13T07:32:32.496Z",
+      "scope": "242/244 passed with the same catalogue and Effurun digest failures."
+    },
     {
       "command": "node tests/cinematic-pause.smoke.mjs; npm run test:vehicle-physics",
       "result": "PASSED",
@@ -950,8 +988,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "cf82d30f568bc881482ab76432b3b38e3ef8c801",
+    "head": "4832999224605f298af544776cdbb1afe11ede8e",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-13T06:59:42Z"
+  "lastUpdated": "2026-12-13T08:18:29Z"
 }

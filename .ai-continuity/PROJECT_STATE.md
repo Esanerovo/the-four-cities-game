@@ -1,4 +1,12 @@
-# Project state — 2026-12-12
+# Project state — 2026-12-13
+
+## VEHICLE-IMPACT-002
+
+The local game now uses weighted inelastic vehicle contacts, bounded overlap recovery, contact drag and interpolated lane recovery. The city traffic rules still supply hard stops. Player and NPC blocking and resumption have browser coverage. This update awaits a local physical phone test.
+
+## PWA-AUTO-UPDATE
+
+The PWA update fix is live on Vercel from GitHub `main` at `4832999`. The worker activates automatically, refreshes game windows on update, and preserves the shell and previously loaded game art offline. Edge and WebKit verified the updater and offline menu. The existing Stage 6 deployment source was already present at `310afe0`. Physical-device verification is pending.
 
 ## TIDE-PHONE-STAGE6
 

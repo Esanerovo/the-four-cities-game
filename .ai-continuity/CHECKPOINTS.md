@@ -2,6 +2,8 @@
 
 ## Last committed verified state
 
+- 2026-12-13 PWA auto-update at `4832999224605f298af544776cdbb1afe11ede8e`. Local and remote `main` match. Local Edge and WebKit verified build replacement and offline startup. Vercel reports success and serves the updated worker. Physical phone verification remains open.
+
 - 2026-12-12 interactive City Map at `cf82d30f568bc881482ab76432b3b38e3ef8c801`. The user verified mobile pan, pinch and district selection and confirmed the Vercel release. Local `main` and its recorded `origin/main` match. Stage 6 work is local above this checkpoint.
 
 - 2026-12-12 cinematic Pause on `main` at `3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f`. The user confirmed the pushed release and mid-ride checkpoint behavior. Local `main` and its recorded `origin/main` match this commit. Stage 5 is a local working tree above it.

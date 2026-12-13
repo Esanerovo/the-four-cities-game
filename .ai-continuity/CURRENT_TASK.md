@@ -1,4 +1,14 @@
-# Current task — TIDE-PHONE-STAGE6
+# Current task — VEHICLE-IMPACT-002
+
+2026-12-13. The user approved custom collision handling for vehicles against one another and solid obstacles. Contact braking, relative vehicle weights and lane recovery are local changes on top of `4832999`. Keep the preview local for phone feedback. The user reserved Vercel release approval.
+
+Use `http://192.168.3.125:4173/?v=vehicle-impact` on the same Wi-Fi. The production preview serves `index-ClM5t9vn.js`. Touch acceleration stopped at the minibus front and Pause opened in an isolated Edge browser session.
+
+## Previous task — PWA-AUTO-UPDATE
+
+2026-12-13. GitHub `origin/main` confirms `4832999224605f298af544776cdbb1afe11ede8e` and Vercel reports deployment success. The worker activates directly, refreshes controlled game tabs once on upgrade, and caches artwork used by the game. The previous Stage 6 checkpoint was already present on GitHub. See TEST_HISTORY for browser observations. Physical iPhone and Android install updates still need device confirmation.
+
+## Previous task — TIDE-PHONE-STAGE6
 
 2026-12-12. The approved live phone launcher is implemented with Contacts, Messages, City Map, Journal, Settings and Transport. The phone owns input focus and stays separate from the simulation pause. The local preview is `http://192.168.3.125:4173/?v=stage6-phone` on the same Wi-Fi. The user requested a local phone build and reserved Vercel publication. See TEST_HISTORY for verification.
 

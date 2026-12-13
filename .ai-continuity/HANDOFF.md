@@ -1,4 +1,12 @@
-# Handoff — in-game smartphone
+# Handoff — weighted vehicle collisions
+
+2026-12-13 VEHICLE-IMPACT-002. Local edits build on `4832999224605f298af544776cdbb1afe11ede8e`. Earlier PWA continuity edits remain in the working tree. VehiclePhysicsWorld owns two pre-separation callbacks. The character colliders in NeighborhoodScene use normal Arcade separation. DrivableVehicle holds braking and contact constraints, and both traffic fleets provide the current lane segment. See TEST_HISTORY for collision results and TESTING.md for the commands. Phone acceptance is pending. Keep these edits local until the user authorizes release.
+
+## Previous handoff — PWA automatic updates
+
+2026-12-13 PWA-AUTO-UPDATE. `4832999224605f298af544776cdbb1afe11ede8e` is on `origin/main`, above the already-pushed Stage 6 smartphone commit `310afe0`. The pre-fix registrar registered the prompt worker without sending `SKIP_WAITING` or arranging a reload. Vite now emits an immediately activating worker with `clientsClaim`. The injected registrar checks for updates on foreground, reconnect and a visible timer. The worker upgrades old open game tabs too, then the new shell and bounded art cache support offline reopening. Vercel reports deployment success and serves the updated worker. Edge and WebKit coverage is recorded in TEST_HISTORY. Physical home-screen updates remain unverified. GitHub currently reports this origin as public. The PWA commit contains the five files needed for the fix and its tests. Continuity record updates are local.
+
+## Previous handoff — in-game smartphone
 
 2026-12-12 TIDE-PHONE-STAGE6. The working tree builds on the confirmed Stage 5 release at `cf82d30f568bc881482ab76432b3b38e3ef8c801`. `Smartphone.ts` owns the live HUD overlay, gestures, focus, and app cleanup. `NeighborhoodScene.ts` routes controls to the phone and leaves physics and scene updates running. Contacts record actual named conversations through the existing hooks. The Journal, City Map and settings share the same renderers used from Pause. Messages reads Efe's existing evidence, and Transport uses authored stops and opening the map at the selected curb. Stage 6 remains local. Device review and release approval are pending.
 

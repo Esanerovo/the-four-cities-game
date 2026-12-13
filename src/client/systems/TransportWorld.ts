@@ -196,7 +196,13 @@ export class TransportWorld {
                   this.riding ? null : this.player,
                 )
               : 0;
-            this.vehiclePhysics.moveToward(id, goal, state.speed * factor, delta);
+            this.vehiclePhysics.moveToward(
+              id,
+              state.route[state.index],
+              goal,
+              state.speed * factor,
+              delta,
+            );
           }
         }
         if (

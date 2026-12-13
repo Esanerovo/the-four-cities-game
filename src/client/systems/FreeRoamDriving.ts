@@ -345,8 +345,8 @@ export class FreeRoamDriving {
     if (this.active) {
       const body = this.active.body;
       const arcade = body.body as Phaser.Physics.Arcade.Body | null;
-      if (arcade && (arcade.blocked.none === false || arcade.touching.none === false))
-        this.impact();
+      if (body.braking || (arcade && (!arcade.blocked.none || !arcade.touching.none)))
+        this.showImpact();
       const speedKmh = drivingSpeedKmh(this.previousDrivePosition, body, delta, paused);
       this.previousDrivePosition = { x: body.x, y: body.y };
       const gear = drivingGear(body.speed);
@@ -396,9 +396,7 @@ export class FreeRoamDriving {
     }
   }
 
-  private impact(): void {
-    if (!this.active) return;
-    this.active.body.impact();
+  private showImpact(): void {
     if (this.scene.time.now - this.lastImpactAt < 500) return;
     this.lastImpactAt = this.scene.time.now;
     this.view.showWallContact();
