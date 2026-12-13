@@ -1,5 +1,7 @@
 # Implementation log
 
+2026-12-12 TIDE-PHONE-STAGE6. Added a live smartphone overlay and dedicated HUD control. The phone consumes gameplay input without pausing scenes, keeps separate frame and scrolling gestures, and reuses the Stage 5 City Map, journal and settings views. Contacts records named encounters, Messages reads authored evidence, and Transport lists service routes and map-stop links. Existing story, clock, traffic and vehicle save paths continue to own those systems.
+
 2026-12-12 TIDE-MAP-STAGE5. Replaced the static Pause map with a full-screen SVG and HTML map. Shared stop and mission coordinates with the gameplay sources and added descriptions, separate waypoint and mission symbols, a map-local north-up bearing, bounded pan/zoom and large touch targets. The map reads a snapshot and cleans up each time it closes. No map data, save schema, physics rules or camera input rules were modified.
 
 2026-12-12 TIDE-PAUSE-STAGE4. Introduced the cinematic DOM dialog, stable nested navigation, a read-only map and journal, Audio and Vibration settings, a scrollable controls guide and confirmed title return. The pause session suspends scene updates, static daylight and the gameplay clock while the existing controller action bus continues to poll. Resume clears held steering and preserves camera and combat state. Title return saves the current mode's checkpoint and retains the prior safe curb during transit. Added desktop and mobile browser coverage and updated existing Pause and mode-switch journeys.

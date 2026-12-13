@@ -3,7 +3,7 @@ import { waypointScreenOffset } from '../../shared/waypoint';
 import { portrait } from '../presentation/characterArt';
 import { residentPortrait } from '../presentation/residentPortrait';
 import { localContext, placeForTarget, RESIDENTS } from '../../shared/neighborhoodLife';
-import { CHARACTERS } from '../../shared/story/characters';
+import { CHARACTERS, CHARACTER_IDS } from '../../shared/story/characters';
 import { availableChoices, DIALOGUE, dialogueRoot } from '../../shared/story/dialogue';
 import { EVIDENCE } from '../../shared/story/evidence';
 import { cityJournalEntries } from '../../shared/story/cityJournal';
@@ -19,6 +19,7 @@ import type { CityCampaignStore } from './CityCampaignStore';
 import type Phaser from 'phaser';
 import { characterDesignViewer } from '../presentation/characterDesignViewer';
 import type { LifeSystem } from '../systems/LifeSystem';
+import { storyPhoneContact } from '../systems/PhoneContacts';
 function element(id: string): HTMLElement {
   const node = document.getElementById(id);
   if (!node) throw new Error('Missing story UI: ' + id);
@@ -74,6 +75,10 @@ export class StoryPanel {
   }
   open(target: string, onClose: () => void = () => {}): void {
     if (target === 'malik') this.store.dispatch('meet_malik');
+    const character = CHARACTER_IDS.find(
+      (id) => id === target && CHARACTERS[id].presence === 'physical',
+    );
+    if (character) this.ui.meetContact?.(storyPhoneContact(character));
     const root = dialogueRoot(target, this.store.state);
     this.ui.showStory('', '', () => {
       onClose();
@@ -87,6 +92,12 @@ export class StoryPanel {
     const resident = RESIDENTS[target],
       place = placeForTarget(target);
     if (!resident && !place) return;
+    if (resident)
+      this.ui.meetContact?.({
+        id: 'local:' + target,
+        name: resident.name,
+        detail: resident.role + ' · ' + resident.place,
+      });
     const revisited = this.localVisits.has(target);
     this.localVisits.add(target);
     this.ui.showStory(

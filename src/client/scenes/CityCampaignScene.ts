@@ -766,6 +766,11 @@ export class CityCampaignScene extends Phaser.Scene {
   private openPerson(index: number): void {
     const person = this.people[index];
     const district = CITY_CAMPAIGNS[this.options.city].find((item) => item.id === person.district)!;
+    this.options.ui.meetContact?.({
+      id: this.options.city + ':' + person.district + ':' + index,
+      name: person.name,
+      detail: person.role + ' · ' + district.name,
+    });
     const opening =
       person.role === 'Local contact'
         ? (this.options.city === 'abuja' && this.options.store.state.choice
@@ -943,6 +948,12 @@ export class CityCampaignScene extends Phaser.Scene {
       (next
         ? 'Next: ' + next.name + ' / ' + next.landmark
         : 'City route complete · return to terminal');
+  }
+
+  clearInput(): void {
+    this.input.keyboard?.resetKeys();
+    this.avatar.setVelocity(0);
+    this.motion.reset();
   }
 
   update(_time: number, delta: number): void {

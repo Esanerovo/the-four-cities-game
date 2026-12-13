@@ -1,4 +1,8 @@
-# Handoff — interactive city map
+# Handoff — in-game smartphone
+
+2026-12-12 TIDE-PHONE-STAGE6. The working tree builds on the confirmed Stage 5 release at `cf82d30f568bc881482ab76432b3b38e3ef8c801`. `Smartphone.ts` owns the live HUD overlay, gestures, focus, and app cleanup. `NeighborhoodScene.ts` routes controls to the phone and leaves physics and scene updates running. Contacts record actual named conversations through the existing hooks. The Journal, City Map and settings share the same renderers used from Pause. Messages reads Efe's existing evidence, and Transport uses authored stops and opening the map at the selected curb. Stage 6 remains local. Device review and release approval are pending.
+
+## Previous handoff — interactive city map
 
 2026-12-12 TIDE-MAP-STAGE5. The working tree is based on `3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f`. The user confirmed the committed Stage 4 release. The Stage 5 map uses SVG ground geometry, accessible HTML markers and one map-local pan/zoom transform. Warri reads scaled authored streets and buildings, district curbs, the core transit stops, mission targets and the minimap waypoint. Later cities use their own geometry and shared minibus stop points. `PauseMenu.ts` owns the map lifetime and returns focus to City Map on Back. `NeighborhoodScene.ts` and `CityCampaignScene.ts` read the suspended player pose. Phone review and release approval remain pending. See TEST_HISTORY for actual results.
 

@@ -1,4 +1,10 @@
-# Current task — TIDE-MAP-STAGE5
+# Current task — TIDE-PHONE-STAGE6
+
+2026-12-12. The approved live phone launcher is implemented with Contacts, Messages, City Map, Journal, Settings and Transport. The phone owns input focus and stays separate from the simulation pause. The local preview is `http://192.168.3.125:4173/?v=stage6-phone` on the same Wi-Fi. The user requested a local phone build and reserved Vercel publication. See TEST_HISTORY for verification.
+
+## Previous task — TIDE-MAP-STAGE5
+
+The user confirmed the working Stage 5 release on mobile and Vercel. Local `main` and its recorded `origin/main` match `cf82d30`.
 
 2026-12-12. The user approved the interactive city map and requested a local phone build. Pause → City Map opens the authored north-up overview with selectable districts, transit, objective and waypoint. Pan and bounded zoom are scoped to the map. Back restores Pause with the world still suspended. Next is the physical phone review on the same Wi-Fi at `http://192.168.3.125:4173/?v=stage5-city-map`. Keep this change local until the user authorizes release.
 

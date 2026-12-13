@@ -165,6 +165,21 @@ try {
   await ride.waitForFunction(
     () => document.querySelector('canvas').dataset.transportRide === 'expanded',
   );
+  await get(ride, 'Phone').click();
+  await get(ride, 'Transport').click();
+  await ride.locator('#phone-content').getByRole('heading', { name: 'Current ride' }).waitFor();
+  const phoneRide = await data(ride);
+  await ride.waitForFunction((previous) => {
+    const state = document.querySelector('canvas').dataset;
+    return (
+      state.paused === 'false' &&
+      state.transportRide === 'expanded' &&
+      (state.playerX !== previous.playerX || state.playerY !== previous.playerY)
+    );
+  }, phoneRide);
+  await ride.keyboard.press('Escape');
+  await ride.locator('#smartphone').waitFor({ state: 'hidden' });
+  assert.equal((await data(ride)).transportRide, 'expanded');
   await ride.keyboard.press('Escape');
   await heading(ride, 'Paused');
   await get(ride, 'City Map').click();
@@ -192,7 +207,9 @@ try {
   await ride.locator('#overlay.is-start-menu').waitFor();
   assert.deepEqual((await readSave(ride, trailKey)).position, curb('core'));
   await ride.close();
-  console.log('PASS live ride: freezes, resumes movement and saves to the original boarding curb');
+  console.log(
+    'PASS live ride: continues with phone open, freezes in Pause and saves to the original curb',
+  );
 
   const fight = await openStory({ x: SPARRING.x, y: SPARRING.y });
   await fight.keyboard.press('e');

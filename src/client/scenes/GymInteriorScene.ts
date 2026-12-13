@@ -35,7 +35,10 @@ import {
   type GymResident,
 } from '../../shared/gymResidents';
 
+import type { PhoneContact } from '../systems/PhoneContacts';
+
 export interface GymSceneOptions {
+  meetContact?: (contact: PhoneContact) => void;
   touch: TouchControls;
   progress: GymProgressStore;
   paused: () => boolean;
@@ -390,10 +393,11 @@ export class GymInteriorScene extends Phaser.Scene {
     host.append(this.mobileControls);
   }
 
-  private clearInput(): void {
+  clearInput(): void {
     this.options.touch.reset();
     this.input.keyboard?.resetKeys();
     this.avatar.setVelocity(0);
+    this.motion.reset();
     this.mobileGuardHeld = false;
     this.keyboardGuardHeld = false;
     this.session?.guard(false);
@@ -461,13 +465,27 @@ export class GymInteriorScene extends Phaser.Scene {
     if (target.id === 'exit') this.leave();
     else if (target.id === 'trainer:boxing') this.showTrainer('boxing');
     else if (target.id === 'trainer:mma') this.showTrainer('mma');
-    else if (this.message) this.message.textContent = target.reply;
+    else {
+      const resident = this.residents.find((person) => person.id === target.id);
+      if (resident)
+        this.options.meetContact?.({
+          id: 'gym:' + resident.id,
+          name: resident.name,
+          detail: GYM.name,
+        });
+      if (this.message) this.message.textContent = target.reply;
+    }
   }
 
   private showTrainer(mode: GymMode): void {
     if (!this.dialogue || this.session) return;
     this.options.progress.introduce(mode);
     const name = mode === 'boxing' ? 'Coach Bayo · Boxing' : 'Coach Zuri · MMA';
+    this.options.meetContact?.({
+      id: 'gym:trainer:' + mode,
+      name: mode === 'boxing' ? 'Coach Bayo' : 'Coach Zuri',
+      detail: (mode === 'boxing' ? 'Boxing' : 'MMA') + ' · ' + GYM.name,
+    });
     const opening =
       mode === 'boxing'
         ? 'First, keep your guard up. Watch my shoulders, manage your distance, and do not throw punches blindly. Two rounds. Show me what you can do.'

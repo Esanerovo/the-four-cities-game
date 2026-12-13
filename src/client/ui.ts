@@ -1,6 +1,7 @@
 import { bindButtonPress } from './systems/buttonPress';
 import { menuAudio } from './systems/MenuAudio';
 import { PauseMenu, type PauseMenuActions } from './presentation/PauseMenu';
+import type { PhoneContact } from './systems/PhoneContacts';
 
 function element<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -28,6 +29,7 @@ export class GameUI {
     pauseActions: PauseMenuActions,
     private touch = false,
     private onFreeRoam?: () => void,
+    readonly meetContact?: (contact: PhoneContact) => void,
   ) {
     this.pauseMenu = new PauseMenu(pauseActions, () => this.close(), this.cleanup.signal);
     const menuButtons = [this.action, this.freeRoam, this.audioToggle];

@@ -23,6 +23,7 @@ import { StoryWorld } from '../story/StoryWorld';
 import { StoryStore } from '../story/StoryStore';
 import { StoryPanel } from '../story/StoryPanel';
 import { currentObjective } from '../../shared/story/missions';
+import { EVIDENCE } from '../../shared/story/evidence';
 import { locationById } from '../../shared/story/storyLocations';
 import { has } from '../../shared/story/state';
 import { Player } from '../entities/Player';
@@ -56,8 +57,10 @@ import { InputManager } from '../systems/InputManager';
 import { MobileHUD } from '../systems/MobileHUD';
 import { VehiclePhysicsWorld } from '../systems/VehiclePhysicsWorld';
 import { CITY_FOLLOW_LERP } from '../../shared/cameraFollow';
-import { renderPauseMap, type MapPlace } from '../presentation/pauseMap';
+import { renderPauseMap, type MapPlace, type PauseMapData } from '../presentation/pauseMap';
 import { mapActorHeading, northUpHeading } from '../presentation/cityMapViewport';
+import { Smartphone, type PhoneTransport } from '../presentation/Smartphone';
+import { PhoneContacts, type PhoneContact } from '../systems/PhoneContacts';
 
 type Controls = Record<
   'w' | 'a' | 's' | 'd' | 'up' | 'down' | 'left' | 'right' | 'shift',
@@ -107,6 +110,8 @@ export class NeighborhoodScene extends Phaser.Scene {
   private releaseWorldLook = () => {};
   private pausedChildren: Phaser.Scene[] = [];
   private pausedAt = 0;
+  private phone: Smartphone | null = null;
+  private phoneContacts!: PhoneContacts;
 
   constructor(private readonly freeRoamMode = false) {
     super(freeRoamMode ? 'FreeRoam' : 'Neighborhood');
@@ -259,7 +264,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     const projectedSpawn = project(SPAWN, WORLD.height);
     camera.centerOn(projectedSpawn.x, projectedSpawn.y);
     const interact = () => {
-      if (this.paused || this.combatCamera.replaying) return;
+      if (this.paused || this.phone?.isOpen || this.combatCamera.replaying) return;
       if (this.freeRoamMode) {
         const target = this.nearestTarget();
         if (this.freeRoamDriving?.interact(target)) return;
@@ -314,13 +319,22 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.inputManager = new InputManager(this.input.gamepad);
     this.inputManager.on('interact', interact);
     this.inputManager.on('pause', () => {
+      if (this.phone?.isOpen) this.phone.close(true);
       if (this.ui?.panel !== 'welcome') this.ui?.togglePause();
     });
     this.inputManager.on('back', () => {
+      if (this.phone?.isOpen) {
+        this.phone.close();
+        return;
+      }
       if (this.ui?.panel === 'welcome') return;
       this.ui?.togglePause();
     });
     this.inputManager.on('confirm', () => {
+      if (this.phone?.isOpen) {
+        this.phone.confirm();
+        return;
+      }
       if (this.ui?.panel === 'pause') {
         this.ui.confirmPause();
         return;
@@ -332,12 +346,16 @@ export class NeighborhoodScene extends Phaser.Scene {
       )
         document.activeElement.click();
     });
-    this.inputManager.on('move-up', () => this.ui?.movePause(-1));
-    this.inputManager.on('move-down', () => this.ui?.movePause(1));
-    this.inputManager.on('move-left', () => this.ui?.movePause(-1));
-    this.inputManager.on('move-right', () => this.ui?.movePause(1));
+    const moveMenu = (direction: -1 | 1) => {
+      if (this.phone?.isOpen) this.phone.move(direction);
+      else this.ui?.movePause(direction);
+    };
+    this.inputManager.on('move-up', () => moveMenu(-1));
+    this.inputManager.on('move-down', () => moveMenu(1));
+    this.inputManager.on('move-left', () => moveMenu(-1));
+    this.inputManager.on('move-right', () => moveMenu(1));
     this.inputManager.on('camera', () => {
-      if (this.paused || this.inside) return;
+      if (this.paused || this.phone?.isOpen || this.inside) return;
       if (this.combat.active) this.combatCamera.nextAngle();
       else this.cityView.rotate(1);
     });
@@ -352,9 +370,11 @@ export class NeighborhoodScene extends Phaser.Scene {
       () => this.inputManager.touch('camera', 'gameplay'),
     );
     this.mobileHUD = new MobileHUD();
+    this.phoneContacts = new PhoneContacts();
     this.ui = new GameUI(
       (paused, panel) => {
         this.paused = paused;
+        if (paused) this.phone?.close(true);
         if (panel === 'pause') {
           this.setCinematicPause(paused);
           return;
@@ -375,11 +395,12 @@ export class NeighborhoodScene extends Phaser.Scene {
       },
       {
         journal: (content) => this.storyPanel.renderJournal(content),
-        map: (content) => this.renderPauseMap(content),
+        map: (content) => renderPauseMap(content, this.cityMapData()),
         returnToTitle: () => this.returnToTitle(),
       },
       this.touch.available,
       this.freeRoamMode ? undefined : () => this.scene.start('FreeRoam'),
+      (contact) => this.phoneContacts.meet(contact),
     );
     if (!this.freeRoamMode) this.life.attach(this.ui);
     this.expanded = new ExpandedTideward(
@@ -435,6 +456,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         this.entryLockedUntil = 0;
         this.gymReentryBlocked = false;
         this.gymProgress.reset();
+        this.phoneContacts.reset();
         this.cityStore.reset();
         this.worldClock.reset();
         this.player.setAlpha(1);
@@ -463,6 +485,16 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.life,
       this.cityStore,
     );
+    this.phone = new Smartphone({
+      canOpen: () => this.canOpenPhone(),
+      input: (open) => this.setPhoneInput(open),
+      contacts: () => this.phoneContacts.listForStory(this.store.state),
+      message: () =>
+        this.store.state.evidence.includes('efe_message') ? EVIDENCE.efe_message : undefined,
+      journal: (content) => this.storyPanel.renderJournal(content),
+      map: (content, place) => renderPauseMap(content, this.cityMapData(), place),
+      transport: () => this.phoneTransport(),
+    });
     if (!this.freeRoamMode)
       this.scene.launch('StartMenu', {
         input: this.inputManager,
@@ -567,6 +599,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       null;
     const canLook = () =>
       !this.paused &&
+      !this.phone?.isOpen &&
       !document.hidden &&
       !this.inside &&
       !this.combat.active &&
@@ -688,6 +721,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     };
     const onLandscape = () => {
       if (document.body.dataset.landscape !== 'portrait') return;
+      this.phone?.close(true);
       cancelLook();
       this.touch.reset();
       this.player.stopMotion();
@@ -715,6 +749,8 @@ export class NeighborhoodScene extends Phaser.Scene {
       }
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      this.phone?.destroy();
+      this.phone = null;
       this.ui.destroy();
       this.freeRoamDriving?.destroy();
       this.freeRoamDriving = null;
@@ -783,12 +819,70 @@ export class NeighborhoodScene extends Phaser.Scene {
     }
   }
 
-  private renderPauseMap(content: HTMLElement): () => void {
+  private canOpenPhone(): boolean {
+    return (
+      !this.paused &&
+      !document.hidden &&
+      !this.combat.choosingStyle &&
+      !this.combatCamera.replaying &&
+      (!this.gymInside || !document.querySelector('.gym-dialogue:not([hidden])'))
+    );
+  }
+
+  private setPhoneInput(open: boolean): void {
+    this.releaseWorldLook();
+    this.input.keyboard?.resetKeys();
+    this.inputManager.clearHeldMovement();
+    this.touch.setPaused(
+      open || this.paused || this.combatCamera.replaying || this.combat.choosingStyle,
+    );
+    this.player.stopMotion();
+    for (const key of ['Interior', 'GymInterior', 'CityCampaign']) {
+      if (!this.scene.isActive(key)) continue;
+      const scene = this.scene.get(key) as InteriorScene | GymInteriorScene | CityCampaignScene;
+      scene.clearInput();
+    }
+    if (open) this.phone?.updateClock(this.lighting.state.clock);
+  }
+
+  private phoneTransport(): PhoneTransport {
+    const map = this.cityMapData();
+    const stops = map.places.filter((place) => place.kind === 'stop');
     if (this.cityInside) {
-      return renderPauseMap(
-        content,
-        (this.scene.get('CityCampaign') as CityCampaignScene).pauseMap(),
-      );
+      return {
+        stops,
+        routes: [
+          {
+            name: 'District minibus',
+            description:
+              'Connects the district stops. Board at a marked stop to choose your destination.',
+          },
+        ],
+      };
+    }
+    return {
+      stops,
+      routes: [
+        {
+          name: 'Tideward local services',
+          description: TRANSPORT_STOPS.map((stop) => stop.name).join(' → '),
+        },
+        ...CITY_SERVICES.map((service) => ({
+          name: service.name,
+          description: service.stops
+            .map((stop) => DISTRICTS.find((item) => item.id === stop)?.name)
+            .join(' → '),
+        })),
+      ],
+      status:
+        this.expanded.rideGuidance ??
+        (this.transport.riding ? this.transport.rideLabel() : undefined),
+    };
+  }
+
+  private cityMapData(): PauseMapData {
+    if (this.cityInside) {
+      return (this.scene.get('CityCampaign') as CityCampaignScene).pauseMap();
     }
     const objective = this.freeRoamMode ? null : currentObjective(this.store.state);
     const target = objective ? this.missionMapTarget(objective.target) : null;
@@ -863,7 +957,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       objective && target && !passenger && !waypoint
         ? this.mobileHUD.missionGuidance(objective.target, target)
         : null;
-    return renderPauseMap(content, {
+    return {
       city: 'Warri',
       bounds: EXPANDED_BOUNDS,
       roads: [...MAP.layers.roads, ...EXPANSION_ROADS, ...LOCAL_STREETS],
@@ -871,7 +965,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       places,
       player,
       route: route ? [player, ...route.points.slice(1)] : undefined,
-    });
+    };
   }
 
   private missionMapTarget(id: string): InteractionTarget | ReturnType<typeof locationById> {
@@ -1041,6 +1135,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.scene.launch('GymInterior', {
       touch: this.touch,
       progress: this.gymProgress,
+      meetContact: (contact: PhoneContact) => this.phoneContacts.meet(contact),
       paused: () => this.paused,
       night: () => this.lighting.state.night,
       worldMinutes: () => this.worldClock.minutes,
@@ -1124,7 +1219,9 @@ export class NeighborhoodScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     if (!this.player || !this.ui) return;
-    this.inputManager.update(this.ui.panel ? 'menu' : 'gameplay', this.touch);
+    this.phone?.setAvailable(this.canOpenPhone());
+    this.phone?.updateClock(this.lighting.state.clock);
+    this.inputManager.update(this.ui.panel || this.phone?.isOpen ? 'menu' : 'gameplay', this.touch);
     this.cityView.updateOrbit(
       delta,
       this.paused || document.hidden,
@@ -1195,7 +1292,12 @@ export class NeighborhoodScene extends Phaser.Scene {
     (document.getElementById('life-button') as HTMLButtonElement).disabled =
       this.ui.panel === 'welcome' || this.combat.active || this.combatCamera.replaying;
     if (frozen !== this.lastFrozen) {
-      this.touch.setPaused(this.paused || this.combatCamera.replaying || this.combat.choosingStyle);
+      this.touch.setPaused(
+        Boolean(this.phone?.isOpen) ||
+          this.paused ||
+          this.combatCamera.replaying ||
+          this.combat.choosingStyle,
+      );
       if (frozen) this.input.keyboard?.resetKeys();
       this.lastFrozen = frozen;
     }
@@ -1237,6 +1339,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.player.cityCameraRotation = this.combat.active ? null : this.cityView.screenRotation;
     if (
       !frozen &&
+      !this.phone?.isOpen &&
       !this.transport.riding &&
       !this.expanded.riding &&
       !this.combat.choosingStyle &&
@@ -1262,7 +1365,8 @@ export class NeighborhoodScene extends Phaser.Scene {
         );
       this.combat.applyDodge();
     }
-    if (frozen || this.combat.choosingStyle || this.life.busy) this.player.stopMotion();
+    if (frozen || this.phone?.isOpen || this.combat.choosingStyle || this.life.busy)
+      this.player.stopMotion();
     this.player.animate(delta, frozen);
     this.view.sync();
     this.combatCamera.update(delta, this.paused, this.combat, this.lighting.state.night);
@@ -1376,7 +1480,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.lighting.update(Date.now());
     const frozen = this.paused || document.hidden;
     if (frozen !== this.lastFrozen) {
-      this.touch.setPaused(frozen);
+      this.touch.setPaused(frozen || Boolean(this.phone?.isOpen));
       if (frozen) this.input.keyboard?.resetKeys();
       this.lastFrozen = frozen;
     }
@@ -1395,15 +1499,17 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.freeRoamDriving?.tick(
       delta,
       frozen,
-      {
-        throttle:
-          Number(this.keys.w.isDown || this.keys.up.isDown || this.touch.accelerating) -
-          Number(this.keys.s.isDown || this.keys.down.isDown || this.touch.braking),
-        steer:
-          Number(this.keys.d.isDown || this.keys.right.isDown) -
-          Number(this.keys.a.isDown || this.keys.left.isDown) +
-          this.touch.x,
-      },
+      this.phone?.isOpen
+        ? { throttle: 0, steer: 0 }
+        : {
+            throttle:
+              Number(this.keys.w.isDown || this.keys.up.isDown || this.touch.accelerating) -
+              Number(this.keys.s.isDown || this.keys.down.isDown || this.touch.braking),
+            steer:
+              Number(this.keys.d.isDown || this.keys.right.isDown) -
+              Number(this.keys.a.isDown || this.keys.left.isDown) +
+              this.touch.x,
+          },
       this.lighting.state.night,
       this.storyWorld.npcs,
       this.expanded.pedestrianPositions,
@@ -1421,7 +1527,13 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.touch.setInteraction(this.transport.riding || this.expanded.riding || !!target);
     this.player.viewAngle = this.cityView.angle;
     this.player.cityCameraRotation = this.cityView.screenRotation;
-    if (!frozen && !driving && !this.transport.riding && !this.expanded.riding) {
+    if (
+      !frozen &&
+      !this.phone?.isOpen &&
+      !driving &&
+      !this.transport.riding &&
+      !this.expanded.riding
+    ) {
       if (this.touch.active)
         this.player.moveAnalog(this.touch.x, this.touch.y, this.touch.running, delta);
       else

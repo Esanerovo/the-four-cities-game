@@ -245,10 +245,11 @@ export class InteriorScene extends Phaser.Scene {
     this.message.textContent = this.room.atmosphere;
     host.append(this.message);
   }
-  private clearInput(): void {
+  clearInput(): void {
     this.options.touch.reset();
     this.input.keyboard?.resetKeys();
     this.avatar.setVelocity(0);
+    this.motion.reset();
   }
   private rotate(): void {
     if (this.options.paused()) return;

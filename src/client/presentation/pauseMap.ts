@@ -50,7 +50,11 @@ function drawRect(group: SVGGElement, bounds: Rectangle, style: string): void {
   group.append(rect);
 }
 
-export function renderPauseMap(content: HTMLElement, data: PauseMapData): () => void {
+export function renderPauseMap(
+  content: HTMLElement,
+  data: PauseMapData,
+  initialPlace?: string,
+): () => void {
   const { bounds, places, player } = data;
   const cleanup = new AbortController();
   const options = { signal: cleanup.signal };
@@ -308,7 +312,9 @@ export function renderPauseMap(content: HTMLElement, data: PauseMapData): () => 
 
   const observer = new ResizeObserver(resize);
   content.append(map);
-  select(places.find((place) => place.kind === 'mission'));
+  const focus = initialPlace ? places.find((place) => place.id === initialPlace) : undefined;
+  select(focus ?? places.find((place) => place.kind === 'mission'));
+  if (focus) view = { center: focus, zoom: 2 };
   resize();
   observer.observe(surface);
   return () => {

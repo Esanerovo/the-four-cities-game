@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "TIDE-MAP-STAGE5 locally browser verified, phone review pending",
+  "phase": "TIDE-PHONE-STAGE6 implemented for local browser and device verification",
   "vehiclePhysics": {
     "date": "2026-12-11",
     "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
@@ -110,85 +110,89 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "TIDE-MAP-STAGE5",
+    "id": "TIDE-PHONE-STAGE6",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Render an interactive full-screen north-up City Map inside Pause",
-    "scope": "Authored Warri and later-city data, separate map gestures and markers, safe-area layout and pause preservation",
+    "objective": "Give Tega a live smartphone that does not suspend gameplay",
+    "scope": "HUD launcher and six apps, input isolation, persistence for named encounters, separate touch gestures and compact layout",
     "dependencies": [
-      "Stage 4 checkpoint 3ca97f3, the TIDE Pause overlay and canonical city geometry"
+      "Stage 5 checkpoint cf82d30, TIDE HUD, canonical authored routes and shared settings"
     ],
     "affectedFiles": [
       "index.html",
-      "src/city-map.css",
-      "src/pause-menu.css",
+      "src/smartphone.css",
+      "src/client/presentation/Smartphone.ts",
+      "src/client/presentation/pauseSettings.ts",
       "src/client/presentation/PauseMenu.ts",
-      "src/client/presentation/cityMapViewport.ts",
       "src/client/presentation/pauseMap.ts",
-      "src/client/scenes/CityCampaignScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/scenes/InteriorScene.ts",
+      "src/client/story/StoryPanel.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/TransportWorld.ts",
+      "src/client/systems/PhoneContacts.ts",
       "src/client/ui.ts",
-      "src/shared/story/cityBusRoute.ts",
+      "tests/smartphone.smoke.mjs",
       "tests/cinematic-pause.smoke.mjs",
-      "tests/city-map-viewport.test.ts",
-      "tests/city-map.smoke.mjs",
-      "tests/cityCampaign.production.smoke.mjs",
       "TESTING.md"
     ],
     "acceptanceCriteria": [
-      "Show authored districts, stops, location descriptions, position, bearing and separate mission and waypoint markers",
-      "Support bounded drag, wheel and two-finger touch zoom, and accessible location selection",
-      "Fit the phone viewport at 667x250 and keep Back visible",
-      "Resume gameplay with its camera rotation and zoom preserved"
+      "Six apps fit on a 667x250 landscape viewport",
+      "WASD, controller and touch movement do not control Tega while the phone is open",
+      "Frame swipe dismisses the phone and app drags scroll",
+      "NPCs, game time and vehicles progress continuously while using the phone",
+      "Map, journal and settings reuse the existing game data and controls"
     ],
     "verificationCommands": [
       "npm test",
       "npm run build",
-      "node tests/city-map.smoke.mjs",
-      "node tests/cityCampaign.production.smoke.mjs",
+      "node tests/smartphone.smoke.mjs",
       "node tests/cinematic-pause.smoke.mjs",
+      "node tests/city-map.smoke.mjs",
       "npm run test:free-look",
       "npm run test:vehicle-physics",
-      "npm run test:character-vehicle"
+      "npm run test:mobile-short-viewport"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f",
+    "id": "cf82d30f568bc881482ab76432b3b38e3ef8c801",
     "branch": "main",
     "verifiedAt": "2026-12-12",
-    "evidence": "The user confirmed the pushed Stage 4 Pause release. Local main and its recorded origin/main match this commit."
+    "evidence": "The user accepted the mobile city map and reported the Vercel release live. Local main and recorded origin/main match."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Interactive city map is integrated and locally browser verified. Physical phone review and release approval remain pending.",
+    "summary": "The In-Game Smartphone works in the local game. Physical testing and release approval are pending.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
       "index.html",
-      "src/city-map.css",
-      "src/pause-menu.css",
+      "src/smartphone.css",
+      "src/client/presentation/Smartphone.ts",
+      "src/client/presentation/pauseSettings.ts",
       "src/client/presentation/PauseMenu.ts",
-      "src/client/presentation/cityMapViewport.ts",
       "src/client/presentation/pauseMap.ts",
-      "src/client/scenes/CityCampaignScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/scenes/InteriorScene.ts",
+      "src/client/story/StoryPanel.ts",
       "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "src/client/systems/TransportWorld.ts",
+      "src/client/systems/PhoneContacts.ts",
       "src/client/ui.ts",
-      "src/shared/story/cityBusRoute.ts",
+      "tests/smartphone.smoke.mjs",
       "tests/cinematic-pause.smoke.mjs",
-      "tests/city-map-viewport.test.ts",
-      "tests/city-map.smoke.mjs",
-      "tests/cityCampaign.production.smoke.mjs",
       "TESTING.md"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "TIDE-MAP-STAGE5",
+      "status": "VERIFIED",
+      "summary": "Interactive map verified by the user on mobile and published from cf82d30."
+    },
     {
       "id": "TIDE-PAUSE-STAGE4",
       "status": "VERIFIED",
@@ -326,7 +330,7 @@
     }
   ],
   "inProgressTasks": [
-    "TIDE-MAP-STAGE5",
+    "TIDE-PHONE-STAGE6",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
     "TRANSPORT-HUD-001",
@@ -367,6 +371,30 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "node tests/cinematic-pause.smoke.mjs; npm run test:vehicle-physics",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T07:01:00Z",
+      "scope": "A live keke ride continued through phone use. Cinematic Pause preserved checkpoint and sparring behavior. Vehicle collision bodies and minibus contact passed."
+    },
+    {
+      "command": "node tests/smartphone.smoke.mjs; node tests/city-map.smoke.mjs; npm run test:free-look",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T06:59:42Z",
+      "scope": "Live world and input isolation, six apps, frame swipe and Contacts scrolling, 667x250 WebKit layout, Stage 5 map gestures, and desktop and touch free-look."
+    },
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-12T21:23:18Z",
+      "scope": "242 of 244 passed. The two failures are the pre-existing appearance-catalogue digest and Effurun retained-source hash."
+    },
+    {
+      "command": "npm run build; changed-file ESLint and Prettier",
+      "result": "PASSED",
+      "observedAt": "2026-12-12T21:23:18Z",
+      "scope": "TypeScript, Vite assets, PWA output and formatting passed."
+    },
     {
       "command": "npm test",
       "result": "FAILED",
@@ -922,8 +950,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "3ca97f3d66794ccb4035ef9cff59fd7e8cf3e38f",
+    "head": "cf82d30f568bc881482ab76432b3b38e3ef8c801",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-12T20:54:43Z"
+  "lastUpdated": "2026-12-13T06:59:42Z"
 }

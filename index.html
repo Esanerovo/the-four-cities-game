@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/src/mobile-layout.css" />
     <link rel="stylesheet" href="/src/pause-menu.css" />
     <link rel="stylesheet" href="/src/city-map.css" />
+    <link rel="stylesheet" href="/src/smartphone.css" />
     <style>
       html,
       body {
@@ -142,7 +143,21 @@
         ><button id="journal-button" type="button" disabled>Journal</button
         ><button id="life-button" type="button" disabled>Activities</button
         ><button id="city-routes" type="button" disabled>City routes</button
-        ><button id="pause-button" type="button" disabled>Pause <kbd>Esc</kbd></button>
+        ><button
+          id="phone-button"
+          type="button"
+          aria-label="Phone"
+          aria-haspopup="dialog"
+          aria-controls="smartphone"
+          aria-expanded="false"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+            <path d="M10 5.5h4m-3 13h2" />
+          </svg>
+        </button>
+        <button id="pause-button" type="button" disabled>Pause <kbd>Esc</kbd></button>
       </div>
     </header>
     <main>
@@ -288,6 +303,25 @@
             </button>
             <button id="touch-camera" type="button" aria-label="Camera">Camera</button>
           </div>
+        </div>
+        <div id="smartphone" class="smartphone-layer" hidden>
+          <section
+            class="smartphone-frame"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="phone-heading"
+          >
+            <header class="phone-grip">
+              <div class="phone-heading">
+                <time id="phone-clock" aria-label="West Africa Time"></time>
+                <h2 id="phone-heading">Tega’s phone</h2>
+              </div>
+              <button id="phone-back" type="button" hidden>‹ Apps</button>
+            </header>
+            <div id="phone-apps" class="phone-apps" role="group" aria-label="Phone apps"></div>
+            <div id="phone-content" class="phone-content" tabindex="0" hidden></div>
+            <button id="phone-home" type="button" aria-label="Close phone"><span></span></button>
+          </section>
         </div>
         <div id="overlay" class="overlay" hidden>
           <section

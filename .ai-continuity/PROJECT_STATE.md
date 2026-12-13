@@ -1,8 +1,12 @@
 # Project state — 2026-12-12
 
+## TIDE-PHONE-STAGE6
+
+Tega's phone is available from the HUD. The slide-up launcher supports Contacts, Messages, Map, Journal, Settings and Transport while the city clock and simulation run. The phone owns movement input until dismissal. Contact data uses its own local storage key. The known phone preview and browser checks are recorded in TEST_HISTORY.
+
 ## TIDE-MAP-STAGE5
 
-The full-screen TIDE City Map is available from the cinematic Pause menu. It reads the scaled ground plane and shows player direction, districts, the current mission, custom waypoint and transit stops. Pointer gestures and zoom controls adjust a bounded north-up view. Closing the map restores the previous Pause menu without resuming the simulation. Local phone testing and publication remain pending.
+The full-screen TIDE City Map is available from the cinematic Pause menu. It reads the scaled ground plane and shows player direction, districts, the current mission, custom waypoint and transit stops. Pointer gestures and zoom controls adjust a bounded north-up view. The user accepted the map on mobile and confirmed the release. The checkout is based on `cf82d30`.
 
 ## TIDE-PAUSE-STAGE4
 

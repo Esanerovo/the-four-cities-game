@@ -1,4 +1,4 @@
-import { controlSettings, updateControlSettings, vibrateTouch } from '../systems/ControlSettings';
+import { renderPauseSettings } from './pauseSettings';
 import { menuAudio } from '../systems/MenuAudio';
 
 type PauseView = 'resume' | 'journal' | 'map' | 'inventory' | 'settings' | 'controls' | 'title';
@@ -137,46 +137,13 @@ export class PauseMenu {
     if (view === 'journal') this.actions.journal(this.content);
     if (view === 'map') this.closeMap = this.actions.map(this.content);
     if (view === 'inventory') this.content.append(paragraph('Inventory is coming soon.'));
-    if (view === 'settings') this.showSettings();
+    if (view === 'settings') renderPauseSettings(this.content);
     if (view === 'controls') this.showControls();
     if (view === 'title') this.confirmTitle();
     this.content.scrollTop = 0;
     const focus =
       view === 'map' ? this.backButton : (this.content.querySelector('button') ?? this.backButton);
     focus.focus({ preventScroll: true });
-  }
-
-  private showSettings(): void {
-    const toggle = (label: string, current: () => boolean, change: (value: boolean) => void) => {
-      const state = document.createElement('span');
-      const refresh = () => {
-        state.textContent = current() ? 'On' : 'Off';
-        toggleButton.setAttribute('aria-pressed', String(current()));
-      };
-      const toggleButton = button(label, () => {
-        change(!current());
-        refresh();
-      });
-      state.setAttribute('aria-hidden', 'true');
-      toggleButton.append(state);
-      refresh();
-      return toggleButton;
-    };
-    this.content.append(
-      toggle(
-        'Audio',
-        () => !menuAudio.isMuted,
-        (on) => menuAudio.setMuted(!on),
-      ),
-      toggle(
-        'Vibration',
-        () => controlSettings.vibration,
-        (on) => {
-          updateControlSettings({ vibration: on });
-          if (on) vibrateTouch();
-        },
-      ),
-    );
   }
 
   private showControls(): void {

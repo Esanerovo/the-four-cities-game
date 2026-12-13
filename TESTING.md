@@ -406,3 +406,7 @@ Set `GAME_URL` to a local development server and run `node tests/cinematic-pause
 ## Interactive city map
 
 Set `GAME_URL` to the development server and `PREVIEW_URL` to the production preview. Run `node tests/city-map.smoke.mjs` for wheel and drag, two-finger pinch, marker taps, map bounds, Back focus, and the gameplay camera after resume. The smoke captures desktop and 667×250 WebKit screenshots under `artifacts/`. Run `node --test tests/city-map-viewport.test.ts` for zoom limits, gesture anchoring, and north-up bearings. With the production preview in `GAME_URL`, run `node tests/cityCampaign.production.smoke.mjs` for the Lagos district stops and active lead. Physical phone behavior requires a device check.
+
+## In-game smartphone
+
+With the development server in `GAME_URL` and the production preview in `PREVIEW_URL`, run `node tests/smartphone.smoke.mjs`. The journey checks the six apps, recorded contacts, the shared map and settings, and two different touch gestures. It tracks Tega, nearby NPCs, the game clock and one moving Arcade bus across opening and closing. The 667×250 WebKit screenshot is written to `artifacts/smartphone-667x250.png`. The Cinematic Pause journey also covers using Transport while a keke is moving. Physical iPhone or Android verification remains a separate check.

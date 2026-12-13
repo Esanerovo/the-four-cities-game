@@ -622,6 +622,11 @@ export class ExpandedTideward {
     document.getElementById('modal-kicker')!.textContent = 'TIDEWARD · THE MERIDIAN TRAIL';
   }
   private openPerson(person: CityPerson, response = person.greeting): void {
+    this.ui.meetContact?.({
+      id: 'warri:' + person.id,
+      name: person.name,
+      detail: person.role + ' · ' + district(person.district).name,
+    });
     const familiar = (this.life.state.relationships[person.id] ?? 0) >= 6;
     this.show(
       person.name + ' · ' + person.role,
