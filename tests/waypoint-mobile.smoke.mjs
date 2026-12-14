@@ -27,6 +27,13 @@ try {
   await page.waitForFunction(() => document.body.dataset.gameMode === 'free-roam');
   await page.locator('#touch-interact').tap();
   await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'true');
+  // Wait for the west-facing car and its displayed map to agree before choosing a road.
+  // Tapping mid-turn can put the waypoint inside the viewport instead of off screen.
+  await page.waitForFunction(() => {
+    const camera = JSON.parse(document.querySelector('canvas').dataset.cityCamera);
+    const transform = document.querySelector('#mobile-mini-map-roads').getAttribute('transform');
+    return camera.angle === 180 && camera.cameraRotation === 0 && /^rotate\(-?180 /.test(transform);
+  });
   const map = page.locator('.mobile-mini-map');
   const box = await map.boundingBox();
   assert.ok(box);
@@ -56,12 +63,15 @@ try {
       },
     ],
   });
-  await page.waitForTimeout(1100);
-  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForFunction(
-    (before) => document.querySelector('#mobile-objective-text')?.textContent !== before,
-    initialDistance,
-  );
+  try {
+    // Wait for actual travel, even on a slow software renderer.
+    await page.waitForFunction(
+      (before) => document.querySelector('#mobile-objective-text')?.textContent !== before,
+      initialDistance,
+    );
+  } finally {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
   await map.tap({ position: { x: box.width / 2, y: box.height / 2 } });
   await page.waitForFunction(() =>
     document.querySelector('#mobile-objective-text')?.textContent?.includes('Tap the map'),

@@ -21,6 +21,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   get isRunning(): boolean {
     return this.gait.running;
   }
+  get gaitStopped(): boolean {
+    return this.gait.mode === 'stop';
+  }
   get gaitFrame(): number {
     return this.gait.frame;
   }

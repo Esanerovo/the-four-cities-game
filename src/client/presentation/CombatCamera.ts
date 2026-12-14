@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { CombatImpact } from './CombatImpact';
+import { WORLD_SCALE } from '../../shared/worldScale';
 import { arenaProject } from '../../shared/combatCamera';
 import { DIRECTIONAL_IDS, type DirectionalId } from '../../shared/characterFacing';
 import { contactShadow, lightCharacter, drawPremiumTree } from './premiumArt';
@@ -29,7 +31,11 @@ export class CombatCamera {
   private angleButton = document.getElementById('combat-angle') as HTMLButtonElement;
   private replayButton = document.getElementById('combat-replay') as HTMLButtonElement;
   private skipButton = document.getElementById('combat-skip') as HTMLButtonElement;
-  private zoom = 1;
+  private readonly impact = new CombatImpact();
+  private heldFrame: CombatSnapshot | null = null;
+  private get zoom(): number {
+    return this.zoomState.value * this.impact.zoom;
+  }
   private zoomState = { value: 1 };
   private targetZoom = 1;
   private zoomTween: Phaser.Tweens.Tween | null = null;
@@ -95,13 +101,33 @@ export class CombatCamera {
   }
   reset(): void {
     this.skip();
+    this.resetImpact();
     this.angle = this.preset = 0;
     this.zoomTween?.stop();
     this.zoomTween = null;
-    this.zoom = this.targetZoom = this.zoomState.value = 1;
+    this.targetZoom = this.zoomState.value = 1;
   }
 
-  update(delta: number, paused: boolean, combat: CombatWorld, night: number): void {
+  resetImpact(combat?: CombatWorld, night = 0): void {
+    const redraw = this.impact.active && combat?.active && !this.replaying;
+    if (this.impact.active && !redraw) {
+      for (const sprite of this.actors.values()) {
+        if (sprite.scene && sprite.visible)
+          sprite.setScale(WORLD_SCALE.character.standingPixels / sprite.height);
+      }
+    }
+    this.impact.reset();
+    this.heldFrame = null;
+    if (redraw && combat) this.draw(combat.snapshot, true, night);
+  }
+
+  update(
+    delta: number,
+    paused: boolean,
+    combat: CombatWorld,
+    night: number,
+    suppressEffects = this.reducedMotion,
+  ): void {
     const dt = Number.isFinite(delta) ? Math.max(0, Math.min(delta, 100)) : 0;
     if (this.replaying && !paused) {
       this.replayTime += dt;
@@ -109,6 +135,13 @@ export class CombatCamera {
       else this.angle = this.reducedMotion ? 0 : (this.replayTime / 2000) * Math.PI * 2;
     }
     const visible = combat.active || this.replaying;
+    if (!visible && this.impact.active) this.resetImpact();
+    this.impact.step(
+      delta,
+      combat.consumeHit(),
+      paused || suppressEffects || !combat.active || combat.choosingStyle || this.replaying,
+    );
+    if (!this.impact.holdPose) this.heldFrame = null;
     this.camera
       .setViewport(0, 0, this.scene.scale.width, this.scene.scale.height)
       .setVisible(visible);
@@ -129,7 +162,7 @@ export class CombatCamera {
     if (!visible) {
       this.zoomTween?.stop();
       this.zoomTween = null;
-      this.zoom = this.targetZoom = this.zoomState.value = 1;
+      this.targetZoom = this.zoomState.value = 1;
       return;
     }
     const frame = this.replaying
@@ -139,7 +172,8 @@ export class CombatCamera {
             Math.floor((this.replayTime / 2000) * combat.replayFrames.length),
           )
         ]
-      : combat.snapshot;
+      : (this.heldFrame ?? combat.snapshot);
+    if (this.impact.active) this.heldFrame = frame;
     if (frame) this.draw(frame, paused, night);
   }
 
@@ -174,24 +208,21 @@ export class CombatCamera {
         this.zoomTween?.stop();
         this.zoomTween = null;
         if (this.reducedMotion) {
-          this.zoom = this.zoomState.value = target;
+          this.zoomState.value = target;
         } else {
           this.zoomTween = this.scene.tweens.add({
             targets: this.zoomState,
             value: target,
             duration: 240,
             ease: 'Sine.easeInOut',
-            onUpdate: () => {
-              this.zoom = this.zoomState.value;
-            },
             onComplete: () => {
-              this.zoom = this.zoomState.value = this.targetZoom;
+              this.zoomState.value = this.targetZoom;
               this.zoomTween = null;
             },
           });
         }
       } else if (this.reducedMotion) {
-        this.zoom = this.zoomState.value = target;
+        this.zoomState.value = target;
       }
     }
     // Scaling projected coordinates keeps UI/presentation camera itself at zoom=1.
@@ -372,8 +403,12 @@ export class CombatCamera {
           actor.action === 'punch' ? 0 : actor.action === 'guard' ? 1 : 2,
         );
       lightCharacter(sprite, night);
+      const weight = actor.waiting
+        ? 0
+        : this.impact.weight(actor.id === 'tega' ? 'player' : 'opponent');
+      const scale = sprite.scaleX * this.zoom;
       sprite
-        .setScale(sprite.scaleX * this.zoom)
+        .setScale(scale * (1 + weight), scale * (1 - weight))
         .setPosition(p.x, p.y)
         .setDepth(p.y)
         .setVisible(actor.health > 0 || this.replaying)
@@ -445,6 +480,7 @@ export class CombatCamera {
     });
   }
   destroy(): void {
+    this.resetImpact();
     this.zoomTween?.stop();
     this.zoomTween = null;
     this.listeners.abort();

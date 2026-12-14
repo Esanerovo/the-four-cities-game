@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { CombatImpact } from '../presentation/CombatImpact';
+import { WORLD_SCALE } from '../../shared/worldScale';
 import { GYM, GYM_EQUIPMENT } from '../../shared/gymLayout';
 import { cityAngle, cityProject, orbitFacing } from '../../shared/cityOrbit';
 import { arenaMovement } from '../../shared/combatCamera';
@@ -42,6 +44,7 @@ export interface GymSceneOptions {
   touch: TouchControls;
   progress: GymProgressStore;
   paused: () => boolean;
+  phoneOpen: () => boolean;
   night: () => number;
   worldMinutes: () => number;
   prompt: (available: boolean, label: string) => void;
@@ -138,6 +141,9 @@ export class GymInteriorScene extends Phaser.Scene {
   private audio = new GymAudio();
   private lastPlayerHits = 0;
   private lastCoachHits = 0;
+  private readonly impact = new CombatImpact();
+  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private baseZoom = 1;
   private lastBlocks = 0;
   private mobileGuardHeld = false;
   private keyboardGuardHeld = false;
@@ -316,6 +322,7 @@ export class GymInteriorScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, resize);
     this.events.on(Phaser.Scenes.Events.RESUME, this.clearInput, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.impact.reset();
       this.events.off(Phaser.Scenes.Events.RESUME, this.clearInput, this);
       this.options.progress.save();
       this.scale.off(Phaser.Scale.Events.RESIZE, resize);
@@ -393,7 +400,17 @@ export class GymInteriorScene extends Phaser.Scene {
     host.append(this.mobileControls);
   }
 
+  resetImpact(): void {
+    if (!this.impact.active) return;
+    this.impact.reset();
+    this.cameras.main.setZoom(this.baseZoom);
+    this.art.setScale(WORLD_SCALE.character.standingPixels / this.art.height);
+    for (const sprite of this.coachArt)
+      sprite.setScale(WORLD_SCALE.character.standingPixels / sprite.height);
+  }
+
   clearInput(): void {
+    this.resetImpact();
     this.options.touch.reset();
     this.input.keyboard?.resetKeys();
     this.avatar.setVelocity(0);
@@ -703,6 +720,7 @@ export class GymInteriorScene extends Phaser.Scene {
 
   private quitSession(): void {
     if (!this.session) return;
+    this.resetImpact();
     this.session = null;
     this.outfit = null;
     this.hud!.hidden = true;
@@ -886,10 +904,17 @@ export class GymInteriorScene extends Phaser.Scene {
       const hits = this.session.playerStats.cleanHits;
       const coachHits = this.session.coachStats.cleanHits;
       const blocks = this.session.playerStats.blocks + this.session.coachStats.blocks;
-      if (hits > this.lastPlayerHits || coachHits > this.lastCoachHits) {
+      const hit =
+        hits > this.lastPlayerHits ? 'opponent' : coachHits > this.lastCoachHits ? 'player' : null;
+      this.impact.step(
+        delta,
+        hit,
+        this.motionPreference.matches ||
+          this.options.phoneOpen() ||
+          this.session.rounds.phase !== 'round',
+      );
+      if (hit) {
         this.audio.hit();
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-          this.cameras.main.shake(45, 0.0015);
       } else if (blocks > this.lastBlocks) this.audio.block();
       this.lastPlayerHits = hits;
       this.lastCoachHits = coachHits;
@@ -934,7 +959,7 @@ export class GymInteriorScene extends Phaser.Scene {
       this.motion.recordTravel(distance);
     }
     const at = cityProject(this.avatar, this.angle);
-    if (this.session) {
+    if (this.session && !this.impact.holdPose) {
       const fighter = this.session.player;
       const direction = groundFacing({ x: Math.cos(fighter.facing), y: Math.sin(fighter.facing) });
       const pose = fighter.move && fighter.state === 'active' ? 2 : fighter.move ? 1 : 0;
@@ -949,7 +974,7 @@ export class GymInteriorScene extends Phaser.Scene {
         );
       } else
         setGymOutfitArt(this.art, this.outfit!, orbitFacing(direction, this.angle), pose, true);
-    } else
+    } else if (!this.session)
       setDirectionalArt(
         this.art,
         'tega',
@@ -958,6 +983,11 @@ export class GymInteriorScene extends Phaser.Scene {
         this.gait.frame,
         this.gait.running,
       );
+    if (this.impact.active) {
+      const base = WORLD_SCALE.character.standingPixels / this.art.height;
+      const weight = this.impact.weight('player');
+      this.art.setScale(base * (1 + weight), base * (1 - weight));
+    }
     this.art
       .setPosition(at.x, at.y)
       .setDepth(at.y)
@@ -987,7 +1017,7 @@ export class GymInteriorScene extends Phaser.Scene {
           ? 4
           : 3;
       const id = index === 0 ? 'sparring_1' : 'sparring_2';
-      if (inFight)
+      if (inFight && !this.impact.holdPose)
         setCombatArt(
           sprite,
           id,
@@ -998,7 +1028,13 @@ export class GymInteriorScene extends Phaser.Scene {
               ? 1
               : 0,
         );
-      else setDirectionalArt(sprite, id, orbitFacing(direction, this.angle), 0, 0, false);
+      else if (!inFight)
+        setDirectionalArt(sprite, id, orbitFacing(direction, this.angle), 0, 0, false);
+      if (inFight && this.impact.active) {
+        const base = WORLD_SCALE.character.standingPixels / sprite.height;
+        const weight = this.impact.weight('opponent');
+        sprite.setScale(base * (1 + weight), base * (1 - weight));
+      }
       sprite.setPosition(projected.x, projected.y).setDepth(projected.y);
       this.coachLabels[index]
         .setPosition(projected.x, projected.y - 75)
@@ -1093,7 +1129,8 @@ export class GymInteriorScene extends Phaser.Scene {
     const w = this.scale.width,
       h = this.scale.height;
     const zoom = w < 650 ? 0.72 : Math.min(1.1, w / (spanX + 80), (h - 155) / (spanY + 180));
-    this.cameras.main.setViewport(0, 0, w, h).setZoom(Math.max(0.35, zoom));
+    this.baseZoom = Math.max(0.35, zoom);
+    this.cameras.main.setViewport(0, 0, w, h).setZoom(this.baseZoom * this.impact.zoom);
     this.cameras.main.centerOn(
       w < 650
         ? at.x

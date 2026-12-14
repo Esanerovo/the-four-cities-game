@@ -5,10 +5,19 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "Local vehicle collision redesign for phone testing",
+  "phase": "Local procedural gameplay polish, device review pending",
+  "gameFeel": {
+    "date": "2026-12-14",
+    "localPreview": "http://192.168.3.125:4173/?v=game-feel-1",
+    "productionBuildPassed": true,
+    "unitTestsPassed": 250,
+    "unitTestsFailedPreExisting": 2,
+    "physicalPhoneVerified": false,
+    "pushedToVercel": false
+  },
   "vehiclePhysics": {
     "date": "2026-12-13",
-    "status": "LOCAL_BROWSER_VERIFIED_DEVICE_PENDING",
+    "status": "DEPLOYED_USER_VERIFIED",
     "sharedArcadeGroup": true,
     "vehicleColliders": true,
     "solidColliders": true,
@@ -18,11 +27,11 @@
     "unitTestsPassed": 246,
     "unitTestsFailedPreExisting": 2,
     "productionBuildPassed": true,
-    "localPreview": "http://192.168.3.125:4173/?v=vehicle-impact",
+    "localPreview": "http://172.20.10.2:4173/?v=vehicle-impact",
     "physicalPhoneVerified": false,
-    "userGameplayAcceptanceReported": false,
+    "userGameplayAcceptanceReported": true,
     "sourceRepositoryAnonymouslyPublic": true,
-    "pushedToVercel": false
+    "pushedToVercel": true
   },
   "warriChapterRoute": {
     "date": "2026-12-04",
@@ -71,11 +80,11 @@
   },
   "vercelHosting": {
     "date": "2026-12-13",
-    "status": "PWA_AUTO_UPDATE_DEPLOYED",
+    "status": "VEHICLE_IMPACT_DEPLOYED",
     "rewrite": null,
     "rootBase": "/",
     "pwaWorkerGenerated": true,
-    "sourceHead": "4832999224605f298af544776cdbb1afe11ede8e",
+    "sourceHead": "eae3502805b976f34b8a075529f8d55deb0699ef",
     "liveResponseVerified": true
   },
   "phase06": {
@@ -110,68 +119,79 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "VEHICLE-IMPACT-002",
+    "id": "GAME-FEEL-001",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Resolve vehicle contacts with weight, braking and controlled lane recovery",
-    "scope": "Vehicle contacts with other vehicles and solids, plus regression checks for pedestrian blocking and traffic",
-    "dependencies": ["Existing unified vehicle group and junction priorities", "Local base 4832999"],
+    "objective": "Add subtle character animation and combat feedback without changing simulation",
+    "scope": "Outdoor sparring, gym boxing and MMA, outdoor footstep dust, stop and hit weight, navigation easing",
+    "dependencies": ["Vehicle release eae3502", "Existing projected character art and combat cameras"],
     "affectedFiles": [
-      "src/shared/vehicleImpact.ts",
-      "src/client/entities/DrivableVehicle.ts",
-      "src/client/systems/VehiclePhysicsWorld.ts",
+      "src/client/entities/Player.ts",
+      "src/client/presentation/CityOrbitView.ts",
+      "src/client/presentation/CombatCamera.ts",
+      "src/client/scenes/GymInteriorScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/TransportWorld.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "tests/vehicleImpact.test.ts",
-      "tests/vehicle-impact.smoke.mjs",
-      "tests/character-vehicle.smoke.mjs",
+      "src/client/systems/CombatWorld.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/presentation/CharacterEffects.ts",
+      "src/client/presentation/CombatImpact.ts",
+      "src/shared/gameFeel.ts",
+      "tests/game-feel.test.ts",
+      "tests/game-feel.smoke.mjs",
+      "tests/waypoint-mobile.smoke.mjs",
       "TESTING.md"
     ],
     "acceptanceCriteria": [
-      "Head-on impacts stop inward motion and angled impacts allow sliding",
-      "A minibus transfers more momentum than a keke",
-      "Traffic returns to its lane and yields at junctions",
-      "Tega and pedestrians remain blocked by vehicles",
-      "Local preview ready for phone feedback"
+      "Clean strikes hold visuals only, preserving damage, queued attacks and timers",
+      "Foot placement, travel, camera input and collisions remain unchanged",
+      "Respect reduced motion and clear temporary effects on interruptions",
+      "Verify desktop and 667x250 locally and await physical phone review before release"
     ],
     "verificationCommands": [
       "npm run build",
       "npm test",
+      "node tests/game-feel.smoke.mjs",
+      "node tests/free-look.smoke.mjs",
+      "node tests/waypoint-mobile.smoke.mjs",
       "node tests/vehicle-impact.smoke.mjs",
-      "npm run test:vehicle-physics",
-      "npm run test:character-vehicle",
-      "npm run test:custom-transport"
+      "npm run test:character-vehicle"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "4832999224605f298af544776cdbb1afe11ede8e",
+    "id": "eae3502805b976f34b8a075529f8d55deb0699ef",
     "branch": "main",
-    "verifiedAt": "2026-12-13T07:32:32.496Z",
-    "evidence": "Production deployment-switch tests passed in Edge and WebKit, GitHub main matches and Vercel serves the updated worker."
+    "verifiedAt": "2026-12-13T13:55:25Z",
+    "evidence": "GitHub and local main match, Vercel reports success and the focused impact checks pass."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Local weighted contacts and traffic recovery passed browser checks. Physical handset feedback pending.",
+    "summary": "Local procedural effects passed desktop and compact landscape browser checks. Device review pending.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "src/shared/vehicleImpact.ts",
-      "src/client/entities/DrivableVehicle.ts",
-      "src/client/systems/VehiclePhysicsWorld.ts",
+      "src/client/entities/Player.ts",
+      "src/client/presentation/CityOrbitView.ts",
+      "src/client/presentation/CombatCamera.ts",
+      "src/client/scenes/GymInteriorScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/TransportWorld.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/FreeRoamDriving.ts",
-      "tests/vehicleImpact.test.ts",
-      "tests/vehicle-impact.smoke.mjs",
-      "tests/character-vehicle.smoke.mjs",
+      "src/client/systems/CombatWorld.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/presentation/CharacterEffects.ts",
+      "src/client/presentation/CombatImpact.ts",
+      "src/shared/gameFeel.ts",
+      "tests/game-feel.test.ts",
+      "tests/game-feel.smoke.mjs",
+      "tests/waypoint-mobile.smoke.mjs",
       "TESTING.md"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "VEHICLE-IMPACT-002",
+      "status": "VERIFIED",
+      "summary": "User confirmed the deployed weighted vehicle release eae3502."
+    },
     {
       "id": "PWA-AUTO-UPDATE",
       "status": "VERIFIED",
@@ -319,7 +339,7 @@
     }
   ],
   "inProgressTasks": [
-    "VEHICLE-IMPACT-002",
+    "GAME-FEEL-001",
     "TIDE-PHONE-STAGE6",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
@@ -361,6 +381,30 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "node tests/game-feel.smoke.mjs",
+      "result": "PASSED",
+      "observedAt": "2026-12-14T11:50:43Z",
+      "scope": "Controlled Phaser checks in Edge at 1280x800 and 667x250. Separate vehicle, free look and waypoint checks passed."
+    },
+    {
+      "command": "npm run build",
+      "result": "PASSED",
+      "observedAt": "2026-12-14T11:50:43Z",
+      "scope": "TypeScript, production build and PWA generation. Changed-file ESLint and Prettier passed separately."
+    },
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "observedAt": "2026-12-14T11:50:43Z",
+      "scope": "250 of 252 passed. Four new passes, only the existing appearance-catalogue and Effurun digests failed."
+    },
+    {
+      "command": "node --test tests/vehicleImpact.test.ts tests/motion-traffic.test.ts",
+      "result": "PASSED",
+      "observedAt": "2026-12-13T13:55:25Z",
+      "scope": "17 focused checks and a separate Edge rerun of vehicle-impact.smoke.mjs at eae3502"
+    },
     {
       "command": "npm test",
       "result": "FAILED",
@@ -988,8 +1032,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "4832999224605f298af544776cdbb1afe11ede8e",
+    "head": "eae3502805b976f34b8a075529f8d55deb0699ef",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-13T08:18:29Z"
+  "lastUpdated": "2026-12-14T11:50:43Z"
 }

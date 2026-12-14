@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import type { HitTarget } from '../../shared/gameFeel';
 import {
   canStrike,
   combatDelta,
@@ -79,6 +80,13 @@ export class CombatWorld {
   style: FightStyle = 'boxing';
   stamina = 100;
   private kickTime = 0;
+  private pendingHit: HitTarget | null = null;
+
+  consumeHit(): HitTarget | null {
+    const hit = this.pendingHit;
+    this.pendingHit = null;
+    return hit;
+  }
   private kicking = false;
   private listeners = new AbortController();
   private externallyPaused = true;
@@ -303,6 +311,7 @@ export class CombatWorld {
       );
       const counter = this.counterTime > 0;
       const outcome = punchOutcome(this.combo, counter, partner.guardTime > 0);
+      if (!partner.guardTime || outcome.breaksGuard) this.pendingHit = 'opponent';
       partner.health = remainingHealth(partner.health, outcome.damage);
       if (this.kicking)
         partner.health = remainingHealth(partner.health, partner.guardTime ? 1.5 : 6);
@@ -395,6 +404,7 @@ export class CombatWorld {
   }
 
   pause(): void {
+    this.pendingHit = null;
     this.guarding = false;
     this.dodgeTime = 0;
     this.partners.forEach((p) => p.body.setVelocity(0));
@@ -410,6 +420,7 @@ export class CombatWorld {
   }
 
   reset(clearReplay = false): void {
+    this.pendingHit = null;
     this.choosingStyle = false;
     this.style = 'boxing';
     this.stamina = 100;
@@ -521,6 +532,7 @@ export class CombatWorld {
             );
             if (this.counterTime) this.message = 'Counter ready · Punch now';
             if (distance <= 45 && clear && !this.immunity && !this.dodgeTime) {
+              if (!this.guarding) this.pendingHit = 'player';
               this.health = remainingHealth(
                 this.health,
                 this.style === 'mma' ? 16 : COMBAT.enemyDamage,

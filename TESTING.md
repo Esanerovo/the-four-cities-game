@@ -1,5 +1,11 @@
 # Testing
 
+## Procedural character effects
+
+Run `node --test tests/game-feel.test.ts` for elapsed-time, compression and wrapped heading checks. With a Vite development server running, set `GAME_URL` to its root and run `node tests/game-feel.smoke.mjs`. The test uses an isolated Edge page at 1280×800 and 667×250. Only the intercepted development entry in that page exposes the Phaser game for controlled steps. No test hook is shipped.
+
+Check the street dust pool, ground anchor, stop recovery, bus contact and a full turn. Check the park and both gym modes for clean hits, preserved input, normal timers and recovery. Also run `node tests/waypoint-mobile.smoke.mjs`, `node tests/free-look.smoke.mjs`, `node tests/character-vehicle.smoke.mjs` and `node tests/vehicle-impact.smoke.mjs`. For device review, run `npm run preview:mobile` after building and use the printed network address on the same Wi-Fi.
+
 ## Vehicle impacts
 
 Run `node --test tests/vehicleImpact.test.ts tests/motion-traffic.test.ts` for contact geometry, momentum, lane recovery, junction priority and pedestrian yielding. With `GAME_URL` pointing to the local development server, run `node tests/vehicle-impact.smoke.mjs` for a manually stepped Phaser world with head-on and glancing impacts, held throttle, reversing, wall contact, pinning, a minibus and keke collision, and smooth lane recovery. Run `npm run test:vehicle-physics`, `npm run test:character-vehicle` and `npm run test:custom-transport` for the actual city. The character test uses a centered touch drag to approach along the ground X axis. The diagonal keyboard shortcut also moves along Y and can carry the player around the bumper.

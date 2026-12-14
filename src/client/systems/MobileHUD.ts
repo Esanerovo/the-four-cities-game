@@ -1,4 +1,5 @@
 import { miniMapTransform } from '../../shared/startMenu';
+import { easeHeading, GAME_FEEL, headingDelta } from '../../shared/gameFeel';
 import {
   DISTRICTS,
   EXPANSION_ROADS,
@@ -36,6 +37,9 @@ export class MobileHUD {
   private source = document.getElementById('chapter-objective') as HTMLElement;
   private lastAt = -Infinity;
   private lastAngle = NaN;
+  private mapHeading = NaN;
+  private arrowHeading = NaN;
+  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   private lastObjective = '';
   private currentPosition: Point = { x: 0, y: 0 };
   private custom: WaypointTarget | null = null;
@@ -119,11 +123,14 @@ export class MobileHUD {
     rideGuidance: string | null = null,
     screenRotation = 0,
   ): void {
-    const mapAngle = angleRadians + screenRotation;
-    const angleChanged = Math.abs(mapAngle - this.lastAngle) > 0.01;
-    if (time - this.lastAt < (angleChanged ? 32 : 160)) return;
+    const targetAngle = angleRadians + screenRotation;
+    const angleChanged =
+      Math.abs(headingDelta(this.mapHeading, targetAngle)) > GAME_FEEL.headingRest;
+    const elapsed = time - this.lastAt;
+    if (elapsed < (angleChanged ? 32 : 160)) return;
     this.lastAt = time;
-    this.lastAngle = mapAngle;
+    const reduced = this.motionPreference.matches;
+    this.mapHeading = easeHeading(this.mapHeading, targetAngle, elapsed, reduced);
     this.currentPosition.x = x;
     this.currentPosition.y = y;
     const freeRoam = document.body.dataset.gameMode === 'free-roam';
@@ -133,7 +140,9 @@ export class MobileHUD {
       'aria-label',
       'Nearby roads. Tap to set a waypoint; tap the centre to clear it.',
     );
-    const transform = miniMapTransform(x, y, mapAngle);
+    const transform = miniMapTransform(x, y, this.mapHeading);
+    // Invert the actual SVG rotation for taps, including during a turn.
+    this.lastAngle = (transform.compassDeg * Math.PI) / 180;
     this.svg.setAttribute('viewBox', transform.viewBox);
     this.roadsGroup.setAttribute('transform', transform.roadsTransform);
     if (this.compass) {
@@ -175,17 +184,29 @@ export class MobileHUD {
         waypointScreenOffset(this.currentPosition, next, angleRadians),
         screenRotation,
       );
-      const edge = waypointEdge(offset, this.viewport.clientWidth, this.viewport.clientHeight);
+      const bearing = Math.atan2(offset.y, offset.x);
+      const heading = easeHeading(this.arrowHeading, bearing, elapsed, reduced);
+      const width = this.viewport.clientWidth;
+      const height = this.viewport.clientHeight;
+      // Visibility follows the real target. Ease the bearing along the perimeter only.
+      let edge = waypointEdge(offset, width, height);
+      if (edge && heading !== bearing) {
+        offset.x = Math.cos(heading) * (width + height);
+        offset.y = Math.sin(heading) * (width + height);
+        edge = waypointEdge(offset, width, height);
+      }
+      this.arrowHeading = edge ? heading : NaN;
       this.arrow.hidden = !edge;
       if (edge) {
         this.arrow.style.left = `${edge.x}px`;
         this.arrow.style.top = `${edge.y}px`;
-        this.arrow.style.rotate = `${(Math.atan2(offset.y, offset.x) * 180) / Math.PI}deg`;
+        this.arrow.style.rotate = `${(heading * 180) / Math.PI}deg`;
       }
     } else {
       this.path.setAttribute('display', 'none');
       this.pin.setAttribute('display', 'none');
       this.arrow.hidden = true;
+      this.arrowHeading = NaN;
     }
     const instruction =
       route?.phase === 'transport'

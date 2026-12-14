@@ -100,6 +100,7 @@ export class NeighborhoodScene extends Phaser.Scene {
   private storyPanel!: StoryPanel;
   private unsubscribeStory: () => void = () => {};
   private reducedMotion = false;
+  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   private paused = true;
   private lastFrozen = true;
   private lastTelemetry = 0;
@@ -212,7 +213,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.transport = new TransportWorld(this, this.player, this.vehiclePhysics);
     this.combat = new CombatWorld(this, this.player, obstacles, this.storyWorld.npcs);
     camera.setBounds(0, 0, this.view.bounds.width, this.view.bounds.height);
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = this.motionPreference.matches;
     this.reducedMotion = reducedMotion;
     this.uiLayer = this.add.container(0, 0).setScrollFactor(0).setDepth(100000);
     camera.ignore(this.uiLayer);
@@ -370,6 +371,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.ui = new GameUI(
       (paused, panel) => {
         this.paused = paused;
+        if (paused) this.resetGameFeel();
         if (paused) this.phone?.close(true);
         if (panel === 'pause') {
           this.setCinematicPause(paused);
@@ -825,7 +827,16 @@ export class NeighborhoodScene extends Phaser.Scene {
     );
   }
 
+  private resetGameFeel(): void {
+    this.cityView.resetEffects();
+    this.combat.consumeHit();
+    this.combatCamera.resetImpact(this.combat, this.lighting.state.night);
+    if (this.gymInside && this.scene.isActive('GymInterior'))
+      (this.scene.get('GymInterior') as GymInteriorScene).resetImpact();
+  }
+
   private setPhoneInput(open: boolean): void {
+    if (open) this.resetGameFeel();
     this.releaseWorldLook();
     this.input.keyboard?.resetKeys();
     this.inputManager.clearHeldMovement();
@@ -1129,6 +1140,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.touch.reset();
     this.input.keyboard?.resetKeys();
     this.scene.launch('GymInterior', {
+      phoneOpen: () => Boolean(this.phone?.isOpen),
       touch: this.touch,
       progress: this.gymProgress,
       meetContact: (contact: PhoneContact) => this.phoneContacts.meet(contact),
@@ -1365,12 +1377,22 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.player.stopMotion();
     this.player.animate(delta, frozen);
     this.view.sync();
-    this.combatCamera.update(delta, this.paused, this.combat, this.lighting.state.night);
+    this.combatCamera.update(
+      delta,
+      this.paused,
+      this.combat,
+      this.lighting.state.night,
+      this.motionPreference.matches || Boolean(this.phone?.isOpen),
+    );
     this.cityView.update(
       delta,
       this.paused,
       this.combat.active || this.combatCamera.replaying || this.inside,
       this.lighting.state.night,
+      this.motionPreference.matches ||
+        Boolean(this.phone?.isOpen) ||
+        this.expanded.riding ||
+        this.life.busy,
     );
     this.player.setDepth(20 + this.player.y / 10000);
     if (time - this.lastTelemetry > 100) {
@@ -1546,7 +1568,17 @@ export class NeighborhoodScene extends Phaser.Scene {
     } else this.player.stopMotion();
     this.player.animate(delta, frozen || driving);
     this.view.sync();
-    this.cityView.update(delta, this.paused, false, this.lighting.state.night);
+    this.cityView.update(
+      delta,
+      this.paused,
+      false,
+      this.lighting.state.night,
+      this.motionPreference.matches ||
+        Boolean(this.phone?.isOpen) ||
+        this.expanded.riding ||
+        frozen ||
+        driving,
+    );
     this.player.setDepth(20 + this.player.y / 10000);
     if (import.meta.env.DEV && time - this.lastTelemetry > 100) {
       const canvas = this.game.canvas;

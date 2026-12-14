@@ -1,6 +1,10 @@
-# Handoff — weighted vehicle collisions
+# Handoff — GAME-FEEL-001
 
-2026-12-13 VEHICLE-IMPACT-002. Local edits build on `4832999224605f298af544776cdbb1afe11ede8e`. Earlier PWA continuity edits remain in the working tree. VehiclePhysicsWorld owns two pre-separation callbacks. The character colliders in NeighborhoodScene use normal Arcade separation. DrivableVehicle holds braking and contact constraints, and both traffic fleets provide the current lane segment. See TEST_HISTORY for collision results and TESTING.md for the commands. Phone acceptance is pending. Keep these edits local until the user authorizes release.
+2026-12-14. The user accepted vehicle physics at `eae3502`. The procedural character polish is local and uncommitted on top of that build. The previous session's seven modified continuity records were preserved. No commit or push. The local production preview is at `http://192.168.3.125:4173/?v=game-feel-1` on this Wi-Fi. Recheck the address and listener next session. Wait for the user's physical phone test and explicit release approval. See TEST_HISTORY for actual browser coverage and the two existing asset failures.
+
+## Previous handoff — weighted vehicle collisions
+
+2026-12-13 VEHICLE-IMPACT-002. The checkout was clean on resume and local and GitHub main both pointed to `eae3502805b976f34b8a075529f8d55deb0699ef`. Vercel reported deployment completed and the hosted game script contains the new impact handlers. VehiclePhysicsWorld owns two pre-separation callbacks. Character colliders use normal Arcade separation. DrivableVehicle holds braking and contact constraints, and both traffic fleets provide the current lane segment. The focused tests and impact browser check passed again. The Wi-Fi address is now 172.20.10.2. Only continuity updates are local. Physical phone feedback remains pending.
 
 ## Previous handoff — PWA automatic updates
 

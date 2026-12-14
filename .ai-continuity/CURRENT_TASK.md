@@ -1,8 +1,12 @@
-# Current task — VEHICLE-IMPACT-002
+# Current task — GAME-FEEL-001
 
-2026-12-13. The user approved custom collision handling for vehicles against one another and solid obstacles. Contact braking, relative vehicle weights and lane recovery are local changes on top of `4832999`. Keep the preview local for phone feedback. The user reserved Vercel release approval.
+2026-12-14. The user approved a local gameplay presentation pass on the verified vehicle release `eae3502`. The impact hold, zoom, stop weight, foot dust and navigation easing are implemented. Review the local preview on a physical phone before release. Leave the implementation uncommitted and do not publish without explicit approval.
 
-Use `http://192.168.3.125:4173/?v=vehicle-impact` on the same Wi-Fi. The production preview serves `index-ClM5t9vn.js`. Touch acceleration stopped at the minibus front and Pause opened in an isolated Edge browser session.
+## Previous task — VEHICLE-IMPACT-002
+
+2026-12-13. Resume verification found the vehicle impact implementation already on GitHub main at `eae3502` with a completed Vercel deployment. Physical phone feedback remains pending. Only release checks and local records were needed on resume.
+
+The current Wi-Fi preview is `http://172.20.10.2:4173/?v=vehicle-impact` with `index-ClM5t9vn.js`. The hosted build at `https://the-four-cities-game.vercel.app/` serves `index-CAfavi7l.js` with the impact handlers.
 
 ## Previous task — PWA-AUTO-UPDATE
 

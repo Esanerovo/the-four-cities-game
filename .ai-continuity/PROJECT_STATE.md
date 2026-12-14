@@ -1,8 +1,12 @@
-# Project state — 2026-12-13
+# Project state — 2026-12-14
+
+## GAME-FEEL-001
+
+The local working tree adds a 45 ms visual hold, 3.5% combat magnification, brief foot-anchored weight transfer, 24 pooled dust particles and shortest-angle minimap guidance. The motion preference disables these effects. No simulation time scales, damage, input math, saves, art or vehicle code changed. Release is waiting for the user's local device review.
 
 ## VEHICLE-IMPACT-002
 
-The local game now uses weighted inelastic vehicle contacts, bounded overlap recovery, contact drag and interpolated lane recovery. The city traffic rules still supply hard stops. Player and NPC blocking and resumption have browser coverage. This update awaits a local physical phone test.
+The user confirmed the weighted vehicle release `eae3502` is verified and live. The city traffic rules still supply hard stops. Player and NPC blocking and resumption have browser coverage.
 
 ## PWA-AUTO-UPDATE
 

@@ -1,5 +1,9 @@
 # Implementation log
 
+2026-12-14 GAME-FEEL-001. Game feel settings and elapsed-time rules live in gameFeel.ts. CombatWorld reports clean contacts, CombatCamera holds a rendered snapshot, and GymInteriorScene uses clean-hit counts and holds outfit frames. CharacterEffects consumes actual steps in CityOrbitView. NeighborhoodScene clears effects on overlay transitions. MobileHUD uses wrapped headings and inverts the displayed minimap rotation for taps. Only local work on top of the existing vehicle handoff. See PROJECT_STATE.json for changed files and TEST_HISTORY for evidence.
+
+2026-12-13 VEHICLE-IMPACT-002 resume. The existing commit `eae3502` was verified on local main, GitHub and Vercel. Refreshed the Wi-Fi preview address and local records after rerunning focused checks.
+
 2026-12-13 VEHICLE-IMPACT-002. Intercepted vehicle contacts before Arcade's default separation in VehiclePhysicsWorld. The shared vehicleImpact rules calculate the first contact face, bounded displacement, common normal speed, and lane steering. DrivableVehicle handles the drag interval and throttle constraints. Free Roam feedback no longer applies a second impact. Both transports provide actual lane start and target coordinates. A centered 2:1 touch drag replaces the diagonal path that went around the bus in the pedestrian regression. The existing camera, junction rules, and save formats are preserved.
 
 2026-12-13 PWA-AUTO-UPDATE. Replaced the prompt-only registration with Vite PWA auto-update, immediate worker activation and ownership. The deferred registrar checks for updates while the game is open. A worker activation hook refreshes controlled game entry windows once, including tabs still running the old registrar. Workbox retains the revisioned app shell and adds a bounded runtime cache for game PNG and JSON assets. Added a local production deployment-switch test. Commit `4832999` pushed to GitHub `main`.

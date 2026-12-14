@@ -2,6 +2,8 @@
 
 ## Last committed verified state
 
+- 2026-12-13 vehicle physics at `eae3502805b976f34b8a075529f8d55deb0699ef`. Local and GitHub main match. Vercel reports success, the game bundle includes the new impact handlers, and the focused checks passed on resume.
+
 - 2026-12-13 PWA auto-update at `4832999224605f298af544776cdbb1afe11ede8e`. Local and remote `main` match. Local Edge and WebKit verified build replacement and offline startup. Vercel reports success and serves the updated worker. Physical phone verification remains open.
 
 - 2026-12-12 interactive City Map at `cf82d30f568bc881482ab76432b3b38e3ef8c801`. The user verified mobile pan, pinch and district selection and confirmed the Vercel release. Local `main` and its recorded `origin/main` match. Stage 6 work is local above this checkpoint.

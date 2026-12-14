@@ -1,4 +1,5 @@
 import { StaticSceneryCache } from './StaticSceneryCache';
+import { CharacterEffects } from './CharacterEffects';
 import Phaser from 'phaser';
 import { cityAngle, cityProject, orbitFacing } from '../../shared/cityOrbit';
 import { isDirectionalId, walkingPose, type DirectionalId } from '../../shared/characterFacing';
@@ -68,6 +69,7 @@ export class CityOrbitView {
   private ground: Phaser.GameObjects.Graphics;
   private groundShade: Phaser.GameObjects.Graphics;
   private sceneryCache: StaticSceneryCache;
+  private readonly characterEffects: CharacterEffects;
   private buildings: Phaser.GameObjects.Graphics[] = [];
   private gymArt: Phaser.GameObjects.Graphics;
   private paintedBuildings: Phaser.GameObjects.Image[] = [];
@@ -114,6 +116,8 @@ export class CityOrbitView {
     this.ground = this.keep(scene.add.graphics().setDepth(-10000));
     this.groundShade = this.keep(scene.add.graphics().setDepth(-9999));
     this.sceneryCache = new StaticSceneryCache(scene, (image) => this.keep(image));
+    this.characterEffects = new CharacterEffects(scene, player);
+    this.keep(this.characterEffects.dust);
     scene.game.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
     this.props = this.keep(scene.add.graphics().setDepth(-500));
     this.wallContact = this.keep(scene.add.graphics().setDepth(9000));
@@ -257,6 +261,7 @@ export class CityOrbitView {
   }
   reset(): void {
     if (this.drivingTarget) return;
+    this.resetEffects();
     this.clearInput();
     this.zoomTween?.stop();
     this.zoomTween = null;
@@ -317,6 +322,8 @@ export class CityOrbitView {
   }
 
   private recenterAfterAngleChange(screenOffset?: { x: number; y: number }): void {
+    // Old projected coordinates belong to the previous 45-degree sector.
+    this.characterEffects.clearDust();
     const point = cityProject(this.drivingTarget ?? this.player, this.angle);
     this.lead.reset(point);
     this.camera.setFollowOffset(0, 0);
@@ -378,7 +385,26 @@ export class CityOrbitView {
     }
   }
 
-  update(delta: number, paused: boolean, combatVisible: boolean, night: number): void {
+  resetEffects(): void {
+    this.characterEffects.reset();
+  }
+
+  update(
+    delta: number,
+    paused: boolean,
+    combatVisible: boolean,
+    night: number,
+    suppressEffects: boolean,
+  ): void {
+    const effectsEnabled =
+      !suppressEffects &&
+      !paused &&
+      !combatVisible &&
+      !this.overview &&
+      !this.drivingTarget &&
+      !this.transport.riding &&
+      this.player.alpha > 0;
+    if (!effectsEnabled) this.resetEffects();
     const lerp = this.paused ? 0 : this.reducedMotion ? 1 : CITY_FOLLOW_LERP;
     this.camera.setLerp(lerp, lerp);
     this.controls.hidden = paused || combatVisible;
@@ -546,6 +572,8 @@ export class CityOrbitView {
             ? Math.sin((facing * Math.PI) / 4) * 0.025
             : 0;
       actor.sprite.setRotation(lean - this.cameraRotation);
+      if (actor.model === this.player && effectsEnabled)
+        this.characterEffects.step(delta, actor.sprite, pos.x, pos.y, depth);
       lightCharacter(actor.sprite, night);
       actor.label
         ?.setPosition(pos.x, pos.y - 84)
@@ -917,6 +945,7 @@ export class CityOrbitView {
     );
   }
   destroy(): void {
+    this.resetEffects();
     delete document.body.dataset.cityView;
     this.zoomTween?.stop();
     this.zoomTween = null;
