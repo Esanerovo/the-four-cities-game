@@ -15,7 +15,7 @@ test('pedestrian grid is rebuilt every 3rd tick, not every frame', () => {
 
   // Minimal stub: only the rebuild counter matters.
   const grid = {
-    rebuild(_items: unknown[]): void {
+    rebuild(_: unknown[]): void { // eslint-disable-line @typescript-eslint/no-unused-vars
       rebuilds++;
     },
   };

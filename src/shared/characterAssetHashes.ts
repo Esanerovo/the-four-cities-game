@@ -1,143 +1,143 @@
 /** Approved snapshot of the shipped character artwork. Regenerate only after asset review. */
 export const CHARACTER_ASSET_HASHES: Readonly<Record<string, string>> = Object.freeze({
   'assets/characters/combat/sparring_1.json':
-    'e43e492165bf019e42f172b80b7fc6cfd0441f2311ba6cdf92cd0f33ac89fbd7',
+    'd2309b804d63d94b6306bad3498926468ce7d9724c554ba27a90a60175955383',
   'assets/characters/combat/sparring_1.png':
     '68351adbed75ebe926e13c286c296852b8bb19bb8d99ba20e8d110c689daa19f',
   'assets/characters/combat/sparring_2.json':
-    'db0cb474f142d282229f69732f188191ae1c2a7c0635798153abaab04d203985',
+    '731868f69053cf036cc7e5ea96140867067094ba8d29494b81b06b091d6a2c8d',
   'assets/characters/combat/sparring_2.png':
     'db19dbb445d52cb15abb3df20c18345c5b033f69d1e3ecb864c45411d932ae54',
   'assets/characters/combat/tega.json':
-    'd64717f15fc6a193eda365835953fcf9048252bb57569d8340525a886b4aaf50',
+    '75d606c71a3f169dbaa39ce5f75480944f96495b03789528a9dcec70fa5cb592',
   'assets/characters/combat/tega.png':
     '4b7d5916ab8df9fec55c6495ab10a5509164b09c058b92b4857b862c7ad571a2',
   'assets/characters/directional/adrian.json':
-    '07c0dbcff9b95ba44919b3c6c374af126ef510f6fabac1adb33177eddd899f3c',
+    'da9fd8081be2997ab9f8d1fb34c157c5268f317fc0f50799b8aba90c366581b6',
   'assets/characters/directional/adrian.png':
     'aebcbf14cf8ae90d21cc4557a71370851bf24524968e02c73acad73f2a3acf95',
   'assets/characters/directional/amara.json':
-    'f90b71b4152ab47d83748209e7cd68a489bf836d1f176690df3411750e724a86',
+    '53777f68a27f158c9849764e6632a0d183195461d9db239db7f46210160213ab',
   'assets/characters/directional/amara.png':
     '28397a4a122569baf0c06692f048c14d2bb200f114fa14ae4ca3436a9cd5b62b',
   'assets/characters/directional/arcade_attendant.json':
-    '8c5127d8ce6e05da5f6ee6b9b428cc99cc726119a7553d068522684b5c54fbd5',
+    'd895187678233dcfdb8ff45c7be9b4c9760c97bd09e91e009dc8e09208ac3e0e',
   'assets/characters/directional/arcade_attendant.png':
     '942b5bcef038e0060e021dfabc96df865d02118cbe17dc5685fcbbb7b0aa8c0f',
   'assets/characters/directional/boma.json':
-    '6a917d765bb6cf1a5c5661d0c1a064947cc60b04f14bd361e8ad76127fc71224',
+    'b57540bc7fa5fd9c0e71578a89abbb72e3643368aad48a483b6feacb0bf012a2',
   'assets/characters/directional/boma.png':
     '56e277cf9f446e54ea119462490c9580ded3e746fb63a4ff038c998540cd3756',
   'assets/characters/directional/caretaker.json':
-    '9e05e9461393548066d23477916489da2cc24003f3ae4ccbe60f71f75708d98a',
+    '1570a6453d10e8668c475f8d3cb4dd0b3689fcdff8aae1b0fdcb77814af65cfc',
   'assets/characters/directional/caretaker.png':
     '1e1cdb0f6d9b17c61a598c6e8db239d440fb7fe4242256031222a912fc4c41f1',
   'assets/characters/directional/counter_clerk.json':
-    'cea3a7f8a5021fe57ce60117634656e423029fb355dd1a9d5954d8aac2797fba',
+    '118d10fe28af0b0a0f1cdeb783d69acd0c266fafd0ce7f6d0552d3c5fa9b5d4c',
   'assets/characters/directional/counter_clerk.png':
     '45124f3b9fa65ee787ef0c359546d0d90af3fcffc69d12edf2b77f2596a7d8f2',
   'assets/characters/directional/courtyard_commuter.json':
-    'ec5fe6839af171075131030bb6b88a16f36534e56aa9e4228029acd8e243bfe4',
+    '3810048b14adea5dafa4ee6137df548f51a70d0098de4d97a42389144e9d62ac',
   'assets/characters/directional/courtyard_commuter.png':
     '6bd30c2deda6593f8b9849da7625a0db4d716742467343458a63dbd9f017a316',
   'assets/characters/directional/efe.json':
-    'aa1dac52d40ac50c20c3ea38b2ef63a45782c6c777c285236c23ba3951b41d83',
+    'e3e48dbf88d66b139106c07fd68540ec3307f4ec225df9a4d5b545016a39d274',
   'assets/characters/directional/efe.png':
     '35bb3cbc4beb88ab1c0e859a7f4a7771c48292532e2001f8368f054c358c9cb7',
   'assets/characters/directional/emeka.json':
-    'c0b722a3ea2fc73a82333629c9662c553aa49d3330f844689a7c1ab2ccdacb9d',
+    '38d008665da263f98f5fa52ea6e6c8ff80a8c3c761b59e4696a0f7b32cefcb16',
   'assets/characters/directional/emeka.png':
     '3bda039d1c56c1cfcff0e9c110dfa551d8b83b6306ab2ba23da397a49642dd4a',
   'assets/characters/directional/food_vendor.json':
-    'a6eda4fdc3f14c32cfdfd4f72e96916c969d95f90961f8202e4277f847c41340',
+    'f3311ac0c357ee86287a68576fdddbea0493e82ddfcae4f43490f0f70d5fa434',
   'assets/characters/directional/food_vendor.png':
     '2d17f0f3959742ad8bf70fab77807202907ba06e606c68a9972b2d9dc2486cc6',
   'assets/characters/directional/ifeoma.json':
-    '9a7dbbd1a833606fbd694d4805b899f0a0df5ce6b4989105090e2843ab24ff99',
+    '74435019d376bbb708356e8c94142095fae26b2d797a0485615f91f55bb3b8fa',
   'assets/characters/directional/ifeoma.png':
     '53afd4b37f844c065d59cc9fb3521bcbbe69c631ca327dafe80f347040ad4b04',
   'assets/characters/directional/kemi.json':
-    'bd2007a979fb1d07eb4db9fbf31cad742733a6aea9be858894318135e95dacd1',
+    'f30b1a27feb173c7c66f90e2662012b234d79a53f8a6051a37b747a1232287b8',
   'assets/characters/directional/kemi.png':
     'd0d54e6f0257990210e2323d970f473b7a2de3a1b2604a5a1f90c74d2d864b72',
   'assets/characters/directional/malik.json':
-    '6e5615aa77934ab421c627de63f5d0a236139f16ce610338c58bb19af6d029be',
+    '2780d979c68475b98fe4975046f2047c8a962277f4093778f139083312f0bd61',
   'assets/characters/directional/malik.png':
     '8e6fa6d32ab373f68cacdef936e6837a6986cbecdc51c662e5cd9f4d800e9ace',
   'assets/characters/directional/market_worker.json':
-    'fd3cbfb59f269e6b9a5c3c20099e4293ebc59f7e137b1b70a9fe414082139734',
+    'ec8e9db85cd873a15e14239e0a7561f8265df1c8ac547a5cd40770d6fab3c0d6',
   'assets/characters/directional/market_worker.png':
     'd15d56d8bd19ac9d4b43d5edd5520988de84daaabe5bc635740a04a48541532e',
   'assets/characters/directional/receiving_clerk.json':
-    '46154611a75cccfcf40563d86e9ec416f83d3564b028b1880de62e67870877cc',
+    '1b76125c9db923a542b70923459343be8633b2659176b6b50472fd241e3b0d57',
   'assets/characters/directional/receiving_clerk.png':
     'c67455adcc98f3f9c5bf2bef2e1f7b2f4abed8c79766967fd05be6791f2a8ec4',
   'assets/characters/directional/sparring_1.json':
-    'b91fc59d06caaf4df753d730bd2a2d0c4cc7b20ca1d2bc71e772eab335658480',
+    'b782e1e93aad9e4951c5f2822596f27ccd41c6495ac8a955d6463646dba4e02d',
   'assets/characters/directional/sparring_1.png':
     '439c55dd07e695c2ef573aa172bb98a10cf1f8f7241dc5aa4a0743881ee7abb9',
   'assets/characters/directional/sparring_2.json':
-    '8b839c9e7a8fe9ce18f5e26a3ff8dc1c71d9de0b4ce2919a145f5596d7049059',
+    '82c79254b277c42d222000f75834094c6b3cc8a11fafc69ad3bf69c072b604eb',
   'assets/characters/directional/sparring_2.png':
     'b65c8538a3a758ee92d7ce2562d3b45b7b66affc0e1e29435c3b0a276ecc998f',
   'assets/characters/directional/street_worker.json':
-    '8f35de85b3ad28cbd470da539656027038395e7528d4dd0b9aaf0721237e1f88',
+    'e429e678b5fa27967369db714aaa9a173bbc896afb9a3fae6d6ed6f7d5a62f50',
   'assets/characters/directional/street_worker.png':
     '9b6a87a5e50688613670abe24a4fc43e33d349328e5013ef30b4645b6944244d',
   'assets/characters/directional/studio_assistant.json':
-    'cf15c8bebbe3650c1d75da3d425360996310e1690dbf0fb857926997fde02ac0',
+    'e0028d79fac8771e1916071fcde2e4a55de8849f6ba2d18dcdd9671710fa7d40',
   'assets/characters/directional/studio_assistant.png':
     '9dd9ff8a54935998a9ada1c2e7753cc62a89e9c32293325c8a944138aac8e1e8',
   'assets/characters/directional/tega.json':
-    '6abddfca48f7ccfd6331038088053132ca04d806cb81c71c9afa8ee9ea35489e',
+    '17fc7c07856ed77fdda286ca4bd9e9ee7be5bc7c20c9fb5fa889f7dc90a526d7',
   'assets/characters/directional/tega.png':
     'cb0c8936f982b91a31d39cb45ec90a960e06ae7503aed508c7fb857f461fcc33',
   'assets/characters/directional/workshop_assistant.json':
-    '7603c79efd077e3bac9860b28109a48cbddf1bc5f21dddc2ef2fe00950cb515e',
+    'f8f53f3cb3177a1004c126a933a08aeb8243c66f4a071529d7954f07be911d25',
   'assets/characters/directional/workshop_assistant.png':
     'a85faef387b610935612ba21e145c0c407e7042e42c1072177658f7ec988a209',
   'assets/characters/directional/yard_worker.json':
-    '91b7b675363cd695ebb2f9d71e665845586a4fdf90ca92a3d98e3db592c66bda',
+    '67ddcb14a0bffa910d175240bfe8f80fff941ca119ff9becee5c4abd8c071170',
   'assets/characters/directional/yard_worker.png':
     'd8993c6ef56a194d27ab9368b52f2420adcc834d87cbc684ae5b0f00a565bf14',
   'assets/characters/gym/tega-boxing-combat.json':
-    '8bbb381113de45840d690d4743581e8652a882ab4a874b1e019d5a291fafbe04',
+    '839b4f623b8e6cafe4fb907c6d983d11fc00edbfbb18370cc3c51fb7b540b96e',
   'assets/characters/gym/tega-boxing-combat.png':
     '82b25c0dec002f4bda044ace2f13b841225f54f4d0d7bd9d4bc396ce26eaa650',
   'assets/characters/gym/tega-boxing.json':
-    '49b45a4cd27aebd3effb0e3b77c062772fab3d808caf2978e3da670b497c25b1',
+    'da7642927931841f03bab7601a8eec8896bd2275f016bfc56148d333a61bf600',
   'assets/characters/gym/tega-boxing.png':
     '637713202c7f87d389d51bb818a39ebd5690a893dd7b9278022c3dc51198f26c',
   'assets/characters/gym/tega-mma-combat.json':
-    'fa8ae8df36debf5e2446dbc29b54790e2dce434b08a9dcb638dafc6337ffda5d',
+    'bf4a4e0240e9d2f74c0e7e271d2a54c1205574efe6d1bb55e5d7b3e8c2f01158',
   'assets/characters/gym/tega-mma-combat.png':
     '249402b706adc55062dc8f6f1dd0043c4b2b70026d98b4a814fb593ecc6cdbbc',
   'assets/characters/gym/tega-mma.json':
-    'a63e89dab5d0256edd3b335e45732c45a490febb0f55621cfa4cabd93dbe8479',
+    'a8211a887a626e99e9aa2748cec94a33a89cddd01a08f2228827e4487fc96b95',
   'assets/characters/gym/tega-mma.png':
     '4a08a63ab9f30a8843ce3f50bfaf32f63a3d75d0beef01bb6db704465154d21c',
   'assets/characters/run-reference/tega-0.json':
-    '099187c1cd1cc33827b1c4c62db469b37f7cff3422f07e8ad1bb84b22526cbc0',
+    'dd0adff5fab4e8ad5e796a2c067c8e79d021d6ec456fb042f57fb5a5f61cf217',
   'assets/characters/run-reference/tega-0.png':
     '1d5fb74d3b3c69de45bc87e7af5896663e088912b6d7128e6d2ad54243e32a89',
   'assets/characters/run-reference/tega-1.json':
-    '59f8f6fce61ae01ab4bc516f2edce8ed36dd5ffb40785e6f548fe9cfee267dba',
+    'f98ab9f95120850008a7d04599320c9e26aee2fb37b03ad2ff703412dc03064b',
   'assets/characters/run-reference/tega-1.png':
     '9dfb7fcbfe661313d296cd3d87bdd96d3580673900b8e23f62d8ab9b13b352db',
   'assets/characters/walk/tega-0.json':
-    '4fcd1fdb8c1f686c4ed6e88a700a50eb66fe7b2e66e1c51410cf31f2875c8e6d',
+    '404c1834a7a7ff6308b99b33e4828165858d28fcc3acf592e1628d53c93182dc',
   'assets/characters/walk/tega-0.png':
     'cb6f73b47f336d853bfa67d17b4c695b079b96c9f1ebc7d77ae95d6359142cf2',
   'assets/characters/walk/tega-1.json':
-    'b4aff960867a994c574a6abfd03879c6521a8655aaf84d0c4b9d2af7438621ce',
+    'bc4b0a4abf55bf01ef66d08a5090c694fbcb97adfcb9391fbfa08e632fc52097',
   'assets/characters/walk/tega-1.png':
     'c7fbaa30390833c1226fd3f81f3c40eade03c86f2242f29268e8c97ceb6f7e41',
   'assets/characters/walk/tega-2.json':
-    '0f90fee7ca786ef4d27769d1e5e20e7d095fbdb59d97fa9e351c4eccaca4bd67',
+    'e64932adcf16aa09d7cc0d26923c29e183c0df7a1de92e8fe7f81f0b36d95485',
   'assets/characters/walk/tega-2.png':
     '6e54f203b88a0a54aaab4d7e9ae6778ce330cfab5491a9f353585cb8c8662a8a',
   'assets/characters/walk/tega-3.json':
-    '7839c276c0cfb5d7c6e28f0a759c6a1a5fdbe02984eaab9a39a070ada5f9f0c1',
+    'b488123d35ced9e9bb04bd5af33efb1a5f056fe85ed021bd132bce4c30734507',
   'assets/characters/walk/tega-3.png':
     'cbedbdb2273df13c62b842467a88aceb3b59d91245b20ed23dd9da5b30e6530c',
 });
