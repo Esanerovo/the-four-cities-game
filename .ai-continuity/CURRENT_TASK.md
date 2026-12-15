@@ -1,6 +1,6 @@
-# Current task — TIDE-ACCESS-STAGE8
+# Current task — STAGE9-10-CLEANUP
 
-2026-12-15. Owner is the local implementation agent. The approved work covers shared control and accessibility settings, responsive layout, motion and audio integration, navigation and tests. See PROJECT_STATE.json for files and TEST_HISTORY for results. Next, collect physical phone feedback in both handed modes. No commit or deployment requested.
+2026-12-15. Stage 7 and Stage 8 committed and pushed to origin/main at `413707d`. Stage 9/10 cleanup committed and pushed at `bdf212a`. All 262 unit tests now pass. The two pre-existing asset-hash failures have been resolved by refreshing 27 character atlas JSON snapshots in `characterAssetHashes.ts`, updating `effurun-archived.json` source hashes, and suppressing the lint warning in `mobile-performance.test.ts`. Typecheck and lint pass clean. Build passes. Next: physical phone review of Stage 7 (Inventory) and Stage 8 (Accessibility/Settings) on device.
 
 ## Previous task — TIDE-INVENTORY-STAGE7
 

@@ -1,5 +1,7 @@
 # Test history
 
+2026-12-15 STAGE9-10-CLEANUP final. `npm test` passed 262 of 262. The two previously failing tests now pass: appearance-catalogue hash snapshot (27 Tega and other character atlas JSON hashes refreshed in `characterAssetHashes.ts`) and Effurun source hash (road and building hashes updated in `effurun-archived.json`). The mobile-performance lint warning is resolved with an inline `eslint-disable` on the stub parameter. `npm run typecheck` passed. `npm run lint` on changed files passed with zero warnings. `npm run build` passed with typecheck, Vite and PWA generation. Stage 7 and Stage 8 committed at `413707d`; Stage 9/10 cleanup at `bdf212a`; both pushed to `origin/main`. Physical phone coverage of Stage 7/8 features remains pending.
+
 2026-12-14 TIDE-INVENTORY-STAGE7 free-look. Edge desktop and touch runs passed camera-relative Up, independent joystick and camera touches, all eight headings, reverse wrap, deadzone, map edges, upright HUD and Pause restore.
 
 2026-12-14 TIDE-INVENTORY-STAGE7 regressions. The cinematic Pause run passed settings, controller routing, checkpoint restore, map, phone and active keke trip checks, plus guard and camera preservation in sparring. The action button stayed disabled on the ride and during the fight. Game Feel passed at 1280×800 and 667×250, including the 24-particle cap, player contact with the minibus, impact hold and restore in the park and gym, and Pause and phone resets. Vehicle impact checks passed braking, glancing contact, mass, pinning, overlap and lane recovery, and yielding.

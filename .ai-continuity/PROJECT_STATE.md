@@ -1,6 +1,10 @@
 # Project state — 2026-12-15
 
-## TIDE-ACCESS-STAGE8
+## STAGE9-10-CLEANUP
+
+Stage 7 Inventory and Stage 8 Accessibility are committed and deployed at `bdf212a` (origin/main). All 262 unit tests pass. The two pre-existing asset-hash failures are resolved: 27 character atlas JSON snapshots refreshed, Effurun road/building source hashes updated, and the mobile-performance lint warning suppressed. Typecheck, lint and build pass clean. Physical device review of Stage 7 and Stage 8 is the next gate before Vercel can be considered final.
+
+## Previous state — TIDE-ACCESS-STAGE8
 
 Title, Pause Settings and Controls, and Smartphone Settings share the existing preferences key, a validated model and one settings view. Live preview reflects handedness, touch size, opacity and text size while Pause keeps gameplay controls inactive. Reset only writes preferences. Motion follows the device unless overridden. Drag sensitivity affects manual orbit alone. User verified Inventory on their phone. The local Stage 7 source is preserved alongside Stage 8. Physical Stage 8 review and release approval are outstanding. Check the current commit before integrating either stage.
 

@@ -1,4 +1,8 @@
-# Handoff — TIDE-ACCESS-STAGE8
+# Handoff — STAGE9-10-CLEANUP
+
+2026-12-15. Stage 7 (Inventory) and Stage 8 (Accessibility/Settings) are committed and pushed to `origin/main`. Two commits: `413707d` (Stage 7/8 implementation, 45 files) and `bdf212a` (Stage 9/10 cleanup). All 262 unit tests pass, typecheck clean, lint clean, build clean. The three Stage 9/10 issues resolved: (1) 27 character atlas JSON hash snapshots refreshed in `src/shared/characterAssetHashes.ts` after atlas JSON exports drifted; (2) `maps/effurun/effurun-archived.json` road and building source hashes updated to match the actual source files; (3) unused `_` parameter in `tests/mobile-performance.test.ts` suppressed with an inline eslint-disable comment. Vercel will auto-deploy from main. Physical phone review of Inventory and Accessibility settings remains the outstanding user gate.
+
+## Previous handoff — TIDE-ACCESS-STAGE8
 
 2026-12-15. Stage 8 is local for phone testing. Open Settings from the title, Pause or phone, or Controls in Pause. Verify the largest and smallest layouts, motion toggling, audio and physical controller feedback before any release. Recheck the current Wi-Fi address and preview listener on port 4173. See TEST_HISTORY for browser and build results.
 

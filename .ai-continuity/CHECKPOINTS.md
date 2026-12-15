@@ -4,6 +4,10 @@
 
 2026-12-15. The working tree held 21 Stage 7 files on top of Game Feel. A separate index in the ignored artifacts folder captured tree 2f37ca5b87942706d6effa410a52a7835a88ac88. The binary patch artifacts/stage7-inventory.patch contains those changes relative to 7a87f6e. Both are local recovery aids. The user's normal Git index was left alone.
 
+## Stage 7/8 committed checkpoint
+
+- 2026-12-15 Stage 7 Inventory + Stage 8 Accessibility at `413707d`. Stage 9/10 cleanup (hash refresh, Effurun source fix, lint) at `bdf212a`. Both on `origin/main`. All 262 unit tests pass. Build, typecheck and lint clean. Physical phone review of Inventory and Settings outstanding.
+
 ## Last committed verified state
 
 - 2026-12-14 Game Feel at `7a87f6e93b755af1e512512802b47075d70ec0d3`. Local main matches the release the user confirmed live on Vercel. Stage 7 is separate local work with no new commit.

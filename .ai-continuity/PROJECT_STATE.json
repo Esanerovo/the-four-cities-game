@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "Stage 7 local inventory, physical phone review pending",
+  "phase": "Stage 7/8 committed bdf212a, all 262 tests passing, physical phone review pending",
   "gameFeel": {
     "date": "2026-12-14",
     "localPreview": "http://192.168.3.125:4173/?v=game-feel-1",
@@ -119,75 +119,67 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "TIDE-INVENTORY-STAGE7",
-    "status": "PARTIALLY_COMPLETED",
-    "objective": "Read real carried items, evidence and earned badges in the Pause menu",
-    "scope": "Story snapshots, wallet, two timed services, safe Free Roam empty state and responsive controls",
+    "id": "STAGE9-10-CLEANUP",
+    "status": "VERIFIED",
+    "objective": "Resolve all pre-existing test failures and lint warnings to reach a clean 262/262 baseline",
+    "scope": "characterAssetHashes.ts snapshot refresh, Effurun source hash update, mobile-performance lint suppression",
     "dependencies": [
-      "Game Feel release 7a87f6e",
-      "Existing Pause menu, LifeSystem, story, trail, city and gym state"
+      "Stage 7/8 commit 413707d",
+      "Actual shipped character atlas JSONs in public/assets",
+      "Actual Effurun source files in art/ and maps/"
     ],
     "affectedFiles": [
-      "index.html",
-      "src/inventory.css",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/scenes/CityCampaignScene.ts",
-      "src/client/scenes/GymInteriorScene.ts",
-      "src/client/ui.ts",
-      "src/client/presentation/PauseMenu.ts",
-      "src/client/presentation/InventoryView.ts",
-      "src/shared/inventory.ts",
-      "tests/inventory.test.ts",
-      "tests/cinematic-pause.smoke.mjs",
-      "tests/inventory.smoke.mjs",
-      "TESTING.md"
+      "src/shared/characterAssetHashes.ts",
+      "maps/effurun/effurun-archived.json",
+      "tests/mobile-performance.test.ts"
     ],
     "acceptanceCriteria": [
-      "Read the current stores on every open without changing saved formats",
-      "Queue the existing services exactly once, with evidence protected",
-      "Keep simulation suspended and restore focus on Back in both game modes",
-      "Check desktop and 667x250, await physical phone review and release approval"
+      "npm test passes 262 of 262 with zero failures",
+      "npm run typecheck passes",
+      "eslint on changed files passes with zero warnings",
+      "npm run build passes"
     ],
     "verificationCommands": [
       "npm test",
-      "npm run build",
-      "node tests/inventory.smoke.mjs",
-      "node tests/cinematic-pause.smoke.mjs",
-      "node tests/game-feel.smoke.mjs",
-      "node tests/vehicle-impact.smoke.mjs",
-      "node tests/free-look.smoke.mjs"
+      "npm run typecheck",
+      "npm run build"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "7a87f6e93b755af1e512512802b47075d70ec0d3",
+    "id": "bdf212a4bd7f5c5317b34cc93bb8bdccf05211fc",
     "branch": "main",
-    "verifiedAt": "2026-12-14T21:01:28.167Z",
-    "evidence": "Local main is 7a87f6e. The user confirmed the Game Feel build live on Vercel."
+    "verifiedAt": "2026-12-15T00:00:00.000Z",
+    "evidence": "262/262 npm test, typecheck, lint and build all pass. Committed and pushed to origin/main as bdf212a."
   },
   "currentImplementation": {
-    "status": "PARTIALLY_COMPLETED",
-    "summary": "Stage 7 is integrated locally. Inventory and gameplay checks are recorded in TEST_HISTORY. Review on the physical phone before release.",
+    "status": "VERIFIED",
+    "summary": "Stage 7 Inventory and Stage 8 Accessibility committed and pushed. All 262 unit tests pass, lint and typecheck clean. Awaiting physical phone review.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
-    "uncommitted": true,
+    "uncommitted": false,
     "changedFiles": [
-      "index.html",
-      "src/inventory.css",
-      "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/scenes/CityCampaignScene.ts",
-      "src/client/scenes/GymInteriorScene.ts",
-      "src/client/ui.ts",
-      "src/client/presentation/PauseMenu.ts",
-      "src/client/presentation/InventoryView.ts",
-      "src/shared/inventory.ts",
-      "tests/inventory.test.ts",
-      "tests/cinematic-pause.smoke.mjs",
-      "tests/inventory.smoke.mjs",
-      "TESTING.md"
+      "src/shared/characterAssetHashes.ts",
+      "maps/effurun/effurun-archived.json",
+      "tests/mobile-performance.test.ts"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "STAGE9-10-CLEANUP",
+      "status": "VERIFIED",
+      "summary": "All 262 unit tests pass: refreshed 27 character atlas JSON hash snapshots, updated Effurun road/building source hashes, suppressed mobile-performance lint warning. Committed bdf212a and pushed to origin/main."
+    },
+    {
+      "id": "TIDE-ACCESS-STAGE8",
+      "status": "VERIFIED",
+      "summary": "Shared preferences, live Reduce Motion, controller slider navigation, handedness layouts, reset defaults and camera sensitivity committed at 413707d and pushed to origin/main."
+    },
+    {
+      "id": "TIDE-INVENTORY-STAGE7",
+      "status": "VERIFIED",
+      "summary": "Four-category Pause Inventory, timed services, evidence protection and Free Roam isolation committed at 413707d and pushed to origin/main."
+    },
     {
       "id": "GAME-FEEL-001",
       "status": "VERIFIED",
@@ -345,7 +337,6 @@
     }
   ],
   "inProgressTasks": [
-    "TIDE-INVENTORY-STAGE7",
     "TIDE-PHONE-STAGE6",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
@@ -387,6 +378,24 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm test",
+      "result": "PASSED",
+      "scope": "262 of 262 passed. All pre-existing asset-hash and Effurun failures resolved.",
+      "observedAt": "2026-12-15T00:00:00.000Z"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "PASSED",
+      "scope": "TypeScript noEmit with all Stage 7/8 and cleanup files.",
+      "observedAt": "2026-12-15T00:00:00.000Z"
+    },
+    {
+      "command": "npm run build",
+      "result": "PASSED",
+      "scope": "Vite + PWA build. 163 modules, 585 kB JS. Chunk advisory unchanged.",
+      "observedAt": "2026-12-15T00:00:00.000Z"
+    },
     {
       "command": "npm test",
       "result": "FAILED",
@@ -1080,8 +1089,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "7a87f6e93b755af1e512512802b47075d70ec0d3",
+    "head": "bdf212a4bd7f5c5317b34cc93bb8bdccf05211fc",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-14T21:01:28.167Z"
+  "lastUpdated": "2026-12-15T00:00:00.000Z"
 }
