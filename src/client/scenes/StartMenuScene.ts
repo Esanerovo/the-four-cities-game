@@ -1,11 +1,7 @@
 import Phaser from 'phaser';
 import { showcaseCity } from '../../shared/startMenu';
 import { menuAudio } from '../systems/MenuAudio';
-import {
-  controlSettings,
-  resetControlSettings,
-  updateControlSettings,
-} from '../systems/ControlSettings';
+import { renderPauseSettings, settingsKey, settingsMove } from '../presentation/pauseSettings';
 import type { InputManager } from '../systems/InputManager';
 
 interface StartMenuData {
@@ -92,60 +88,9 @@ export class StartMenuScene extends Phaser.Scene {
         signal,
       });
 
-    const sensitivity = element<HTMLInputElement>('setting-sensitivity');
-    const opacity = element<HTMLInputElement>('setting-opacity');
-    const vibration = element<HTMLInputElement>('setting-vibration');
-    const leftHanded = element<HTMLInputElement>('setting-left-handed');
-    const sensitivityOutput = element<HTMLOutputElement>('sensitivity-value');
-    const opacityOutput = element<HTMLOutputElement>('opacity-value');
-    const syncSettingsUI = () => {
-      const sensitivityPercent = Math.round(controlSettings.sensitivity * 100);
-      const opacityPercent = Math.round(controlSettings.opacity * 100);
-      sensitivity.value = String(sensitivityPercent);
-      opacity.value = String(opacityPercent);
-      sensitivityOutput.value = `${sensitivityPercent}%`;
-      opacityOutput.value = `${opacityPercent}%`;
-      vibration.checked = controlSettings.vibration;
-      leftHanded.checked = controlSettings.leftHanded;
-    };
-    syncSettingsUI();
-
-    sensitivity.addEventListener(
-      'input',
-      () => {
-        updateControlSettings({ sensitivity: Number(sensitivity.value) / 100 });
-        sensitivityOutput.value = `${sensitivity.value}%`;
-      },
-      { signal },
-    );
-    opacity.addEventListener(
-      'input',
-      () => {
-        updateControlSettings({ opacity: Number(opacity.value) / 100 });
-        opacityOutput.value = `${opacity.value}%`;
-      },
-      { signal },
-    );
-    vibration.addEventListener(
-      'change',
-      () => updateControlSettings({ vibration: vibration.checked }),
-      { signal },
-    );
-    leftHanded.addEventListener(
-      'change',
-      () => updateControlSettings({ leftHanded: leftHanded.checked }),
-      { signal },
-    );
-    element<HTMLButtonElement>('setting-reset').addEventListener(
-      'click',
-      () => {
-        resetControlSettings();
-        syncSettingsUI();
-        menuAudio.cue('confirm');
-      },
-      { signal },
-    );
-
+    const settings = element('title-control-settings');
+    const clearSettings = renderPauseSettings(settings, true);
+    signal.addEventListener('abort', clearSettings, { once: true });
     this.overlay.addEventListener(
       'pointerdown',
       (event) => {
@@ -164,6 +109,7 @@ export class StartMenuScene extends Phaser.Scene {
       'keydown',
       (event) => {
         if (!this.overlay.classList.contains('is-start-menu')) return;
+        if (!settings.hidden && !this.subpanel.hidden && settingsKey(event, this.subpanel)) return;
         if (event.code === 'Escape' && !this.subpanel.hidden) {
           event.preventDefault();
           this.closePanel();
@@ -212,24 +158,17 @@ export class StartMenuScene extends Phaser.Scene {
     });
   }
 
-  private stepHorizontal(delta: number): void {
+  private stepHorizontal(delta: -1 | 1): void {
     if (!this.overlay.classList.contains('is-start-menu')) return;
-    const active = document.activeElement;
-    if (!this.subpanel.hidden && active instanceof HTMLInputElement && active.type === 'range') {
-      const min = Number(active.min || '0');
-      const max = Number(active.max || '100');
-      const next = Math.min(max, Math.max(min, Number(active.value) + delta * 5));
-      if (next !== Number(active.value)) {
-        active.value = String(next);
-        active.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      return;
-    }
+    if (!this.subpanel.hidden && !element('title-control-settings').hidden)
+      return settingsMove(this.subpanel, delta, true);
     this.focusStep(delta);
   }
 
-  private focusStep(delta: number): void {
+  private focusStep(delta: -1 | 1): void {
     if (!this.overlay.classList.contains('is-start-menu')) return;
+    if (!this.subpanel.hidden && !element('title-control-settings').hidden)
+      return settingsMove(this.subpanel, delta);
     const selector = this.subpanel.hidden
       ? '.modal button:not([hidden]):not([disabled]), .title-showcase button, .title-shortcuts button'
       : '#title-subpanel input, #title-subpanel button';
@@ -244,10 +183,7 @@ export class StartMenuScene extends Phaser.Scene {
   private openPanel(kind: string, trigger?: HTMLElement): void {
     this.lastTrigger = trigger ?? null;
     const copy: Record<string, [string, string]> = {
-      settings: [
-        'Controls Customisation',
-        'Tune touch controls for this device. Changes save locally.',
-      ],
+      settings: ['Controls Customisation', 'Adjust controls, display and sound for this device.'],
       controls: [
         'Controls Customisation',
         'Use WASD or arrows to move, E to interact, Shift to run, and Escape to pause. A standard controller uses its left stick or D-pad, A to confirm, B to go back, and Start to pause.',
@@ -278,6 +214,8 @@ export class StartMenuScene extends Phaser.Scene {
     element('title-subpanel-copy').textContent = description;
     element('title-control-settings').hidden = kind !== 'settings' && kind !== 'controls';
     this.subpanel.hidden = false;
+    this.subpanel.classList.toggle('with-preferences', !element('title-control-settings').hidden);
+    element('title-control-settings').scrollTop = 0;
     element<HTMLButtonElement>('title-subpanel-back').focus();
     menuAudio.cue('confirm');
   }

@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { inputAction, type InputAction, type InputContext } from '../../shared/inputActions';
-import { controlSettings } from './ControlSettings';
+import { controlSettings, motionPreference } from './ControlSettings';
 import type { TouchControls } from './TouchControls';
 
 const STANDARD_BUTTONS = [0, 1, 2, 3, 9, 12, 13, 14, 15] as const;
@@ -105,13 +105,15 @@ export class InputManager {
   }
 
   vibrate(): void {
-    if (!controlSettings.vibration) return;
+    if (!controlSettings.vibration || motionPreference.matches) return;
     const actuator = this.gamepad?.pad1?.vibration;
-    void actuator?.playEffect?.('dual-rumble', {
-      duration: 28,
-      strongMagnitude: 0.12,
-      weakMagnitude: 0.2,
-    });
+    void actuator
+      ?.playEffect?.('dual-rumble', {
+        duration: 28,
+        strongMagnitude: 0.12,
+        weakMagnitude: 0.2,
+      })
+      ?.catch?.(() => {});
   }
 
   destroy(): void {

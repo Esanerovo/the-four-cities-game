@@ -1,14 +1,6 @@
 type MenuCue = 'hover' | 'down' | 'up' | 'confirm' | 'back';
 
-const audioKey = 'fourcities.audio.muted';
-
-function mutedPreference(): boolean {
-  try {
-    return localStorage.getItem(audioKey) === 'true';
-  } catch {
-    return false;
-  }
-}
+import { controlSettings, onPreferences, updateControlSettings } from './ControlSettings';
 
 /** Original Web Audio tones. One context and one sequencer serve every scene menu. */
 class MenuAudio {
@@ -18,7 +10,23 @@ class MenuAudio {
   private musicStep = 0;
   private menuVisible = false;
   private introPlayed = false;
-  private muted = mutedPreference();
+  private muted = controlSettings.muted;
+  constructor() {
+    onPreferences(() => {
+      const wasMuted = this.muted;
+      this.muted = controlSettings.muted;
+      if (this.bus && this.context)
+        this.bus.gain.setTargetAtTime(this.level, this.context.currentTime, 0.02);
+      if (this.muted) this.stopMusic();
+      else if (wasMuted && this.menuVisible) {
+        this.unlock();
+        this.startMusic();
+      }
+    });
+  }
+  private get level() {
+    return this.muted ? 0 : 0.42 * controlSettings.volume;
+  }
 
   get isMuted(): boolean {
     return this.muted;
@@ -30,7 +38,7 @@ class MenuAudio {
       if (!Audio) return;
       this.context = new Audio();
       this.bus = this.context.createGain();
-      this.bus.gain.value = this.muted ? 0 : 0.42;
+      this.bus.gain.value = this.level;
       this.bus.connect(this.context.destination);
     }
     if (this.context.state !== 'running') void this.context.resume();
@@ -53,19 +61,7 @@ class MenuAudio {
   }
 
   setMuted(muted: boolean): void {
-    this.muted = muted;
-    try {
-      localStorage.setItem(audioKey, String(muted));
-    } catch {
-      // Keep the preference for this session if storage is unavailable.
-    }
-    if (this.bus && this.context)
-      this.bus.gain.setTargetAtTime(muted ? 0 : 0.42, this.context.currentTime, 0.04);
-    if (muted) this.stopMusic();
-    else if (this.menuVisible) {
-      this.unlock();
-      this.startMusic();
-    }
+    updateControlSettings({ muted });
   }
 
   cue(kind: MenuCue): void {

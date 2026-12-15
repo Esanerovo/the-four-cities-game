@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import { locomotionFrame } from '../../shared/locomotion';
 import { RESIDENT_IDS } from '../../shared/neighborhoodLife';
 import Phaser from 'phaser';
@@ -86,7 +87,9 @@ export class WarriDistrictScene extends Phaser.Scene {
   private angle = 0;
   private clock = 0;
   private gaitTime = 0;
-  private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private get reducedMotion() {
+    return motionPreference.matches;
+  }
   private moving = false;
   private stopped = false;
   private chatWith: string | null = null;

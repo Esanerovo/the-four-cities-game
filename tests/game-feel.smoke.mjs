@@ -103,6 +103,55 @@ try {
     assert.ok(street.idle && street.blocked && street.anchored && street.phone);
     assert.deepEqual(street.capped, [24, 24]);
     assert.equal(street.angle, 0);
+    if (mobile)
+      await page.evaluate(async () => {
+        const { updateControlSettings } = await import('/src/client/systems/ControlSettings.ts');
+        const scene = window.testGame.scene.getScene('Neighborhood');
+        const kick = document.getElementById('mma-kick');
+        function check(selector) {
+          const bounds = Array.from(document.querySelectorAll(selector))
+            .filter((e) => e.getClientRects().length)
+            .map((e) => e.getBoundingClientRect());
+          if (bounds.length < 5) throw Error('Missing controls ' + selector);
+          for (const [index, box] of bounds.entries()) {
+            if (
+              box.width < 43.9 ||
+              box.height < 43.9 ||
+              box.bottom > window.innerHeight ||
+              box.top < 0 ||
+              box.left < 0 ||
+              box.right > window.innerWidth
+            )
+              throw Error('Touch target size or position ' + JSON.stringify(box));
+            if (
+              bounds
+                .slice(index + 1)
+                .some(
+                  (b) =>
+                    box.left < b.right &&
+                    box.right > b.left &&
+                    box.top < b.bottom &&
+                    box.bottom > b.top,
+                )
+            )
+              throw Error('Touch controls overlap ' + selector);
+          }
+        }
+        window.checkTouchLayout = check;
+        for (const leftHanded of [true, false])
+          for (const controlSize of [0.85, 1.2]) {
+            updateControlSettings({ leftHanded, controlSize, textSize: 'extra' });
+            scene.touch.setDriving(true);
+            check('#thumbstick,.touch-actions button');
+            scene.touch.setDriving(false);
+            scene.touch.setCombat(true, false);
+            kick.hidden = false;
+            check('#thumbstick,.touch-actions button,#mma-kick');
+            kick.hidden = true;
+            scene.touch.setCombat(false, false);
+          }
+        updateControlSettings({ leftHanded: false, controlSize: 1, textSize: 'standard' });
+      });
 
     const park = await page.evaluate(
       ({ point, rules }) => {
@@ -203,6 +252,26 @@ try {
         park.paused &&
         park.phone,
     );
+    const switched = await page.evaluate(async () => {
+      const { updateControlSettings } = await import('/src/client/systems/ControlSettings.ts');
+      const s = window.testGame.scene.getScene('Neighborhood');
+      const effect = s.cityView.characterEffects;
+      effect.dust.setActive(true).emitParticleAt(15, 15, 1);
+      const impact = s.combatCamera.impact;
+      impact.step(0, 'player', false);
+      impact.step(12, null, false);
+      const started = impact.holdPose && impact.zoom > 1 && effect.dust.getAliveParticleCount() > 0;
+      updateControlSettings({ motion: 'reduce' });
+      const cleared =
+        !impact.active && impact.zoom === 1 && impact.compression === 0 && !effect.dust.active;
+      updateControlSettings({ motion: 'system' });
+      return { started, cleared, restored: !s.motionPreference.matches };
+    });
+    assert.deepEqual(
+      switched,
+      { started: true, cleared: true, restored: true },
+      'Reduce Motion immediately clears live impact, weight and dust',
+    );
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const reduced = await page.evaluate(() => {
       const s = window.testGame.scene.getScene('Neighborhood');
@@ -235,9 +304,20 @@ try {
     }, GYM.door);
     await page.waitForFunction(() => document.querySelector('canvas').dataset.gym);
     for (const mode of ['boxing', 'mma']) {
-      const ring = await page.evaluate((mode) => {
+      const ring = await page.evaluate(async (mode) => {
+        const { updateControlSettings } = await import('/src/client/systems/ControlSettings.ts');
         const scene = window.testGame.scene.getScene('GymInterior');
         scene.startSession(mode);
+        if (window.checkTouchLayout) {
+          for (const leftHanded of [true, false])
+            for (const controlSize of [0.85, 1.2]) {
+              updateControlSettings({ leftHanded, controlSize, textSize: 'extra' });
+              window.checkTouchLayout(
+                '#thumbstick,.gym-mobile-controls button,.touch-actions button',
+              );
+            }
+          updateControlSettings({ leftHanded: false, controlSize: 1, textSize: 'standard' });
+        }
         const session = scene.session;
         session.rounds.phase = 'round';
         session.rounds.remainingMs = 30000;

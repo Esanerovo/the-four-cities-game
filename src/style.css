@@ -650,10 +650,8 @@ footer > div kbd {
     margin-top: 15px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto;
-  }
+body[data-motion='reduce'] * {
+  scroll-behavior: auto;
 }
 
 body {
@@ -1564,14 +1562,12 @@ button:enabled:hover {
     0 0 0 3px #bd613866,
     0 4px 13px #0009;
 }
-@media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
-  }
-  .thumbstick,
-  .touch-actions button {
-    transition: none;
-  }
+body[data-motion='reduce'] button {
+  transition: none;
+}
+body[data-motion='reduce'] .thumbstick,
+body[data-motion='reduce'] .touch-actions button {
+  transition: none;
 }
 
 /* Startup reference is also the live loading screen: all artwork is native CSS. */
@@ -3101,16 +3097,14 @@ body[data-touch='true'][data-game-mode='story'] .mobile-mini-map {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #overlay.is-start-menu::before,
-  #overlay.is-start-menu .modal {
-    animation: none;
-    transition: none;
-  }
-  #overlay.is-start-menu .modal button,
-  .city-thumb {
-    transition: none;
-  }
+body[data-motion='reduce'] #overlay.is-start-menu::before,
+body[data-motion='reduce'] #overlay.is-start-menu .modal {
+  animation: none;
+  transition: none;
+}
+body[data-motion='reduce'] #overlay.is-start-menu .modal button,
+body[data-motion='reduce'] .city-thumb {
+  transition: none;
 }
 
 /* On touch screens the street fills the usable viewport; controls float over it. */

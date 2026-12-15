@@ -1,72 +1,79 @@
-export interface ControlSettings {
-  sensitivity: number;
-  opacity: number;
-  vibration: boolean;
-  leftHanded: boolean;
-}
+import {
+  DEFAULT_CONTROL_SETTINGS,
+  preferences,
+  reduceMotion,
+  restorePreferences,
+  type ControlSettings,
+} from '../../shared/preferences';
 
-export const DEFAULT_CONTROL_SETTINGS: Readonly<ControlSettings> = {
-  sensitivity: 0.7,
-  opacity: 0.8,
-  vibration: true,
-  leftHanded: false,
-};
-
+export { DEFAULT_CONTROL_SETTINGS, type ControlSettings };
 const key = 'fourcities.controls.v1';
-
-function bounded(value: unknown, fallback: number, min: number): number {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? Math.min(1, Math.max(min, value))
-    : fallback;
-}
+const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const changes = new EventTarget();
 
 function read(): ControlSettings {
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return { ...DEFAULT_CONTROL_SETTINGS };
-    const value = JSON.parse(raw) as Partial<ControlSettings>;
-    return {
-      sensitivity: bounded(value.sensitivity, DEFAULT_CONTROL_SETTINGS.sensitivity, 0.3),
-      opacity: bounded(value.opacity, DEFAULT_CONTROL_SETTINGS.opacity, 0.4),
-      vibration:
-        typeof value.vibration === 'boolean' ? value.vibration : DEFAULT_CONTROL_SETTINGS.vibration,
-      leftHanded:
-        typeof value.leftHanded === 'boolean'
-          ? value.leftHanded
-          : DEFAULT_CONTROL_SETTINGS.leftHanded,
-    };
+    return restorePreferences(
+      localStorage.getItem(key),
+      localStorage.getItem('fourcities.audio.muted'),
+    );
   } catch {
     return { ...DEFAULT_CONTROL_SETTINGS };
   }
 }
-
 export const controlSettings = read();
-
+export const motionPreference = {
+  // A frame can run before the media query's change event is delivered.
+  get matches() {
+    return reduceMotion(controlSettings.motion, systemMotion.matches);
+  },
+};
+export function onPreferences(change: () => void, signal?: AbortSignal) {
+  changes.addEventListener('change', change, { signal });
+  return () => changes.removeEventListener('change', change);
+}
 export function applyControlSettings(): void {
-  document.body.style.setProperty('--control-opacity', String(controlSettings.opacity));
-  document.body.classList.toggle('left-handed', controlSettings.leftHanded);
+  const p = controlSettings;
+  const body = document.body;
+  body.style.setProperty('--control-opacity', String(p.opacity));
+  body.style.setProperty('--control-size', String(p.controlSize));
+  body.style.setProperty('--hud-opacity', String(p.hudOpacity));
+  body.style.setProperty(
+    '--reading-scale',
+    String(p.textSize === 'standard' ? 1 : p.textSize === 'large' ? 1.12 : 1.25),
+  );
+  body.dataset.textSize = p.textSize;
+  body.dataset.motion = motionPreference.matches ? 'reduce' : 'full';
+  body.classList.toggle('left-handed', p.leftHanded);
+  body.classList.toggle('high-contrast', p.contrast);
+  body.classList.toggle('enhanced-focus', p.focus);
+  changes.dispatchEvent(new Event('change'));
 }
 
+systemMotion.addEventListener('change', () => {
+  if (controlSettings.motion === 'system') applyControlSettings();
+});
+
 export function updateControlSettings(next: Partial<ControlSettings>): void {
-  controlSettings.sensitivity = bounded(next.sensitivity, controlSettings.sensitivity, 0.3);
-  controlSettings.opacity = bounded(next.opacity, controlSettings.opacity, 0.4);
-  if (typeof next.vibration === 'boolean') controlSettings.vibration = next.vibration;
-  if (typeof next.leftHanded === 'boolean') controlSettings.leftHanded = next.leftHanded;
+  Object.assign(controlSettings, preferences(next, controlSettings));
   applyControlSettings();
   try {
     localStorage.setItem(key, JSON.stringify(controlSettings));
   } catch {
-    // Settings remain usable for this session when storage is unavailable.
+    /* In-memory changes still apply in a storage-restricted browser. */
   }
 }
 
 export function resetControlSettings(): ControlSettings {
-  updateControlSettings({ ...DEFAULT_CONTROL_SETTINGS });
+  updateControlSettings(DEFAULT_CONTROL_SETTINGS);
   return controlSettings;
 }
 
 export function vibrateTouch(duration = 10): void {
-  if (!controlSettings.vibration) return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  navigator.vibrate?.(duration);
+  if (!controlSettings.vibration || motionPreference.matches) return;
+  try {
+    navigator.vibrate?.(duration);
+  } catch {
+    /* Haptics are optional. */
+  }
 }

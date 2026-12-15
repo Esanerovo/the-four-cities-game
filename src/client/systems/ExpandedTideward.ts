@@ -410,11 +410,7 @@ export class ExpandedTideward {
     this.buildingArt = EXPANSION_BUILDINGS.map(() => view.keep(scene.add.graphics()));
     this.buildingSnapshots = EXPANSION_BUILDINGS.map(() => null);
     this.buildingSnapshotVersion = EXPANSION_BUILDINGS.map(() => -1);
-    this.missionEffects = new MissionBuildingEffects(
-      scene,
-      view,
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    );
+    this.missionEffects = new MissionBuildingEffects(scene, view);
     scene.game.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.restoreScenery);
     this.vehicleArt = this.vehicles.map(() =>
       view.keep(scene.add.image(0, 0, 'explorer-0').setOrigin(0.5, 1)),

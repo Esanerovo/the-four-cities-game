@@ -102,8 +102,11 @@ try {
   assert.equal(await page.locator('.city-map-marker.district').count(), 7);
   await page.keyboard.press('Escape');
   await get(page, /Inventory/).click();
-  assert.match(await page.locator('#pause-content').innerText(), /Coming soon/i);
+  await heading(page, 'Inventory');
+  await page.locator('[data-item="snack"]').waitFor();
+  assert.equal(await page.locator('.inv-wallet strong').textContent(), '₦500');
   await page.keyboard.press('Escape');
+  await typeOfPauseFocus(page, 'inventory');
   await get(page, 'Settings').click();
   await get(page, 'Audio').click();
   await get(page, 'Vibration').click();
@@ -182,6 +185,9 @@ try {
   assert.equal((await data(ride)).transportRide, 'expanded');
   await ride.keyboard.press('Escape');
   await heading(ride, 'Paused');
+  await get(ride, 'Inventory').click();
+  assert.ok(await ride.locator('.inv-action').isDisabled());
+  await ride.keyboard.press('Escape');
   await get(ride, 'City Map').click();
   await freezeCheck(ride, [
     'playerX',
@@ -220,6 +226,9 @@ try {
   await fight.waitForFunction(
     () => JSON.parse(document.querySelector('canvas').dataset.combat).guarding,
   );
+  await fight.keyboard.press('Escape');
+  await get(fight, 'Inventory').click();
+  assert.ok(await fight.locator('.inv-action').isDisabled());
   await fight.keyboard.press('Escape');
   await freezeCheck(fight, ['combat', 'combatCamera', 'playerX', 'playerY']);
   await fight.keyboard.press('Escape');

@@ -803,6 +803,10 @@ export class CityCampaignScene extends Phaser.Scene {
     }
   }
 
+  get riding(): boolean {
+    return this.ride !== null;
+  }
+
   pauseMap(): PauseMapData {
     const city = this.options.city;
     const map = cityDistrictMap(city);

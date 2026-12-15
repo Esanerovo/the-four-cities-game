@@ -300,9 +300,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .smartphone-frame,
-  .smartphone-frame[data-closing] {
-    animation: none;
-  }
+body[data-motion='reduce'] .smartphone-frame,
+body[data-motion='reduce'] .smartphone-frame[data-closing] {
+  animation: none;
 }

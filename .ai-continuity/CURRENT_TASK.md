@@ -1,4 +1,12 @@
-# Current task — GAME-FEEL-001
+# Current task — TIDE-ACCESS-STAGE8
+
+2026-12-15. Owner is the local implementation agent. The approved work covers shared control and accessibility settings, responsive layout, motion and audio integration, navigation and tests. See PROJECT_STATE.json for files and TEST_HISTORY for results. Next, collect physical phone feedback in both handed modes. No commit or deployment requested.
+
+## Previous task — TIDE-INVENTORY-STAGE7
+
+2026-12-14. The user approved the four-category Pause inventory over existing data. The view and service integration are local on top of `7a87f6e`. Exercise the preview on a physical phone and address feedback before release. Do not commit, push or deploy without the user's approval.
+
+## Previous task — GAME-FEEL-001
 
 2026-12-14. The user approved a local gameplay presentation pass on the verified vehicle release `eae3502`. The impact hold, zoom, stop weight, foot dust and navigation easing are implemented. Review the local preview on a physical phone before release. Leave the implementation uncommitted and do not publish without explicit approval.
 

@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import { StaticSceneryCache } from './StaticSceneryCache';
 import { CharacterEffects } from './CharacterEffects';
 import Phaser from 'phaser';
@@ -103,7 +104,7 @@ export class CityOrbitView {
     world: StoryWorld,
     private transport: TransportWorld,
     private combat: CombatWorld,
-    private readonly reducedMotion: boolean,
+
     private clearInput: () => void,
     private vehiclePhysics: VehiclePhysicsWorld,
   ) {
@@ -130,8 +131,8 @@ export class CityOrbitView {
     this.camera.startFollow(
       this.focus,
       true,
-      reducedMotion ? 1 : CITY_FOLLOW_LERP,
-      reducedMotion ? 1 : CITY_FOLLOW_LERP,
+      motionPreference.matches ? 1 : CITY_FOLLOW_LERP,
+      motionPreference.matches ? 1 : CITY_FOLLOW_LERP,
     );
     for (const b of MAP.layers.buildings) {
       this.buildings.push(this.keep(scene.add.graphics()));
@@ -291,8 +292,7 @@ export class CityOrbitView {
 
   showWallContact(): void {
     this.wallContactUntil = this.scene.time.now + 550;
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      this.camera.shake(65, 0.0007);
+    if (!motionPreference.matches) this.camera.shake(65, 0.0007);
   }
 
   setDrivingTarget(target: (Point & { heading: number }) | null): void {
@@ -355,7 +355,7 @@ export class CityOrbitView {
       const wrappedTarget = Phaser.Math.Angle.Wrap(this.targetAngle);
       if (this.dragAngle !== null) {
         this.visualAngle = this.dragAngle;
-      } else if (this.reducedMotion) {
+      } else if (motionPreference.matches) {
         this.visualAngle = wrappedTarget;
       } else {
         const dt = Number.isFinite(delta) ? Math.max(0, Math.min(delta, 100)) : 0;
@@ -387,6 +387,8 @@ export class CityOrbitView {
 
   resetEffects(): void {
     this.characterEffects.reset();
+    if (motionPreference.matches && this.camera.shakeEffect.isRunning)
+      this.camera.shakeEffect.reset();
   }
 
   update(
@@ -405,7 +407,7 @@ export class CityOrbitView {
       !this.transport.riding &&
       this.player.alpha > 0;
     if (!effectsEnabled) this.resetEffects();
-    const lerp = this.paused ? 0 : this.reducedMotion ? 1 : CITY_FOLLOW_LERP;
+    const lerp = this.paused ? 0 : motionPreference.matches ? 1 : CITY_FOLLOW_LERP;
     this.camera.setLerp(lerp, lerp);
     this.controls.hidden = paused || combatVisible;
     this.camera
@@ -466,7 +468,7 @@ export class CityOrbitView {
       this.targetZoom = desiredZoom;
       this.zoomTween?.stop();
       this.zoomTween = null;
-      if (this.reducedMotion || this.overview) {
+      if (motionPreference.matches || this.overview) {
         this.zoomState.value = desiredZoom;
         this.camera.setZoom(desiredZoom);
       } else {
@@ -515,7 +517,7 @@ export class CityOrbitView {
     }
     const lead = this.overview
       ? null
-      : this.lead.step(position, delta, zoom, this.paused, this.reducedMotion, combatVisible);
+      : this.lead.step(position, delta, zoom, this.paused, motionPreference.matches, combatVisible);
     this.camera.setFollowOffset(lead ? -lead.x : 0, lead ? -lead.y : 0);
     this.focus.setPosition(
       this.overview ? overviewCenter.x : position.x,

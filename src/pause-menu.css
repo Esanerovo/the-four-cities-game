@@ -220,13 +220,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pause-menu,
-  .pause-menu[data-closing='true'] {
-    animation: none;
-  }
+body[data-motion='reduce'] .pause-menu,
+body[data-motion='reduce'] .pause-menu[data-closing='true'] {
+  animation: none;
+}
 
-  .pause-choice {
-    transition: none;
-  }
+body[data-motion='reduce'] .pause-choice {
+  transition: none;
 }

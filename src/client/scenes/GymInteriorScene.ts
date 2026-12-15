@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import Phaser from 'phaser';
 import { CombatImpact } from '../presentation/CombatImpact';
 import { WORLD_SCALE } from '../../shared/worldScale';
@@ -142,7 +143,7 @@ export class GymInteriorScene extends Phaser.Scene {
   private lastPlayerHits = 0;
   private lastCoachHits = 0;
   private readonly impact = new CombatImpact();
-  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly motionPreference = motionPreference;
   private baseZoom = 1;
   private lastBlocks = 0;
   private mobileGuardHeld = false;
@@ -151,6 +152,10 @@ export class GymInteriorScene extends Phaser.Scene {
 
   constructor() {
     super('GymInterior');
+  }
+
+  get sparring(): boolean {
+    return this.session !== null;
   }
 
   get lifeLocation(): LifeLocation {

@@ -1,9 +1,13 @@
-import { renderPauseSettings } from './pauseSettings';
+import { renderPauseSettings, settingsMove } from './pauseSettings';
+import { InventoryView } from './InventoryView';
+import type { InventoryAction, InventorySnapshot } from '../../shared/inventory';
 import { menuAudio } from '../systems/MenuAudio';
 
 type PauseView = 'resume' | 'journal' | 'map' | 'inventory' | 'settings' | 'controls' | 'title';
 
 export interface PauseMenuActions {
+  inventory: () => InventorySnapshot | null;
+  queueItem: (action: InventoryAction) => string | null;
   journal: (content: HTMLElement) => void;
   map: (content: HTMLElement) => () => void;
   returnToTitle: () => string | null;
@@ -40,8 +44,10 @@ export class PauseMenu {
   private content = document.getElementById('pause-content')!;
   private backButton = document.getElementById('pause-back')!;
   private activeEntry: HTMLButtonElement | null = null;
+  private closeSettings: (() => void) | null = null;
   private closeMap: (() => void) | null = null;
   private closing = false;
+  private inventory: InventoryView | null = null;
 
   constructor(
     private actions: PauseMenuActions,
@@ -86,8 +92,10 @@ export class PauseMenu {
     } else this.resume();
   }
 
-  move(direction: -1 | 1): void {
+  move(direction: -1 | 1, horizontal = false): void {
     if (this.closing) return;
+    if (this.inventory) return this.inventory.move(direction, horizontal);
+    if (this.closeSettings) return settingsMove(this.shell, direction, horizontal);
     const buttons = Array.from(this.shell.querySelectorAll<HTMLButtonElement>('button')).filter(
       (entry) => !entry.disabled && entry.getClientRects().length > 0,
     );
@@ -119,6 +127,10 @@ export class PauseMenu {
   }
 
   private clearContent(): void {
+    this.closeSettings?.();
+    this.closeSettings = null;
+    this.inventory?.destroy();
+    this.inventory = null;
     this.closeMap?.();
     this.closeMap = null;
     delete this.shell.dataset.pauseView;
@@ -136,8 +148,21 @@ export class PauseMenu {
     this.shell.dataset.pauseView = view;
     if (view === 'journal') this.actions.journal(this.content);
     if (view === 'map') this.closeMap = this.actions.map(this.content);
-    if (view === 'inventory') this.content.append(paragraph('Inventory is coming soon.'));
-    if (view === 'settings') renderPauseSettings(this.content);
+    if (view === 'inventory') {
+      this.inventory = new InventoryView(
+        this.content,
+        this.backButton,
+        this.actions.inventory(),
+        (action) => {
+          if (this.closing || !this.inventory) return 'Closing inventory.';
+          const problem = this.actions.queueItem(action);
+          if (!problem) this.resume();
+          return problem;
+        },
+      );
+    }
+    if (view === 'settings' || view === 'controls')
+      this.closeSettings = renderPauseSettings(this.content);
     if (view === 'controls') this.showControls();
     if (view === 'title') this.confirmTitle();
     this.content.scrollTop = 0;
@@ -149,6 +174,9 @@ export class PauseMenu {
   private showControls(): void {
     const table = document.createElement('table');
     table.className = 'pause-mappings';
+    table.tabIndex = 0;
+    table.dataset.mappings = '';
+    table.createCaption().textContent = 'Keyboard and controller mappings';
     const header = table.createTHead().insertRow();
     for (const label of ['Action', 'Keyboard', 'Standard gamepad']) {
       const heading = document.createElement('th');

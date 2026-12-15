@@ -1,5 +1,19 @@
 # Testing
 
+## Stage 8 accessibility and controls
+
+Run npm test and npm run build. With a development server on 127.0.0.1 port 5176, set GAME_URL to its URL and run node tests/preferences.smoke.mjs. Set PREF_WEBKIT=1 to repeat in WebKit. The preferences journey also supports a local production preview. Use the development URL for the instrumented gameplay checks in game-feel, cinematic-pause, title-controller, inventory, smartphone, city-map, free-look, vehicle-impact, vehicle-physics and character-vehicle under tests/*.smoke.mjs.
+
+Check 1280×800, 844×390 and 667×250. Test handedness at 85% and 120%, extra-large text, Back, scroll reach, Reset preferences and persistence. Change Reduce Motion during effects. On a physical phone verify safe-area clearances, touch movement, camera drag, volume and supported haptics. Check real controller navigation separately from synthetic gamepad tests. Use an isolated browser profile for reset or seeded tests.
+
+## Stage 7 inventory
+
+Run `node --test tests/inventory.test.ts` for the read-only inventory snapshot, service completion, earned gym rewards, evidence sharing and campaign unlocks.
+
+With the local server running, set `GAME_URL` to the game root and run `node tests/inventory.smoke.mjs`. The default is `http://127.0.0.1:5176/`. It creates isolated Playwright pages with a Story save, checks the grid and detail reader at 1280×800 and 667×250, exercises keyboard, simulated gamepad and touch input, runs both timed actions, and reopens in Free Roam. Set `INVENTORY_WEBKIT=1` for the compact WebKit run. Screenshots go in `artifacts/`. Use the Vite development server to check frozen camera, traffic, position and clock telemetry. Production omits these readings.
+
+Run `node tests/cinematic-pause.smoke.mjs` against Vite for the ride and sparring restrictions. On a physical phone, check that Back remains reachable with the browser toolbar open. With practice copies and case records acquired, recycle the copies and check the evidence again. Eating uses one carried snack. Use a test save if you wish to keep both stacks.
+
 ## Procedural character effects
 
 Run `node --test tests/game-feel.test.ts` for elapsed-time, compression and wrapped heading checks. With a Vite development server running, set `GAME_URL` to its root and run `node tests/game-feel.smoke.mjs`. The test uses an isolated Edge page at 1280×800 and 667×250. Only the intercepted development entry in that page exposes the Phaser game for controlled steps. No test hook is shipped.

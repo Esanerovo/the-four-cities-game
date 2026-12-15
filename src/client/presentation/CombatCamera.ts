@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import Phaser from 'phaser';
 import { CombatImpact } from './CombatImpact';
 import { WORLD_SCALE } from '../../shared/worldScale';
@@ -40,10 +41,7 @@ export class CombatCamera {
   private targetZoom = 1;
   private zoomTween: Phaser.Tweens.Tween | null = null;
 
-  constructor(
-    private scene: Phaser.Scene,
-    private reducedMotion: boolean,
-  ) {
+  constructor(private scene: Phaser.Scene) {
     this.camera = scene.cameras
       .add(0, 0, scene.scale.width, scene.scale.height)
       .setVisible(false)
@@ -109,6 +107,11 @@ export class CombatCamera {
   }
 
   resetImpact(combat?: CombatWorld, night = 0): void {
+    if (motionPreference.matches && this.zoomTween) {
+      this.zoomTween.stop();
+      this.zoomTween = null;
+      this.zoomState.value = this.targetZoom;
+    }
     const redraw = this.impact.active && combat?.active && !this.replaying;
     if (this.impact.active && !redraw) {
       for (const sprite of this.actors.values()) {
@@ -126,13 +129,13 @@ export class CombatCamera {
     paused: boolean,
     combat: CombatWorld,
     night: number,
-    suppressEffects = this.reducedMotion,
+    suppressEffects = motionPreference.matches,
   ): void {
     const dt = Number.isFinite(delta) ? Math.max(0, Math.min(delta, 100)) : 0;
     if (this.replaying && !paused) {
       this.replayTime += dt;
       if (this.replayTime >= 2000) this.skip();
-      else this.angle = this.reducedMotion ? 0 : (this.replayTime / 2000) * Math.PI * 2;
+      else this.angle = motionPreference.matches ? 0 : (this.replayTime / 2000) * Math.PI * 2;
     }
     const visible = combat.active || this.replaying;
     if (!visible && this.impact.active) this.resetImpact();
@@ -207,7 +210,7 @@ export class CombatCamera {
         this.targetZoom = target;
         this.zoomTween?.stop();
         this.zoomTween = null;
-        if (this.reducedMotion) {
+        if (motionPreference.matches) {
           this.zoomState.value = target;
         } else {
           this.zoomTween = this.scene.tweens.add({
@@ -221,7 +224,7 @@ export class CombatCamera {
             },
           });
         }
-      } else if (this.reducedMotion) {
+      } else if (motionPreference.matches) {
         this.zoomState.value = target;
       }
     }

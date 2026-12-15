@@ -1,3 +1,4 @@
+import { onPreferences } from './systems/ControlSettings';
 import { bindButtonPress } from './systems/buttonPress';
 import { menuAudio } from './systems/MenuAudio';
 import { PauseMenu, type PauseMenuActions } from './presentation/PauseMenu';
@@ -75,6 +76,7 @@ export class GameUI {
       },
       { capture: true, signal: this.cleanup.signal },
     );
+    onPreferences(() => this.syncTitleAudio(), this.cleanup.signal);
     bindButtonPress(
       this.audioToggle,
       () => {
@@ -117,7 +119,11 @@ export class GameUI {
           }
         } else if (key === 'Escape') {
           if (!event.repeat) this.pauseMenu.back();
-        } else this.movePause(key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1);
+        } else
+          this.movePause(
+            key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1,
+            key === 'ArrowLeft' || key === 'ArrowRight',
+          );
       },
       { capture: true, signal: this.cleanup.signal },
     );
@@ -128,7 +134,10 @@ export class GameUI {
         if (this.panel && event.key === 'Tab') {
           event.preventDefault();
           const controls = Array.from(
-            this.overlay.querySelectorAll<HTMLElement>(
+            (
+              this.overlay.querySelector<HTMLElement>('#title-subpanel:not([hidden])') ??
+              this.overlay
+            ).querySelectorAll<HTMLElement>(
               'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]',
             ),
           ).filter((control) => control.getClientRects().length > 0);
@@ -274,8 +283,8 @@ export class GameUI {
     this.audioToggle.setAttribute('aria-pressed', String(!menuAudio.isMuted));
   }
 
-  movePause(direction: -1 | 1): void {
-    if (this.panel === 'pause') this.pauseMenu.move(direction);
+  movePause(direction: -1 | 1, horizontal = false): void {
+    if (this.panel === 'pause') this.pauseMenu.move(direction, horizontal);
   }
 
   confirmPause(): void {

@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import { isometricVelocity } from '../../shared/isometric';
 import { groundFacing, type Facing } from '../../shared/characterFacing';
 import { arenaMovement } from '../../shared/combatCamera';
@@ -44,7 +45,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       ? Math.sin(this.motion.state.idleClock / 430) * 0.7
       : 0;
   }
-  private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private get reducedMotion() {
+    return motionPreference.matches;
+  }
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     createPlayerArt(scene);

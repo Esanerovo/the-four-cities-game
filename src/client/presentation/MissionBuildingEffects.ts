@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import Phaser from 'phaser';
 import { cityProject } from '../../shared/cityOrbit';
 import { venueDoor, type DistrictId } from '../../shared/tidewardExpansion';
@@ -37,7 +38,6 @@ export class MissionBuildingEffects {
   constructor(
     private scene: Phaser.Scene,
     private view: CityOrbitView,
-    private reducedMotion: boolean,
   ) {
     if (!scene.textures.exists('mission-lamp-pixel')) {
       const graphics = scene.make.graphics({ x: 0, y: 0 });
@@ -75,7 +75,7 @@ export class MissionBuildingEffects {
         ? view.keep(
             scene.add.particles(0, 0, 'mission-smoke-pixel', {
               lifespan: { min: 1100, max: 1700 },
-              frequency: reducedMotion ? -1 : 420,
+              frequency: 420,
               speedX: { min: -7, max: 7 },
               speedY: { min: -24, max: -12 },
               scale: { start: 0.7, end: 1.7 },
@@ -129,8 +129,8 @@ export class MissionBuildingEffects {
         ?.setPosition(sign.x + 20, sign.y - 55)
         .setDepth(9000)
         .setVisible(visible);
-      if (visible && !frozen && !this.reducedMotion) display.particles?.start();
-      else display.particles?.stop();
+      if (visible && !frozen && !motionPreference.matches) display.particles?.start();
+      else display.particles?.stop(motionPreference.matches);
     }
   }
 

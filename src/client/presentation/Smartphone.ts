@@ -1,6 +1,6 @@
 import type { PhoneContact } from '../systems/PhoneContacts';
 import type { MapPlace } from './pauseMap';
-import { renderPauseSettings } from './pauseSettings';
+import { renderPauseSettings, settingsKey, settingsMove } from './pauseSettings';
 
 type App = 'contacts' | 'messages' | 'map' | 'journal' | 'settings' | 'transport';
 
@@ -169,8 +169,9 @@ export class Smartphone {
     else finish();
   }
 
-  move(direction: -1 | 1): void {
+  move(direction: -1 | 1, horizontal = false): void {
     if (!this.isOpen || this.closing) return;
+    if (this.view === 'settings') return settingsMove(this.frame, direction, horizontal);
     const buttons = this.focusable('button');
     const index = buttons.findIndex((item) => item === document.activeElement);
     const next = index < 0 ? (direction > 0 ? 0 : buttons.length - 1) : index + direction;
@@ -206,10 +207,11 @@ export class Smartphone {
       if (!event.repeat && event.key === 'Escape') this.close();
       return;
     }
+    if (this.view === 'settings' && settingsKey(event, this.frame)) return;
     if (event.key === 'Tab') {
       event.preventDefault();
       event.stopImmediatePropagation();
-      const controls = this.focusable('button, select, [tabindex="0"]');
+      const controls = this.focusable('button, input, select, [tabindex="0"]');
       const focused = controls.findIndex((item) => item === document.activeElement);
       const delta = event.shiftKey ? -1 : 1;
       const index = focused < 0 && event.shiftKey ? 0 : focused;
@@ -264,7 +266,7 @@ export class Smartphone {
     if (app === 'contacts') this.showContacts();
     if (app === 'messages') this.showMessages();
     if (app === 'journal') this.actions.journal(this.content);
-    if (app === 'settings') renderPauseSettings(this.content);
+    if (app === 'settings') this.appCleanup = renderPauseSettings(this.content);
     if (app === 'transport') this.showTransport();
     if (app === 'map') this.appCleanup = this.actions.map(this.content, place);
     this.content.scrollTop = 0;

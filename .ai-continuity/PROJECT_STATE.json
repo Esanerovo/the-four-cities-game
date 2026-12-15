@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "Local procedural gameplay polish, device review pending",
+  "phase": "Stage 7 local inventory, physical phone review pending",
   "gameFeel": {
     "date": "2026-12-14",
     "localPreview": "http://192.168.3.125:4173/?v=game-feel-1",
@@ -13,7 +13,7 @@
     "unitTestsPassed": 250,
     "unitTestsFailedPreExisting": 2,
     "physicalPhoneVerified": false,
-    "pushedToVercel": false
+    "pushedToVercel": true
   },
   "vehiclePhysics": {
     "date": "2026-12-13",
@@ -79,13 +79,13 @@
     "currentBuildLiveBrowserVerified": false
   },
   "vercelHosting": {
-    "date": "2026-12-13",
-    "status": "VEHICLE_IMPACT_DEPLOYED",
+    "date": "2026-12-14",
+    "status": "GAME_FEEL_DEPLOYED_USER_CONFIRMED",
     "rewrite": null,
     "rootBase": "/",
     "pwaWorkerGenerated": true,
-    "sourceHead": "eae3502805b976f34b8a075529f8d55deb0699ef",
-    "liveResponseVerified": true
+    "sourceHead": "7a87f6e93b755af1e512512802b47075d70ec0d3",
+    "liveResponseVerified": false
   },
   "phase06": {
     "date": "2026-12-01",
@@ -119,74 +119,80 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "GAME-FEEL-001",
+    "id": "TIDE-INVENTORY-STAGE7",
     "status": "PARTIALLY_COMPLETED",
-    "objective": "Add subtle character animation and combat feedback without changing simulation",
-    "scope": "Outdoor sparring, gym boxing and MMA, outdoor footstep dust, stop and hit weight, navigation easing",
-    "dependencies": ["Vehicle release eae3502", "Existing projected character art and combat cameras"],
+    "objective": "Read real carried items, evidence and earned badges in the Pause menu",
+    "scope": "Story snapshots, wallet, two timed services, safe Free Roam empty state and responsive controls",
+    "dependencies": [
+      "Game Feel release 7a87f6e",
+      "Existing Pause menu, LifeSystem, story, trail, city and gym state"
+    ],
     "affectedFiles": [
-      "src/client/entities/Player.ts",
-      "src/client/presentation/CityOrbitView.ts",
-      "src/client/presentation/CombatCamera.ts",
-      "src/client/scenes/GymInteriorScene.ts",
+      "index.html",
+      "src/inventory.css",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/CombatWorld.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/presentation/CharacterEffects.ts",
-      "src/client/presentation/CombatImpact.ts",
-      "src/shared/gameFeel.ts",
-      "tests/game-feel.test.ts",
-      "tests/game-feel.smoke.mjs",
-      "tests/waypoint-mobile.smoke.mjs",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/ui.ts",
+      "src/client/presentation/PauseMenu.ts",
+      "src/client/presentation/InventoryView.ts",
+      "src/shared/inventory.ts",
+      "tests/inventory.test.ts",
+      "tests/cinematic-pause.smoke.mjs",
+      "tests/inventory.smoke.mjs",
       "TESTING.md"
     ],
     "acceptanceCriteria": [
-      "Clean strikes hold visuals only, preserving damage, queued attacks and timers",
-      "Foot placement, travel, camera input and collisions remain unchanged",
-      "Respect reduced motion and clear temporary effects on interruptions",
-      "Verify desktop and 667x250 locally and await physical phone review before release"
+      "Read the current stores on every open without changing saved formats",
+      "Queue the existing services exactly once, with evidence protected",
+      "Keep simulation suspended and restore focus on Back in both game modes",
+      "Check desktop and 667x250, await physical phone review and release approval"
     ],
     "verificationCommands": [
-      "npm run build",
       "npm test",
+      "npm run build",
+      "node tests/inventory.smoke.mjs",
+      "node tests/cinematic-pause.smoke.mjs",
       "node tests/game-feel.smoke.mjs",
-      "node tests/free-look.smoke.mjs",
-      "node tests/waypoint-mobile.smoke.mjs",
       "node tests/vehicle-impact.smoke.mjs",
-      "npm run test:character-vehicle"
+      "node tests/free-look.smoke.mjs"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "eae3502805b976f34b8a075529f8d55deb0699ef",
+    "id": "7a87f6e93b755af1e512512802b47075d70ec0d3",
     "branch": "main",
-    "verifiedAt": "2026-12-13T13:55:25Z",
-    "evidence": "GitHub and local main match, Vercel reports success and the focused impact checks pass."
+    "verifiedAt": "2026-12-14T21:01:28.167Z",
+    "evidence": "Local main is 7a87f6e. The user confirmed the Game Feel build live on Vercel."
   },
   "currentImplementation": {
     "status": "PARTIALLY_COMPLETED",
-    "summary": "Local procedural effects passed desktop and compact landscape browser checks. Device review pending.",
+    "summary": "Stage 7 is integrated locally. Inventory and gameplay checks are recorded in TEST_HISTORY. Review on the physical phone before release.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
     "uncommitted": true,
     "changedFiles": [
-      "src/client/entities/Player.ts",
-      "src/client/presentation/CityOrbitView.ts",
-      "src/client/presentation/CombatCamera.ts",
-      "src/client/scenes/GymInteriorScene.ts",
+      "index.html",
+      "src/inventory.css",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/CombatWorld.ts",
-      "src/client/systems/MobileHUD.ts",
-      "src/client/presentation/CharacterEffects.ts",
-      "src/client/presentation/CombatImpact.ts",
-      "src/shared/gameFeel.ts",
-      "tests/game-feel.test.ts",
-      "tests/game-feel.smoke.mjs",
-      "tests/waypoint-mobile.smoke.mjs",
+      "src/client/scenes/CityCampaignScene.ts",
+      "src/client/scenes/GymInteriorScene.ts",
+      "src/client/ui.ts",
+      "src/client/presentation/PauseMenu.ts",
+      "src/client/presentation/InventoryView.ts",
+      "src/shared/inventory.ts",
+      "tests/inventory.test.ts",
+      "tests/cinematic-pause.smoke.mjs",
+      "tests/inventory.smoke.mjs",
       "TESTING.md"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "GAME-FEEL-001",
+      "status": "VERIFIED",
+      "summary": "User confirmed Game Feel release 7a87f6e deployed on Vercel."
+    },
     {
       "id": "VEHICLE-IMPACT-002",
       "status": "VERIFIED",
@@ -339,7 +345,7 @@
     }
   ],
   "inProgressTasks": [
-    "GAME-FEEL-001",
+    "TIDE-INVENTORY-STAGE7",
     "TIDE-PHONE-STAGE6",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
@@ -381,6 +387,48 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm test",
+      "result": "FAILED",
+      "scope": "254 of 256 passed, all four inventory cases passed. Known appearance-catalogue and effurun digest mismatches only.",
+      "observedAt": "2026-12-14T21:01:28.167Z"
+    },
+    {
+      "command": "npm run build",
+      "result": "PASSED",
+      "scope": "Typecheck, production build and PWA generation. Chunk size warning. Changed-file ESLint passed separately.",
+      "observedAt": "2026-12-14T21:01:28.167Z"
+    },
+    {
+      "command": "node tests/inventory.smoke.mjs",
+      "result": "PASSED",
+      "scope": "Local Edge at 1280x800 and 667x250. Compact production WebKit through the Wi-Fi URL. Frozen development telemetry, timed actions, evidence, focus, Free Roam and simulated gamepad.",
+      "observedAt": "2026-12-14T21:01:28.167Z"
+    },
+    {
+      "command": "node tests/cinematic-pause.smoke.mjs",
+      "result": "PASSED",
+      "scope": "Paused clocks, controller, settings, checkpoints, map, live phone ride, ride and sparring restrictions, guard and camera restore.",
+      "observedAt": "2026-12-14T21:01:28.167Z"
+    },
+    {
+      "command": "node tests/game-feel.smoke.mjs",
+      "result": "PASSED",
+      "scope": "1280x800 and 667x250 street motion, particle cap, player blocked by minibus, park, gym boxing and MMA hit effects and overlay resets.",
+      "observedAt": "2026-12-14T21:01:28.167Z"
+    },
+    {
+      "command": "node tests/vehicle-impact.smoke.mjs",
+      "result": "PASSED",
+      "scope": "Head-on, glancing, reverse, braking, mass, pinning, overlap recovery, lane recovery and yield.",
+      "observedAt": "2026-12-14T21:01:28.167Z"
+    },
+    {
+      "command": "node tests/free-look.smoke.mjs",
+      "result": "PASSED",
+      "scope": "Desktop and touch camera-relative input, all eight snaps, edge behavior, HUD and Pause restore.",
+      "observedAt": "2026-12-14T21:01:28.167Z"
+    },
     {
       "command": "node tests/game-feel.smoke.mjs",
       "result": "PASSED",
@@ -1032,8 +1080,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "eae3502805b976f34b8a075529f8d55deb0699ef",
+    "head": "7a87f6e93b755af1e512512802b47075d70ec0d3",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-14T11:50:43Z"
+  "lastUpdated": "2026-12-14T21:01:28.167Z"
 }

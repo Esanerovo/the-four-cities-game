@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import { miniMapTransform } from '../../shared/startMenu';
 import { easeHeading, GAME_FEEL, headingDelta } from '../../shared/gameFeel';
 import {
@@ -39,7 +40,7 @@ export class MobileHUD {
   private lastAngle = NaN;
   private mapHeading = NaN;
   private arrowHeading = NaN;
-  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly motionPreference = motionPreference;
   private lastObjective = '';
   private currentPosition: Point = { x: 0, y: 0 };
   private custom: WaypointTarget | null = null;

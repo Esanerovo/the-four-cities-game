@@ -22,6 +22,16 @@ try {
     window.__testPad = pad;
     Object.defineProperty(window.navigator, 'getGamepads', { value: () => [pad] });
   });
+  // Hold each edge until at least one game frame has polled the virtual controller.
+  const pollInput = () =>
+    page.evaluate(
+      () =>
+        new Promise((done) =>
+          globalThis.requestAnimationFrame(() =>
+            globalThis.requestAnimationFrame(() => done(true)),
+          ),
+        ),
+    );
   const press = async (index) => {
     await page.evaluate((index) => {
       const pad = window.__testPad;
@@ -29,14 +39,14 @@ try {
       pad.buttons[index].pressed = true;
       pad.timestamp = globalThis.performance.now();
     }, index);
-    await page.waitForTimeout(400);
+    await pollInput();
     await page.evaluate((index) => {
       const pad = window.__testPad;
       pad.buttons[index].value = 0;
       pad.buttons[index].pressed = false;
       pad.timestamp = globalThis.performance.now();
     }, index);
-    await page.waitForTimeout(80);
+    await pollInput();
   };
 
   await page.goto(url);
@@ -47,7 +57,8 @@ try {
     Object.defineProperty(event, 'gamepad', { value: window.__testPad });
     window.dispatchEvent(event);
   });
-  await page.waitForTimeout(100);
+  // The title DOM can be ready while Phaser is still preparing the first frame.
+  await page.waitForFunction(() => document.querySelector('canvas')?.dataset.worldMinutes);
   assert.equal(
     await page.locator('#overlay').evaluate((node) => node.classList.contains('is-start-menu')),
     true,
@@ -147,10 +158,19 @@ try {
   });
   const mobilePage = await phone.newPage();
   await mobilePage.goto(url);
+  await mobilePage.locator('#rotate-device').waitFor();
+  await mobilePage.setViewportSize({ width: 568, height: 320 });
+  await mobilePage.locator('#rotate-device').waitFor({ state: 'hidden' });
   await mobilePage.locator('#startup').waitFor({ state: 'hidden', timeout: 60000 });
   await mobilePage.locator('#title-settings').tap();
   const panel = await mobilePage.locator('#title-subpanel').boundingBox();
-  assert.ok(panel && panel.x >= 0 && panel.y >= 0 && panel.x + panel.width <= 321);
+  assert.ok(
+    panel &&
+      panel.x >= 0 &&
+      panel.y >= 0 &&
+      panel.x + panel.width <= 569 &&
+      panel.y + panel.height <= 321,
+  );
   await mobilePage.locator('#setting-left-handed').check();
   await mobilePage.locator('#title-subpanel-back').tap();
   await mobilePage.locator('#title-new-game').tap();

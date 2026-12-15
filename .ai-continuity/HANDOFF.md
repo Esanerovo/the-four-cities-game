@@ -1,4 +1,14 @@
-# Handoff — GAME-FEEL-001
+# Handoff — TIDE-ACCESS-STAGE8
+
+2026-12-15. Stage 8 is local for phone testing. Open Settings from the title, Pause or phone, or Controls in Pause. Verify the largest and smallest layouts, motion toggling, audio and physical controller feedback before any release. Recheck the current Wi-Fi address and preview listener on port 4173. See TEST_HISTORY for browser and build results.
+
+The user confirmed Stage 7 on their phone. At the start of this change the local repository and origin/main pointed to Game Feel 7a87f6e. The 21 Inventory changes were present in the working tree. The isolated Stage 7 snapshot in CHECKPOINTS preserves them separately. Check the remote again before staging either stage. Leave both local pending approval.
+
+## Previous handoff — TIDE-INVENTORY-STAGE7
+
+2026-12-14. The user confirmed the Game Feel release `7a87f6e` live on Vercel. Stage 7 is local and uncommitted on that base. Open Pause → Inventory. See TEST_HISTORY for local checks. Recheck the Wi-Fi address and preview listener before sharing a link in another session. The next step is physical phone feedback on the item reader, both timed actions and Free Roam. Leave this build local until the user authorizes release.
+
+## Previous handoff — GAME-FEEL-001
 
 2026-12-14. The user accepted vehicle physics at `eae3502`. The procedural character polish is local and uncommitted on top of that build. The previous session's seven modified continuity records were preserved. No commit or push. The local production preview is at `http://192.168.3.125:4173/?v=game-feel-1` on this Wi-Fi. Recheck the address and listener next session. Wait for the user's physical phone test and explicit release approval. See TEST_HISTORY for actual browser coverage and the two existing asset failures.
 

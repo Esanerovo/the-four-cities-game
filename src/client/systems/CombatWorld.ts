@@ -1,3 +1,4 @@
+import { motionPreference } from '../systems/ControlSettings';
 import Phaser from 'phaser';
 import type { HitTarget } from '../../shared/gameFeel';
 import {
@@ -136,7 +137,9 @@ export class CombatWorld {
   private marker: Phaser.GameObjects.Text;
   private hud = document.getElementById('combat-status')!;
   private lastHud = '';
-  private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private get reducedMotion() {
+    return motionPreference.matches;
+  }
 
   constructor(
     scene: Phaser.Scene,

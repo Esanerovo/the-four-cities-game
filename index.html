@@ -13,8 +13,10 @@
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/mobile-layout.css" />
     <link rel="stylesheet" href="/src/pause-menu.css" />
+    <link rel="stylesheet" href="/src/inventory.css" />
     <link rel="stylesheet" href="/src/city-map.css" />
     <link rel="stylesheet" href="/src/smartphone.css" />
+    <link rel="stylesheet" href="/src/preferences.css" />
     <style>
       html,
       body {
@@ -352,7 +354,7 @@
                 <span aria-hidden="true">⌖</span> City Map
               </button>
               <button class="pause-choice" type="button" data-pause-view="inventory">
-                <span aria-hidden="true">◇</span> <span>Inventory<small>Coming Soon</small></span>
+                <span aria-hidden="true">◇</span> Inventory
               </button>
               <button class="pause-choice" type="button" data-pause-view="settings">
                 <span aria-hidden="true">⚙</span> Settings
@@ -444,25 +446,7 @@
           >
             <h2 id="title-subpanel-heading">Settings</h2>
             <p id="title-subpanel-copy"></p>
-            <div id="title-control-settings" hidden>
-              <label
-                >Joystick sensitivity <output id="sensitivity-value">70%</output>
-                <input id="setting-sensitivity" type="range" min="30" max="100" value="70" />
-              </label>
-              <label
-                >Button opacity <output id="opacity-value">80%</output>
-                <input id="setting-opacity" type="range" min="40" max="100" value="80" />
-              </label>
-              <label class="setting-check"
-                ><input id="setting-vibration" type="checkbox" checked /> Vibration</label
-              >
-              <label class="setting-check"
-                ><input id="setting-left-handed" type="checkbox" /> Left-handed controls</label
-              >
-              <button id="setting-reset" type="button" class="setting-reset">
-                Reset to defaults
-              </button>
-            </div>
+            <div id="title-control-settings" hidden></div>
             <button id="title-subpanel-back" type="button">Back to menu</button>
           </section>
         </div>

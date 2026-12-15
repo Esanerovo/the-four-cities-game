@@ -1,8 +1,18 @@
-# Project state — 2026-12-14
+# Project state — 2026-12-15
+
+## TIDE-ACCESS-STAGE8
+
+Title, Pause Settings and Controls, and Smartphone Settings share the existing preferences key, a validated model and one settings view. Live preview reflects handedness, touch size, opacity and text size while Pause keeps gameplay controls inactive. Reset only writes preferences. Motion follows the device unless overridden. Drag sensitivity affects manual orbit alone. User verified Inventory on their phone. The local Stage 7 source is preserved alongside Stage 8. Physical Stage 8 review and release approval are outstanding. Check the current commit before integrating either stage.
+
+## Previous state — 2026-12-14
+
+## TIDE-INVENTORY-STAGE7
+
+The user confirmed Game Feel at `7a87f6e` live. Stage 7 remains local. Pause → Inventory reads the active Story stores on open. All, Carried, Evidence and Badges show actual entries, with the wallet separate. Practice copies recycle independently from evidence. The two timed services use the existing queue and are disabled during a ride, sparring, replay or another activity. Free Roam displays a Story mode notice with Back. No new inventory persistence. See TEST_HISTORY for local verification. Physical phone review and release approval are outstanding.
 
 ## GAME-FEEL-001
 
-The local working tree adds a 45 ms visual hold, 3.5% combat magnification, brief foot-anchored weight transfer, 24 pooled dust particles and shortest-angle minimap guidance. The motion preference disables these effects. No simulation time scales, damage, input math, saves, art or vehicle code changed. Release is waiting for the user's local device review.
+The released build adds a 45 ms visual hold, 3.5% combat magnification, brief foot-anchored weight transfer, 24 pooled dust particles and shortest-angle minimap guidance. The motion preference disables these effects. No simulation time scales, damage, input math, saves, art or vehicle code changed.
 
 ## VEHICLE-IMPACT-002
 
