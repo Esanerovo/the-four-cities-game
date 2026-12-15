@@ -532,6 +532,31 @@ export class CityOrbitView {
     for (const button of this.controls.querySelectorAll('button'))
       button.disabled = this.paused || this.drivingTarget !== null;
     this.props.clear();
+    // Ground highlight ring under the player (amber pulse, fades when paused or overview).
+    if (!this.overview && !paused) {
+      const pp = cityProject(this.player, this.angle);
+      const alpha = 0.28;
+      this.props
+        .fillStyle(0xe8a830, alpha * 0.45)
+        .fillEllipse(pp.x, pp.y, 56, 28);
+      this.props
+        .fillStyle(0xf5c84a, alpha)
+        .fillEllipse(pp.x, pp.y, 36, 18);
+    }
+    // Soft amber ring under the nearest eligible NPC/target actor when close to player.
+    if (!this.overview && !paused) {
+      let nearestActor: (typeof this.actors)[0] | null = null;
+      let nearestDist = 160;
+      for (const actor of this.actors) {
+        if (actor.model === this.player) continue;
+        const dist = Math.hypot(actor.model.x - this.player.x, actor.model.y - this.player.y);
+        if (dist < nearestDist) { nearestDist = dist; nearestActor = actor; }
+      }
+      if (nearestActor) {
+        const ap = cityProject(nearestActor.model, this.angle);
+        this.props.fillStyle(0xf5c84a, 0.22).fillEllipse(ap.x, ap.y, 44, 22);
+      }
+    }
     this.visibleLabelX.length = 0;
     this.visibleLabelY.length = 0;
     const vehicles = this.vehiclePhysics.actors();
@@ -732,26 +757,25 @@ export class CityOrbitView {
     const g = this.ground.clear(),
       p = new OrbitGeometry(g, this.angle);
     p.tile(-100, -100, WORLD.width + 200, WORLD.height + 200, 0x99a78b);
-    p.tile(0, 0, WORLD.width, WORLD.height, 0xb1b393);
-    for (let y = 16; y < 1190; y += 23)
+    p.tile(0, 0, WORLD.width, WORLD.height, 0xb1b393);    for (let y = 16; y < 1190; y += 23)
       for (let x = 12; x < WORLD.width; x += 37) {
         const seed = (x * 13 + y * 7) % 31;
         p.tile(x, y, 3 + (seed % 8), 1, seed % 2 ? 0xa4a787 : 0xbdb696);
       }
     const park = namedObject(MAP, 'landmarks', 'park');
-    p.tile(park.x, park.y, park.width, park.height, 0x7d9b69);
+    p.tile(park.x, park.y, park.width, park.height, 0x6b9456);
     p.tile(park.x + 205, park.y, 43, park.height, 0xcab99a);
     p.tile(park.x, park.y + 131, park.width, 40, 0xcab99a);
     for (const road of MAP.layers.roads) {
-      p.tile(road.x - 14, road.y - 14, road.width + 28, road.height + 28, 0xcec3a8);
-      p.tile(road.x, road.y, road.width, road.height, 0x465153);
+      p.tile(road.x - 14, road.y - 14, road.width + 28, road.height + 28, 0xd4ccb4);
+      p.tile(road.x, road.y, road.width, road.height, 0x2e3a40);
       const horizontal = road.width > road.height,
         length = horizontal ? road.width : road.height;
       for (let t = 7; t < length; t += 29) {
         const seed = (t * 17) % 37,
           u = horizontal ? road.x + t : road.x + 10 + seed,
           v = horizontal ? road.y + 10 + seed : road.y + t;
-        p.tile(u, v, horizontal ? 15 : 2, horizontal ? 2 : 15, seed % 2 ? 0x536061 : 0x3d4c51, 0.1);
+        p.tile(u, v, horizontal ? 15 : 2, horizontal ? 2 : 15, seed % 2 ? 0x3a4c52 : 0x28373d, 0.1);
         if (night > 0.25 && t % 3 < 1)
           p.poly(
             [
@@ -768,13 +792,30 @@ export class CityOrbitView {
         p.line(p.at(road.x, road.y - 7), p.at(road.x + road.width, road.y - 7), 0x796e59, 1, 0.5);
       } else
         p.line(p.at(road.x - 7, road.y), p.at(road.x - 7, road.y + road.height), 0x796e59, 1, 0.5);
+      // Centre-line dashes — crisper cream
       for (let t = 18; t < (road.width > road.height ? road.width : road.height); t += 52) {
-        if (road.width > road.height) p.tile(road.x + t, road.y + road.height / 2, 22, 3, 0xcec7a2);
-        else p.tile(road.x + road.width / 2, road.y + t, 3, 22, 0xcec7a2);
+        if (road.width > road.height) p.tile(road.x + t, road.y + road.height / 2, 22, 3, 0xe8e0b8);
+        else p.tile(road.x + road.width / 2, road.y + t, 3, 22, 0xe8e0b8);
+      }
+    }
+    // Crosswalk stripes at each T/+ junction where a horizontal road meets a vertical road.
+    for (const h of MAP.layers.roads.filter((r) => r.width > r.height)) {
+      for (const v of MAP.layers.roads.filter((r) => r.height > r.width)) {
+        const jx = Math.max(h.x, v.x),
+          jy = Math.max(h.y, v.y),
+          jx2 = Math.min(h.x + h.width, v.x + v.width),
+          jy2 = Math.min(h.y + h.height, v.y + v.height);
+        if (jx2 <= jx || jy2 <= jy) continue;
+        // Stripes just upstream of the junction on the horizontal road
+        for (let s = 0; s < 5; s++)
+          p.tile(jx - 18 - s * 10, jy, 7, jy2 - jy, 0xddd7c0, 0.55);
+        // Stripes just upstream on the vertical road
+        for (let s = 0; s < 5; s++)
+          p.tile(jx, jy - 18 - s * 10, jx2 - jx, 7, 0xddd7c0, 0.55);
       }
     }
     const water = namedObject(MAP, 'landmarks', 'water');
-    p.tile(water.x, water.y, water.width, water.height, 0x437e84);
+    p.tile(water.x, water.y, water.width, water.height, 0x3a7a8a);
     p.tile(water.x, water.y - 16, water.width, 16, 0xccb98c);
     for (let y = water.y + 20; y < water.y + water.height; y += 33)
       for (let x = 10; x < WORLD.width; x += 65) p.tile(x, y, 24, 2, 0x78a9a7);
@@ -789,7 +830,7 @@ export class CityOrbitView {
         0x16393c,
         0.13,
       );
-      p.tile(b.x - 9, b.y - 9, b.width + 18, b.height + 18, 0xbba982);
+      p.tile(b.x - 9, b.y - 9, b.width + 18, b.height + 18, 0xd4ccb4);
       for (let t = 0; t < b.width; t += 28)
         p.line(
           p.at(b.x + t, b.y + b.height + 1),
@@ -845,6 +886,11 @@ export class CityOrbitView {
     for (const stop of TRANSPORT_STOPS) {
       l.line(l.at(stop.curb.x, stop.curb.y), l.at(stop.curb.x, stop.curb.y, 48), 0x536561, 3);
       l.box(stop.curb.x - 10, stop.curb.y - 3, 20, 6, 12, 0xd8b25d, 0xd8b25d, 45);
+      // Bollards flanking the curb stop
+      for (const dx of [-22, 22]) {
+        l.box(stop.curb.x + dx, stop.curb.y - 4, 8, 8, 20, 0xd4c068, 0xf0da88);
+        l.box(stop.curb.x + dx + 1, stop.curb.y - 3, 6, 6, 4, 0x2a3830, 0x2a3830, 20);
+      }
     }
     l.box(NOTICE.x - 20, NOTICE.y - 15, 40, 12, 32, 0x81684a, 0xb69b6b);
     this.lights.setDepth(8400);

@@ -2,9 +2,13 @@ import type Phaser from 'phaser';
 import type { NativeBuildingStyle } from '../../shared/tidewardExpansion';
 import { WORLD_SCALE } from '../../shared/worldScale';
 import { OrbitGeometry } from './OrbitGeometry';
+import { SIGN_PALETTE } from '../../shared/buildingSignPalette';
 
 const FLOOR = WORLD_SCALE.architecture.referenceFloorHeightUnits;
 const DOOR = WORLD_SCALE.architecture.referenceDoorHeightUnits;
+
+/** Re-export so callers that only need the palette data can import from either location. */
+export { SIGN_PALETTE };
 
 type Plot = {
   x: number;
@@ -322,6 +326,7 @@ function modernRoleDetail(
   w: number,
   d: number,
 ): void {
+  // ── existing kit-specific detail (unchanged) ────────────────────────────────
   if (kit === 'studio') {
     p.box(x + w * 0.4, y + d * 0.4, 19, 18, 25, 0x455f70, 0x6b8ca0, 175);
     p.line(p.at(x + w * 0.5, y + d * 0.5, 200), p.at(x + w * 0.5, y + d * 0.5, 218), 0xdee4dd, 2);
@@ -349,6 +354,47 @@ function modernRoleDetail(
       p.g.lineStyle(3, 0xf3d7a5).lineBetween(glove.x - 6, glove.y + 8, glove.x + 5, glove.y + 8);
     }
   }
+
+  // ── bold landmark sign plaque above each door (all kits) ───────────────────
+  // The plaque is a wide dark band at DOOR+28 on the front face with a 3-unit
+  // accent stripe below it. Width spans the central 44% of the facade.
+  const pal = SIGN_PALETTE[kit];
+  if (pal) {
+    const sx = x + w * 0.28,
+      sw = w * 0.44;
+    // Dark backing band
+    p.poly(
+      [
+        p.at(sx, y + d, DOOR + 24),
+        p.at(sx + sw, y + d, DOOR + 24),
+        p.at(sx + sw, y + d, DOOR + 36),
+        p.at(sx, y + d, DOOR + 36),
+      ],
+      pal.band,
+    );
+    // Accent highlight strip at the top of the plaque
+    p.poly(
+      [
+        p.at(sx + 4, y + d, DOOR + 33),
+        p.at(sx + sw - 4, y + d, DOOR + 33),
+        p.at(sx + sw - 4, y + d, DOOR + 36),
+        p.at(sx + 4, y + d, DOOR + 36),
+      ],
+      pal.accent,
+    );
+  }
+
+  // ── lightweight roof props (all kits) ──────────────────────────────────────
+  // Small AC box and exhaust vent placed asymmetrically on the roof so they
+  // appear on most orbit angles without blocking the facade.
+  const roofZ = kit === 'warehouse' ? FLOOR + 4 : kit === 'studio' ? 180 : FLOOR - 10;
+  // AC unit — left-centre of roof
+  p.box(x + w * 0.18, y + d * 0.28, 22, 18, 10, 0x7a8e92, 0x9bb0b4, roofZ);
+  // Vent pipe — right side of roof, further back
+  p.box(x + w * 0.72, y + d * 0.22, 10, 10, 18, 0x636f72, 0x8a9699, roofZ);
+  // Vent cap disc on top of pipe
+  const vc = p.at(x + w * 0.77, y + d * 0.27, roofZ + 18);
+  p.g.fillStyle(0x9cb0b2).fillEllipse(vc.x, vc.y, 14, 7);
 }
 
 const MODERN_ROLE_STYLE: Record<string, NativeBuildingStyle> = {
