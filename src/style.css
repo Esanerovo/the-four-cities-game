@@ -3292,3 +3292,45 @@ body[data-motion='reduce'] .city-thumb {
     font-size: 10px;
   }
 }
+
+/* ── Floating contextual action pill (Sub-phase B) ──────────────────────────── */
+.action-pill {
+  /* Absolutely positioned inside .viewport; ActionPill.ts drives transform. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Translate is applied by JS: translate(centerX, topEdgeY).
+     Use negative margin so the pill is centered on the x coordinate. */
+  transform: translate(0, 0);
+  pointer-events: none;
+  z-index: 420;
+  /* Amber/orange TIDE palette */
+  background: #e07518;
+  color: #fff;
+  border: 2px solid #f9b94a;
+  border-radius: 999px;
+  padding: 7px 18px;
+  min-width: 44px;
+  text-align: center;
+  white-space: nowrap;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  /* Offset so JS-supplied X is the visual centre. */
+  translate: -50% 0;
+  box-shadow: 0 2px 10px #0007;
+  transition: opacity 150ms ease, transform 100ms linear;
+  opacity: 1;
+}
+.action-pill[hidden] {
+  display: none;
+}
+/* Suppress CSS transition when Reduce Motion is active. */
+@media (prefers-reduced-motion: reduce) {
+  .action-pill {
+    transition: none;
+  }
+}

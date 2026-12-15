@@ -323,15 +323,30 @@ export class GameUI {
       control.click();
   }
 
-  setInteraction(near: boolean, label = 'Read neighborhood notice'): void {
+  setInteraction(near: boolean, label = 'Read neighborhood notice', suppressBanner = false): void {
     if (label !== this.interactionLabel) {
       const keyboard = this.prompt.querySelector('.keyboard-hint'),
         touch = this.prompt.querySelector('.touch-hint');
       if (keyboard) keyboard.textContent = 'E — ' + label;
       if (touch) touch.textContent = 'Interact — ' + label;
       this.interactionLabel = label;
+      // Keep the bottom primary touch button label in sync with every context.
+      // TouchControls.setDriving/setCombat own their own button updates; here we
+      // cover the remaining interactive contexts (Enter, Board, Talk, Use, etc.).
+      const btn = document.getElementById('touch-interact') as HTMLButtonElement | null;
+      if (btn) {
+        // Don't override labels that setDriving/setCombat own.
+        const inDriving = document.querySelector('.touch-controls.in-driving');
+        const inCombat = document.querySelector('.touch-controls.in-combat');
+        if (!inDriving && !inCombat) {
+          // Derive a short imperative from the full label (e.g. "Enter market" → "Enter").
+          // The full label is already the right word order; use it as-is for the button.
+          btn.textContent = label;
+          btn.setAttribute('aria-label', label);
+        }
+      }
     }
-    this.prompt.hidden = !near || this.panel !== null;
+    this.prompt.hidden = !near || this.panel !== null || suppressBanner;
   }
 
   /** Update the compact cash pill in the top bar. Call whenever money changes. */

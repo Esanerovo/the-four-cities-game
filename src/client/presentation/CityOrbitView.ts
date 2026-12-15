@@ -660,6 +660,15 @@ export class CityOrbitView {
     }
   }
 
+  /**
+   * Project a world-space ground point (with optional elevation) to viewport pixel coordinates.
+   * Used by ActionPill to anchor the floating label above targets and vehicles.
+   */
+  worldToScreen(worldPoint: Point, height = 0): { x: number; y: number } {
+    const p = cityProject(worldPoint, this.angle, height);
+    return this.projectedToScreen(p.x, p.y);
+  }
+
   private projectedToScreen(x: number, y: number): { x: number; y: number } {
     const camera = this.camera;
     const point = rotateGround(

@@ -62,6 +62,7 @@ import {
 import { dragRadians } from '../../shared/preferences';
 import { InputManager } from '../systems/InputManager';
 import { MobileHUD } from '../systems/MobileHUD';
+import { ActionPill } from '../systems/ActionPill';
 import { VehiclePhysicsWorld } from '../systems/VehiclePhysicsWorld';
 import { CITY_FOLLOW_LERP } from '../../shared/cameraFollow';
 import { renderPauseMap, type MapPlace, type PauseMapData } from '../presentation/pauseMap';
@@ -102,6 +103,7 @@ export class NeighborhoodScene extends Phaser.Scene {
   private touch!: TouchControls;
   private inputManager!: InputManager;
   private mobileHUD!: MobileHUD;
+  private actionPill!: ActionPill;
   private storyWorld!: StoryWorld;
   private store!: StoryStore;
   private storyPanel!: StoryPanel;
@@ -375,6 +377,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       () => this.inputManager.touch('camera', 'gameplay'),
     );
     this.mobileHUD = new MobileHUD();
+    this.actionPill = new ActionPill();
     this.phoneContacts = new PhoneContacts();
     this.ui = new GameUI(
       (paused, panel) => {
@@ -793,6 +796,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.store.destroy();
       this.touch.destroy();
       this.mobileHUD.destroy();
+      this.actionPill.destroy();
       this.inputManager.destroy();
       if (this.scene.isActive('StartMenu')) this.scene.stop('StartMenu');
       this.life.destroy();
@@ -1392,6 +1396,23 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.combat.tick(delta, frozen, this.transport.riding);
     this.touch.setCombat(this.combat.active && !this.transport.riding, this.combat.guarding);
     const target = this.nearestTarget();
+    // Update the floating action pill.
+    if (!this.inside) {
+      const riding = this.transport.riding || this.expanded.riding;
+      const combatTargets = this.combat.targets();
+      this.actionPill.update({
+        target: riding || this.combat.active ? null : target,
+        riding,
+        combatActive: this.combat.active && !riding,
+        combatTargetNear: combatTargets.length > 0,
+        occluded: Boolean(this.paused || this.phone?.isOpen || this.combatCamera.replaying),
+        inside: this.inside,
+        cityView: this.cityView,
+        player: this.player,
+        angle: this.cityView.angle,
+        delta,
+      });
+    }
     if (!this.inside)
       this.ui.setInteraction(
         this.transport.riding || this.expanded.riding || !!target,
@@ -1400,6 +1421,8 @@ export class NeighborhoodScene extends Phaser.Scene {
           : this.expanded.riding
             ? this.expanded.rideLabel
             : target?.label,
+        // Suppress the legacy banner text when the pill is showing.
+        this.actionPill.visible,
       );
     if (!this.inside)
       this.touch.setInteraction(
@@ -1596,6 +1619,22 @@ export class NeighborhoodScene extends Phaser.Scene {
     );
     this.expanded.tick(delta, frozen, this.lighting.state.night, true);
     const target = this.nearestTarget();
+    // Update the floating action pill.
+    {
+      const riding = this.transport.riding || this.expanded.riding;
+      this.actionPill.update({
+        target: riding ? null : target,
+        riding,
+        combatActive: false,
+        combatTargetNear: false,
+        occluded: Boolean(this.paused || this.phone?.isOpen),
+        inside: false,
+        cityView: this.cityView,
+        player: this.player,
+        angle: this.cityView.angle,
+        delta,
+      });
+    }
     this.ui.setInteraction(
       this.transport.riding || this.expanded.riding || !!target,
       this.transport.riding
@@ -1603,6 +1642,7 @@ export class NeighborhoodScene extends Phaser.Scene {
         : this.expanded.riding
           ? this.expanded.rideLabel
           : target?.label,
+      this.actionPill.visible,
     );
     this.touch.setInteraction(this.transport.riding || this.expanded.riding || !!target);
     this.player.viewAngle = this.cityView.angle;
