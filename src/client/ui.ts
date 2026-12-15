@@ -20,6 +20,9 @@ export class GameUI {
   private freeRoam = element<HTMLButtonElement>('free-roam-button');
   private audioToggle = element<HTMLButtonElement>('menu-audio-toggle');
   private prompt = element('interaction-prompt');
+  private hudMenu = element<HTMLDetailsElement>('hud-menu');
+  private cashPill = element<HTMLSpanElement>('hud-cash');
+  private lastMoney = -1;
   private storyClose: (() => void) | null = null;
   private interactionLabel = '';
   private cleanup = new AbortController();
@@ -87,6 +90,26 @@ export class GameUI {
     );
     bindButtonPress(this.action, () => this.close(), this.cleanup.signal);
     bindButtonPress(this.pause, () => this.togglePause(), this.cleanup.signal);
+    // Close the HUD menu drawer on outside tap.
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (this.hudMenu.open && !this.hudMenu.contains(event.target as Node))
+          this.hudMenu.open = false;
+      },
+      { signal: this.cleanup.signal },
+    );
+    // Close the HUD menu drawer on Escape when it has focus.
+    this.hudMenu.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+          this.hudMenu.open = false;
+        }
+      },
+      { signal: this.cleanup.signal },
+    );
     bindButtonPress(
       this.freeRoam,
       () => {
@@ -165,6 +188,7 @@ export class GameUI {
     this.storyClose?.();
     this.storyClose = null;
     element('story-content').replaceChildren();
+    this.hudMenu.open = false;
     if (panel === 'pause') {
       this.panel = panel;
       this.overlay.classList.remove('is-start-menu');
@@ -225,6 +249,7 @@ export class GameUI {
   showStory(title: string, text: string, onClose: () => void): void {
     this.storyClose?.();
     this.storyClose = onClose;
+    this.hudMenu.open = false;
     this.panel = 'story';
     element('story-content').replaceChildren();
     element('modal-kicker').textContent = 'WARRI · CHAPTER 1';
@@ -259,6 +284,7 @@ export class GameUI {
   close(): void {
     const previousPanel = this.panel;
     this.pauseMenu.hide();
+    this.hudMenu.open = false;
     this.storyClose?.();
     this.storyClose = null;
     element('story-content').replaceChildren();
@@ -306,6 +332,19 @@ export class GameUI {
       this.interactionLabel = label;
     }
     this.prompt.hidden = !near || this.panel !== null;
+  }
+
+  /** Update the compact cash pill in the top bar. Call whenever money changes. */
+  setMoney(amount: number): void {
+    if (amount === this.lastMoney) return;
+    this.lastMoney = amount;
+    const formatted =
+      amount >= 1000
+        ? '₦' + Math.floor(amount / 1000) + 'k'
+        : '₦' + amount.toLocaleString();
+    this.cashPill.textContent = formatted;
+    this.cashPill.setAttribute('aria-label', 'Cash: ₦' + amount.toLocaleString());
+    this.cashPill.hidden = false;
   }
 
   destroy(): void {

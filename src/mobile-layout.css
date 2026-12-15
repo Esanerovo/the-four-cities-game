@@ -64,13 +64,28 @@ body[data-touch='true'] #city-camera-controls {
     gap: 5px;
   }
 
-  .header-right > button {
+  .header-right > button,
+  .header-right > .hud-menu > summary {
     min-width: 44px;
     min-height: 42px;
     padding: 4px 7px;
     font-size: 10px;
     line-height: 1.1;
     white-space: normal;
+  }
+
+  .hud-cash-pill {
+    font-size: 11px;
+    padding: 3px 8px;
+    min-height: 30px;
+  }
+
+  /* Popover opens upward on very short screens to avoid overlapping the game */
+  @media (max-height: 400px) {
+    .hud-menu-popover {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
   }
 
   body[data-touch='true'] .mobile-hud-top,
@@ -125,37 +140,40 @@ body[data-touch='true'] #city-camera-controls {
   }
 
   .touch-controls:not(.in-combat):not(.in-driving) .touch-actions {
-    display: grid;
-    grid-template-columns: 52px 52px 82px;
-    grid-template-rows: 52px;
-    gap: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
     padding: 0;
     transform: none;
   }
 
-  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions button {
-    width: 52px;
-    height: 52px;
-    min-width: 52px;
-    min-height: 52px;
+  /* Hide the dedicated camera button — 360° drag + snap replaces it */
+  .touch-controls:not(.in-combat):not(.in-driving) #touch-camera {
+    display: none;
+  }
+
+  /* Sprint button: secondary, above the primary action */
+  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-run {
+    width: calc(52px * var(--control-size, 1));
+    height: calc(52px * var(--control-size, 1));
+    min-width: calc(44px * var(--control-size, 1));
+    min-height: calc(44px * var(--control-size, 1));
+    border-radius: 50%;
     font-size: 10px;
   }
 
-  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-run {
-    grid-area: 1 / 1;
-  }
-
-  .touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-camera {
-    grid-area: 1 / 2;
-  }
-
+  /* Primary action: Interact / Exit / End fight — enlarged, amber accent */
   .touch-controls:not(.in-combat):not(.in-driving) .touch-actions #touch-interact {
-    grid-area: 1 / 3;
-    width: 82px;
-    height: 52px;
-    min-width: 82px;
-    min-height: 52px;
-    border-radius: 26px;
+    width: calc(72px * var(--control-size, 1));
+    height: calc(72px * var(--control-size, 1));
+    min-width: calc(60px * var(--control-size, 1));
+    min-height: calc(60px * var(--control-size, 1));
+    border-radius: 50%;
+    border-color: var(--tide-amber);
+    font-size: 12px;
+    font-weight: 700;
+    color: #f7d997;
   }
 
   #overlay.is-start-menu {
@@ -382,9 +400,19 @@ body[data-touch='true'] #city-camera-controls {
     gap: 3px;
   }
 
-  .header-right > button {
+  .header-right > button,
+  .header-right > .hud-menu > summary {
     padding: 3px 5px;
     font-size: 9px;
+  }
+
+  /* Truncate cash: show ₦ only when very narrow */
+  .hud-cash-pill {
+    max-width: 52px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    padding: 3px 6px;
   }
 
   .mobile-objective {

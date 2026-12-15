@@ -142,9 +142,15 @@
       >
       <div class="header-right">
         <span class="local"><i></i> LOCAL STORY</span
-        ><button id="journal-button" type="button" disabled>Journal</button
-        ><button id="life-button" type="button" disabled>Activities</button
-        ><button id="city-routes" type="button" disabled>City routes</button
+        ><span id="hud-cash" class="hud-cash-pill" aria-label="Cash" hidden></span
+        ><details id="hud-menu" class="hud-menu">
+          <summary aria-label="Game menu">≡</summary>
+          <div class="hud-menu-popover" role="menu">
+            <button id="journal-button" type="button" role="menuitem" disabled>Journal</button>
+            <button id="life-button" type="button" role="menuitem" disabled>Activities</button>
+            <button id="city-routes" type="button" role="menuitem" disabled>City routes</button>
+          </div>
+        </details
         ><button
           id="phone-button"
           type="button"

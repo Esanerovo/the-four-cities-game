@@ -60,8 +60,7 @@ export class LifeSystem {
     this.save();
     this.render();
     return true;
-  }
-  constructor(private location: () => LifeLocation) {
+  }  constructor(private location: () => LifeLocation) {
     try {
       this.storage = window.localStorage;
       const raw = this.storage.getItem(KEY);
@@ -317,6 +316,7 @@ export class LifeSystem {
     const notice = document.getElementById('life-notice')!;
     const text = this.warning || this.notice;
     if (notice.textContent !== text) notice.textContent = text;
+    this.ui?.setMoney(this.state.money);
     if (import.meta.env.DEV)
       document
         .getElementById('game')

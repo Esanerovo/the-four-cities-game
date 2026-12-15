@@ -1237,7 +1237,10 @@ body[data-touch='true'] .interaction-prompt .touch-hint {
   }
 }
 
-/* Chapter UI extends the existing game menus and touch layout. */
+/* Camera button hidden in all non-combat mobile modes — 360° drag replaces it */
+body[data-touch='true'] #touch-controls:not(.in-combat) #touch-camera {
+  display: none;
+}
 #journal-button {
   min-height: 42px;
   padding: 8px 12px;
@@ -1245,6 +1248,81 @@ body[data-touch='true'] .interaction-prompt .touch-hint {
   border-radius: 5px;
   color: #eaf0e6;
   background: #142b2d;
+}
+
+/* ── HUD cash pill ─────────────────────────────────────────────────────── */
+.hud-cash-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  min-height: 32px;
+  border: 1px solid #e7bd6866;
+  border-radius: 20px;
+  background: #10191dee;
+  color: var(--tide-amber);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── HUD drawer (≡ menu) ───────────────────────────────────────────────── */
+.hud-menu {
+  position: relative;
+}
+.hud-menu > summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 42px;
+  padding: 4px 10px;
+  border: 1px solid #ffffff25;
+  border-radius: 5px;
+  background: transparent;
+  color: #cfddd6;
+  font-size: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hud-menu > summary::-webkit-details-marker { display: none; }
+.hud-menu > summary:focus-visible {
+  outline: 3px solid #edc76b;
+  outline-offset: -3px;
+}
+.hud-menu-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  min-width: 150px;
+  background: #12272df5;
+  border: 1px solid #ffffff22;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px #0009;
+}
+.hud-menu-popover button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #718478;
+  border-radius: 5px;
+  color: #eaf0e6;
+  background: #142b2d;
+  text-align: left;
+  font-size: 13px;
+}
+.hud-menu-popover button:hover {
+  background: #1e3d40;
+}
+.hud-menu-popover button:disabled {
+  opacity: 0.45;
 }
 .chapter-tracker {
   position: absolute;
