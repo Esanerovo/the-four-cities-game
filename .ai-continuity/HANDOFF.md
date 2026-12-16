@@ -1,4 +1,7 @@
-# Handoff — STAGE9-10-CLEANUP
+# Handoff — GPU-AUDIT / v0.2.0-arcade-polish checkpoint
+2026-12-15. Branch `main` is clean and pushed at `6669cb9` (Sub-phase C). This session adds the GPU/build audit commit on top of that. 275/275 unit tests pass. Typecheck, lint, and build are clean with no warnings. Changed files this session: `src/main.ts` (render powerPreference + DEV renderer log), `vite.config.ts` (chunkSizeWarningLimit: 1400), `AGENTS.md`, `.ai-continuity/HANDOFF.md`, `.ai-continuity/TEST_HISTORY.md`, `PROJECT_STATUS.md`. No game logic, physics, art, saves, or approved hashes changed. Recommended next action: `git push origin main` then tag `v0.2.0-arcade-polish`. Physical device verification of Sub-phases B/C (floating action pill, isometric world polish) remains the outstanding user gate before claiming production readiness.
+
+## Previous handoff — STAGE9-10-CLEANUP
 
 2026-12-15. Stage 7 (Inventory) and Stage 8 (Accessibility/Settings) are committed and pushed to `origin/main`. Two commits: `413707d` (Stage 7/8 implementation, 45 files) and `bdf212a` (Stage 9/10 cleanup). All 262 unit tests pass, typecheck clean, lint clean, build clean. The three Stage 9/10 issues resolved: (1) 27 character atlas JSON hash snapshots refreshed in `src/shared/characterAssetHashes.ts` after atlas JSON exports drifted; (2) `maps/effurun/effurun-archived.json` road and building source hashes updated to match the actual source files; (3) unused `_` parameter in `tests/mobile-performance.test.ts` suppressed with an inline eslint-disable comment. Vercel will auto-deploy from main. Physical phone review of Inventory and Accessibility settings remains the outstanding user gate.
 

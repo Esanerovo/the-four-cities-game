@@ -21,6 +21,9 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: '#bcc5ad',
   antialias: true,
+  // powerPreference signals to the OS/driver to use the high-performance GPU on
+  // dual-GPU devices (discrete + integrated). No effect on single-GPU hardware.
+  render: { powerPreference: 'high-performance' },
   fps: { target: 60, smoothStep: true, forceSetTimeOut: false },
   scale: {
     mode: Phaser.Scale.RESIZE,
@@ -47,7 +50,15 @@ const syncLandscape = () => {
   else game.loop.wake();
 };
 document.addEventListener('game-landscape-change', syncLandscape);
-game.events.once(Phaser.Core.Events.READY, syncLandscape);
+game.events.once(Phaser.Core.Events.READY, () => {
+  syncLandscape();
+  // Log renderer type to devtools so QA can confirm WebGL is active.
+  // Gated on DEV: production consoles stay silent.
+  if (import.meta.env.DEV) {
+    const renderer = game.renderer.type === Phaser.WEBGL ? 'WebGL' : 'Canvas';
+    console.debug(`[Harborline] Renderer: ${renderer}`);
+  }
+});
 
 // Follow the actual container, including phone rotation and browser toolbar changes.
 // This does not depend on a running game frame to notice the new dimensions.

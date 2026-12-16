@@ -35,3 +35,8 @@ Report changed files, the behavior changed, commands run, observed results, rema
 ## Instruction loading
 
 These Markdown documents are project records, not shared AI memory. Tool access differs. The operator should explicitly ask the chosen assistant to read this file and its role guide; an assistant without filesystem access needs the relevant contents pasted or attached. Never claim another assistant has read files or completed work without its report or connected-tool evidence.
+
+## Current test baseline
+
+**275/275 unit tests passing** as of commit `6669cb9` (Sub-phase C) + GPU/chunking audit.
+Test suite: `npm test` using Node `--test` runner on `tests/*.test.ts`.

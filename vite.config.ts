@@ -39,6 +39,11 @@ export default defineConfig({
     }),
   ],
   build: {
+    // Both chunks (Phaser ~1196 KB, app ~592 KB) legitimately exceed Vite's 500 KB
+    // default because Phaser itself is large. The split is already in place via
+    // codeSplitting below; raising the limit suppresses the false-positive advisory
+    // while still surfacing genuinely unexpected growth above 1400 KB.
+    chunkSizeWarningLimit: 1400,
     rolldownOptions: {
       output: {
         codeSplitting: {
