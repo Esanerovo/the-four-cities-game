@@ -26,7 +26,7 @@ export class GameUI {
   private lastMoney = -1;
   private storyClose: (() => void) | null = null;
   private interactionLabel = '';
-  private transportChoices = false;
+  private directionalChoices = false;
   private primaryAction = element<HTMLButtonElement>('touch-interact');
   private cleanup = new AbortController();
   private pauseMenu: PauseMenu;
@@ -128,7 +128,7 @@ export class GameUI {
         if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (
           this.panel === 'story' &&
-          this.transportChoices &&
+          this.directionalChoices &&
           (event.key === 'ArrowDown' || event.key === 'ArrowUp')
         ) {
           event.preventDefault();
@@ -259,8 +259,8 @@ export class GameUI {
     }
   }
 
-  showStory(title: string, text: string, onClose: () => void, transportChoices = false): void {
-    this.transportChoices = transportChoices;
+  showStory(title: string, text: string, onClose: () => void, directionalChoices = false): void {
+    this.directionalChoices = directionalChoices;
     this.storyClose?.();
     this.storyClose = onClose;
     this.hudMenu.open = false;
@@ -325,7 +325,7 @@ export class GameUI {
 
   moveMenu(direction: -1 | 1, horizontal = false): void {
     if (this.panel === 'pause') this.pauseMenu.move(direction, horizontal);
-    if (this.panel !== 'story' || !this.transportChoices) return;
+    if (this.panel !== 'story' || !this.directionalChoices) return;
     const choices = Array.from(
       this.overlay.querySelectorAll<HTMLButtonElement>(
         '#story-content button:not(:disabled):not([hidden])',

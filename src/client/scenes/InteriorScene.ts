@@ -24,6 +24,7 @@ import type { LifeSystem, LifeLocation } from '../systems/LifeSystem';
 
 interface InteriorOptions {
   life?: LifeSystem;
+  openDesk?: (room: string, target: string) => boolean;
   id: string;
   displayName?: string;
   touch: TouchControls;
@@ -297,6 +298,10 @@ export class InteriorScene extends Phaser.Scene {
     if (!target) return;
     if (target.id === 'exit') {
       this.leave();
+      return;
+    }
+    if (this.options.openDesk?.(this.room.id, target.id)) {
+      this.clearInput();
       return;
     }
     if (this.message) {

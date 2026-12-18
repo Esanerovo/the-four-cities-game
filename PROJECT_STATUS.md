@@ -2,7 +2,7 @@
 
 ## Phase 1 • Transport reliability and scale alignment • 2026-12-18
 
-Local changes on top of v0.2.0-arcade-polish (92c916a). Phone review is pending. No deployment.
+Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests.
 
 - Story and Free Roam keep street traffic active during district route selection. Tega stays still. Vehicle rows retain keyboard focus and update in place as services arrive. Estimates use the next visit, distance and dwell time. Traffic can delay arrival. Confirmation and Pause still freeze simulation.
 - The first minibus departs Motor Park toward Tideward. Opposing district services use 68-unit lane offsets on this road to clear one another within its 140-unit half-width. The incoming lane is retained during the stop.

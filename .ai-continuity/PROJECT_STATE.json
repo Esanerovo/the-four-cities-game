@@ -3,9 +3,14 @@
   "project": {
     "name": "THE FOUR CITIES / Harborline",
     "version": "0.1.0",
-    "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
+    "stack": [
+      "Phaser 3.90.0",
+      "TypeScript",
+      "Vite",
+      "Arcade Physics"
+    ]
   },
-  "phase": "Phase 1 local transport fixes on v0.2.0-arcade-polish, pending phone review",
+  "phase": "Phase 2 public venues on 01dc843",
   "gameFeel": {
     "date": "2026-12-14",
     "localPreview": "http://192.168.3.125:4173/?v=game-feel-1",
@@ -36,7 +41,15 @@
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
-    "districts": ["core", "docks", "freight", "motor", "market", "civic", "homes"],
+    "districts": [
+      "core",
+      "docks",
+      "freight",
+      "motor",
+      "market",
+      "civic",
+      "homes"
+    ],
     "oldSaveMigrationMarker": "chapterGeography: 2",
     "unitTestsPassed": 224,
     "desktopBrowserVerified": true,
@@ -50,7 +63,10 @@
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
     "worldUnitsPerGameplayMetre": 40,
     "scheduledMinibusPreserved": true,
-    "customHireKinds": ["taxi", "keke"],
+    "customHireKinds": [
+      "taxi",
+      "keke"
+    ],
     "routeGraphFromAuthoredRoads": true,
     "safePassengerReload": true,
     "motorParkPedestrianDeadlockCorrected": true,
@@ -119,97 +135,59 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "TRANSPORT-RELIABILITY-001",
-    "status": "PARTIALLY_COMPLETED",
-    "objective": "Live district transport, reliable mission boarding and custom hires, contextual button labels, and ground-scale alignment for Malik and six public venues.",
-    "scope": "Phase 1 only. Await physical phone review. Check Routes at the Tideward stop, wait for the free service, board to the mission curb and try a Free Roam waypoint hire. Verify the primary button and venue lights. No commit, push, deployment, asset refactor or later phase is authorized.",
-    "dependencies": ["v0.2.0-arcade-polish"],
+    "id": "PUBLIC-VENUES-002",
+    "status": "IN_PROGRESS",
+    "objective": "Interactive airport, hospital and community assignments.",
+    "scope": "Implement only 2A–2F for Story mode. Local commits only. Keep the 186 MiB atlas follow-up separate. No push or deployment before phone review and explicit release approval.",
+    "dependencies": [
+      "TRANSPORT-RELIABILITY-001"
+    ],
     "affectedFiles": [
-      "src/client/presentation/MissionBuildingEffects.ts",
-      "src/client/presentation/cityVenueArt.ts",
+      "src/shared/publicVenues.ts",
+      "src/client/systems/VenueDesk.ts",
+      "src/client/scenes/InteriorScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/TouchControls.ts",
-      "src/client/ui.ts",
-      "src/shared/actionPillLogic.ts",
-      "src/shared/citySimulation.ts",
-      "src/shared/tidewardExpansion.ts",
-      "tests/chapter-arrival-touch.smoke.mjs",
-      "tests/chapter-route.production.smoke.mjs",
-      "tests/chapter-scenic-route.production.smoke.mjs",
-      "tests/cinematic-pause.smoke.mjs",
-      "tests/connected-city.smoke.mjs",
-      "tests/custom-transport.smoke.mjs",
-      "tests/district-journey.smoke.mjs",
-      "tests/hundred-residents.smoke.mjs",
-      "tests/interior-mobile.smoke.mjs",
-      "tests/mobile.smoke.mjs",
-      "tests/tide-hud.smoke.mjs",
-      "tests/touch-story.smoke.mjs",
-      "tests/transport-production.smoke.mjs",
-      "tests/transport.smoke.mjs",
-      "tests/transport-reliability.test.ts",
-      "tests/free-roam-mobile.smoke.mjs",
-      "PROJECT_STATUS.md"
+      "src/client/ui.ts"
     ],
     "acceptanceCriteria": [
-      "Stationary player while approaching vehicles reach their stop, full freeze for Pause.",
-      "Mission and custom boarding work with a stable action and visible, accessible labels.",
-      "Public venue plans and Malik effects match world coordinates.",
-      "Preserve 275 existing tests and confirm phone behavior locally."
+      "Safe gated travel",
+      "Free timed recovery",
+      "Persisted single payout with reversible navigation",
+      "Preserve Phase 1 and verify desktop and mobile"
     ],
     "verificationCommands": [
       "npm run test",
       "npm run build",
-      "npm run test:custom-transport",
-      "npm run test:chapter-arrival-touch",
-      "node tests/cinematic-pause.smoke.mjs",
       "npm run continuity:check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "92c916a9802f3bd4874d48fbafc4db4eac2711b9",
+    "id": "01dc8431b489147d3977cfd48daebdfa52052e07",
+    "verifiedAt": "2026-12-18T11:57:13.442Z",
     "branch": "main",
-    "verifiedAt": "2026-12-18T10:57:03.867Z",
-    "evidence": "Release tag and origin/main match the local baseline. 275/275 tests before changes."
+    "evidence": "Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests."
   },
   "currentImplementation": {
-    "status": "PARTIALLY_COMPLETED",
-    "summary": "Live district transport, reliable mission boarding and custom hires, contextual button labels, and ground-scale alignment for Malik and six public venues. 280/280 unit tests passed (275 baseline plus five new). Changed-file ESLint, typecheck and production build passed. Edge verified custom hires in Story and Free Roam, live boarding through the dockside clue at 844×390 and desktop Pause, controller navigation, live phone ride, saves and combat guard. Physical phone testing is pending.",
-    "integratedInGame": true,
-    "verifiedInRunningGame": true,
-    "uncommitted": true,
+    "status": "IN_PROGRESS",
+    "summary": "2A shared room desk routing. Steps 2B–2F pending.",
     "changedFiles": [
-      "src/client/presentation/MissionBuildingEffects.ts",
-      "src/client/presentation/cityVenueArt.ts",
+      "src/shared/publicVenues.ts",
+      "src/client/systems/VenueDesk.ts",
+      "src/client/scenes/InteriorScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/systems/ExpandedTideward.ts",
-      "src/client/systems/TouchControls.ts",
-      "src/client/ui.ts",
-      "src/shared/actionPillLogic.ts",
-      "src/shared/citySimulation.ts",
-      "src/shared/tidewardExpansion.ts",
-      "tests/chapter-arrival-touch.smoke.mjs",
-      "tests/chapter-route.production.smoke.mjs",
-      "tests/chapter-scenic-route.production.smoke.mjs",
-      "tests/cinematic-pause.smoke.mjs",
-      "tests/connected-city.smoke.mjs",
-      "tests/custom-transport.smoke.mjs",
-      "tests/district-journey.smoke.mjs",
-      "tests/hundred-residents.smoke.mjs",
-      "tests/interior-mobile.smoke.mjs",
-      "tests/mobile.smoke.mjs",
-      "tests/tide-hud.smoke.mjs",
-      "tests/touch-story.smoke.mjs",
-      "tests/transport-production.smoke.mjs",
-      "tests/transport.smoke.mjs",
-      "tests/transport-reliability.test.ts",
-      "tests/free-roam-mobile.smoke.mjs",
-      "PROJECT_STATUS.md"
-    ]
+      "src/client/ui.ts"
+    ],
+    "integratedInGame": true,
+    "verifiedInRunningGame": false,
+    "uncommitted": true
   },
   "completedMilestones": [
+    {
+      "id": "TRANSPORT-RELIABILITY-001",
+      "status": "VERIFIED",
+      "summary": "Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests."
+    },
     {
       "id": "V020-ARCADE-POLISH",
       "status": "VERIFIED",
@@ -387,7 +365,7 @@
     }
   ],
   "inProgressTasks": [
-    "TRANSPORT-RELIABILITY-001",
+    "PUBLIC-VENUES-002",
     "TIDE-PHONE-STAGE6",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
@@ -395,7 +373,11 @@
     "MOBILE-LAN-001",
     "CHAR-ASSETS"
   ],
-  "pendingTasks": ["TIDE-HUD-STAGE3-RELEASE", "CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
+  "pendingTasks": [
+    "TIDE-HUD-STAGE3-RELEASE",
+    "CHAR-AI-WORKFLOW",
+    "VERSION-1-POLISH"
+  ],
   "blockers": [
     "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
   ],
@@ -1193,9 +1175,9 @@
     }
   ],
   "git": {
-    "branch": "main",
-    "head": "92c916a9802f3bd4874d48fbafc4db4eac2711b9",
+    "branch": "codex/interactive-public-venues",
+    "head": "01dc8431b489147d3977cfd48daebdfa52052e07",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-18T10:57:03.867Z"
+  "lastUpdated": "2026-12-18T11:57:13.442Z"
 }

@@ -2,7 +2,11 @@
 
 ## 2026-12-18 • v0.2.0-arcade-polish
 
-Verified release baseline 92c916a9802f3bd4874d48fbafc4db4eac2711b9 on main, origin/main and the release tag. The baseline passed 275/275 unit tests. TRANSPORT-RELIABILITY-001 is a local working tree change after this checkpoint. Preserve the diff and new tests when resuming.
+Verified release baseline 92c916a9802f3bd4874d48fbafc4db4eac2711b9 on main, origin/main and the release tag. The baseline passed 275/275 unit tests.
+
+## Phase 1 • 01dc8431b489147d3977cfd48daebdfa52052e07
+
+Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests.
 
 ## Local Stage 7 snapshot before Stage 8
 

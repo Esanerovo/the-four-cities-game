@@ -1,6 +1,8 @@
-# Current task — TRANSPORT-RELIABILITY-001
+# CURRENT TASK — PUBLIC-VENUES-002
 
-2026-12-18 • PARTIALLY_COMPLETED, local verification passed. Live district transport, reliable mission boarding and custom hires, contextual button labels, and ground-scale alignment for Malik and six public venues. Await physical phone review. Check Routes at the Tideward stop, wait for the free service, board to the mission curb and try a Free Roam waypoint hire. Verify the primary button and venue lights. No commit, push, deployment, asset refactor or later phase is authorized. Preserve all unstaged work including the new regression file. See TEST_HISTORY.md for results.
+Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests. Implement only 2A–2F for Story mode. Local commits only. Keep the 186 MiB atlas follow-up separate. No push or deployment before phone review and explicit release approval.
+
+2A shared desk dispatch added. Continue with airport travel, then recovery, assignments, UI and verification.
 
 ## Previous record • Current task — STAGE9-10-CLEANUP
 

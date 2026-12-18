@@ -29,6 +29,7 @@ import { has } from '../../shared/story/state';
 import { Player } from '../entities/Player';
 import { GameUI } from '../ui';
 import { TouchControls } from '../systems/TouchControls';
+import { VenueDesk } from '../systems/VenueDesk';
 import { LifeSystem } from '../systems/LifeSystem';
 import { storyInventory, type InventoryAction } from '../../shared/inventory';
 import { createNeighborhood, SPAWN, WORLD } from '../world/neighborhood';
@@ -1157,8 +1158,14 @@ export class NeighborhoodScene extends Phaser.Scene {
     if (this.player.body) this.player.body.enable = false;
     this.touch.reset();
     this.input.keyboard?.resetKeys();
+    const desk =
+      !this.freeRoamMode && entry.roomId.startsWith('activity-')
+        ? new VenueDesk(this.ui, this.life)
+        : null;
     this.scene.launch('Interior', {
       id: entry.roomId,
+      useExternalInteract: !!desk,
+      openDesk: desk?.open.bind(desk),
       definition: entry.definition,
       displayName: entry.name,
       life: this.life,
@@ -1427,7 +1434,11 @@ export class NeighborhoodScene extends Phaser.Scene {
             : target?.label,
         // Suppress the legacy banner text when the pill is showing.
         this.actionPill.visible,
-        this.combat.active ? 'combat' : this.transport.riding || this.expanded.riding ? 'ride' : 'foot',
+        this.combat.active
+          ? 'combat'
+          : this.transport.riding || this.expanded.riding
+            ? 'ride'
+            : 'foot',
         target?.id,
       );
     if (!this.inside)

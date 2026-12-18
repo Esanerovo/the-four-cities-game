@@ -1,6 +1,8 @@
-# Project state — TRANSPORT-RELIABILITY-001
+# PROJECT STATE — PUBLIC-VENUES-002
 
-2026-12-18 • The release tag and origin/main match 92c916a. Phase 1 is local and uncommitted. Live district transport, reliable mission boarding and custom hires, contextual button labels, and ground-scale alignment for Malik and six public venues. 280/280 unit tests passed (275 baseline plus five new). Changed-file ESLint, typecheck and production build passed. Edge verified custom hires in Story and Free Roam, live boarding through the dockside clue at 844×390 and desktop Pause, controller navigation, live phone ride, saves and combat guard. Physical phone testing is pending. Await physical phone review. Check Routes at the Tideward stop, wait for the free service, board to the mission curb and try a Free Roam waypoint hire. Verify the primary button and venue lights. No commit, push, deployment, asset refactor or later phase is authorized.
+Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests. Implement only 2A–2F for Story mode. Local commits only. Keep the 186 MiB atlas follow-up separate. No push or deployment before phone review and explicit release approval.
+
+2A shared desk dispatch added. Continue with airport travel, then recovery, assignments, UI and verification.
 
 ## Previous record • Project state — 2026-12-15
 
