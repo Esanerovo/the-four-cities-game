@@ -1,0 +1,185 @@
+/* The street and desk share this dialog. The footer stays outside the scroll area. */
+#overlay[data-venue]:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  height: var(--mobile-view-height, 100dvh);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: #080d10a3;
+  z-index: 9500;
+}
+#overlay[data-venue] .modal {
+  --gold: var(--tide-amber, #f3c571);
+  --size: var(--reading-scale, 1);
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  flex: 0 1 514px;
+  max-width: 514px;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 22px;
+  gap: 10px;
+  color: #fffaf1;
+  background: linear-gradient(135deg, #262a2efa, #101518fa 76%);
+  border: 1px solid #edc37c70;
+  border-radius: 18px;
+  box-shadow:
+    0 16px 60px #0008,
+    inset 0 2px 0 #efc4761f;
+}
+#overlay[data-venue] #modal-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font: 750 calc(11px * var(--size))/1.35 system-ui;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+#overlay[data-venue] #modal-kicker::before {
+  content: '';
+  width: 24px;
+  height: 3px;
+  flex: none;
+  background: currentColor;
+  border-radius: 3px;
+}
+#overlay[data-venue] #modal-title {
+  font: 700 calc(26px * var(--size))/1.12 system-ui;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+#overlay[data-venue] :is(#modal-text, #story-content) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #997857 #131719;
+}
+#overlay[data-venue] p {
+  font: 450 calc(14px * var(--size))/1.45 system-ui;
+  color: #dedfdf;
+}
+#overlay[data-venue] #story-content {
+  padding: 4px;
+  margin: 0;
+  min-width: 0;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#overlay[data-venue] #story-content > * {
+  flex: none;
+}
+#overlay[data-venue] #modal-footnote {
+  display: none;
+}
+#overlay[data-venue] .modal button {
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  font: 650 calc(14px * var(--size))/1.3 system-ui;
+  color: #fffaf3;
+  text-align: left;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #ffffff2b;
+  background: #ffffff0a;
+  border-radius: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  touch-action: pan-y;
+}
+#overlay[data-venue] .story-choice:not(:disabled)::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid var(--gold);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  flex: none;
+}
+#overlay[data-venue] .modal button:disabled {
+  color: #b0b6ba;
+  opacity: 1;
+  background: #0002;
+}
+#overlay[data-venue] .modal button:enabled:is(:hover, :focus-visible) {
+  background: #df9d391c;
+  border-color: var(--gold);
+}
+#overlay[data-venue] .modal button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+#overlay[data-venue] .modal button:enabled:active {
+  background: #9e431a;
+  transform: none;
+}
+#overlay[data-venue] #continue-button {
+  color: var(--gold);
+  justify-content: center;
+  border-color: #f3c57166;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #overlay[data-venue] .modal {
+    flex-basis: 780px;
+    max-width: 780px;
+    height: min(100%, 340px);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 6px 18px;
+    padding: 12px 14px;
+  }
+  #overlay[data-venue] #story-content {
+    grid-area: 1/2/-1/3;
+    align-self: stretch;
+  }
+  #overlay[data-venue] #modal-title {
+    font-size: min(21px, calc(18px * var(--size)));
+  }
+  #overlay[data-venue] #modal-kicker {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  #overlay[data-venue] :is(.modal button, p) {
+    font-size: min(16px, calc(13px * var(--size)));
+  }
+  #overlay[data-venue] .modal button {
+    padding: 7px 10px;
+  }
+}
+body[data-interior^='activity-'] .interior-header {
+  left: max(9px, env(safe-area-inset-left));
+  right: max(9px, env(safe-area-inset-right));
+  top: max(4px, env(safe-area-inset-top));
+  padding: 5px 9px;
+  background: #151a1ef5;
+  border-color: #eac27b73;
+}
+body[data-interior^='activity-'] .interior-header button {
+  background: #292c30;
+  color: #ffdf9b;
+  border-color: #ffdf9b66;
+}
+@media (max-height: 420px) {
+  body[data-interior^='activity-'] .interior-header small {
+    display: none;
+  }
+  body[data-interior^='activity-'] .interior-message:not(:has(button)) {
+    display: none;
+  }
+  body[data-interior^='activity-'] .life-queue {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 40%;
+    padding: 3px 7px;
+  }
+}

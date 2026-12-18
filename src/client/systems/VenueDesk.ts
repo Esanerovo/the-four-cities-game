@@ -154,19 +154,17 @@ export class VenueDesk {
     }
   }
   private page(id: PublicVenue, text: string, title = deskTitle(id)): void {
-    const overlay = document.getElementById('overlay')!;
     const bindings = new AbortController();
     this.ui.showStory(
       title,
       text,
       () => {
         bindings.abort();
-        delete overlay.dataset.venue;
       },
       true,
+      id,
     );
     this.bindings = bindings;
-    overlay.dataset.venue = id;
     document.getElementById('modal-kicker')!.textContent = activityVenue(id).staff;
   }
   private action(text: string, select: () => void, disabled = false): void {

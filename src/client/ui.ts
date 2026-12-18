@@ -259,10 +259,30 @@ export class GameUI {
     }
   }
 
-  showStory(title: string, text: string, onClose: () => void, directionalChoices = false): void {
+  showStory(
+    title: string,
+    text: string,
+    onClose: () => void,
+    directionalChoices = false,
+    venue?: string,
+  ): void {
     this.directionalChoices = directionalChoices;
     this.storyClose?.();
-    this.storyClose = onClose;
+    const dialog = this.overlay.querySelector('.modal');
+    if (venue) {
+      this.overlay.dataset.venue = venue;
+      dialog?.setAttribute('aria-describedby', 'modal-text');
+      element('story-content').classList.remove('city-person-options');
+      element('story-content').scrollTop = 0;
+      element('modal-text').scrollTop = 0;
+    }
+    this.storyClose = () => {
+      if (venue) {
+        delete this.overlay.dataset.venue;
+        dialog?.removeAttribute('aria-describedby');
+      }
+      onClose();
+    };
     this.hudMenu.open = false;
     this.panel = 'story';
     element('story-content').replaceChildren();

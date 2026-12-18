@@ -250,6 +250,7 @@ export class LifeSystem {
       'Explore nearby services, jobs and conversations. Walking and running are always available.',
       () => {},
       !!this.state.assistance?.active,
+      this.state.assistance?.active ? 'activities' : undefined,
     );
     const host = document.getElementById('story-content')!;
     host.replaceChildren();

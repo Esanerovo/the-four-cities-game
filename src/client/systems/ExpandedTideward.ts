@@ -619,7 +619,12 @@ export class ExpandedTideward {
   private get unlocked(): boolean {
     return has(this.store.state, 'chapter_completed') && recipient(this.store.state) !== null;
   }
-  private show(title: string, text: string, transportChoices = false): void {
+  private show(
+    title: string,
+    text: string,
+    transportChoices = false,
+    venue?: ActivityVenueId,
+  ): void {
     this.menu.abort();
     this.ui.showStory(
       title,
@@ -629,12 +634,15 @@ export class ExpandedTideward {
         this.boardingRows.length = 0;
         this.menu.abort();
       },
-      transportChoices,
+      transportChoices || !!venue,
+      venue,
     );
     // showStory closes the previous panel first; create the next button scope afterward.
     this.menu = new AbortController();
     document.getElementById('story-content')!.classList.remove('city-person-options');
-    document.getElementById('modal-kicker')!.textContent = 'TIDEWARD · THE MERIDIAN TRAIL';
+    document.getElementById('modal-kicker')!.textContent = venue
+      ? district(activityVenue(venue).district).name + ' · Public venue'
+      : 'TIDEWARD · THE MERIDIAN TRAIL';
   }
   private openPerson(person: CityPerson, response = person.greeting): void {
     this.ui.meetContact?.({
@@ -702,7 +710,9 @@ export class ExpandedTideward {
     button.className = 'story-choice';
     button.textContent = label;
     button.disabled = disabled;
-    bindButtonPress(button, fn, this.menu.signal);
+    if (document.getElementById('overlay')?.dataset.venue)
+      button.addEventListener('click', fn, { signal: this.menu.signal });
+    else bindButtonPress(button, fn, this.menu.signal);
     document.getElementById('story-content')!.append(button);
     return button;
   }
@@ -914,10 +924,9 @@ export class ExpandedTideward {
     const venue = activityVenue(id);
     this.show(
       venue.name,
-      venue.description +
-        ' Nearby ' +
-        district(venue.district).name +
-        ' transit serves this area. Staff can help at any hour; the crowd follows the local daily rhythm.',
+      venue.description + ' Nearby ' + district(venue.district).name + ' transit serves this area.',
+      false,
+      id,
     );
     this.action('Enter building', () => {
       this.ui.close();
@@ -928,7 +937,7 @@ export class ExpandedTideward {
       if (this.life.enqueue(venue.service, 'activity-' + id)) this.ui.close();
     });
     this.action('Ask ' + venue.staff.toLowerCase() + ' about this place', () =>
-      this.show(venue.name + ' · ' + venue.staff, venue.description),
+      this.show(venue.name + ' · ' + venue.staff, venue.description, false, id),
     );
     this.action('Back to street', () => this.ui.close());
   }
