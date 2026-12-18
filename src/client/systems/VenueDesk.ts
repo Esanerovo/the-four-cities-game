@@ -1,3 +1,4 @@
+import { HOSPITAL_GAIN, LIFE_SERVICES } from '../../shared/lifeSim';
 import { activityVenue } from '../../shared/citySimulation';
 import { deskTitle, venueDeskAt, type PublicVenue } from '../../shared/publicVenues';
 import type { departures } from '../../shared/publicVenues';
@@ -16,14 +17,44 @@ export class VenueDesk {
   ) {}
   open(room: string, target: string): boolean {
     const id = venueDeskAt(room, target);
-    if (!id || this.ui.panel || this.life.busy) return false;
+    if (!id || this.ui.panel) return false;
+    if (this.life.busy) {
+      this.life.hint('Finish or cancel your current activity first.');
+      return true;
+    }
     if (id === 'church' || id === 'mosque') return false;
     if (id === 'airport') this.airport();
+    else if (id === 'hospital') this.hospital();
     else this.page(id, activityVenue(id).description);
     this.action('Talk to ' + activityVenue(id).staff, () => {
       if (this.life.enqueue('chat', room + '-staff-0')) this.ui.close();
     });
     return true;
+  }
+  private hospital(): void {
+    const energy = this.life.state.energy;
+    const gain = Math.min(HOSPITAL_GAIN, 100 - energy);
+    this.page(
+      'hospital',
+      'Energy ' +
+        energy +
+        '/100 · ' +
+        (gain
+          ? 'Recover ' +
+            gain +
+            ' energy in ' +
+            LIFE_SERVICES.hospital_recovery.time / 1000 +
+            ' seconds. Stay here to finish.'
+          : 'Fully rested. No treatment needed.'),
+      'Hospital reception',
+    );
+    this.action(
+      'Check in · Free',
+      () => {
+        if (this.life.enqueue('hospital_recovery')) this.ui.close();
+      },
+      !gain,
+    );
   }
   private airport(): void {
     this.page('airport', 'Choose an unlocked destination. Travel is free.', 'Regional departures');

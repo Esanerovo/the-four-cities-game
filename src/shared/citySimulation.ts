@@ -45,7 +45,7 @@ export const ACTIVITY_VENUES = [
     service: 'rest',
     action: 'Rest at the shaded entrance',
     description:
-      'A clinic and hospital frontage with triage desk, waiting room and ambulance bay. Staff offer a short rest and directions.',
+      'A clinic and hospital frontage with triage desk, waiting room and ambulance bay. Visit triage reception for free recovery.',
   },
   {
     id: 'club',

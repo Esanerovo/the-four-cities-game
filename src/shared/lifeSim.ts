@@ -24,6 +24,7 @@ export const LIFE_SERVICES = {
   meal: { label: 'Eat a warm meal', time: 3500, cost: 35 },
   snack: { label: 'Buy a takeaway snack', time: 1800, cost: 20 },
   eat_snack: { label: 'Eat a carried snack', time: 2200, cost: 0 },
+  hospital_recovery: { label: 'Hospital recovery', time: 5000, cost: 0 },
   rest: { label: 'Take a short rest', time: 5000, cost: 0 },
   chat: { label: 'Have a friendly chat', time: 2500, cost: 0 },
   print: { label: 'Print a document copy', time: 3000, cost: 5 },
@@ -40,6 +41,12 @@ export function serviceProblem(state: LifeState, service: LifeService): string |
   if (service === 'print' && state.copies >= 20) return 'Your document folder is full.';
   return null;
 }
+export const HOSPITAL_GAIN = 25;
+export function recoverAtHospital(state: LifeState, context: string): LifeState | null {
+  if (context !== 'interior:activity-hospital' || state.energy >= 100) return null;
+  return { ...state, energy: Math.min(100, state.energy + HOSPITAL_GAIN) };
+}
+
 export function completeService(
   state: LifeState,
   service: LifeService,

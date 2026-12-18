@@ -1,5 +1,6 @@
 import {
   completeService,
+  recoverAtHospital,
   freshLife,
   LIFE_SERVICES,
   lifeServices,
@@ -60,7 +61,8 @@ export class LifeSystem {
     this.save();
     this.render();
     return true;
-  }  constructor(private location: () => LifeLocation) {
+  }
+  constructor(private location: () => LifeLocation) {
     try {
       this.storage = window.localStorage;
       const raw = this.storage.getItem(KEY);
@@ -132,6 +134,11 @@ export class LifeSystem {
     this.render();
   }
   enqueue(service: LifeService, person?: string): boolean {
+    if (
+      service === 'hospital_recovery' &&
+      (this.busy || !recoverAtHospital(this.state, this.location().context))
+    )
+      return false;
     const problem = serviceProblem(this.state, service);
     if (problem) {
       this.notice = problem;
@@ -280,10 +287,17 @@ export class LifeSystem {
           activity.remaining = Math.max(0, activity.remaining - dt);
           if (!activity.remaining) {
             this.queue.shift();
-            const next = completeService(this.state, activity.service, activity.person);
+            const next =
+              activity.service === 'hospital_recovery'
+                ? recoverAtHospital(this.state, here.context)
+                : completeService(this.state, activity.service, activity.person);
             if (next) {
               this.state = next;
               this.notice = LIFE_SERVICES[activity.service].label + ' complete.';
+              if (activity.service === 'hospital_recovery') {
+                this.notice = 'Recovery complete · Energy ' + next.energy + '/100';
+                this.hint(this.notice);
+              }
               this.save();
               for (const listener of this.completions)
                 listener(activity.service, activity.origin.context);
