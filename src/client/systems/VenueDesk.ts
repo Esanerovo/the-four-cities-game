@@ -32,9 +32,14 @@ export class VenueDesk {
     else if (id === 'police') this.noticeboard();
     else this.page(id, activityVenue(id).description);
     if (atStaff) {
-      this.action(job.task + ' · Earn ₦15', () => {
-        if (this.life.enqueue('assistance', target)) this.ui.close();
-      });
+      this.action(
+        job.task + ' · Earn ₦15',
+        () => {
+          if (this.life.enqueue('assistance', target)) this.ui.close();
+        },
+        false,
+        true,
+      );
     }
     this.action('Talk to ' + activityVenue(id).staff, () => {
       if (this.life.enqueue('chat', room + '-staff-0')) this.ui.close();
@@ -167,13 +172,17 @@ export class VenueDesk {
     this.bindings = bindings;
     document.getElementById('modal-kicker')!.textContent = activityVenue(id).staff;
   }
-  private action(text: string, select: () => void, disabled = false): void {
+  private action(text: string, select: () => void, disabled = false, task = false): void {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'story-choice';
     button.textContent = text;
     button.disabled = disabled;
     button.addEventListener('click', select, { signal: this.bindings.signal });
-    document.getElementById('story-content')!.append(button);
+    const list = document.getElementById('story-content')!;
+    if (task) {
+      button.dataset.task = 'assistance';
+      list.prepend(button);
+    } else list.append(button);
   }
 }

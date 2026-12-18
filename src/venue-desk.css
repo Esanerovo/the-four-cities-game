@@ -42,11 +42,57 @@
 }
 #overlay[data-venue] #modal-kicker::before {
   content: '';
-  width: 24px;
+  width: 20px;
   height: 3px;
   flex: none;
   background: currentColor;
   border-radius: 3px;
+}
+#overlay[data-venue='airport'] #modal-kicker::before {
+  width: 20px;
+  height: 20px;
+  clip-path: polygon(
+    44% 3%,
+    56% 3%,
+    59% 36%,
+    97% 59%,
+    97% 70%,
+    59% 56%,
+    57% 82%,
+    72% 90%,
+    72% 97%,
+    50% 93%,
+    28% 97%,
+    28% 90%,
+    43% 82%,
+    41% 56%,
+    3% 70%,
+    3% 59%,
+    41% 36%
+  );
+}
+#overlay[data-venue='hospital'] #modal-kicker::before {
+  width: 16px;
+  height: 16px;
+  clip-path: polygon(
+    33% 0,
+    67% 0,
+    67% 33%,
+    100% 33%,
+    100% 67%,
+    67% 67%,
+    67% 100%,
+    33% 100%,
+    33% 67%,
+    0 67%,
+    0 33%,
+    33% 33%
+  );
+}
+#overlay[data-venue='police'] #modal-kicker::before {
+  width: 16px;
+  height: 18px;
+  clip-path: polygon(50% 0, 98% 15%, 90% 71%, 50% 100%, 10% 71%, 2% 15%);
 }
 #overlay[data-venue] #modal-title {
   font: 700 calc(26px * var(--size))/1.12 system-ui;
@@ -70,6 +116,7 @@
   margin: 0;
   min-width: 0;
   max-height: none;
+  scroll-padding: 4px;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -77,6 +124,7 @@
 #overlay[data-venue] #story-content > * {
   flex: none;
 }
+#overlay[data-venue] #menu-audio-toggle,
 #overlay[data-venue] #modal-footnote {
   display: none;
 }
@@ -95,6 +143,16 @@
   white-space: normal;
   overflow-wrap: anywhere;
   touch-action: pan-y;
+}
+#overlay[data-venue] .modal .story-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#overlay[data-venue] .modal .story-choice[data-task] {
+  background: #153b36;
+  color: #a4f4de;
+  border-color: #61cfb5;
 }
 #overlay[data-venue] .story-choice:not(:disabled)::after {
   content: '';
@@ -131,11 +189,14 @@
   #overlay[data-venue] .modal {
     flex-basis: 780px;
     max-width: 780px;
-    height: min(100%, 340px);
+    height: min(100%, 288px);
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     gap: 6px 18px;
     padding: 12px 14px;
+  }
+  #overlay[data-venue] .modal:not(:has(#story-content button:nth-of-type(4))) {
+    height: min(100%, 226px);
   }
   #overlay[data-venue] #story-content {
     grid-area: 1/2/-1/3;

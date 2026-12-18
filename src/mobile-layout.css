@@ -80,11 +80,15 @@ body[data-touch='true'] #city-camera-controls {
     min-height: 30px;
   }
 
-  /* Popover opens upward on very short screens to avoid overlapping the game */
+  /* The menu is anchored to the top bar. Keep Activities reachable below it. */
   @media (max-height: 400px) {
     .hud-menu-popover {
-      top: auto;
-      bottom: calc(100% + 6px);
+      max-height: calc(
+        var(--mobile-view-height, 100dvh) - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+      );
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
   }
 
