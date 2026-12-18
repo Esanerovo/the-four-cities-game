@@ -29,6 +29,7 @@ import { has } from '../../shared/story/state';
 import { Player } from '../entities/Player';
 import { GameUI } from '../ui';
 import { TouchControls } from '../systems/TouchControls';
+import { departures } from '../../shared/publicVenues';
 import { VenueDesk } from '../systems/VenueDesk';
 import { LifeSystem } from '../systems/LifeSystem';
 import { storyInventory, type InventoryAction } from '../../shared/inventory';
@@ -1065,7 +1066,39 @@ export class NeighborhoodScene extends Phaser.Scene {
     return null;
   }
 
-  private enterCity(city: LaterCity): void {
+  private departures() {
+    return departures(
+      this.cityStore.state,
+      this.expanded.state,
+      has(this.store.state, 'chapter_completed') && recipient(this.store.state) !== null,
+    );
+  }
+  private boardFlight(city: LaterCity): string | null {
+    if (
+      this.freeRoamMode ||
+      this.paused ||
+      this.cityInside ||
+      this.activeEntrance?.roomId !== 'activity-airport' ||
+      this.life.busy ||
+      this.transport.riding ||
+      this.expanded.riding ||
+      this.combat.active ||
+      !this.departures().some((flight) => flight.city === city && !flight.locked)
+    )
+      return 'This departure is no longer available.';
+    if (this.store.warning || this.cityStore.warning || this.expanded.warning)
+      return 'Saving is unavailable. Boarding requires a safe return checkpoint.';
+    // The normal exit checks the sidewalk against vehicles, people and solids,
+    // restores the player body, clears activeEntrance and saves that exact point.
+    if (!this.leaveBuilding()) return 'The airport exit is busy. Try again in a moment.';
+    this.scene.stop('Interior');
+    if (this.expanded.warning)
+      return 'The return checkpoint could not be saved. You are outside the terminal.';
+    this.enterCity(city, true);
+    return null;
+  }
+
+  private enterCity(city: LaterCity, checkpointSaved = false): void {
     if (
       this.paused ||
       this.transport.riding ||
@@ -1074,7 +1107,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.inside
     )
       return;
-    this.expanded.save();
+    if (!checkpointSaved) this.expanded.save();
     this.cityInside = this.inside = true;
     this.player.setVelocity(0).setAlpha(0);
     if (this.player.body) this.player.body.enable = false;
@@ -1160,7 +1193,12 @@ export class NeighborhoodScene extends Phaser.Scene {
     this.input.keyboard?.resetKeys();
     const desk =
       !this.freeRoamMode && entry.roomId.startsWith('activity-')
-        ? new VenueDesk(this.ui, this.life)
+        ? new VenueDesk(
+            this.ui,
+            this.life,
+            () => this.departures(),
+            (city) => this.boardFlight(city),
+          )
         : null;
     this.scene.launch('Interior', {
       id: entry.roomId,

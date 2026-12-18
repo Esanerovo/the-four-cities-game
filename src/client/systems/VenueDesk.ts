@@ -1,5 +1,7 @@
 import { activityVenue } from '../../shared/citySimulation';
 import { deskTitle, venueDeskAt, type PublicVenue } from '../../shared/publicVenues';
+import type { departures } from '../../shared/publicVenues';
+import type { LaterCity } from '../../shared/story/cityCampaign';
 import type { GameUI } from '../ui';
 import type { LifeSystem } from './LifeSystem';
 
@@ -9,16 +11,41 @@ export class VenueDesk {
   constructor(
     private ui: GameUI,
     private life: LifeSystem,
+    private flights: () => ReturnType<typeof departures>,
+    private board: (city: LaterCity) => string | null,
   ) {}
   open(room: string, target: string): boolean {
     const id = venueDeskAt(room, target);
     if (!id || this.ui.panel || this.life.busy) return false;
     if (id === 'church' || id === 'mosque') return false;
-    this.page(id, activityVenue(id).description);
+    if (id === 'airport') this.airport();
+    else this.page(id, activityVenue(id).description);
     this.action('Talk to ' + activityVenue(id).staff, () => {
       if (this.life.enqueue('chat', room + '-staff-0')) this.ui.close();
     });
     return true;
+  }
+  private airport(): void {
+    this.page('airport', 'Choose an unlocked destination. Travel is free.', 'Regional departures');
+    for (const { city, title, locked } of this.flights()) {
+      this.action(
+        title + ' · ' + (locked ?? 'Available'),
+        () => {
+          this.page(
+            'airport',
+            'Free boarding. Return to Warri from the destination terminal. Your checkpoint will be outside this airport.',
+            'Fly to ' + title + '?',
+          );
+          this.action('Board for ' + title, () => {
+            this.ui.close();
+            const issue = this.board(city);
+            if (issue) this.page('airport', issue, 'Boarding unavailable');
+          });
+          this.action('Change destination', () => this.airport());
+        },
+        !!locked,
+      );
+    }
   }
   private page(id: PublicVenue, text: string, title = deskTitle(id)): void {
     const overlay = document.getElementById('overlay')!;

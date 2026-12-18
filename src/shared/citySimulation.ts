@@ -87,7 +87,7 @@ export const ACTIVITY_VENUES = [
     service: 'work',
     action: 'Help with curbside luggage',
     description:
-      'A small regional passenger terminal with check-in, seating, luggage handling and a distant runway. Flights are background city activity.',
+      'A small regional passenger terminal with check-in, seating, luggage handling and a distant runway. Ask the attendant about free travel to unlocked cities.',
   },
 ] as const satisfies readonly {
   id: string;
@@ -146,8 +146,7 @@ export function activityWalkerPosition(
   ];
   const cycle = scaleDistance(1560);
   // Thirteen visitor slots must not wrap back onto one another along this loop.
-  let travel =
-    (((Math.max(0, elapsedMs) / 10 + index * 115) % cycle) + cycle) % cycle;
+  let travel = (((Math.max(0, elapsedMs) / 10 + index * 115) % cycle) + cycle) % cycle;
   for (let segment = 0; segment < path.length; segment++) {
     const from = path[segment],
       to = path[(segment + 1) % path.length];
