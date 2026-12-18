@@ -31,7 +31,15 @@ export function routeMission(
   solids: readonly Rectangle[],
 ): MissionRoute | null {
   const destination = chapterTargetDistrict(targetId);
-  if (!destination) return null;
+  return destination ? routeToDistrict(player, destination, target, solids) : null;
+}
+
+export function routeToDistrict(
+  player: Point,
+  destination: DistrictId,
+  target: Point,
+  solids: readonly Rectangle[],
+): MissionRoute | null {
   const nearest = DISTRICTS.reduce((best, candidate) =>
     distance(player, candidate) < distance(player, best) ? candidate : best,
   );

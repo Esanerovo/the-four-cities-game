@@ -1,4 +1,5 @@
-﻿import { IsometricView } from '../presentation/IsometricView';
+import { trackedAssignment } from '../../shared/assistance';
+import { IsometricView } from '../presentation/IsometricView';
 import { TransportWorld } from '../systems/TransportWorld';
 import { CombatWorld } from '../systems/CombatWorld';
 import { CombatCamera } from '../presentation/CombatCamera';
@@ -1013,6 +1014,16 @@ export class NeighborhoodScene extends Phaser.Scene {
         description: 'Destination set on the gameplay minimap.',
       });
     }
+    const job = this.freeRoamMode ? null : trackedAssignment(this.life.state);
+    if (job)
+      places.push({
+        id: 'assistance:' + job.id,
+        kind: 'waypoint',
+        x: job.x,
+        y: job.y,
+        name: job.name,
+        description: job.task + ' · ' + job.staff,
+      });
     const driven = this.freeRoamDriving?.drivingHeading ?? null;
     const passenger = this.expanded.passengerHeading ?? this.transport.passengerHeading;
     const player = {
@@ -1360,6 +1371,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       waypointObjective?.target ?? '',
       this.expanded.rideGuidance,
       this.cityView.screenRotation,
+      this.freeRoamMode || this.inside ? null : trackedAssignment(this.life.state),
     );
     if (this.freeRoamMode) {
       this.updateFreeRoam(time, delta);

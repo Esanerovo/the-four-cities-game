@@ -73,7 +73,7 @@ export const ACTIVITY_VENUES = [
     service: 'chat',
     action: 'Ask the officer at the outside desk',
     description:
-      'A public police desk with reception, seating and a patrol vehicle outside. Routine enquiries do not affect the investigation.',
+      'A public police desk with reception, seating and a patrol vehicle outside. Ask the officer for voluntary community assignments.',
   },
   {
     id: 'airport',

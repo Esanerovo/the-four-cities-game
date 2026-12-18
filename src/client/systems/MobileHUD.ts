@@ -1,3 +1,4 @@
+import { primaryGuidance, type AssignmentTarget } from '../../shared/assistance';
 import { motionPreference } from '../systems/ControlSettings';
 import { miniMapTransform } from '../../shared/startMenu';
 import { easeHeading, GAME_FEEL, headingDelta } from '../../shared/gameFeel';
@@ -9,7 +10,7 @@ import {
 } from '../../shared/tidewardExpansion';
 import { MAP } from '../world/mapData';
 import type { Point } from '../../shared/interaction';
-import { routeMission, type MissionRoute } from '../../shared/missionNavigation';
+import { routeMission, routeToDistrict, type MissionRoute } from '../../shared/missionNavigation';
 import { GAMEPLAY_METRES_PER_UNIT } from '../../shared/speedometer';
 import { rotateGround } from '../../shared/combatCamera';
 import {
@@ -27,6 +28,10 @@ export class MobileHUD {
   private roadsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   private roads = [...MAP.layers.roads, ...EXPANSION_ROADS, ...LOCAL_STREETS];
   private path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  private assistanceLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  private assistanceRoute: MissionRoute | null = null;
+  private assistanceId = '';
+  private assistanceAt = -Infinity;
   private pin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   private map = document.querySelector<HTMLElement>('.mobile-mini-map')!;
   private objectiveCard = document.querySelector<HTMLElement>('.mobile-objective')!;
@@ -79,7 +84,13 @@ export class MobileHUD {
     this.pin.setAttribute('fill', '#f9cf59');
     this.pin.setAttribute('stroke', '#1b3134');
     this.pin.setAttribute('stroke-width', '8');
-    this.roadsGroup.append(this.path, this.pin);
+    this.assistanceLine.setAttribute('id', 'assistance-route');
+    this.assistanceLine.setAttribute('fill', 'none');
+    this.assistanceLine.setAttribute('stroke', '#51ebcb');
+    this.assistanceLine.setAttribute('stroke-width', '26');
+    this.assistanceLine.setAttribute('stroke-dasharray', '42 24');
+    this.assistanceLine.setAttribute('stroke-linecap', 'round');
+    this.roadsGroup.append(this.assistanceLine, this.path, this.pin);
     this.arrow.id = 'mobile-waypoint-arrow';
     this.arrow.textContent = '➤';
     this.arrow.setAttribute('aria-hidden', 'true');
@@ -123,6 +134,7 @@ export class MobileHUD {
     missionId = '',
     rideGuidance: string | null = null,
     screenRotation = 0,
+    job: AssignmentTarget | null = null,
   ): void {
     const targetAngle = angleRadians + screenRotation;
     const angleChanged =
@@ -135,7 +147,31 @@ export class MobileHUD {
     this.currentPosition.x = x;
     this.currentPosition.y = y;
     const freeRoam = document.body.dataset.gameMode === 'free-roam';
-    const target = this.custom ?? mission;
+    if (job && !rideGuidance) {
+      if (this.assistanceId !== job.id || time - this.assistanceAt > 850) {
+        this.assistanceId = job.id;
+        this.assistanceAt = time;
+        this.assistanceRoute = routeToDistrict(
+          this.currentPosition,
+          job.district,
+          job,
+          this.solids,
+        );
+      }
+      const points = this.assistanceRoute?.points;
+      this.assistanceLine.setAttribute(
+        'points',
+        points
+          ? [this.currentPosition, ...points.slice(1)].map((p) => p.x + ',' + p.y).join(' ')
+          : '',
+      );
+    } else if (this.assistanceId) {
+      this.assistanceId = '';
+      this.assistanceRoute = null;
+      this.assistanceLine.removeAttribute('points');
+    }
+    const guidingJob = primaryGuidance(!!this.custom, !!mission, !!job) === 'assistance';
+    const target: WaypointTarget | null = this.custom ?? mission ?? job;
     this.map.toggleAttribute('data-has-waypoint', Boolean(target));
     this.map.setAttribute(
       'aria-label',
@@ -164,7 +200,11 @@ export class MobileHUD {
       this.routeKey = key;
       this.routeAt = time;
     }
-    const route = this.custom ? null : this.missionRoute;
+    const route = guidingJob
+      ? this.assistanceRoute
+      : this.custom || !mission
+        ? null
+        : this.missionRoute;
     const points = rideGuidance
       ? []
       : target
@@ -179,7 +219,8 @@ export class MobileHUD {
       this.path.setAttribute('points', points.map((point) => `${point.x},${point.y}`).join(' '));
       this.pin.setAttribute('cx', String(points[points.length - 1].x));
       this.pin.setAttribute('cy', String(points[points.length - 1].y));
-      this.path.removeAttribute('display');
+      if (guidingJob) this.path.setAttribute('display', 'none');
+      else this.path.removeAttribute('display');
       this.pin.removeAttribute('display');
       const offset = rotateGround(
         waypointScreenOffset(this.currentPosition, next, angleRadians),
@@ -223,7 +264,7 @@ export class MobileHUD {
       (freeRoam && !target
         ? 'Tap the map to set a destination'
         : target
-          ? `${instruction ?? (this.custom ? target.label : this.source.textContent || target.label || target.name || 'Destination')} · ${Math.round(waypointDistance(this.currentPosition, route?.points.at(-1) ?? target) * GAMEPLAY_METRES_PER_UNIT)} m`
+          ? `${instruction ?? (guidingJob ? job?.name : this.custom ? target.label : this.source.textContent || target.label || target.name || 'Destination')} · ${Math.round(waypointDistance(this.currentPosition, route?.points.at(-1) ?? target) * GAMEPLAY_METRES_PER_UNIT)} m`
           : (this.source.textContent ?? 'Explore Tideward'));
     if (nextLabel !== this.lastObjective) {
       this.objective.textContent = nextLabel;

@@ -1,3 +1,4 @@
+import { trackedAssignment } from '../../shared/assistance';
 import Phaser from 'phaser';
 import { NpcAnimation } from './NpcAnimation';
 import { GYM } from '../../shared/gymLayout';
@@ -1073,6 +1074,7 @@ export class ExpandedTideward {
       ? null
       : chapterTargetDistrict(currentObjective(this.store.state)?.target ?? '');
     const waypoint = this.waypoint();
+    const assistance = this.passive ? null : trackedAssignment(this.life.state);
     for (const vehicle of this.vehicles) {
       const service = vehicle.service;
       if (!(service.stops as readonly DistrictId[]).includes(id)) continue;
@@ -1112,6 +1114,26 @@ export class ExpandedTideward {
               : null;
           },
           () => this.confirmWaypointJourney(vehicle, id, objective),
+        );
+      }
+      if (
+        assistance &&
+        assistance.district !== id &&
+        service.stops.some((stop) => stop === assistance.district)
+      ) {
+        add(
+          (index) => {
+            const quote = quoteCityJourney(service, index, assistance.district);
+            return quote
+              ? 'Community assistance · ' +
+                  district(assistance.district).name +
+                  ' · ' +
+                  (quote.fare ? '₦' + quote.fare : 'FREE') +
+                  ' · ' +
+                  service.name
+              : null;
+          },
+          () => this.confirmJourney(vehicle, id, assistance.district, false),
         );
       }
       for (const destination of new Set<DistrictId>(service.stops)) {

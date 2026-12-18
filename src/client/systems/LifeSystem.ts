@@ -1,5 +1,12 @@
 import {
+  activeAssignment,
+  acceptAssignment,
+  canAssist,
+  type AssignmentId,
+} from '../../shared/assistance';
+import {
   completeService,
+  finishAssignment,
   recoverAtHospital,
   freshLife,
   LIFE_SERVICES,
@@ -101,14 +108,37 @@ export class LifeSystem {
     this.ui = ui;
     (document.getElementById('life-button') as HTMLButtonElement).disabled = false;
   }
-  private save(): void {
-    if (this.blocked || !this.storage) return;
+  private save(state = this.state): boolean {
+    if (this.blocked || !this.storage) return false;
     try {
-      this.storage.setItem(KEY, JSON.stringify(this.state));
+      this.storage.setItem(KEY, JSON.stringify(state));
+      return true;
     } catch {
       this.blocked = true;
       this.warning = 'Activities saving failed. Changes remain in this session.';
+      return false;
     }
+  }
+  accept(id: AssignmentId): boolean {
+    return this.commitBoard(acceptAssignment(this.state, id));
+  }
+  manageAssignment(cancel: boolean): boolean {
+    const board = this.state.assistance;
+    if (!board?.active || this.activity === 'assistance') return false;
+    return this.commitBoard({
+      ...this.state,
+      assistance: {
+        ...board,
+        active: cancel ? null : board.active,
+        tracked: !cancel && !board.tracked,
+      },
+    });
+  }
+  private commitBoard(next: LifeState | null): boolean {
+    if (!this.ui || !next || !this.save(next)) return false;
+    this.state = next;
+    this.render();
+    return true;
   }
   reset(): void {
     this.queue = [];
@@ -137,6 +167,11 @@ export class LifeSystem {
     if (
       service === 'hospital_recovery' &&
       (this.busy || !recoverAtHospital(this.state, this.location().context))
+    )
+      return false;
+    if (
+      service === 'assistance' &&
+      (this.busy || !this.ui || !canAssist(this.state, this.location().context, person))
     )
       return false;
     const problem = serviceProblem(this.state, service);
@@ -214,6 +249,7 @@ export class LifeSystem {
       'Tega · Activities',
       'Explore nearby services, jobs and conversations. Walking and running are always available.',
       () => {},
+      !!this.state.assistance?.active,
     );
     const host = document.getElementById('story-content')!;
     host.replaceChildren();
@@ -223,6 +259,28 @@ export class LifeSystem {
     const status = document.createElement('p');
     status.textContent = this.warning || this.notice;
     host.append(status);
+    const job = activeAssignment(this.state);
+    if (job) {
+      const details = document.createElement('p');
+      details.textContent = job.task + ' · ' + job.name + ' · ' + job.staff + ' · ₦15';
+      host.append(details);
+      for (const cancel of [false, true]) {
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.className = 'story-choice';
+        action.textContent = cancel
+          ? 'Cancel assignment'
+          : this.state.assistance?.tracked
+            ? 'Hide assistance route'
+            : 'Show assistance route';
+        action.disabled = this.activity === 'assistance';
+        action.onclick = () => {
+          if (this.manageAssignment(cancel)) this.ui?.close();
+          else details.textContent = 'Unable to save this change.';
+        };
+        host.append(action);
+      }
+    }
     const snack = document.createElement('button');
     snack.type = 'button';
     snack.className = 'story-choice';
@@ -287,6 +345,19 @@ export class LifeSystem {
           activity.remaining = Math.max(0, activity.remaining - dt);
           if (!activity.remaining) {
             this.queue.shift();
+            if (activity.service === 'assistance') {
+              const paid = finishAssignment(this.state, here.context, activity.person);
+              this.notice = this.commitBoard(paid)
+                ? 'Community assistance complete · +₦15'
+                : paid
+                  ? 'Could not save. No reward claimed.'
+                  : 'Assignment still open. Check your wallet limit.';
+              this.hint(this.notice);
+              if (this.state === paid)
+                for (const listener of this.completions) listener(activity.service, here.context);
+              this.render();
+              return;
+            }
             const next =
               activity.service === 'hospital_recovery'
                 ? recoverAtHospital(this.state, here.context)

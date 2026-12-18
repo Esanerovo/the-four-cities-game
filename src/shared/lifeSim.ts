@@ -1,3 +1,4 @@
+import { canAssist, readAssistance, type AssistanceState } from './assistance.ts';
 export interface LifeState {
   version: 1;
   energy: number;
@@ -7,6 +8,7 @@ export interface LifeState {
   snacks: number;
   copies: number;
   relationships: Record<string, number>;
+  assistance?: AssistanceState;
 }
 export const freshLife = (): LifeState => ({
   version: 1,
@@ -24,6 +26,7 @@ export const LIFE_SERVICES = {
   meal: { label: 'Eat a warm meal', time: 3500, cost: 35 },
   snack: { label: 'Buy a takeaway snack', time: 1800, cost: 20 },
   eat_snack: { label: 'Eat a carried snack', time: 2200, cost: 0 },
+  assistance: { label: 'Community assistance', time: 6000, cost: 0 },
   hospital_recovery: { label: 'Hospital recovery', time: 5000, cost: 0 },
   rest: { label: 'Take a short rest', time: 5000, cost: 0 },
   chat: { label: 'Have a friendly chat', time: 2500, cost: 0 },
@@ -65,6 +68,21 @@ export function completeService(
     relationships,
   };
 }
+// The receipt and existing work payment are committed together in fourcities.life.v1.
+export function finishAssignment(
+  state: LifeState,
+  context: string,
+  target?: string,
+): LifeState | null {
+  const board = state.assistance;
+  if (!board?.active || !canAssist(state, context, target)) return null;
+  const paid = completeService(state, 'work');
+  if (!paid || paid.money - state.money !== 15) return null;
+  return {
+    ...paid,
+    assistance: { active: null, completed: [...board.completed, board.active], tracked: false },
+  };
+}
 export function readLife(value: unknown): LifeState | null {
   if (!value || typeof value !== 'object') return null;
   const s = value as Record<string, unknown>;
@@ -81,6 +99,8 @@ export function readLife(value: unknown): LifeState | null {
       return null;
   if (!s.relationships || typeof s.relationships !== 'object' || Array.isArray(s.relationships))
     return null;
+  const assistance = readAssistance(s.assistance);
+  if (s.assistance !== undefined && !assistance) return null;
   const entries = Object.entries(s.relationships);
   if (
     entries.length > 160 ||
@@ -103,6 +123,7 @@ export function readLife(value: unknown): LifeState | null {
     snacks: s.snacks as number,
     copies: s.copies as number,
     relationships: Object.fromEntries(entries),
+    ...(assistance ? { assistance } : {}),
   };
 }
 export function lifeServices(target: string, kind?: string): LifeService[] {
