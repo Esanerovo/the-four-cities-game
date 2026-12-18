@@ -163,8 +163,16 @@ try {
     document.getElementById('interaction-prompt')?.textContent.includes('District transport'),
   );
   await ride.keyboard.press('e');
-  await ride.getByRole('button', { name: /^Western keke feeder → Motor Park/ }).click();
-  await ride.getByRole('button', { name: /^Confirm ₦/ }).click();
+  await toggle(ride, 13, true);
+  await ride.waitForFunction(() => document.activeElement?.dataset.service === 'keke');
+  await toggle(ride, 13, false);
+  assert.match(await ride.locator(':focus').textContent(), /^Western keke feeder → Motor Park/);
+  await toggle(ride, 0, true);
+  await ride.getByRole('button', { name: /^Confirm ₦/ }).waitFor();
+  await toggle(ride, 0, false);
+  await ride.keyboard.press('ArrowDown');
+  assert.match(await ride.locator(':focus').textContent(), /^Confirm ₦/);
+  await ride.keyboard.press('Enter');
   await ride.waitForFunction(
     () => document.querySelector('canvas').dataset.transportRide === 'expanded',
   );

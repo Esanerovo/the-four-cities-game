@@ -46,7 +46,7 @@ try {
       .locator('#mobile-mini-map-roads polyline')
       .getAttribute('points');
     assert.ok(initialPath?.endsWith(`${curb('core').x},${curb('core').y}`));
-    if (phone) await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+    if (phone) await page.getByRole('button', { name: 'Routes', exact: true }).tap();
     else await page.keyboard.press('e');
     const shortcut = page
       .getByRole('button', { name: /Take me to my waypoint · Creekside Docks/ })

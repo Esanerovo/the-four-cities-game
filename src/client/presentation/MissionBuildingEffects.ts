@@ -1,5 +1,6 @@
 import { motionPreference } from '../systems/ControlSettings';
 import Phaser from 'phaser';
+import { CHAPTER_GROUND_TARGETS } from '../../shared/story/chapterGeography';
 import { cityProject } from '../../shared/cityOrbit';
 import { venueDoor, type DistrictId } from '../../shared/tidewardExpansion';
 import type { Point } from '../../shared/interaction';
@@ -12,7 +13,7 @@ const FACADES: readonly {
   color: number;
   smoke?: boolean;
 }[] = [
-  { id: 'core', at: { x: 1730, y: 370 }, sign: 'MALIK · REPAIRS', color: 0xe6a75d, smoke: true },
+  { id: 'core', at: CHAPTER_GROUND_TARGETS.malik, sign: 'MALIK · REPAIRS', color: 0xe6a75d, smoke: true },
   { id: 'docks', at: venueDoor('docks'), sign: 'CREEKSIDE · DOCKS', color: 0x78c9d1, smoke: true },
   { id: 'freight', at: venueDoor('freight'), sign: 'FREIGHT · W-17', color: 0xf0b35d },
   { id: 'motor', at: venueDoor('motor'), sign: 'MOTOR PARK · ROUTES', color: 0xf0c777 },

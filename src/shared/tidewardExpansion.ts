@@ -353,6 +353,7 @@ export function quoteCityJourney(
   return null;
 }
 export interface CityVehicle extends Point {
+  laneOffset?: number;
   service: CityService;
   index: number;
   wait: number;
@@ -360,10 +361,46 @@ export interface CityVehicle extends Point {
 }
 /** Nigeria-style left side of each authored two-way road; centreline state remains route data. */
 export const CITY_LANE_OFFSET = scaleDistance(18);
+export const CITY_DWELL_MS = 4000;
+
+/** The two services must be able to pass on Transport Avenue. The original
+ * 36-unit offset leaves only 72 units between bodies up to 116 units wide. */
+export function districtLaneOffset(from: DistrictId, to: DistrictId): number {
+  return from === 'core' || to === 'core' ? scaleDistance(34) : CITY_LANE_OFFSET;
+}
+
+/** Route-centre coordinates are measured against the incoming lane for the
+ * whole dwell, including a terminal where the vehicle reverses direction. */
+export function boardingNow(vehicle: CityVehicle, stop: DistrictId): boolean {
+  const at = district(stop);
+  return (
+    vehicle.wait > 0 &&
+    vehicle.service.stops[vehicle.index] === stop &&
+    Math.hypot(vehicle.x - at.x, vehicle.y - at.y) < 20
+  );
+}
+
+/** Nominal game seconds, recomputed from resolved position. A queue or
+ * collision holds the estimate instead of counting down to a false arrival. */
+export function nextServiceStop(vehicle: CityVehicle, stop: DistrictId) {
+  const { service, index } = vehicle;
+  if (boardingNow(vehicle, stop)) return { index, seconds: 0 };
+  let ms = vehicle.wait;
+  let from: Point = vehicle;
+  for (let step = 1; step <= service.stops.length; step++) {
+    const next = (index + step) % service.stops.length;
+    const at = district(service.stops[next]);
+    ms += (Math.hypot(at.x - from.x, at.y - from.y) * 1000) / service.speed;
+    if (at.id === stop) return { index: next, seconds: Math.max(1, Math.ceil(ms / 1000)) };
+    from = at;
+    ms += CITY_DWELL_MS;
+  }
+  return null;
+}
 export function cityVehicleGroundPosition(vehicle: CityVehicle): Point {
   return {
-    x: vehicle.x + vehicle.heading.y * CITY_LANE_OFFSET,
-    y: vehicle.y - vehicle.heading.x * CITY_LANE_OFFSET,
+    x: vehicle.x + vehicle.heading.y * (vehicle.laneOffset ?? CITY_LANE_OFFSET),
+    y: vehicle.y - vehicle.heading.x * (vehicle.laneOffset ?? CITY_LANE_OFFSET),
   };
 }
 export function cityVehicleLaneClearsSolids(
@@ -376,7 +413,9 @@ export function cityVehicleLaneClearsSolids(
     const distance = Math.hypot(to.x - from.x, to.y - from.y);
     if (distance < 1) return false;
     const heading = { x: (to.x - from.x) / distance, y: (to.y - from.y) / distance };
+    const laneOffset = districtLaneOffset(stop, to.id);
     const start = cityVehicleGroundPosition({
+      laneOffset,
       service,
       index,
       wait: 0,
@@ -384,14 +423,25 @@ export function cityVehicleLaneClearsSolids(
       y: from.y,
       heading,
     });
-    const end = cityVehicleGroundPosition({ service, index, wait: 0, x: to.x, y: to.y, heading });
+    const end = cityVehicleGroundPosition({
+      service,
+      index,
+      laneOffset,
+      wait: 0,
+      x: to.x,
+      y: to.y,
+      heading,
+    });
     return vehicleRouteClearsSolids([start, end], solids, service.kind);
   });
 }
 export function newCityVehicle(service: CityService): CityVehicle {
   // Start each service at an existing stop. Sharing one curb made their full
   // Arcade bodies overlap; queuing them on one lane blocked the first ride.
-  const initialIndex = service.id === 'bus' ? 1 : service.id === 'taxi' ? 2 : 0;
+  // Motor Park occurs twice. Start on the inbound departure so Tideward
+  // gets its first free service without waiting for a full outer circuit.
+  const initialIndex =
+    service.id === 'bus' ? service.stops.length - 1 : service.id === 'taxi' ? 2 : 0;
   const at = district(service.stops[initialIndex]);
   const next = district(service.stops[(initialIndex + 1) % service.stops.length]);
   const distance = Math.hypot(next.x - at.x, next.y - at.y);
@@ -401,7 +451,7 @@ export function newCityVehicle(service: CityService): CityVehicle {
     index: initialIndex,
     x: at.x,
     y: at.y,
-    wait: 4000 + Math.max(0, departureSlot) * 1800,
+    wait: CITY_DWELL_MS + Math.max(0, departureSlot) * 1800,
     heading: { x: (next.x - at.x) / distance, y: (next.y - at.y) / distance },
   };
 }

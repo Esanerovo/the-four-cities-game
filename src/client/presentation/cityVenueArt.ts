@@ -1,9 +1,26 @@
 import type Phaser from 'phaser';
 import type { ActivityVenueId } from '../../shared/citySimulation';
-import { activityDoor, activityVenue } from '../../shared/citySimulation';
+import { cityProject } from '../../shared/cityOrbit';
+import { activityDoor, activityVenue, venueGround } from '../../shared/citySimulation';
 import { OrbitGeometry } from './OrbitGeometry';
 
 type G = Phaser.GameObjects.Graphics;
+
+// Convert local ground offsets once. Applying a display scale to Graphics would
+// also stretch heights, lights and the already projected world origin.
+class VenueGeometry extends OrbitGeometry {
+  constructor(
+    g: G,
+    angle: number,
+    private readonly origin: ReturnType<typeof activityVenue>,
+  ) {
+    super(g, angle);
+  }
+
+  override at(x: number, y: number, z = 0) {
+    return cityProject(venueGround(this.origin, x, y), this.angle, z);
+  }
+}
 
 const front = (
   p: OrbitGeometry,
@@ -265,10 +282,9 @@ function airport(p: OrbitGeometry, x: number, y: number, night: number): void {
 /** Geometry follows city yaw; only presentation changes, never collision or doors. */
 export function drawCityVenue(g: G, angle: number, id: ActivityVenueId, night: number): void {
   g.clear();
-  const p = new OrbitGeometry(g, angle),
-    v = activityVenue(id),
-    x = v.x,
-    y = v.y;
+  const p = new VenueGeometry(g, angle, activityVenue(id)),
+    x = 0,
+    y = 0;
   p.tile(x - 42, y - 36, 444, 354, 0x9d9f8e);
   p.tile(x - 20, y - 17, 400, 300, id === 'church' || id === 'mosque' ? 0xd4c8a9 : 0xb6b8ae);
   for (const offset of [-13, 373]) line(p, x + offset, y - 15, 0, 0, 300, 0, 0xe3d9bd, 3);
@@ -299,7 +315,7 @@ export function drawCityVenue(g: G, angle: number, id: ActivityVenueId, night: n
   lamp(p, x - 26, y + 290, night);
   lamp(p, x + 388, y + 290, night);
   const door = activityDoor(id),
-    marker = p.at(door.x, door.y);
+    marker = cityProject(door, angle);
   g.fillStyle(0xf0c66e, 0.25).fillCircle(marker.x, marker.y, 17);
   g.fillStyle(0xf6dc93).fillCircle(marker.x, marker.y, 7);
   g.setDepth(Math.max(p.at(x + 180, y).y, p.at(x + 180, y + 240).y));

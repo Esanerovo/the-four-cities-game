@@ -31,7 +31,7 @@ try {
     });
     if (phone)
       await page
-        .getByRole('button', { name: /Interact/ })
+        .getByRole('button', { name: 'Talk', exact: true })
         .last()
         .click();
     else await page.keyboard.press('e');

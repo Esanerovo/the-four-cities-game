@@ -1,5 +1,18 @@
 ﻿# Project status - The Four Cities
 
+## Phase 1 • Transport reliability and scale alignment • 2026-12-18
+
+Local changes on top of v0.2.0-arcade-polish (92c916a). Phone review is pending. No deployment.
+
+- Story and Free Roam keep street traffic active during district route selection. Tega stays still. Vehicle rows retain keyboard focus and update in place as services arrive. Estimates use the next visit, distance and dwell time. Traffic can delay arrival. Confirmation and Pause still freeze simulation.
+- The first minibus departs Motor Park toward Tideward. Opposing district services use 68-unit lane offsets on this road to clear one another within its 140-unit half-width. The incoming lane is retained during the stop.
+- The primary action and its accessible name share one verb. Controller and keyboard focus skip unavailable services. Malik's effects use the mission target at (3460, 740). All six activity venue plans use the same doubled ground scale as their footprints, doors and visitor centers.
+- Local tests passed 280/280, including five new transport, interaction and alignment tests. See .ai-continuity/TEST_HISTORY.md for browser coverage.
+
+### Separate mobile memory follow-up
+
+The decoded RGBA estimate is about 186 MiB for 31 character sheets (22 directional ≈132 MiB, four walk ≈24 MiB, two run ≈12 MiB, three combat ≈18 MiB). This pixel-count estimate excludes texture copies, mipmaps, other art and four gym sheets (about 24 MiB more on gym entry). Actual device memory remains unmeasured. The gym already loads outfit art on entry. Measure retention after leaving. In a dedicated phase, profile device memory, evaluate lazy loading and safe release of unused gym, combat and directional sheets, and look for consolidation opportunities. Verify cold starts, offline play, animation sync and approved art hashes before changing asset packaging. No atlases changed in Phase 1.
+
 ## GPU/WebGL audit and release checkpoint - 2026-12-15
 
 GPU audit completed. `Phaser.AUTO` retained with `powerPreference: 'high-performance'` added to the render config. A DEV-only `console.debug` log on the `READY` event reports whether WebGL or Canvas is active; production consoles are silent. No crash or fallback code needed -- Phaser.AUTO already handles Canvas fallback gracefully. Atlas audit: all sprite sheets are 2048x2048 or smaller; `city-showcase.png` (2172x724) is a title background image, not a sprite atlas, and is a documented exception. Dust particle capacity is 24 max-alive -- no overdraw concern. Phaser vendor chunk is correctly split (`phaser-*.js` 1196 KB, `index-*.js` 592 KB); `chunkSizeWarningLimit` raised to 1400 KB to suppress the false-positive advisory while still catching genuine regressions. 275/275 unit tests, typecheck, lint, and build all pass clean. Recommended tag: `v0.2.0-arcade-polish`. Physical device verification of Sub-phases B and C (floating action pill, isometric world polish) remains pending.

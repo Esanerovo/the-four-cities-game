@@ -138,7 +138,7 @@ try {
   await drivingPage.locator('#free-roam-button').tap();
   await drivingPage.waitForFunction(() => document.body.dataset.gameMode === 'free-roam');
   await drivingPage.waitForFunction(() => !document.getElementById('touch-interact')?.disabled);
-  await drivingPage.getByRole('button', { name: 'Interact', exact: true }).tap();
+  await drivingPage.getByRole('button', { name: 'Enter', exact: true }).tap();
   await drivingPage.locator('#touch-controls.in-driving').waitFor();
   assert.equal(await drivingPage.locator('#touch-interact').getAttribute('aria-label'), 'Exit');
   assert.ok(await drivingPage.getByRole('button', { name: 'Accelerate' }).isVisible());

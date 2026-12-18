@@ -6,6 +6,10 @@ import type { WorldClockStore } from './WorldClockStore';
 import {
   CITY_SERVICES,
   CITY_LANE_OFFSET,
+  CITY_DWELL_MS,
+  boardingNow,
+  districtLaneOffset,
+  nextServiceStop,
   DISTRICTS,
   EXPANDED_BOUNDS,
   EXPANSION_BUILDINGS,
@@ -33,6 +37,7 @@ import {
 } from '../../shared/tidewardExpansion';
 import {
   ACTIVITY_VENUES,
+  ACTIVITY_CENTERS,
   activityDoor,
   activityVenue,
   activityWalkerPosition,
@@ -251,7 +256,10 @@ export class ExpandedTideward {
   } | null = null;
   private customTrip: CustomTrip | null = null;
   private routeMenu: DistrictId | null = null;
-  private routeRefresh = 0;
+  private boardingRows: Array<() => void> = [];
+  get browsingTransport(): boolean {
+    return this.routeMenu !== null && this.ui.panel === 'story';
+  }
   private button: HTMLButtonElement;
   private status = document.getElementById('transport-status')!;
   private chapterTitle = document.getElementById('chapter-title')!;
@@ -333,6 +341,11 @@ export class ExpandedTideward {
       )
         throw new Error('City vehicle route crosses a solid building: ' + service.id);
     for (const vehicle of this.vehicles) {
+      const { stops } = vehicle.service;
+      vehicle.laneOffset = districtLaneOffset(
+        stops[vehicle.index],
+        stops[(vehicle.index + 1) % stops.length],
+      );
       const at = cityVehicleGroundPosition(vehicle);
       this.vehiclePhysics.addAmbient(
         'district:' + vehicle.service.id,
@@ -449,7 +462,7 @@ export class ExpandedTideward {
       for (let index = 0; index < VENUE_VISITOR_SLOTS; index++) {
         this.activityCrowd.push({
           venue: venue.id,
-          center: { x: venue.x + 180, y: venue.y + 125 },
+          center: ACTIVITY_CENTERS[ACTIVITY_VENUES.indexOf(venue)],
           index,
           sprite: view.keep(scene.add.image(0, 0, 'explorer-0')),
           design:
@@ -605,13 +618,18 @@ export class ExpandedTideward {
   private get unlocked(): boolean {
     return has(this.store.state, 'chapter_completed') && recipient(this.store.state) !== null;
   }
-  private show(title: string, text: string): void {
-    this.routeMenu = null;
+  private show(title: string, text: string, transportChoices = false): void {
     this.menu.abort();
-    this.ui.showStory(title, text, () => {
-      this.routeMenu = null;
-      this.menu.abort();
-    });
+    this.ui.showStory(
+      title,
+      text,
+      () => {
+        this.routeMenu = null;
+        this.boardingRows.length = 0;
+        this.menu.abort();
+      },
+      transportChoices,
+    );
     // showStory closes the previous panel first; create the next button scope afterward.
     this.menu = new AbortController();
     document.getElementById('story-content')!.classList.remove('city-person-options');
@@ -677,7 +695,7 @@ export class ExpandedTideward {
         }
       : null;
   }
-  private action(label: string, fn: () => void, disabled = false): void {
+  private action(label: string, fn: () => void, disabled = false): HTMLButtonElement {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'story-choice';
@@ -685,6 +703,7 @@ export class ExpandedTideward {
     button.disabled = disabled;
     bindButtonPress(button, fn, this.menu.signal);
     document.getElementById('story-content')!.append(button);
+    return button;
   }
   openGuide(): void {
     if (this.button.disabled) return;
@@ -958,13 +977,7 @@ export class ExpandedTideward {
     this.action('Return to the street', () => this.ui.close());
   }
   private stoppedAt(vehicle: CityVehicle, id: DistrictId): boolean {
-    const stop = district(id);
-    return (
-      vehicle.wait > 0 &&
-      vehicle.service.stops[vehicle.index] === id &&
-      Math.hypot(vehicle.x - stop.x, vehicle.y - stop.y) < 20 &&
-      this.customTrip?.vehicle !== vehicle
-    );
+    return this.customTrip?.vehicle !== vehicle && boardingNow(vehicle, id);
   }
   private network(kind: VehicleKind): RoadNetwork {
     let network = this.roadNetworks.get(kind);
@@ -978,12 +991,13 @@ export class ExpandedTideward {
     vehicle: CityVehicle,
     origin: DistrictId,
     waypoint: Point,
+    originIndex = vehicle.index,
   ): CustomJourney | null {
     if (vehicle.service.hireMultiplier <= 1) return null;
-    const key = `${vehicle.service.id}:${vehicle.index}:${origin}:${waypoint.x}:${waypoint.y}`;
+    const key = `${vehicle.service.id}:${originIndex}:${origin}:${waypoint.x}:${waypoint.y}`;
     if (this.customQuotes.has(key)) return this.customQuotes.get(key) ?? null;
     const network = this.network(vehicle.service.kind);
-    const nextIndex = (vehicle.index + 1) % vehicle.service.stops.length;
+    const nextIndex = (originIndex + 1) % vehicle.service.stops.length;
     const outward = roadRoute(network, district(origin), waypoint);
     const returnRoute =
       outward?.length && roadRoute(network, waypoint, district(vehicle.service.stops[nextIndex]));
@@ -1040,90 +1054,128 @@ export class ExpandedTideward {
   private openStop(id: DistrictId): void {
     this.show(
       district(id).name + ' · district transport',
-      'Board only a stopped vehicle. The world resumes when you board. Waiting is optional: close this menu and wait at the curb. Walking and the blue-white minibus are always free.',
+      'Select a stopped vehicle. Traffic keeps moving while you choose. Arrival times are estimates. The blue-white minibus is free.',
+      true,
     );
     this.routeMenu = id;
-    this.renderBoarding(id);
-  }
-  private renderBoarding(id: DistrictId): void {
-    document.getElementById('story-content')!.replaceChildren();
-    const objectiveDistrict = this.passive
+    const wasImmovable = this.player.body?.immovable ?? false;
+    this.player.stopMotion();
+    this.player.setImmovable(true);
+    this.menu.signal.addEventListener(
+      'abort',
+      () => {
+        if (this.player.body) this.player.setImmovable(wasImmovable);
+      },
+      { once: true },
+    );
+
+    const objective = this.passive
       ? null
       : chapterTargetDistrict(currentObjective(this.store.state)?.target ?? '');
+    const waypoint = this.waypoint();
     for (const vehicle of this.vehicles) {
-      if (!(vehicle.service.stops as readonly string[]).includes(id)) continue;
-      const stopped = this.stoppedAt(vehicle, id);
-      if (
-        objectiveDistrict &&
-        objectiveDistrict !== id &&
-        (vehicle.service.stops as readonly string[]).includes(objectiveDistrict)
-      ) {
-        const originIndex = stopped
-          ? vehicle.index
-          : (vehicle.service.stops as readonly DistrictId[]).indexOf(id);
-        const quote = quoteCityJourney(vehicle.service, originIndex, objectiveDistrict);
-        if (quote)
-          this.action(
-            `Take me to my waypoint · ${district(objectiveDistrict).name} · ${quote.fare ? '₦' + quote.fare : 'FREE'}` +
-              (stopped ? ' · SELECT' : ' · approaching'),
-            () => this.confirmWaypointJourney(vehicle, id, objectiveDistrict),
-            !stopped,
-          );
-      }
-      for (const destination of [...new Set(vehicle.service.stops)])
-        if (destination !== id) {
-          const originIndex = stopped
-            ? vehicle.index
-            : (vehicle.service.stops as readonly DistrictId[]).indexOf(id);
-          const quote = quoteCityJourney(vehicle.service, originIndex, destination);
-          if (!quote) continue;
-          this.action(
-            vehicle.service.name +
-              ' → ' +
-              district(destination).name +
-              ' · ' +
-              (quote.fare ? '₦' + quote.fare : 'FREE') +
-              ' · ' +
-              quote.distanceUnits.toLocaleString() +
-              ' map units' +
-              (stopped ? ' · SELECT' : ' · approaching'),
-            () => this.confirmJourney(vehicle, id, destination, false),
-            !stopped,
-          );
-          if (vehicle.service.hireMultiplier > 1) {
-            const hire = quoteCityJourney(vehicle.service, originIndex, destination, true);
-            if (hire)
-              this.action(
-                'Hire ' +
-                  vehicle.service.name +
-                  ' → ' +
-                  district(destination).name +
-                  ' · ₦' +
-                  hire.fare +
-                  ' · ' +
-                  hire.distanceUnits.toLocaleString() +
-                  ' map units' +
-                  (stopped ? ' · SELECT' : ' · approaching'),
-                () => this.confirmJourney(vehicle, id, destination, true),
-                !stopped,
-              );
+      const service = vehicle.service;
+      if (!(service.stops as readonly DistrictId[]).includes(id)) continue;
+      // Keep button identity (and keyboard focus) while the bus approaches.
+      const choices: Array<(index: number, status: string, ready: boolean) => void> = [];
+      const add = (label: (index: number) => string | null, select: () => void) => {
+        const button = this.action('', select, true);
+        button.dataset.service = service.id;
+        choices.push((index, status, ready) => {
+          const text = label(index);
+          if (text === null) {
+            button.hidden = true;
+            return;
           }
-        }
-      const waypoint = this.waypoint();
-      if (waypoint && vehicle.service.hireMultiplier > 1) {
-        const quote = this.customJourney(vehicle, id, waypoint);
-        this.action(
-          'Hire ' +
-            vehicle.service.name +
-            ' → my waypoint' +
-            (quote
-              ? ` · ₦${quote.fare} · ${quote.distanceUnits.toLocaleString()} map units`
-              : ' · no safe road or curb') +
-            (stopped ? ' · SELECT' : ' · approaching'),
-          () => this.confirmCustomJourney(vehicle, id, waypoint),
-          !stopped || !quote,
+          if (!ready && button === document.activeElement)
+            document.getElementById('continue-button')?.focus({ preventScroll: true });
+          button.hidden = false;
+          button.disabled = !ready;
+          button.textContent = text + ' · ' + status;
+        });
+      };
+      if (
+        objective &&
+        objective !== id &&
+        (service.stops as readonly DistrictId[]).includes(objective)
+      ) {
+        add(
+          (index) => {
+            const quote = quoteCityJourney(service, index, objective);
+            return quote
+              ? 'Take me to my waypoint · ' +
+                  district(objective).name +
+                  ' · ' +
+                  (quote.fare ? '₦' + quote.fare : 'FREE') +
+                  ' · ' +
+                  service.name
+              : null;
+          },
+          () => this.confirmWaypointJourney(vehicle, id, objective),
         );
       }
+      for (const destination of new Set<DistrictId>(service.stops)) {
+        if (destination === id) continue;
+        const offer = (hire: boolean) =>
+          add(
+            (index) => {
+              const quote = quoteCityJourney(service, index, destination, hire);
+              if (!quote) return null;
+              return (
+                (hire ? 'Hire ' : '') +
+                service.name +
+                ' → ' +
+                district(destination).name +
+                ' · ' +
+                (quote.fare ? '₦' + quote.fare : 'FREE') +
+                ' · ' +
+                quote.distanceUnits.toLocaleString() +
+                ' map units'
+              );
+            },
+            () => this.confirmJourney(vehicle, id, destination, hire),
+          );
+        offer(false);
+        if (service.hireMultiplier > 1) offer(true);
+      }
+      if (waypoint && service.hireMultiplier > 1) {
+        const button = this.action(
+          '',
+          () => this.confirmCustomJourney(vehicle, id, waypoint),
+          true,
+        );
+        button.dataset.service = service.id;
+        choices.push((index, status, ready) => {
+          const quote = this.customJourney(vehicle, id, waypoint, index);
+          button.textContent =
+            'Hire ' +
+            service.name +
+            ' → my waypoint' +
+            (quote
+              ? ' · ₦' + quote.fare + ' · ' + quote.distanceUnits.toLocaleString() + ' map units'
+              : ' · no safe road or curb') +
+            ' · ' +
+            status;
+          if (!ready && button === document.activeElement)
+            document.getElementById('continue-button')?.focus({ preventScroll: true });
+          button.disabled = !ready || !quote;
+        });
+      }
+      let previousIndex = -1;
+      let previousSeconds = -1;
+      const refresh = () => {
+        const arrival = this.customTrip?.vehicle === vehicle ? null : nextServiceStop(vehicle, id);
+        const seconds = arrival?.seconds ?? -1;
+        const index = arrival?.index ?? vehicle.index;
+        if (seconds === previousSeconds && index === previousIndex) return;
+        previousSeconds = seconds;
+        previousIndex = index;
+        const status =
+          seconds === 0 ? 'SELECT' : seconds < 0 ? 'on hire' : 'approaching · ~' + seconds + 's';
+        for (const update of choices) update(index, status, seconds === 0);
+      };
+      this.boardingRows.push(refresh);
+      refresh();
     }
     if (id === 'motor' && this.unlocked && nextTrailStep(this.state) === null)
       this.action('Intercity coach → Lagos', () => {
@@ -1152,6 +1204,7 @@ export class ExpandedTideward {
         ' map units · ' +
         (quote.fare ? '₦' + quote.fare : 'FREE') +
         '. These are fictional game prices. Payment is taken only when boarding succeeds.',
+      true,
     );
     this.action('Confirm ' + (quote.fare ? '₦' + quote.fare : 'free') + ' journey', () =>
       this.board(vehicle, origin, destination, wholeVehicle),
@@ -1172,6 +1225,7 @@ export class ExpandedTideward {
       `${vehicle.service.name} · ${quote.fare ? '₦' + quote.fare : 'FREE'} · ` +
         'Choose a quick trip or stay aboard for the route. Both leave you at the destination curb; ' +
         'walk to the marked building door from there. Payment is taken only after boarding succeeds.',
+      true,
     );
     this.action('Quick trip to curb', () => {
       this.board(vehicle, origin, destination, false);
@@ -1214,6 +1268,7 @@ export class ExpandedTideward {
     this.show(
       'Confirm custom hire · my waypoint',
       `${vehicle.service.name} · whole-vehicle hire · ${quote.distanceUnits.toLocaleString()} map units on connected roads · ₦${quote.fare}. These are fictional game prices. Payment is taken only when boarding succeeds. If the chosen curb becomes busy, the driver uses the next clear stop.`,
+      true,
     );
     this.action(`Confirm ₦${quote.fare} journey`, () =>
       this.boardCustom(vehicle, origin, waypoint),
@@ -1409,13 +1464,26 @@ export class ExpandedTideward {
             ? trip.points[trip.index - 1]
             : district(this.ride?.origin ?? vehicle.service.stops[vehicle.index])
           : district(vehicle.service.stops[vehicle.index]);
+        // While stopped retain the incoming lane, especially at a reversal.
+        if (vehicle.wait > 0) {
+          vehicle.x = body.x - vehicle.heading.y * (vehicle.laneOffset ?? CITY_LANE_OFFSET);
+          vehicle.y = body.y + vehicle.heading.x * (vehicle.laneOffset ?? CITY_LANE_OFFSET);
+          vehicle.wait = Math.max(0, vehicle.wait - delta);
+          this.vehiclePhysics.stop(id);
+          continue;
+        }
+        const stops = vehicle.service.stops;
+        const offset = trip
+          ? CITY_LANE_OFFSET
+          : districtLaneOffset(stops[vehicle.index], stops[(vehicle.index + 1) % stops.length]);
+        vehicle.laneOffset = offset;
         const legLength = target ? Math.hypot(target.x - from.x, target.y - from.y) : 0;
         const laneX = legLength > 0.01 ? (target!.x - from.x) / legLength : vehicle.heading.x;
         const laneY = legLength > 0.01 ? (target!.y - from.y) / legLength : vehicle.heading.y;
         vehicle.heading = { x: laneX, y: laneY };
         // Keep route data on the resolved Arcade ground position, including after a bump.
-        vehicle.x = body.x - vehicle.heading.y * CITY_LANE_OFFSET;
-        vehicle.y = body.y + vehicle.heading.x * CITY_LANE_OFFSET;
+        vehicle.x = body.x - vehicle.heading.y * offset;
+        vehicle.y = body.y + vehicle.heading.x * offset;
         // Pre-filter pedestrians to those within look-ahead range of this vehicle.
         // Passing the full streetPeople list to speedFactor would run O(people)
         // geometry checks for every vehicle every tick — expensive on mobile.
@@ -1423,11 +1491,7 @@ export class ExpandedTideward {
         const nearPedestrians = this.streetPeople.filter(
           (p) => Math.hypot(p.x - ground.x, p.y - ground.y) <= TRAFFIC.pedestrianLookahead,
         );
-        if (vehicle.wait > 0) {
-          vehicle.wait = Math.max(0, vehicle.wait - delta);
-          this.vehiclePhysics.stop(id);
-          continue;
-        }
+
         const actor = trafficActors.find((item) => item.id === id);
         const factor = actor
           ? this.trafficRules.speedFactor(
@@ -1448,12 +1512,12 @@ export class ExpandedTideward {
         const reached = this.vehiclePhysics.moveToward(
           id,
           {
-            x: from.x + laneY * CITY_LANE_OFFSET,
-            y: from.y - laneX * CITY_LANE_OFFSET,
+            x: from.x + laneY * offset,
+            y: from.y - laneX * offset,
           },
           {
-            x: target.x + laneY * CITY_LANE_OFFSET,
-            y: target.y - laneX * CITY_LANE_OFFSET,
+            x: target.x + laneY * offset,
+            y: target.y - laneX * offset,
           },
           vehicle.service.speed * factor,
           delta,
@@ -1465,14 +1529,14 @@ export class ExpandedTideward {
             this.tryCustomExit(trip);
             if (trip.index >= trip.points.length) {
               vehicle.index = trip.nextStopIndex;
-              vehicle.wait = 4000;
+              vehicle.wait = CITY_DWELL_MS;
               if (this.ride?.custom && this.ride.vehicle === vehicle)
                 this.leaveRide(vehicle.service.stops[vehicle.index]);
               this.customTrip = null;
             }
           } else {
             vehicle.index = (vehicle.index + 1) % vehicle.service.stops.length;
-            vehicle.wait = 4000;
+            vehicle.wait = CITY_DWELL_MS;
           }
         }
       }
@@ -1526,11 +1590,7 @@ export class ExpandedTideward {
     }
     this.drawActors(night, frozen ? 0 : delta);
     this.missionEffects.update(this.view.angle, night, delta, frozen);
-    this.routeRefresh += delta;
-    if (this.routeMenu && this.routeRefresh > 700) {
-      this.routeRefresh = 0;
-      this.renderBoarding(this.routeMenu);
-    }
+    if (this.routeMenu) for (const update of this.boardingRows) update();
     if (this.unlocked) {
       const next = nextTrailStep(this.state);
       const title = 'The Meridian Trail' + (next ? '' : ' · Complete');
@@ -1700,7 +1760,7 @@ export class ExpandedTideward {
       art.setVisible(false);
       this.buildingSnapshots[i]?.setVisible(visible);
     });
-    this.activityArt.forEach((graphic, i) => graphic.setVisible(nearby(ACTIVITY_VENUES[i], 460)));
+    this.activityArt.forEach((graphic, i) => graphic.setVisible(nearby(ACTIVITY_CENTERS[i], 920)));
     for (const label of this.labels) {
       const at = cityProject(label.at, this.view.angle, 70);
       label.text.setPosition(at.x, at.y).setVisible(!overview && nearby(label.at, 190));
@@ -1785,7 +1845,7 @@ export class ExpandedTideward {
     }
     for (const a of this.activityCrowd) {
       const active = a.index < venueVisitors(a.venue, this.watHour);
-      if (!active || overview || !nearby(a.center, 500)) {
+      if (!active || overview || !nearby(a.center, 1000)) {
         a.sprite.setVisible(false);
         a.last = null;
         continue;

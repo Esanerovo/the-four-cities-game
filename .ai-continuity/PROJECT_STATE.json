@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "Stage 7/8 committed bdf212a, all 262 tests passing, physical phone review pending",
+  "phase": "Phase 1 local transport fixes on v0.2.0-arcade-polish, pending phone review",
   "gameFeel": {
     "date": "2026-12-14",
     "localPreview": "http://192.168.3.125:4173/?v=game-feel-1",
@@ -119,52 +119,102 @@
     "nextGate": "Complete live camera regression and current-build physical iPhone review"
   },
   "activeTask": {
-    "id": "STAGE9-10-CLEANUP",
-    "status": "VERIFIED",
-    "objective": "Resolve all pre-existing test failures and lint warnings to reach a clean 262/262 baseline",
-    "scope": "characterAssetHashes.ts snapshot refresh, Effurun source hash update, mobile-performance lint suppression",
-    "dependencies": [
-      "Stage 7/8 commit 413707d",
-      "Actual shipped character atlas JSONs in public/assets",
-      "Actual Effurun source files in art/ and maps/"
-    ],
+    "id": "TRANSPORT-RELIABILITY-001",
+    "status": "PARTIALLY_COMPLETED",
+    "objective": "Live district transport, reliable mission boarding and custom hires, contextual button labels, and ground-scale alignment for Malik and six public venues.",
+    "scope": "Phase 1 only. Await physical phone review. Check Routes at the Tideward stop, wait for the free service, board to the mission curb and try a Free Roam waypoint hire. Verify the primary button and venue lights. No commit, push, deployment, asset refactor or later phase is authorized.",
+    "dependencies": ["v0.2.0-arcade-polish"],
     "affectedFiles": [
-      "src/shared/characterAssetHashes.ts",
-      "maps/effurun/effurun-archived.json",
-      "tests/mobile-performance.test.ts"
+      "src/client/presentation/MissionBuildingEffects.ts",
+      "src/client/presentation/cityVenueArt.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/TouchControls.ts",
+      "src/client/ui.ts",
+      "src/shared/actionPillLogic.ts",
+      "src/shared/citySimulation.ts",
+      "src/shared/tidewardExpansion.ts",
+      "tests/chapter-arrival-touch.smoke.mjs",
+      "tests/chapter-route.production.smoke.mjs",
+      "tests/chapter-scenic-route.production.smoke.mjs",
+      "tests/cinematic-pause.smoke.mjs",
+      "tests/connected-city.smoke.mjs",
+      "tests/custom-transport.smoke.mjs",
+      "tests/district-journey.smoke.mjs",
+      "tests/hundred-residents.smoke.mjs",
+      "tests/interior-mobile.smoke.mjs",
+      "tests/mobile.smoke.mjs",
+      "tests/tide-hud.smoke.mjs",
+      "tests/touch-story.smoke.mjs",
+      "tests/transport-production.smoke.mjs",
+      "tests/transport.smoke.mjs",
+      "tests/transport-reliability.test.ts",
+      "tests/free-roam-mobile.smoke.mjs",
+      "PROJECT_STATUS.md"
     ],
     "acceptanceCriteria": [
-      "npm test passes 262 of 262 with zero failures",
-      "npm run typecheck passes",
-      "eslint on changed files passes with zero warnings",
-      "npm run build passes"
+      "Stationary player while approaching vehicles reach their stop, full freeze for Pause.",
+      "Mission and custom boarding work with a stable action and visible, accessible labels.",
+      "Public venue plans and Malik effects match world coordinates.",
+      "Preserve 275 existing tests and confirm phone behavior locally."
     ],
     "verificationCommands": [
-      "npm test",
-      "npm run typecheck",
-      "npm run build"
+      "npm run test",
+      "npm run build",
+      "npm run test:custom-transport",
+      "npm run test:chapter-arrival-touch",
+      "node tests/cinematic-pause.smoke.mjs",
+      "npm run continuity:check"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "bdf212a4bd7f5c5317b34cc93bb8bdccf05211fc",
+    "id": "92c916a9802f3bd4874d48fbafc4db4eac2711b9",
     "branch": "main",
-    "verifiedAt": "2026-12-15T00:00:00.000Z",
-    "evidence": "262/262 npm test, typecheck, lint and build all pass. Committed and pushed to origin/main as bdf212a."
+    "verifiedAt": "2026-12-18T10:57:03.867Z",
+    "evidence": "Release tag and origin/main match the local baseline. 275/275 tests before changes."
   },
   "currentImplementation": {
-    "status": "VERIFIED",
-    "summary": "Stage 7 Inventory and Stage 8 Accessibility committed and pushed. All 262 unit tests pass, lint and typecheck clean. Awaiting physical phone review.",
+    "status": "PARTIALLY_COMPLETED",
+    "summary": "Live district transport, reliable mission boarding and custom hires, contextual button labels, and ground-scale alignment for Malik and six public venues. 280/280 unit tests passed (275 baseline plus five new). Changed-file ESLint, typecheck and production build passed. Edge verified custom hires in Story and Free Roam, live boarding through the dockside clue at 844×390 and desktop Pause, controller navigation, live phone ride, saves and combat guard. Physical phone testing is pending.",
     "integratedInGame": true,
     "verifiedInRunningGame": true,
-    "uncommitted": false,
+    "uncommitted": true,
     "changedFiles": [
-      "src/shared/characterAssetHashes.ts",
-      "maps/effurun/effurun-archived.json",
-      "tests/mobile-performance.test.ts"
+      "src/client/presentation/MissionBuildingEffects.ts",
+      "src/client/presentation/cityVenueArt.ts",
+      "src/client/scenes/NeighborhoodScene.ts",
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/TouchControls.ts",
+      "src/client/ui.ts",
+      "src/shared/actionPillLogic.ts",
+      "src/shared/citySimulation.ts",
+      "src/shared/tidewardExpansion.ts",
+      "tests/chapter-arrival-touch.smoke.mjs",
+      "tests/chapter-route.production.smoke.mjs",
+      "tests/chapter-scenic-route.production.smoke.mjs",
+      "tests/cinematic-pause.smoke.mjs",
+      "tests/connected-city.smoke.mjs",
+      "tests/custom-transport.smoke.mjs",
+      "tests/district-journey.smoke.mjs",
+      "tests/hundred-residents.smoke.mjs",
+      "tests/interior-mobile.smoke.mjs",
+      "tests/mobile.smoke.mjs",
+      "tests/tide-hud.smoke.mjs",
+      "tests/touch-story.smoke.mjs",
+      "tests/transport-production.smoke.mjs",
+      "tests/transport.smoke.mjs",
+      "tests/transport-reliability.test.ts",
+      "tests/free-roam-mobile.smoke.mjs",
+      "PROJECT_STATUS.md"
     ]
   },
   "completedMilestones": [
+    {
+      "id": "V020-ARCADE-POLISH",
+      "status": "VERIFIED",
+      "summary": "Release checkpoint 92c916a and matching v0.2.0-arcade-polish tag. 275 unit tests."
+    },
     {
       "id": "STAGE9-10-CLEANUP",
       "status": "VERIFIED",
@@ -337,6 +387,7 @@
     }
   ],
   "inProgressTasks": [
+    "TRANSPORT-RELIABILITY-001",
     "TIDE-PHONE-STAGE6",
     "VEHICLE-PHYSICS-001",
     "VERCEL-CONFIG-REMOVE-001",
@@ -378,6 +429,60 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm run test",
+      "scope": "275/275 before edits. 280/280 final. No skipped tests.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "eslint on changed TypeScript and smoke tests",
+      "scope": "All changed source and test files passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "npm run build",
+      "scope": "TypeScript check and Vite build passed. Service worker generated with 14 entries. Vite reported PWA plugin timing only.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "node tests/custom-transport.smoke.mjs",
+      "scope": "844×390 Edge touch simulation. Both modes selected Routes by accessible name. Verified Story fare, drop-off and return route, plus Free Roam fare and recovery to the boarding curb on reload.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "node tests/chapter-arrival-touch.smoke.mjs",
+      "scope": "844×390 Edge touch simulation. Same disabled row showed an estimate and became selectable. Held movement left Tega stationary. Quick trip, reload, walk and dockside clue passed after correcting projected touch gesture in the test.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "node tests/cinematic-pause.smoke.mjs",
+      "scope": "1280×800 Edge. Keyboard and simulated gamepad selection, ride with phone, Pause freeze, checkpoint and sparring guard passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "npm run preview:mobile",
+      "scope": "Wi-Fi page and built game bundle returned HTTP 200 from the computer. Verified current bundle and arrival text.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "node tests/free-roam-mobile.smoke.mjs",
+      "scope": "Edge touch drive and exit passed with Enter and Exit names at 844×390 and after rotating a 390×844 viewport.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
+    {
+      "command": "Playwright Edge sparring check via node --input-type=module",
+      "scope": "Isolated 844×390 touch profile at SPARRING. Keyboard start, visible enabled End fight and Punch with matching accessible names, touch exit passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-18T10:57:03.867Z"
+    },
     {
       "command": "npm test",
       "result": "PASSED",
@@ -1089,8 +1194,8 @@
   ],
   "git": {
     "branch": "main",
-    "head": "bdf212a4bd7f5c5317b34cc93bb8bdccf05211fc",
+    "head": "92c916a9802f3bd4874d48fbafc4db4eac2711b9",
     "workingTree": "UNCOMMITTED_CHANGES"
   },
-  "lastUpdated": "2026-12-15T00:00:00.000Z"
+  "lastUpdated": "2026-12-18T10:57:03.867Z"
 }

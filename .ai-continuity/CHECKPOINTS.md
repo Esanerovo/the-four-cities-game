@@ -1,5 +1,9 @@
 # Checkpoints and recovery
 
+## 2026-12-18 • v0.2.0-arcade-polish
+
+Verified release baseline 92c916a9802f3bd4874d48fbafc4db4eac2711b9 on main, origin/main and the release tag. The baseline passed 275/275 unit tests. TRANSPORT-RELIABILITY-001 is a local working tree change after this checkpoint. Preserve the diff and new tests when resuming.
+
 ## Local Stage 7 snapshot before Stage 8
 
 2026-12-15. The working tree held 21 Stage 7 files on top of Game Feel. A separate index in the ignored artifacts folder captured tree 2f37ca5b87942706d6effa410a52a7835a88ac88. The binary patch artifacts/stage7-inventory.patch contains those changes relative to 7a87f6e. Both are local recovery aids. The user's normal Git index was left alone.

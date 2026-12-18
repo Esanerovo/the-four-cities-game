@@ -1,3 +1,4 @@
+import { interactionVerb, type InteractionMode } from '../shared/actionPillLogic';
 import { onPreferences } from './systems/ControlSettings';
 import { bindButtonPress } from './systems/buttonPress';
 import { menuAudio } from './systems/MenuAudio';
@@ -25,6 +26,8 @@ export class GameUI {
   private lastMoney = -1;
   private storyClose: (() => void) | null = null;
   private interactionLabel = '';
+  private transportChoices = false;
+  private primaryAction = element<HTMLButtonElement>('touch-interact');
   private cleanup = new AbortController();
   private pauseMenu: PauseMenu;
 
@@ -122,7 +125,17 @@ export class GameUI {
     window.addEventListener(
       'keydown',
       (event) => {
-        if (this.panel !== 'pause' || event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        if (
+          this.panel === 'story' &&
+          this.transportChoices &&
+          (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+        ) {
+          event.preventDefault();
+          this.moveMenu(event.key === 'ArrowDown' ? 1 : -1);
+          return;
+        }
+        if (this.panel !== 'pause') return;
         const key = event.key;
         if (!['Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(key))
           return;
@@ -143,7 +156,7 @@ export class GameUI {
         } else if (key === 'Escape') {
           if (!event.repeat) this.pauseMenu.back();
         } else
-          this.movePause(
+          this.moveMenu(
             key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1,
             key === 'ArrowLeft' || key === 'ArrowRight',
           );
@@ -246,7 +259,8 @@ export class GameUI {
     }
   }
 
-  showStory(title: string, text: string, onClose: () => void): void {
+  showStory(title: string, text: string, onClose: () => void, transportChoices = false): void {
+    this.transportChoices = transportChoices;
     this.storyClose?.();
     this.storyClose = onClose;
     this.hudMenu.open = false;
@@ -309,8 +323,17 @@ export class GameUI {
     this.audioToggle.setAttribute('aria-pressed', String(!menuAudio.isMuted));
   }
 
-  movePause(direction: -1 | 1, horizontal = false): void {
+  moveMenu(direction: -1 | 1, horizontal = false): void {
     if (this.panel === 'pause') this.pauseMenu.move(direction, horizontal);
+    if (this.panel !== 'story' || !this.transportChoices) return;
+    const choices = Array.from(
+      this.overlay.querySelectorAll<HTMLButtonElement>(
+        '#story-content button:not(:disabled):not([hidden])',
+      ),
+    );
+    choices.push(this.action);
+    const index = choices.findIndex((button) => button === document.activeElement);
+    choices[(index + direction + choices.length) % choices.length].focus();
   }
 
   confirmPause(): void {
@@ -323,28 +346,25 @@ export class GameUI {
       control.click();
   }
 
-  setInteraction(near: boolean, label = 'Read neighborhood notice', suppressBanner = false): void {
-    if (label !== this.interactionLabel) {
+  setInteraction(
+    near: boolean,
+    label = 'Read neighborhood notice',
+    suppressBanner = false,
+    mode: InteractionMode = 'foot',
+    targetId = '',
+  ): void {
+    const verb = interactionVerb(mode, near, targetId, label);
+    const changed = this.primaryAction.textContent !== verb;
+    if (label !== this.interactionLabel || changed) {
       const keyboard = this.prompt.querySelector('.keyboard-hint'),
         touch = this.prompt.querySelector('.touch-hint');
       if (keyboard) keyboard.textContent = 'E — ' + label;
-      if (touch) touch.textContent = 'Interact — ' + label;
+      if (touch) touch.textContent = verb + ' — ' + label;
       this.interactionLabel = label;
-      // Keep the bottom primary touch button label in sync with every context.
-      // TouchControls.setDriving/setCombat own their own button updates; here we
-      // cover the remaining interactive contexts (Enter, Board, Talk, Use, etc.).
-      const btn = document.getElementById('touch-interact') as HTMLButtonElement | null;
-      if (btn) {
-        // Don't override labels that setDriving/setCombat own.
-        const inDriving = document.querySelector('.touch-controls.in-driving');
-        const inCombat = document.querySelector('.touch-controls.in-combat');
-        if (!inDriving && !inCombat) {
-          // Derive a short imperative from the full label (e.g. "Enter market" → "Enter").
-          // The full label is already the right word order; use it as-is for the button.
-          btn.textContent = label;
-          btn.setAttribute('aria-label', label);
-        }
-      }
+    }
+    if (changed) {
+      this.primaryAction.textContent = verb;
+      this.primaryAction.setAttribute('aria-label', verb);
     }
     this.prompt.hidden = !near || this.panel !== null || suppressBanner;
   }
@@ -354,9 +374,7 @@ export class GameUI {
     if (amount === this.lastMoney) return;
     this.lastMoney = amount;
     const formatted =
-      amount >= 1000
-        ? '₦' + Math.floor(amount / 1000) + 'k'
-        : '₦' + amount.toLocaleString();
+      amount >= 1000 ? '₦' + Math.floor(amount / 1000) + 'k' : '₦' + amount.toLocaleString();
     this.cashPill.textContent = formatted;
     this.cashPill.setAttribute('aria-label', 'Cash: ₦' + amount.toLocaleString());
     this.cashPill.hidden = false;

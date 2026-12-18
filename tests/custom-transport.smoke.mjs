@@ -45,7 +45,8 @@ try {
   await page.waitForFunction(() =>
     document.getElementById('mobile-objective-text')?.textContent?.includes('Custom waypoint'),
   );
-  await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+  assert.equal(await page.locator('#touch-interact').textContent(), 'Routes');
+  await page.getByRole('button', { name: 'Routes', exact: true }).tap();
   const hire = page.getByRole('button', { name: /Hire Western keke feeder → my waypoint/ });
   await hire.waitFor();
   assert.equal(
@@ -79,7 +80,9 @@ try {
     .catch(async (error) => {
       console.error(
         'Drop-off diagnostics:',
-        await page.locator('canvas').getAttribute('data-tideward-expansion'),
+        await page
+          .locator('canvas')
+          .evaluate((canvas) => JSON.parse(canvas.dataset.tidewardExpansion).vehicles),
       );
       console.error(
         'Vehicle physics:',
@@ -87,7 +90,11 @@ try {
       );
       throw error;
     });
-  if (await page.locator('canvas').getAttribute('data-tideward-expansion'))
+  if (
+    await page
+      .locator('canvas')
+      .evaluate((canvas) => JSON.parse(canvas.dataset.tidewardExpansion).vehicles)
+  )
     await page
       .waitForFunction(
         () => {
@@ -100,12 +107,14 @@ try {
           return keke?.x < 1450 && Math.abs(keke.y + 1800) < 100;
         },
         null,
-        { timeout: 20000 },
+        { timeout: 45000 },
       )
       .catch(async (error) => {
         console.error(
           'Return diagnostics:',
-          await page.locator('canvas').getAttribute('data-tideward-expansion'),
+          await page
+            .locator('canvas')
+            .evaluate((canvas) => JSON.parse(canvas.dataset.tidewardExpansion).vehicles),
         );
         throw error;
       });
@@ -150,7 +159,8 @@ try {
   const freeBox = await freeMap.boundingBox();
   assert.ok(freeBox);
   await freeMap.click({ position: { x: freeBox.width * 0.326, y: freeBox.height * 0.115 } });
-  await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+  assert.equal(await page.locator('#touch-interact').textContent(), 'Routes');
+  await page.getByRole('button', { name: 'Routes', exact: true }).tap();
   await page.getByRole('button', { name: /Hire Western keke feeder → my waypoint/ }).click();
   await page.getByRole('button', { name: /Confirm ₦/ }).click();
   await page.waitForFunction(() =>

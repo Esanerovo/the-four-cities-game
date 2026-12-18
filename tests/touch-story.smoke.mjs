@@ -46,7 +46,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector('canvas').dataset.interactionTarget === 'ifeoma',
   );
-  await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+  await page.getByRole('button', { name: 'Talk', exact: true }).tap();
   await page.getByRole('heading', { name: 'Ifeoma', exact: true }).waitFor();
   await page.setViewportSize({ width: 844, height: 390 });
   await page.locator('[data-choice="open"]').tap();

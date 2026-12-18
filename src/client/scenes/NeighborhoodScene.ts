@@ -355,7 +355,7 @@ export class NeighborhoodScene extends Phaser.Scene {
     });
     const moveMenu = (direction: -1 | 1, horizontal = false) => {
       if (this.phone?.isOpen) this.phone.move(direction, horizontal);
-      else this.ui?.movePause(direction, horizontal);
+      else this.ui?.moveMenu(direction, horizontal);
     };
     this.inputManager.on('move-up', () => moveMenu(-1));
     this.inputManager.on('move-down', () => moveMenu(1));
@@ -393,6 +393,7 @@ export class NeighborhoodScene extends Phaser.Scene {
           this.impactVisibleUntil = 0;
         }
         this.player.setVelocity(0);
+        this.inputManager.clearHeldMovement();
         this.combat.pause();
         this.touch.setPaused(paused || this.combatCamera.replaying);
         keyboard.resetKeys();
@@ -1375,20 +1376,23 @@ export class NeighborhoodScene extends Phaser.Scene {
       if (frozen) this.input.keyboard?.resetKeys();
       this.lastFrozen = frozen;
     }
-    if (frozen) this.physics.world.pause();
+    // The stop list is live. Tega, fighting and activities still use the modal
+    // freeze. Journey confirmations and cinematic Pause freeze the entire world.
+    const trafficFrozen = frozen && !(this.expanded.browsingTransport && !document.hidden);
+    if (trafficFrozen) this.physics.world.pause();
     else this.physics.world.resume();
     this.storyWorld.tick(
       delta,
-      frozen,
+      trafficFrozen,
       this.reducedMotion,
       this.combat.active ? this.player : null,
       this.vehiclePhysics.actors(),
       this.player,
     );
-    this.transport.tick(delta, frozen, this.lighting.state.night, this.storyWorld.npcs);
+    this.transport.tick(delta, trafficFrozen, this.lighting.state.night, this.storyWorld.npcs);
     this.expanded.tick(
       delta,
-      frozen,
+      trafficFrozen,
       this.lighting.state.night,
       this.combat.active || this.inside,
       this.combat.active,
@@ -1423,6 +1427,8 @@ export class NeighborhoodScene extends Phaser.Scene {
             : target?.label,
         // Suppress the legacy banner text when the pill is showing.
         this.actionPill.visible,
+        this.combat.active ? 'combat' : this.transport.riding || this.expanded.riding ? 'ride' : 'foot',
+        target?.id,
       );
     if (!this.inside)
       this.touch.setInteraction(
@@ -1587,17 +1593,20 @@ export class NeighborhoodScene extends Phaser.Scene {
       if (frozen) this.input.keyboard?.resetKeys();
       this.lastFrozen = frozen;
     }
-    if (frozen) this.physics.world.pause();
+    // The stop list is live. Tega, fighting and activities still use the modal
+    // freeze. Journey confirmations and cinematic Pause freeze the entire world.
+    const trafficFrozen = frozen && !(this.expanded.browsingTransport && !document.hidden);
+    if (trafficFrozen) this.physics.world.pause();
     else this.physics.world.resume();
     this.storyWorld.tick(
       delta,
-      frozen,
+      trafficFrozen,
       this.reducedMotion,
       null,
       this.vehiclePhysics.actors(),
       this.player,
     );
-    this.transport.tick(delta, frozen, this.lighting.state.night, this.storyWorld.npcs);
+    this.transport.tick(delta, trafficFrozen, this.lighting.state.night, this.storyWorld.npcs);
     const driving = this.freeRoamDriving?.driving ?? false;
     this.freeRoamDriving?.tick(
       delta,
@@ -1617,7 +1626,7 @@ export class NeighborhoodScene extends Phaser.Scene {
       this.storyWorld.npcs,
       this.expanded.pedestrianPositions,
     );
-    this.expanded.tick(delta, frozen, this.lighting.state.night, true);
+    this.expanded.tick(delta, trafficFrozen, this.lighting.state.night, true);
     const target = this.nearestTarget();
     // Update the floating action pill.
     {
@@ -1643,6 +1652,8 @@ export class NeighborhoodScene extends Phaser.Scene {
           ? this.expanded.rideLabel
           : target?.label,
       this.actionPill.visible,
+      driving ? 'drive' : this.transport.riding || this.expanded.riding ? 'ride' : 'foot',
+      target?.id,
     );
     this.touch.setInteraction(this.transport.riding || this.expanded.riding || !!target);
     this.player.viewAngle = this.cityView.angle;

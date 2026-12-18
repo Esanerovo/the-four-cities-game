@@ -29,7 +29,7 @@ try {
       () => document.querySelector('canvas').dataset.interactionTarget === 'city-stop:core',
     );
     const savedMoney = await page.evaluate(() => window.localStorage.getItem('fourcities.life.v1'));
-    if (phone) await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+    if (phone) await page.getByRole('button', { name: 'Routes', exact: true }).tap();
     else await page.keyboard.press('e');
     await page.getByRole('button', { name: /^Western keke feeder → Market Extension/ }).click();
     await page.getByText(/one passenger seat.*map units.*₦/).waitFor();
@@ -38,7 +38,7 @@ try {
       await page.evaluate(() => window.localStorage.getItem('fourcities.life.v1')),
       savedMoney,
     );
-    if (phone) await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+    if (phone) await page.getByRole('button', { name: 'Routes', exact: true }).tap();
     else await page.keyboard.press('e');
     await page.getByRole('button', { name: /Blue-white district minibus → Motor Park/ }).click();
     await page.getByRole('button', { name: 'Confirm free journey' }).click();

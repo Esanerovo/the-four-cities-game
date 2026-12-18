@@ -1,5 +1,19 @@
 # Test history
 
+## 2026-12-18 • TRANSPORT-RELIABILITY-001
+
+Browser tests used Edge with isolated saves on the local development server. The production preview was checked separately. Physical phone and hardware gamepad remain unverified.
+
+- npm run test — 275/275 before edits. 280/280 final. No skipped tests.
+- eslint on changed TypeScript and smoke tests — All changed source and test files passed.
+- npm run build — TypeScript check and Vite build passed. Service worker generated with 14 entries. Vite reported PWA plugin timing only.
+- node tests/custom-transport.smoke.mjs — 844×390 Edge touch simulation. Both modes selected Routes by accessible name. Verified Story fare, drop-off and return route, plus Free Roam fare and recovery to the boarding curb on reload.
+- node tests/chapter-arrival-touch.smoke.mjs — 844×390 Edge touch simulation. Same disabled row showed an estimate and became selectable. Held movement left Tega stationary. Quick trip, reload, walk and dockside clue passed after correcting projected touch gesture in the test.
+- node tests/cinematic-pause.smoke.mjs — 1280×800 Edge. Keyboard and simulated gamepad selection, ride with phone, Pause freeze, checkpoint and sparring guard passed.
+- npm run preview:mobile — Wi-Fi page and built game bundle returned HTTP 200 from the computer. Verified current bundle and arrival text.
+- node tests/free-roam-mobile.smoke.mjs — Edge touch drive and exit passed with Enter and Exit names at 844×390 and after rotating a 390×844 viewport.
+- Playwright Edge sparring check via node --input-type=module — Isolated 844×390 touch profile at SPARRING. Keyboard start, visible enabled End fight and Punch with matching accessible names, touch exit passed.
+
 2026-12-15 GPU-AUDIT / v0.2.0-arcade-polish release checkpoint. `npm test` passed 275 of 275 (262 original + 10 Sub-phase B action-pill tests + 3 Sub-phase C sign-palette tests). `npm run typecheck` clean, changed-file ESLint clean, `npm run build` clean with no chunk-size advisory. Code changes: `src/main.ts` adds `render: { powerPreference: 'high-performance' }` and a DEV-only `console.debug` renderer log on `READY`; `vite.config.ts` adds `chunkSizeWarningLimit: 1400` (Phaser already correctly split into its own vendor chunk at 1196 KB; app chunk 592 KB; limit raised to suppress the false-positive advisory while still catching genuine regressions). Atlas audit: all sprite sheets ≤ 2048 on both axes; `city-showcase.png` (2172 × 724) is a title-screen background image, not a sprite atlas — documented exception. Dust particle capacity is 24 max-alive — no overdraw risk. Physical device coverage of Sub-phases B and C features remains pending.
 
 2026-12-15 STAGE9-10-CLEANUP final. `npm test` passed 262 of 262. The two previously failing tests now pass: appearance-catalogue hash snapshot (27 Tega and other character atlas JSON hashes refreshed in `characterAssetHashes.ts`) and Effurun source hash (road and building hashes updated in `effurun-archived.json`). The mobile-performance lint warning is resolved with an inline `eslint-disable` on the stub parameter. `npm run typecheck` passed. `npm run lint` on changed files passed with zero warnings. `npm run build` passed with typecheck, Vite and PWA generation. Stage 7 and Stage 8 committed at `413707d`; Stage 9/10 cleanup at `bdf212a`; both pushed to `origin/main`. Physical phone coverage of Stage 7/8 features remains pending.

@@ -45,3 +45,31 @@ export function pillDisplayLabel(kind: PillLabelKind, rawLabel: string): string 
   if (kind === 'combat') return 'Attack';
   return rawLabel.toUpperCase();
 }
+
+export type InteractionMode = 'foot' | 'drive' | 'ride' | 'combat';
+
+/** Short touch verbs. The complete target stays in the prompt and floating pill. */
+export function interactionVerb(
+  mode: InteractionMode,
+  near: boolean,
+  id: string,
+  label: string,
+): string {
+  if (mode === 'drive') return 'Exit';
+  if (mode === 'combat') return 'End fight';
+  if (mode === 'ride') {
+    if (label.includes('cancel') || label.startsWith('Cancel')) return 'Cancel';
+    if (label.includes('next stop')) return 'Stop';
+    return 'Exit';
+  }
+  if (!near) return 'Interact';
+  if (id.startsWith('city-stop:') || id.startsWith('stop:')) return 'Routes';
+  if (id.startsWith('city-person:') || label.startsWith('Talk')) return 'Talk';
+  if (id.startsWith('city-activity:') || id.startsWith('city-venue:')) return 'Visit';
+  if (label.startsWith('Board')) return 'Board';
+  if (label.startsWith('Enter') || label.startsWith('Take stopped')) return 'Enter';
+  if (label.startsWith('Read')) return 'Read';
+  if (label.startsWith('Exit') || label.startsWith('Leave')) return 'Exit';
+  if (label.startsWith('Inspect') || id === 'vehicle_note') return 'Inspect';
+  return 'Interact';
+}

@@ -44,11 +44,11 @@ try {
       () => document.querySelector('canvas').dataset.interactionTarget === 'transport:minibus',
     );
     await page.screenshot({ path: `artifacts/transport-stop-${viewport.width}.png` });
-    const interact = async () => {
-      if (phone) await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+    const interact = async (name) => {
+      if (phone) await page.getByRole('button', { name, exact: true }).tap();
       else await page.keyboard.press('e');
     };
-    await interact();
+    await interact('Board');
     await page.waitForFunction(
       () => document.querySelector('canvas').dataset.transportRide === 'minibus',
     );
@@ -60,7 +60,7 @@ try {
     await page.waitForTimeout(700);
     assert.equal(await page.locator('canvas').getAttribute('data-transport-vehicles'), paused);
     await page.keyboard.press('Escape');
-    await interact();
+    await interact('Stop');
     await page.waitForFunction(() =>
       document.getElementById('transport-status').textContent.includes('Stop requested'),
     );

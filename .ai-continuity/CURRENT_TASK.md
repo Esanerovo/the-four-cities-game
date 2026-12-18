@@ -1,4 +1,8 @@
-# Current task — STAGE9-10-CLEANUP
+# Current task — TRANSPORT-RELIABILITY-001
+
+2026-12-18 • PARTIALLY_COMPLETED, local verification passed. Live district transport, reliable mission boarding and custom hires, contextual button labels, and ground-scale alignment for Malik and six public venues. Await physical phone review. Check Routes at the Tideward stop, wait for the free service, board to the mission curb and try a Free Roam waypoint hire. Verify the primary button and venue lights. No commit, push, deployment, asset refactor or later phase is authorized. Preserve all unstaged work including the new regression file. See TEST_HISTORY.md for results.
+
+## Previous record • Current task — STAGE9-10-CLEANUP
 
 2026-12-15. Stage 7 and Stage 8 committed and pushed to origin/main at `413707d`. Stage 9/10 cleanup committed and pushed at `bdf212a`. All 262 unit tests now pass. The two pre-existing asset-hash failures have been resolved by refreshing 27 character atlas JSON snapshots in `characterAssetHashes.ts`, updating `effurun-archived.json` source hashes, and suppressing the lint warning in `mobile-performance.test.ts`. Typecheck and lint pass clean. Build passes. Next: physical phone review of Stage 7 (Inventory) and Stage 8 (Accessibility/Settings) on device.
 

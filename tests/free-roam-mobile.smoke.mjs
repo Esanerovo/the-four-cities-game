@@ -27,7 +27,11 @@ try {
     await page.getByRole('button', { name: /Free Roam/ }).tap();
     await page.waitForFunction(() => document.body.dataset.gameMode === 'free-roam');
     await page.locator('#touch-controls').waitFor({ state: 'visible' });
-    await page.locator('#touch-interact').tap();
+    const primary = page.locator('#touch-interact');
+    const enter = primary.and(page.getByRole('button', { name: 'Enter', exact: true }));
+    await enter.waitFor();
+    assert.equal(await enter.textContent(), 'Enter');
+    await enter.tap();
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'true');
     const start = await page
       .locator('canvas')
@@ -58,7 +62,9 @@ try {
       .evaluate((node) => JSON.parse(node.dataset.driveState));
     assert.ok(Math.abs(moved.x - start.x) > 30, JSON.stringify({ size, start, moved }));
     await page.waitForTimeout(1300);
-    await page.locator('#touch-interact').tap();
+    const exit = primary.and(page.getByRole('button', { name: 'Exit', exact: true }));
+    assert.equal(await exit.textContent(), 'Exit');
+    await exit.tap();
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.driving === 'false');
     assert.deepEqual(errors, []);
     console.log(`PASS: Free Roam touch drive and exit at ${size.width}x${size.height}`);

@@ -105,6 +105,11 @@ export const ACTIVITY_VENUES = [
 }[];
 export type ActivityVenueId = (typeof ACTIVITY_VENUES)[number]['id'];
 export const activityVenue = (id: ActivityVenueId) => ACTIVITY_VENUES.find((v) => v.id === id)!;
+// Venue art uses a local 360 × 240 ground plan. Heights stay in presentation pixels.
+export function venueGround(origin: Point, x: number, y: number): Point {
+  return { x: origin.x + scaleDistance(x), y: origin.y + scaleDistance(y) };
+}
+export const ACTIVITY_CENTERS = ACTIVITY_VENUES.map((v) => venueGround(v, 180, 120));
 export const ACTIVITY_FOOTPRINTS: readonly Rectangle[] = ACTIVITY_VENUES.map((v) => ({
   x: v.x,
   y: v.y,
@@ -114,7 +119,7 @@ export const ACTIVITY_FOOTPRINTS: readonly Rectangle[] = ACTIVITY_VENUES.map((v)
 }));
 export const activityDoor = (id: ActivityVenueId): Point => {
   const v = activityVenue(id);
-  return { x: v.x + scaleDistance(180), y: v.y + scaleDistance(275) };
+  return venueGround(v, 180, 275);
 };
 
 /** Bounded visitor count by Nigerian local hour. Required staff remain available. */

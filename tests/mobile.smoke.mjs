@@ -86,7 +86,7 @@ try {
         true,
       );
       assert.equal(await page.locator('.sidebar').isVisible(), false);
-      await page.getByRole('button', { name: 'Interact', exact: true }).tap();
+      await page.getByRole('button', { name: 'Read', exact: true }).tap();
       await page.getByRole('heading', { name: 'Welcome to the waterfront.' }).waitFor();
       await page.getByRole('button', { name: 'Back to the street' }).tap();
       console.log(`PASS ${size.name}: phone layout, touch start and nearby interaction`);
