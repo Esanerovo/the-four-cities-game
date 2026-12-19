@@ -1,5 +1,24 @@
 # Test history
 
+## 2026-12-19 • PUBLIC-VENUES-002 • b734293
+
+- npm run test — 288 of 288 passed, no skips. The 280 previous tests and eight new venue tests all passed.
+- npm run typecheck — Passed.
+- ESLint on the changed source and test files — Passed.
+- npm run build — Passed with Vite and Workbox. The service worker has 14 precache entries. Vite flagged plugin timing only.
+- node tests/public-venues.smoke.mjs — All seven Edge journeys passed. 1280×800 church handoff and payout reload. 844×390 recovery through Pause, cap and free Lagos boarding with a Warri return. 667×250 noticeboard and tracking controls, early departure, mosque handoff with payout reload, and blocked boarding on simulated save failure.
+- node tests/cinematic-pause.smoke.mjs — Pause, map, phone during a ride, reload, keyboard, simulated gamepad and sparring state passed.
+- node tests/chapter-arrival-touch.smoke.mjs — 844×390 approaching bus, Routes, frozen player, boarding, reload, dockside clue passed.
+- node tests/vehicle-physics.smoke.mjs — Both ambient fleets had enabled bodies. The driven car stopped at a stationary minibus.
+- node tests/character-vehicle.smoke.mjs — The player stopped at solid vehicles in both modes. Pedestrians stopped and continued after the parked keke left.
+- node tests/custom-transport.smoke.mjs (first run) — The passenger got out safely but the returning keke stalled near an oncoming bus. The return assertion timed out after 45 seconds. A longer trace still showed no movement at 98 seconds.
+- Custom transport with diagnostic position sampling — Same assertions and 45-second limit passed on both b734293 and the exported 01dc843 baseline, including touch Routes, custom hire, fare, safe exit, keke return, Free Roam and reload.
+- Phase 1 custom hire (650 ms delay) — Reproduced the same return timeout on unchanged 01dc843. Use the 844×390 custom-transport journey and wait 650 ms before pressing Hire. After the passenger left, the bus and keke remained at (1588, −618) and (1484, −284) with zero speed. The keke was still angled at −1.681 radians. On this avenue custom hires use a 36-unit offset versus 68 for scheduled service. The gap between lane centres is 104 units, less than the combined half-widths of the angled bodies. Review custom route lane alignment separately before changing any traffic behavior.
+- node tests/custom-transport.smoke.mjs (unchanged final repeat) — Passed both modes, fare, drop-off, return and reload. The timing-dependent issue remains open.
+- npm run preview:mobile — This machine received HTTP 200 on the current Wi-Fi address for the production preview, game module, CSS and service worker.
+
+Browser tests ran in Edge with isolated saves. Phone sizes are emulated, and controller input is simulated. Physical phone and physical gamepad review remain pending.
+
 ## 2026-12-18 • TRANSPORT-RELIABILITY-001
 
 Browser tests used Edge with isolated saves on the local development server. The production preview was checked separately. Physical phone and hardware gamepad remain unverified.

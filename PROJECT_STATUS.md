@@ -1,5 +1,13 @@
 ﻿# Project status - The Four Cities
 
+## 2026-12-19 • PUBLIC-VENUES-002 • b734293
+
+Phase 2 is local only on codex/interactive-public-venues. Phase 1 was committed at 01dc843 and matches origin/main. No push or deployment.
+
+Story venues now share explicit staff and fixture IDs. Travel uses the existing unlocks and a safe exterior checkpoint. Free five-second hospital recovery adds up to 25 energy. Community work has four one-time tasks, each paying ₦15. Optional tracking draws a separate teal line. Free Roam, art and normal rest are unchanged. The 186 MiB atlas optimization remains deferred.
+
+All 288 unit tests, typecheck, changed-file lint, production build and seven venue journeys passed. The waypoint, phone, Pause and vehicle checks passed. The separate custom-hire return check is intermittent on both builds. The passenger can exit safely but the keke and oncoming bus can then block each other. Traffic and vehicle physics were left unchanged. Await the user’s physical phone review. Try the three desks in Story mode, toggle the route in Activities, test an interrupted check-in, and check airport return after the Warri report. Do not publish without approval.
+
 ## Phase 1 • Transport reliability and scale alignment • 2026-12-18
 
 Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests.

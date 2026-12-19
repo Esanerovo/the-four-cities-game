@@ -1,5 +1,9 @@
 # Checkpoints and recovery
 
+## 2026-12-19 • PUBLIC-VENUES-002 • b734293
+
+b734293a5231a08a394d8fae10bcb6a3bb2b3fcb on codex/interactive-public-venues. Phase 2 is local only on codex/interactive-public-venues. Phase 1 was committed at 01dc843 and matches origin/main. No push or deployment. All 288 unit tests, typecheck, changed-file lint, production build and seven venue journeys passed. The waypoint, phone, Pause and vehicle checks passed. The separate custom-hire return check is intermittent on both builds. The passenger can exit safely but the keke and oncoming bus can then block each other. Traffic and vehicle physics were left unchanged.
+
 ## 2026-12-18 • v0.2.0-arcade-polish
 
 Verified release baseline 92c916a9802f3bd4874d48fbafc4db4eac2711b9 on main, origin/main and the release tag. The baseline passed 275/275 unit tests.

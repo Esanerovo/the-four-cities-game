@@ -3,14 +3,9 @@
   "project": {
     "name": "THE FOUR CITIES / Harborline",
     "version": "0.1.0",
-    "stack": [
-      "Phaser 3.90.0",
-      "TypeScript",
-      "Vite",
-      "Arcade Physics"
-    ]
+    "stack": ["Phaser 3.90.0", "TypeScript", "Vite", "Arcade Physics"]
   },
-  "phase": "Phase 2 public venues on 01dc843",
+  "phase": "Phase 2 implemented locally. Phone review pending.",
   "gameFeel": {
     "date": "2026-12-14",
     "localPreview": "http://192.168.3.125:4173/?v=game-feel-1",
@@ -41,15 +36,7 @@
   "warriChapterRoute": {
     "date": "2026-12-04",
     "status": "VERIFIED",
-    "districts": [
-      "core",
-      "docks",
-      "freight",
-      "motor",
-      "market",
-      "civic",
-      "homes"
-    ],
+    "districts": ["core", "docks", "freight", "motor", "market", "civic", "homes"],
     "oldSaveMigrationMarker": "chapterGeography: 2",
     "unitTestsPassed": 224,
     "desktopBrowserVerified": true,
@@ -63,10 +50,7 @@
     "status": "PUBLISHED_BROWSER_VERIFIED_DEVICE_PENDING",
     "worldUnitsPerGameplayMetre": 40,
     "scheduledMinibusPreserved": true,
-    "customHireKinds": [
-      "taxi",
-      "keke"
-    ],
+    "customHireKinds": ["taxi", "keke"],
     "routeGraphFromAuthoredRoads": true,
     "safePassengerReload": true,
     "motorParkPedestrianDeadlockCorrected": true,
@@ -136,18 +120,29 @@
   },
   "activeTask": {
     "id": "PUBLIC-VENUES-002",
-    "status": "IN_PROGRESS",
+    "status": "PARTIALLY_COMPLETED",
     "objective": "Interactive airport, hospital and community assignments.",
     "scope": "Implement only 2A–2F for Story mode. Local commits only. Keep the 186 MiB atlas follow-up separate. No push or deployment before phone review and explicit release approval.",
-    "dependencies": [
-      "TRANSPORT-RELIABILITY-001"
-    ],
+    "dependencies": ["TRANSPORT-RELIABILITY-001"],
     "affectedFiles": [
-      "src/shared/publicVenues.ts",
-      "src/client/systems/VenueDesk.ts",
       "src/client/scenes/InteriorScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/ui.ts"
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/LifeSystem.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/systems/VenueDesk.ts",
+      "src/client/ui.ts",
+      "src/shared/assistance.ts",
+      "src/shared/citySimulation.ts",
+      "src/shared/lifeSim.ts",
+      "src/shared/missionNavigation.ts",
+      "src/shared/publicVenues.ts",
+      "tests/public-venues.smoke.mjs",
+      "tests/public-venues.test.ts",
+      "index.html",
+      "src/venue-desk.css",
+      "src/mobile-layout.css",
+      "PROJECT_STATUS.md"
     ],
     "acceptanceCriteria": [
       "Safe gated travel",
@@ -156,31 +151,51 @@
       "Preserve Phase 1 and verify desktop and mobile"
     ],
     "verificationCommands": [
+      "npm run typecheck",
       "npm run test",
       "npm run build",
-      "npm run continuity:check"
+      "npm run continuity:check",
+      "node tests/public-venues.smoke.mjs",
+      "node tests/cinematic-pause.smoke.mjs",
+      "node tests/chapter-arrival-touch.smoke.mjs",
+      "node tests/vehicle-physics.smoke.mjs",
+      "node tests/character-vehicle.smoke.mjs",
+      "node tests/custom-transport.smoke.mjs"
     ]
   },
   "lastVerifiedCheckpoint": {
     "kind": "git",
-    "id": "01dc8431b489147d3977cfd48daebdfa52052e07",
-    "verifiedAt": "2026-12-18T11:57:13.442Z",
-    "branch": "main",
-    "evidence": "Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests."
+    "id": "b734293a5231a08a394d8fae10bcb6a3bb2b3fcb",
+    "branch": "codex/interactive-public-venues",
+    "verifiedAt": "2026-12-19T07:26:37.235Z",
+    "evidence": "All 288 unit tests, typecheck, changed-file lint, production build and seven venue journeys passed. The waypoint, phone, Pause and vehicle checks passed. The separate custom-hire return check is intermittent on both builds. The passenger can exit safely but the keke and oncoming bus can then block each other. Traffic and vehicle physics were left unchanged."
   },
   "currentImplementation": {
-    "status": "IN_PROGRESS",
-    "summary": "2A shared room desk routing. Steps 2B–2F pending.",
+    "status": "PARTIALLY_COMPLETED",
+    "summary": "Story venues now share explicit staff and fixture IDs. Travel uses the existing unlocks and a safe exterior checkpoint. Free five-second hospital recovery adds up to 25 energy. Community work has four one-time tasks, each paying ₦15. Optional tracking draws a separate teal line. Free Roam, art and normal rest are unchanged. The 186 MiB atlas optimization remains deferred. All 288 unit tests, typecheck, changed-file lint, production build and seven venue journeys passed. The waypoint, phone, Pause and vehicle checks passed. The separate custom-hire return check is intermittent on both builds. The passenger can exit safely but the keke and oncoming bus can then block each other. Traffic and vehicle physics were left unchanged. Await the user’s physical phone review. Try the three desks in Story mode, toggle the route in Activities, test an interrupted check-in, and check airport return after the Warri report. Do not publish without approval.",
+    "integratedInGame": true,
+    "verifiedInRunningGame": true,
+    "uncommitted": false,
     "changedFiles": [
-      "src/shared/publicVenues.ts",
-      "src/client/systems/VenueDesk.ts",
       "src/client/scenes/InteriorScene.ts",
       "src/client/scenes/NeighborhoodScene.ts",
-      "src/client/ui.ts"
-    ],
-    "integratedInGame": true,
-    "verifiedInRunningGame": false,
-    "uncommitted": true
+      "src/client/systems/ExpandedTideward.ts",
+      "src/client/systems/LifeSystem.ts",
+      "src/client/systems/MobileHUD.ts",
+      "src/client/systems/VenueDesk.ts",
+      "src/client/ui.ts",
+      "src/shared/assistance.ts",
+      "src/shared/citySimulation.ts",
+      "src/shared/lifeSim.ts",
+      "src/shared/missionNavigation.ts",
+      "src/shared/publicVenues.ts",
+      "tests/public-venues.smoke.mjs",
+      "tests/public-venues.test.ts",
+      "index.html",
+      "src/venue-desk.css",
+      "src/mobile-layout.css",
+      "PROJECT_STATUS.md"
+    ]
   },
   "completedMilestones": [
     {
@@ -373,11 +388,7 @@
     "MOBILE-LAN-001",
     "CHAR-ASSETS"
   ],
-  "pendingTasks": [
-    "TIDE-HUD-STAGE3-RELEASE",
-    "CHAR-AI-WORKFLOW",
-    "VERSION-1-POLISH"
-  ],
+  "pendingTasks": ["TIDE-HUD-STAGE3-RELEASE", "CHAR-AI-WORKFLOW", "VERSION-1-POLISH"],
   "blockers": [
     "A real standard-mapping gamepad has not been tested; prior browser evidence uses a synthetic mapping"
   ],
@@ -411,6 +422,90 @@
     ".ai-continuity/CURRENT_TASK.md"
   ],
   "latestTests": [
+    {
+      "command": "npm run test",
+      "scope": "288 of 288 passed, no skips. The 280 previous tests and eight new venue tests all passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "npm run typecheck",
+      "scope": "Passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "ESLint on the changed source and test files",
+      "scope": "Passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "npm run build",
+      "scope": "Passed with Vite and Workbox. The service worker has 14 precache entries. Vite flagged plugin timing only.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "node tests/public-venues.smoke.mjs",
+      "scope": "All seven Edge journeys passed. 1280×800 church handoff and payout reload. 844×390 recovery through Pause, cap and free Lagos boarding with a Warri return. 667×250 noticeboard and tracking controls, early departure, mosque handoff with payout reload, and blocked boarding on simulated save failure.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "node tests/cinematic-pause.smoke.mjs",
+      "scope": "Pause, map, phone during a ride, reload, keyboard, simulated gamepad and sparring state passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "node tests/chapter-arrival-touch.smoke.mjs",
+      "scope": "844×390 approaching bus, Routes, frozen player, boarding, reload, dockside clue passed.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "node tests/vehicle-physics.smoke.mjs",
+      "scope": "Both ambient fleets had enabled bodies. The driven car stopped at a stationary minibus.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "node tests/character-vehicle.smoke.mjs",
+      "scope": "The player stopped at solid vehicles in both modes. Pedestrians stopped and continued after the parked keke left.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "node tests/custom-transport.smoke.mjs (first run)",
+      "scope": "The passenger got out safely but the returning keke stalled near an oncoming bus. The return assertion timed out after 45 seconds. A longer trace still showed no movement at 98 seconds.",
+      "result": "FAILED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "Custom transport with diagnostic position sampling",
+      "scope": "Same assertions and 45-second limit passed on both b734293 and the exported 01dc843 baseline, including touch Routes, custom hire, fare, safe exit, keke return, Free Roam and reload.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "Phase 1 custom hire (650 ms delay)",
+      "scope": "Reproduced the same return timeout on unchanged 01dc843. Use the 844×390 custom-transport journey and wait 650 ms before pressing Hire. After the passenger left, the bus and keke remained at (1588, −618) and (1484, −284) with zero speed. The keke was still angled at −1.681 radians. On this avenue custom hires use a 36-unit offset versus 68 for scheduled service. The gap between lane centres is 104 units, less than the combined half-widths of the angled bodies. Review custom route lane alignment separately before changing any traffic behavior.",
+      "result": "FAILED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "node tests/custom-transport.smoke.mjs (unchanged final repeat)",
+      "scope": "Passed both modes, fare, drop-off, return and reload. The timing-dependent issue remains open.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
+    {
+      "command": "npm run preview:mobile",
+      "scope": "This machine received HTTP 200 on the current Wi-Fi address for the production preview, game module, CSS and service worker.",
+      "result": "PASSED",
+      "observedAt": "2026-12-19T07:26:37.235Z"
+    },
     {
       "command": "npm run test",
       "scope": "275/275 before edits. 280/280 final. No skipped tests.",
@@ -1176,8 +1271,8 @@
   ],
   "git": {
     "branch": "codex/interactive-public-venues",
-    "head": "01dc8431b489147d3977cfd48daebdfa52052e07",
-    "workingTree": "UNCOMMITTED_CHANGES"
+    "head": "b734293a5231a08a394d8fae10bcb6a3bb2b3fcb",
+    "workingTree": "CLEAN"
   },
-  "lastUpdated": "2026-12-18T11:57:13.442Z"
+  "lastUpdated": "2026-12-19T07:26:37.235Z"
 }

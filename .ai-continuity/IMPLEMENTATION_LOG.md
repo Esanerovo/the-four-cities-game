@@ -1,5 +1,13 @@
 # Implementation log
 
+## 2026-12-19 • PUBLIC-VENUES-002 • b734293
+
+2A 5c5ec20 shared desk framework, 2B 8375e09 airport, 2C 531cb09 recovery, 2D 2996d5f assignments, 2E 13bd5da TIDE UI, 2F b734293 tests and verification fixes.
+
+Story venues now share explicit staff and fixture IDs. Travel uses the existing unlocks and a safe exterior checkpoint. Free five-second hospital recovery adds up to 25 energy. Community work has four one-time tasks, each paying ₦15. Optional tracking draws a separate teal line. Free Roam, art and normal rest are unchanged. The 186 MiB atlas optimization remains deferred.
+
+The optional assistance object uses the existing fourcities.life.v1 wallet key. A single validated write stores the paid amount and completed IDs. Old saves without that object still load. The hospital activity has its own completion path. Normal completeService and legacy-needs tests are unchanged. The airport leaves the room by the normal safe exit before entering the existing campaign. Final changes and test evidence are listed in PROJECT_STATE.json.
+
 2026-12-18 • PUBLIC-VENUES-002 • 2A. Shared venue desk dispatch by room and target IDs. One input handler for public rooms. Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests.
 
 2026-12-18 • TRANSPORT-RELIABILITY-001. Separated the live district list from modal freezes in both game modes. Held the player stationary and restored immovability on close. Kept buttons mounted and refreshed arrival estimates and availability from resolved vehicle state. Quotes use the upcoming occurrence of a stop. Boarding checks the actual dwell. Started the bus on the inbound Motor Park visit and separated opposing lanes on the Tideward connection. Kept the incoming heading during dwell. Centralized the primary action label and accessible name in GameUI and added route choice navigation. Aligned Malik effects, local venue geometry, lamps, culling and crowd centers with scaled world data. No camera, input transform, physics solver, artwork or save schema changes. The 186 MiB character sheet estimate is documented separately in PROJECT_STATUS.md. File list in PROJECT_STATE.json.

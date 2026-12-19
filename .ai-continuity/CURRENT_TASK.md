@@ -1,8 +1,12 @@
 # CURRENT TASK — PUBLIC-VENUES-002
 
-Phase 1 is committed at 01dc843 on main and origin/main. It passed 280/280 unit tests. Implement only 2A–2F for Story mode. Local commits only. Keep the 186 MiB atlas follow-up separate. No push or deployment before phone review and explicit release approval.
+Phase 2 is local only on codex/interactive-public-venues. Phase 1 was committed at 01dc843 and matches origin/main. No push or deployment. 2A 5c5ec20 shared desk framework, 2B 8375e09 airport, 2C 531cb09 recovery, 2D 2996d5f assignments, 2E 13bd5da TIDE UI, 2F b734293 tests and verification fixes.
 
-2A shared desk dispatch added. Continue with airport travel, then recovery, assignments, UI and verification.
+Story venues now share explicit staff and fixture IDs. Travel uses the existing unlocks and a safe exterior checkpoint. Free five-second hospital recovery adds up to 25 energy. Community work has four one-time tasks, each paying ₦15. Optional tracking draws a separate teal line. Free Roam, art and normal rest are unchanged. The 186 MiB atlas optimization remains deferred.
+
+All 288 unit tests, typecheck, changed-file lint, production build and seven venue journeys passed. The waypoint, phone, Pause and vehicle checks passed. The separate custom-hire return check is intermittent on both builds. The passenger can exit safely but the keke and oncoming bus can then block each other. Traffic and vehicle physics were left unchanged. Await the user’s physical phone review. Try the three desks in Story mode, toggle the route in Activities, test an interrupted check-in, and check airport return after the Warri report. Do not publish without approval. See TEST_HISTORY.md for the exact scope.
+
+The local preview was verified at http://192.168.3.125:4173/?v=b734293 on the current Wi-Fi. If it changes, check the LAN address and run npm run preview:mobile after building.
 
 ## Previous record • Current task — STAGE9-10-CLEANUP
 
